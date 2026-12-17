@@ -1,0 +1,34 @@
+plugins {
+    alias(libs.plugins.android.application) apply false
+    // 第 27 步：:baselineprofile（com.android.test + androidx.baselineprofile）
+    alias(libs.plugins.android.test) apply false
+    alias(libs.plugins.androidx.baselineprofile) apply false
+    alias(libs.plugins.kotlin.plugin.compose) apply false
+    alias(libs.plugins.kotlin.plugin.serialization) apply false
+    // 约定插件 trackr.kmp.* 要用；这里只放进构建类路径（:core:designsystem 起应用）
+    alias(libs.plugins.kotlin.multiplatform) apply false
+    alias(libs.plugins.android.kotlin.multiplatform.library) apply false
+    alias(libs.plugins.compose.multiplatform) apply false
+    // 第 9 步：:core:database 用 Room KMP（KSP 生成代码）
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.androidx.room) apply false
+}
+
+
+// 使用 Gradle wrapper 自带的 Kotlin PSI，无需在运行时引入编译器依赖。
+val kotlinCompilerLib = requireNotNull(gradle.gradleHomeDir).resolve("lib/*")
+val checkThemeBoundary = tasks.register<Exec>("checkThemeBoundary") {
+    group = "verification"
+    commandLine("java", "-cp", kotlinCompilerLib, "tests/theme-contracts/ThemeBoundary.java")
+}
+
+val checkThemeContracts = tasks.register<Exec>("checkThemeContracts") {
+    group = "verification"
+    dependsOn(checkThemeBoundary)
+    commandLine("python3", "tests/theme-contracts/check.py")
+}
+subprojects {
+    tasks.matching { it.name == "testAndroidHostTest" }.configureEach {
+        dependsOn(checkThemeContracts)
+    }
+}
