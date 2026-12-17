@@ -259,6 +259,7 @@ class DataSourceScreenTest {
         rule.waitForIdle()
         assertFalse(settings.customSource.value.isConfigured)
         assertEquals(2, settings.customSource.value.ruleLibrary.size)
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("switch_rule_$first"))
         rule.onNodeWithTag("switch_rule_$first").assertIsNotSelected()
     }
 }
