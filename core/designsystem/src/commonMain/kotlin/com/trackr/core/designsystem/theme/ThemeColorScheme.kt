@@ -5,9 +5,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import com.materialkolor.PaletteStyle
-import com.materialkolor.dynamicColorScheme
+import androidx.compose.ui.graphics.toArgb
 import com.materialkolor.dynamiccolor.ColorSpec
+import com.materialkolor.dynamiccolor.DynamicColor
+import com.materialkolor.dynamiccolor.DynamicScheme
+import com.materialkolor.dynamiccolor.MaterialDynamicColors
+import com.materialkolor.hct.Hct
+import com.materialkolor.scheme.SchemeContent
+import com.materialkolor.scheme.SchemeExpressive
+import com.materialkolor.scheme.SchemeFidelity
+import com.materialkolor.scheme.SchemeFruitSalad
+import com.materialkolor.scheme.SchemeMonochrome
+import com.materialkolor.scheme.SchemeNeutral
+import com.materialkolor.scheme.SchemeRainbow
+import com.materialkolor.scheme.SchemeTonalSpot
+import com.materialkolor.scheme.SchemeVibrant
 import com.trackr.core.model.SavedColorTheme
 import com.trackr.core.model.SystemThemeSeed
 import com.trackr.core.model.ThemeColorSource
@@ -39,14 +51,76 @@ fun themeSeedColor(colors: ThemeColors, system: SystemThemeColors?): Color = whe
     ThemeColorSource.Custom -> Color(0xFF000000L or colors.normalized().customRgb.toLong())
 }
 
-/** The same MCU spec as the approved mockup; all nine styles use the actual palette algorithm. */
-fun generatedThemeColorScheme(seed: Color, style: ThemeColorStyle, dark: Boolean): ColorScheme =
-    dynamicColorScheme(
-        seedColor = seed,
-        isDark = dark,
-        style = PaletteStyle.valueOf(style.name),
-        specVersion = ColorSpec.SpecVersion.SPEC_2021,
+/** 与原有 material-kolor 5.0.1 一致：9 种风格均基于 Material Color Utilities（SPEC_2021）真实算法生成。 */
+fun generatedThemeColorScheme(seed: Color, style: ThemeColorStyle, dark: Boolean): ColorScheme {
+    val source = Hct.fromInt(seed.toArgb())
+    val spec = ColorSpec.SpecVersion.SPEC_2021
+    val platform = DynamicScheme.Platform.PHONE
+    val contrast = 0.0
+    val scheme: DynamicScheme = when (style) {
+        ThemeColorStyle.TonalSpot -> SchemeTonalSpot(source, dark, contrast, spec, platform)
+        ThemeColorStyle.Neutral -> SchemeNeutral(source, dark, contrast, spec, platform)
+        ThemeColorStyle.Vibrant -> SchemeVibrant(source, dark, contrast, spec, platform)
+        ThemeColorStyle.Expressive -> SchemeExpressive(source, dark, contrast, spec, platform)
+        ThemeColorStyle.Fidelity -> SchemeFidelity(source, dark, contrast, spec, platform)
+        ThemeColorStyle.Content -> SchemeContent(source, dark, contrast, spec, platform)
+        ThemeColorStyle.Monochrome -> SchemeMonochrome(source, dark, contrast, spec, platform)
+        ThemeColorStyle.Rainbow -> SchemeRainbow(source, dark, contrast, spec, platform)
+        ThemeColorStyle.FruitSalad -> SchemeFruitSalad(source, dark, contrast, spec, platform)
+    }
+    val colors = MaterialDynamicColors()
+    fun dynamic(color: DynamicColor): Color = Color(scheme.getArgb(color))
+    return ColorScheme(
+        primary = dynamic(colors.primary),
+        onPrimary = dynamic(colors.onPrimary),
+        primaryContainer = dynamic(colors.primaryContainer),
+        onPrimaryContainer = dynamic(colors.onPrimaryContainer),
+        inversePrimary = dynamic(colors.inversePrimary),
+        secondary = dynamic(colors.secondary),
+        onSecondary = dynamic(colors.onSecondary),
+        secondaryContainer = dynamic(colors.secondaryContainer),
+        onSecondaryContainer = dynamic(colors.onSecondaryContainer),
+        tertiary = dynamic(colors.tertiary),
+        onTertiary = dynamic(colors.onTertiary),
+        tertiaryContainer = dynamic(colors.tertiaryContainer),
+        onTertiaryContainer = dynamic(colors.onTertiaryContainer),
+        background = dynamic(colors.background),
+        onBackground = dynamic(colors.onBackground),
+        surface = dynamic(colors.surface),
+        onSurface = dynamic(colors.onSurface),
+        surfaceVariant = dynamic(colors.surfaceVariant),
+        onSurfaceVariant = dynamic(colors.onSurfaceVariant),
+        surfaceTint = dynamic(colors.surfaceTint),
+        inverseSurface = dynamic(colors.inverseSurface),
+        inverseOnSurface = dynamic(colors.inverseOnSurface),
+        error = dynamic(colors.error),
+        onError = dynamic(colors.onError),
+        errorContainer = dynamic(colors.errorContainer),
+        onErrorContainer = dynamic(colors.onErrorContainer),
+        outline = dynamic(colors.outline),
+        outlineVariant = dynamic(colors.outlineVariant),
+        scrim = dynamic(colors.scrim),
+        surfaceBright = dynamic(colors.surfaceBright),
+        surfaceDim = dynamic(colors.surfaceDim),
+        surfaceContainer = dynamic(colors.surfaceContainer),
+        surfaceContainerHigh = dynamic(colors.surfaceContainerHigh),
+        surfaceContainerHighest = dynamic(colors.surfaceContainerHighest),
+        surfaceContainerLow = dynamic(colors.surfaceContainerLow),
+        surfaceContainerLowest = dynamic(colors.surfaceContainerLowest),
+        primaryFixed = dynamic(colors.primaryFixed),
+        primaryFixedDim = dynamic(colors.primaryFixedDim),
+        onPrimaryFixed = dynamic(colors.onPrimaryFixed),
+        onPrimaryFixedVariant = dynamic(colors.onPrimaryFixedVariant),
+        secondaryFixed = dynamic(colors.secondaryFixed),
+        secondaryFixedDim = dynamic(colors.secondaryFixedDim),
+        onSecondaryFixed = dynamic(colors.onSecondaryFixed),
+        onSecondaryFixedVariant = dynamic(colors.onSecondaryFixedVariant),
+        tertiaryFixed = dynamic(colors.tertiaryFixed),
+        tertiaryFixedDim = dynamic(colors.tertiaryFixedDim),
+        onTertiaryFixed = dynamic(colors.onTertiaryFixed),
+        onTertiaryFixedVariant = dynamic(colors.onTertiaryFixedVariant),
     )
+}
 
 @Composable
 fun rememberThemeColorScheme(
