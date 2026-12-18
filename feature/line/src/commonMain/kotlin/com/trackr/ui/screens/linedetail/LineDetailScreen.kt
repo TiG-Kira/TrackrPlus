@@ -1230,6 +1230,9 @@ private fun LineBottomBar(
                     GlassCircleIconButton(
                         onClick = onSwitchDirection,
                         enabled = !isSwitchingDirection,
+                        // 底栏圆钮夹在 GlassBar 里，玻璃采样只有页面底色 → 垫同顶栏 fill 的
+                        // surfaceContainerHigh，找回可见圆底（只剩阴影的问题）
+                        plateColor = TrackrTheme.colorScheme.surfaceContainerHigh,
                         // 语义挂在按钮上：转圈时图标没了，读屏也还能读出「换向 · 换向中」
                         modifier = Modifier
                             .size(52.dp)
@@ -1259,6 +1262,7 @@ private fun LineBottomBar(
                 if (showTransitCode) {
                     GlassCircleIconButton(
                         onClick = onOpenTransitCode,
+                        plateColor = TrackrTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.size(52.dp)
                     ) {
                         TrackrTheme.icons.Qr(

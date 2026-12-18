@@ -241,14 +241,19 @@ private fun StopDetailTopBar(
         },
         actions = {
             // 顶栏 ☆ = 收藏整个站（issue #47）；每一行的 ☆ 仍是收藏那条线。选线模式里不放，免得和底部「收藏」混
+            // 与线路详情顶栏对齐：每个按钮左侧留 6dp，柔光底板/阴影不贴在一起
             if (!state.selecting && state.stops.isNotEmpty()) {
-                StationFavoriteButton(isFavorite = state.isStationFavorite, onClick = { onEvent(StopDetailEvent.ToggleStationFavorite) })
+                StationFavoriteButton(
+                    isFavorite = state.isStationFavorite,
+                    onClick = { onEvent(StopDetailEvent.ToggleStationFavorite) },
+                    modifier = Modifier.padding(start = 6.dp),
+                )
             }
             // 「导航到此站」：跳外部地图 App；选线模式里不放（和收藏星标同一条规则）
             if (!state.selecting && state.stops.isNotEmpty()) {
                 GlassIconButton(
                     onClick = { onEvent(StopDetailEvent.OpenExternalMap) },
-                    modifier = Modifier.testTag(StopDetailTags.NAVIGATE)
+                    modifier = Modifier.padding(start = 6.dp).testTag(StopDetailTags.NAVIGATE)
                 ) {
                     Icon(TrackrIcons.Navigation, contentDescription = stringResource(StopRes.string.stop_navigate_to_station))
                 }

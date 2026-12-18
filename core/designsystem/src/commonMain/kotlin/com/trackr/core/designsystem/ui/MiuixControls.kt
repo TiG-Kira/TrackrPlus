@@ -681,7 +681,7 @@ fun Scaffold(
     // 不会进入取景层，玻璃柔光就没有不透明底可采（用户反馈「页面需要铺一层底色才能正常
     // 显示，否则有柔光渲染问题」）。这里用官方 rememberLayerBackdrop(backgroundColor)
     // 直接把主题底色铺进取景层，再在层内补一层 containerColor，采样到的就是页面真实底色。
-    val pageBaseColor = if (containerColor.alpha > 0f) containerColor else TrackrTheme.colorScheme.background
+    val pageBaseColor = if (containerColor.alpha > 0f) containerColor else TrackrTheme.colorScheme.surface
     val glassBackdrop = rememberLayerBackdrop(backgroundColor = pageBaseColor)
     val backdropHolder = LocalPageGlassBackdropState.current
     val backdropOwner = remember { Any() }

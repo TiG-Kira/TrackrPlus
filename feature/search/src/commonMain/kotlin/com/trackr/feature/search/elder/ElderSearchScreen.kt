@@ -95,7 +95,7 @@ fun ElderSearchScreen(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = TrackrTheme.colorScheme.background,
+        containerColor = TrackrTheme.colorScheme.surface,
         topBar = {
             ElderTopBar(title = stringResource(SearchRes.string.search_elder_title), onBack = { onEvent(SearchEvent.Back) })
         },
