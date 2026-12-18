@@ -44,6 +44,7 @@ import com.trackr.core.designsystem.ui.TextButton
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
 import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,7 +86,6 @@ import com.trackr.core.designsystem.resources.ic_check
 import com.trackr.core.designsystem.resources.ic_play
 import com.trackr.core.designsystem.resources.ic_swap
 import com.trackr.core.designsystem.resources.transit_code
-import com.trackr.core.designsystem.theme.busColors
 import com.trackr.core.model.BusLineDetail
 import com.trackr.core.model.BusStop
 import com.trackr.core.model.LineOperatingState
@@ -140,10 +140,13 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
 import top.yukonga.miuix.kmp.icon.glass.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import com.trackr.ui.bottombar.LocalGlassBackdrop
 import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
 import androidx.compose.ui.graphics.graphicsLayer
 
@@ -299,9 +302,16 @@ fun LineDetailScreen(
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
+    // 页级取景层：内容层挂 .layerBackdrop，顶栏玻璃按钮采样它（Kiba 同款结构）。
+    // 根级 backdrop 记录的是整个 NavDisplay（顶栏也在里面），玻璃按钮自采样只能拿到
+    // 顶栏自己画的玻璃带——平色背景上柔光底板不可见；页级层不含顶栏，按钮才有内容可采。
+    val pageGlassBackdrop = rememberLayerBackdrop()
+
+    CompositionLocalProvider(LocalGlassBackdrop provides pageGlassBackdrop) {
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = TrackrTheme.colorScheme.background,
+        // 页面底色用 miuix 常规页面底色（surface），下栏底色改用原页面底色（background）——两者对调
+        containerColor = TrackrTheme.colorScheme.surface,
         topBar = {
             TrackrTheme.kit.topBar.Render(bento = {
                 DashTop(
@@ -376,6 +386,14 @@ fun LineDetailScreen(
             )
         }
     ) { innerPadding ->
+        // 内容层（含顶栏背后的区域）注册进页级取景层：玻璃按钮透过它折射页面底色与滚动内容。
+        // 必须自带不透明底色——层里记录的是本节点的绘制，透明区域采样不到 Scaffold 的 containerColor。
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(TrackrTheme.colorScheme.surface)
+                .layerBackdrop(pageGlassBackdrop)
+        ) {
         when {
             static == null && state.isLoading -> FullscreenLoadingView(
                 modifier = Modifier
@@ -679,6 +697,8 @@ fun LineDetailScreen(
                 }
             }
         }
+        }
+    }
     }
 
     // 时刻表
@@ -865,7 +885,9 @@ private fun LineTopBar(
             // GlassIconButton 无 enabled 参数：禁用时点击置空 + 图标降透明
             val noop: () -> Unit = {}
             val dim = if (actionsEnabled) 1f else 0.38f
-            GlassIconButton(onClick = if (actionsEnabled) onReminder else noop) {
+            // 相邻玻璃按钮留 6dp 侧距（Kiba ButtonPadding）：rc06 的 actions Row 无间距，
+            // 两个按钮的柔光底板/阴影会贴在一起
+            GlassIconButton(onClick = if (actionsEnabled) onReminder else noop, modifier = Modifier.padding(start = 6.dp)) {
                 Box(Modifier.graphicsLayer { this.alpha = dim }) {
                     Icon(
                         MiuixGlassIcons.Regular.Timer,
@@ -874,7 +896,7 @@ private fun LineTopBar(
                     )
                 }
             }
-            GlassIconButton(onClick = if (actionsEnabled) onToggleFavorite else noop) {
+            GlassIconButton(onClick = if (actionsEnabled) onToggleFavorite else noop, modifier = Modifier.padding(start = 6.dp)) {
                 Box(Modifier.graphicsLayer { this.alpha = dim }) {
                     Icon(
                         // miuix-glass 图标命名与形状相反：Starred 空心星，Unstar 实心星
@@ -1023,7 +1045,7 @@ private fun HeroCard(
         followedBusId = if (state.panelMode == PanelMode.BUS_FOLLOW) state.followedBusId else null,
     )
     TrackrSurfaceCard(
-        containerColor = TrackrTheme.busColors.stationCardContainer,
+        // miuix 默认卡片色（surfaceContainer）；原 stationCardContainer=surface 偏白（用户反馈统一 miuix 默认卡片色）
         contentPadding = PaddingValues(0.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -1168,8 +1190,8 @@ private fun LineBottomBar(
         val switchDirectionLabel = stringResource(LineRes.string.line_detail_reverse)
         val switchingDirectionLabel = stringResource(LineRes.string.line_detail_switching)
         Surface(
-            color = TrackrTheme.colorScheme.surface,
-            tonalElevation = 3.dp,
+            // 下栏底色 = 原页面底色（与页面底色对调，见 Scaffold containerColor）
+            color = TrackrTheme.colorScheme.background,
             shadowElevation = 6.dp
         ) {
             Row(

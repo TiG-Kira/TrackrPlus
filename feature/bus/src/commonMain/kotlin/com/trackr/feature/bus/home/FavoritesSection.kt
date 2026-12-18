@@ -540,7 +540,7 @@ internal fun RowCard(
     val dimens = TrackrTheme.dimens
     TrackrSurfaceCard(
         onClick = onClick,
-        containerColor = TrackrTheme.colorScheme.surface,
+        // miuix 默认卡片色（surfaceContainer）
         contentPadding = PaddingValues(0.dp),
         modifier = Modifier
             .fillMaxWidth()

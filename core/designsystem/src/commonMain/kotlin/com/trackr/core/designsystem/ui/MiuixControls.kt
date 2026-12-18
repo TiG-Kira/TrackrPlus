@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -87,6 +88,12 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.trackr.core.designsystem.theme.TrackrTheme
 
 val LocalContentColor = staticCompositionLocalOf { Color(0xFF15181D) }
+
+/** 亮底上的黑图标 token（与 [LocalContentColor] 默认值同源）。 */
+private val ContentColorDarkToken = Color(0xFF15181D)
+
+/** 暗底上的白图标 token。 */
+private val ContentColorLightToken = Color.White
 
 /** 当前文本默认样式（由主题提供 bodyLarge）。 */
 val LocalTextStyle = staticCompositionLocalOf { TextStyle.Default }
@@ -520,7 +527,9 @@ fun FilledTonalIconButton(
     content: @Composable () -> Unit,
 ) {
     val container = TrackrTheme.colorScheme.secondaryContainer
-    val fg = contentColorFor(container).takeIf { it != Color.Unspecified } ?: TrackrTheme.colorScheme.onSecondaryContainer
+    // 图标随底色亮度取黑/白：miuix 的 onSecondaryContainer 在浅色下是中灰（tone 68），
+    // 落在浅灰底上几乎不可见（用户反馈「跟随亮按色显示黑/白色」），改按容器亮度硬判定
+    val fg = if (container.luminance() > 0.5f) ContentColorDarkToken else ContentColorLightToken
     // 同 Button：miuix IconButton 不提供本包 LocalContentColor，图标 tint 会落到深色默认值
     CompositionLocalProvider(LocalContentColor provides fg) {
         MiuixIconButton(onClick = onClick, modifier = modifier, enabled = enabled, backgroundColor = container, content = content)

@@ -100,7 +100,7 @@ private fun CityLineRow(line: CityLineUi, onClick: () -> Unit) {
     val dimens = TrackrTheme.dimens
     TrackrSurfaceCard(
         onClick = onClick,
-        containerColor = TrackrTheme.colorScheme.surface,
+        // miuix 默认卡片色（surfaceContainer）
         contentPadding = PaddingValues(0.dp),
         modifier = Modifier
             .fillMaxWidth()

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -34,6 +35,11 @@ import kotlin.math.roundToInt
  * 导航 / 操作按钮用 miuix 标准 [top.yukonga.miuix.kmp.glass.GlassIconButton]（44dp 玻璃胶囊、
  * 12dp 栏内缩，间隔与 Kiba 一致的 miuix 默认值）。
  *
+ * 浮起判定（按钮柔光底板何时浮现）：rc06 内部用 `contentOffset < -1f` 推导——它要求内容真的
+ * 滚进顶栏下方；但线路详情这类「内容不动、顶栏自己收」的页面 contentOffset 恒为 0，底板永不
+ * 浮现。这里改用显式 [MiuixGlassTopAppBar] `isContentScrolled` 重载：顶栏开始收起（heightOffset
+ * 偏移）或内容滚入（contentOffset / overscroll）任一成立即浮起。
+ *
  * 折叠接线由页面负责：`Scaffold(modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection))`
  * 或交给 miuix [com.trackr.ui.components.common.TrackrPullToRefreshBox] 的
  * `topAppBarScrollBehavior` 统一委派（首页公交 / 线路详情）。
@@ -52,6 +58,7 @@ fun TrackrMiuixTopBar(
         subtitle = subtitle,
         expandable = true,
         backdrop = LocalGlassBackdrop.current,
+        isContentScrolled = rememberGlassFloating(scrollBehavior).value,
         scrollBehavior = scrollBehavior?.miuixBehavior,
         modifier = modifier.fillMaxWidth(),
         navigationIcon = navigationIcon,
@@ -90,6 +97,7 @@ fun TrackrMiuixTopBar(
             largeTitle = if (largeTitleContent != null) " " else largeTitle,
             expandable = true,
             backdrop = LocalGlassBackdrop.current,
+            isContentScrolled = rememberGlassFloating(scrollBehavior).value,
             scrollBehavior = scrollBehavior?.miuixBehavior,
             modifier = Modifier.fillMaxWidth(),
             navigationIcon = navigationIcon,
@@ -196,6 +204,22 @@ private val MiuixTopBarCollapsedHeight = 52.dp
 
 /** miuix `TopAppBarDefaults.TitlePadding`。 */
 private val MiuixTopBarTitlePadding = 26.dp
+
+/**
+ * 玻璃按钮「浮起」判定：内容滚入顶栏下方（rc06 默认口径）**或**顶栏自身开始收起。
+ * 顶栏收起在 exitUntilCollapsed 的 pre-scroll 里消化，`contentOffset` 不动——只用 rc06
+ * 默认推导的话，「内容不动、顶栏自己收」的页面（线路详情）底板永远不会浮现。
+ * derivedStateOf 包一层：只在布尔翻转时通知重组，滚动逐帧变化不触发。
+ */
+@Composable
+private fun rememberGlassFloating(scrollBehavior: TopAppBarScrollBehavior?): State<Boolean> =
+    remember(scrollBehavior) {
+        derivedStateOf {
+            scrollBehavior?.state?.let { state ->
+                state.contentOffset < -1f || state.overscrollOffset < -1f || state.heightOffset < -1f
+            } ?: false
+        }
+    }
 
 /** 大标题顶栏（原 `LargeTopAppBar` 的 miuix 玻璃实现，形态与 [TrackrMiuixTopBar] 一致）。 */
 @Composable

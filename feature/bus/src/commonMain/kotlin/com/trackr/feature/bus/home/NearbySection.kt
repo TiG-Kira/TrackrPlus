@@ -142,7 +142,7 @@ private fun NearbyStopCard(
     val dimens = TrackrTheme.dimens
     val horizontalInset = dimens.cardPadding
     TrackrSurfaceCard(
-        containerColor = TrackrTheme.colorScheme.surface,
+        // miuix 默认卡片色（surfaceContainer）
         contentPadding = PaddingValues(0.dp),
         modifier = Modifier
             .fillMaxWidth()

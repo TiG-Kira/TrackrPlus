@@ -162,6 +162,9 @@ fun StopDetailScreen(
             else -> TrackrPullToRefreshBox(
                 isRefreshing = state.isPullRefreshing,
                 onRefresh = { onEvent(StopDetailEvent.PullRefresh) },
+                // 委派顶栏折叠：收起后的顶栏要靠 miuix 链路把向下手势转回去，否则无法再展开
+                // （与线路详情页同款修复）
+                topAppBarScrollBehavior = scrollBehavior,
                 modifier = Modifier.fillMaxSize()
             ) {
                 LazyColumn(
