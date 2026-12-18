@@ -146,7 +146,7 @@ import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
 import top.yukonga.miuix.kmp.icon.glass.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import com.trackr.ui.bottombar.LocalGlassBackdrop
+import com.trackr.ui.components.common.LocalTopBarGlassBackdrop
 import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
 import androidx.compose.ui.graphics.graphicsLayer
 
@@ -303,11 +303,11 @@ fun LineDetailScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     // 页级取景层：内容层挂 .layerBackdrop，顶栏玻璃按钮采样它（Kiba 同款结构）。
-    // 根级 backdrop 记录的是整个 NavDisplay（顶栏也在里面），玻璃按钮自采样只能拿到
-    // 顶栏自己画的玻璃带——平色背景上柔光底板不可见；页级层不含顶栏，按钮才有内容可采。
+    // 根级 backdrop 记录的是整个 NavDisplay（顶栏也在里面），玻璃按钮自采样会在 HyperOS
+    // 实机触发 RenderThread 栈溢出；页级层不含顶栏，既有真玻璃柔光底板又无采样环。
     val pageGlassBackdrop = rememberLayerBackdrop()
 
-    CompositionLocalProvider(LocalGlassBackdrop provides pageGlassBackdrop) {
+    CompositionLocalProvider(LocalTopBarGlassBackdrop provides pageGlassBackdrop) {
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         // 页面底色用 miuix 常规页面底色（surface），下栏底色改用原页面底色（background）——两者对调
