@@ -44,15 +44,23 @@ fun GlassBar(
         bottomEnd = shape.bottomEnd,
         bottomStart = shape.bottomStart,
     )
-    val fallback = fallbackColor ?: TrackrTheme.colorScheme.surface.copy(alpha = 0.92f)
+    // 衬底色：玻璃层下垫一层半透明 surface，底栏在任意页面底色下都有边界，
+    // 不会因为「玻璃折射后与页面同色」而看起来整条底栏消失。
+    val fallback = fallbackColor ?: TrackrTheme.colorScheme.surface
     Box(
         modifier = modifier
-            .glassPanel(
-                backdrop = backdrop,
-                shape = glassShape,
-                fallback = Modifier.clip(shape).background(fallback),
-            )
+            .clip(shape)
+            .background(fallback.copy(alpha = 0.55f))
     ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .glassPanel(
+                    backdrop = backdrop,
+                    shape = glassShape,
+                    fallback = Modifier,
+                )
+        )
         content()
     }
 }

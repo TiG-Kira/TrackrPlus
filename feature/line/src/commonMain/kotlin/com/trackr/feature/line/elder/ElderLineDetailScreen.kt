@@ -122,7 +122,7 @@ fun ElderLineDetailScreen(
         Scaffold(
             modifier = modifier,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            containerColor = TrackrTheme.colorScheme.background,
+            containerColor = TrackrTheme.colorScheme.surface,
             topBar = { ElderTopBar(title = null, onBack = { onEvent(LineDetailEvent.Back) }) },
             bottomBar = {
                 // 「我的」里关掉「显示乘车码按钮」后，这里和标准版线路页一起不画

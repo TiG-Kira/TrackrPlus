@@ -653,7 +653,10 @@ fun Scaffold(
     snackbarHost: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     floatingActionButtonPosition: FabPosition = FabPosition.End,
-    containerColor: Color = TrackrTheme.colorScheme.background,
+    // miuix 语义：background 是窗口色（纯白/纯黑），surface 才是 miuix 页面的默认底色
+    // （miuix Scaffold 自身的 containerColor 默认就是 surface）。用 background 会让白底
+    // 控件（白圆钮、白底栏）融进页面 → 底栏看起来消失。
+    containerColor: Color = TrackrTheme.colorScheme.surface,
     contentColor: Color = contentColorFor(containerColor).takeIf { it != Color.Unspecified } ?: TrackrTheme.colorScheme.onSurface,
     contentWindowInsets: androidx.compose.foundation.layout.WindowInsets = androidx.compose.foundation.layout.WindowInsets.systemBars,
     content: @Composable (PaddingValues) -> Unit,

@@ -131,7 +131,7 @@ fun ElderBusHomeScreen(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = TrackrTheme.colorScheme.background,
+        containerColor = TrackrTheme.colorScheme.surface,
         topBar = {
             ElderHomeTopBar(
                 cityName = state.currentCity.cityName,

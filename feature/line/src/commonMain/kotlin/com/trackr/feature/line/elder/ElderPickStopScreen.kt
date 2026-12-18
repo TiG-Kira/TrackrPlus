@@ -74,7 +74,7 @@ fun ElderPickStopScreen(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = TrackrTheme.colorScheme.background,
+        containerColor = TrackrTheme.colorScheme.surface,
         topBar = { ElderTopBar(title = stringResource(LineRes.string.line_elder_pick_stop_title), onBack = onBack) },
         bottomBar = { if (showTransitCode) ShowTransitCodeButton(onClick = onOpenTransitCode) }
     ) { innerPadding ->

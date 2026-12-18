@@ -304,7 +304,7 @@ fun LineDetailScreen(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         // 页面底色统一用 miuix 主题底色（background）：玻璃取景层需要有值的主题色垫底，
         // 否则柔光（shading）渲染拿不到不透明底，页面显示异常
-        containerColor = TrackrTheme.colorScheme.background,
+        containerColor = TrackrTheme.colorScheme.surface,
         topBar = {
             TrackrTheme.kit.topBar.Render(bento = {
                 DashTop(
@@ -1174,7 +1174,7 @@ private fun LineBottomBar(
         val switchingDirectionLabel = stringResource(LineRes.string.line_detail_switching)
         GlassBar(
             // 玻璃底栏：透出页面内容而不是盖一块实体底色；无取景层时退化为半透明实色
-            fallbackColor = TrackrTheme.colorScheme.background
+            fallbackColor = TrackrTheme.colorScheme.surface
         ) {
             Row(
                 modifier = Modifier
