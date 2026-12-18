@@ -1,5 +1,6 @@
 package com.trackr.feature.bus.home
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -319,7 +320,12 @@ private fun BusHomeTopBar(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(vertical = 4.dp)
                 ) {
-                    Text(text = cityName, fontWeight = FontWeight.Bold)
+                    // 收缩态对齐 miuix 紧凑标题口径：title3(20sp) + Medium
+                    Text(
+                        text = cityName,
+                        fontSize = MiuixTheme.textStyles.title3.fontSize,
+                        fontWeight = FontWeight.Medium,
+                    )
                     Icon(
                         imageVector = vectorResource(Res.drawable.ic_arrow_drop_down),
                         contentDescription = stringResource(BusRes.string.bus_home_switch_city)

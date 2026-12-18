@@ -80,7 +80,7 @@ import com.trackr.core.designsystem.resources.action_end_tracking
 import com.trackr.core.designsystem.resources.action_favorite
 import com.trackr.core.designsystem.resources.action_retry
 import com.trackr.core.designsystem.resources.action_unfavorite
-import com.trackr.core.designsystem.resources.ic_back
+
 import com.trackr.core.designsystem.resources.ic_check
 import com.trackr.core.designsystem.resources.ic_play
 import com.trackr.core.designsystem.resources.ic_swap
@@ -141,6 +141,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
+import top.yukonga.miuix.kmp.icon.glass.*
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
 import androidx.compose.ui.graphics.graphicsLayer
 
@@ -392,6 +395,9 @@ fun LineDetailScreen(
             else -> TrackrPullToRefreshBox(
                 isRefreshing = state.isPullRefreshing,
                 onRefresh = { onEvent(LineDetailEvent.Refresh(fromPull = true)) },
+                // 委派顶栏折叠：下拉刷新容器接管手势后按 miuix 链路转给顶栏，
+                // 否则收起后的顶栏再也收不到向下手势（无法再展开）
+                topAppBarScrollBehavior = scrollBehavior,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(top = innerPadding.calculateTopPadding())
@@ -834,11 +840,13 @@ private fun LineTopBar(
 ) {
     TopAppBar(
         largeTitle = title,
-        title = {
+        // 展开态大标题：miuix 标准口径（title1 32sp），字重与收缩态（title3 Medium）对齐；
+        // 共享元素 morph 目标挂在这里——收藏页路线徽标进入后落位大标题，随滚动上移收进顶栏
+        largeTitleContent = {
             Text(
                 text = title,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Black,
+                fontSize = MiuixTheme.textStyles.title1.fontSize,
+                fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.trackrSharedBounds(key = sharedLineKey).trackrLayoutTrace("shared_line_title")
@@ -846,7 +854,11 @@ private fun LineTopBar(
         },
         navigationIcon = {
             GlassIconButton(onClick = onBack) {
-                Icon(imageVector = vectorResource(Res.drawable.ic_back), contentDescription = stringResource(Res.string.action_back))
+                Icon(
+                    MiuixGlassIcons.Regular.Back,
+                    contentDescription = stringResource(Res.string.action_back),
+                    tint = MiuixTheme.colorScheme.onSurface,
+                )
             }
         },
         actions = {
@@ -855,16 +867,20 @@ private fun LineTopBar(
             val dim = if (actionsEnabled) 1f else 0.38f
             GlassIconButton(onClick = if (actionsEnabled) onReminder else noop) {
                 Box(Modifier.graphicsLayer { this.alpha = dim }) {
-                    TrackrTheme.icons.Timer(
+                    Icon(
+                        MiuixGlassIcons.Regular.Timer,
                         contentDescription = stringResource(LineRes.string.line_detail_reminder),
+                        tint = MiuixTheme.colorScheme.onSurface,
                     )
                 }
             }
             GlassIconButton(onClick = if (actionsEnabled) onToggleFavorite else noop) {
                 Box(Modifier.graphicsLayer { this.alpha = dim }) {
-                    FavoriteStarIcon(
-                        isFavorite = isFavorite,
+                    Icon(
+                        // miuix-glass 图标命名与形状相反：Starred 空心星，Unstar 实心星
+                        if (isFavorite) MiuixGlassIcons.Regular.Unstar else MiuixGlassIcons.Regular.Starred,
                         contentDescription = if (isFavorite) stringResource(Res.string.action_unfavorite) else stringResource(Res.string.action_favorite),
+                        tint = if (isFavorite) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface,
                     )
                 }
             }

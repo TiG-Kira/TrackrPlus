@@ -54,7 +54,7 @@ okio = "3.18.2"
 # Material Color Utilities 6.1.0（与 miuix 0.9.5-rc03 内部依赖对齐；不再使用不兼容的 material-kolor 5.0.1 包装库）
 materialColorUtilities = "6.1.0"
 # 追客+：全局 miuix（与 Kiba 同一套版本，满足全局 miuix 主题 / 顶栏 / 下拉刷新 / 浮动导航栏）
-miuix = "0.9.5-rc03"
+miuix = "0.9.5-rc06"
 
 [libraries]
 # ---- miuix（KMP 根模块，commonMain 可用；Android 上解析为 miuix-*-android）----
@@ -64,6 +64,8 @@ miuix-icons-symbol = { group = "top.yukonga.miuix.kmp", name = "miuix-icons-symb
 miuix-blur = { group = "top.yukonga.miuix.kmp", name = "miuix-blur", version.ref = "miuix" }
 # 玻璃导航栏 / glassPanel 目前只有 Android 产物（iOS 在 actual 里回退 miuix-ui FloatingNavigationBar）
 miuix-glass = { group = "top.yukonga.miuix.kmp", name = "miuix-glass", version.ref = "miuix" }
+# 玻璃图标（MiuixGlassIcons，Kiba 同款）：上游 rc03 已改 MiuixIcons.Symbol 体系且未发布 glass-icons，
+# rc02 图标扩展又挂在 rc03 core 已删除的 MiuixIcons.Glass 上——两头不接，直接 vendor 进 designsystem
 # 设置页标准控件：ArrowPreference / SwitchPreference / Card
 miuix-preference = { group = "top.yukonga.miuix.kmp", name = "miuix-preference", version.ref = "miuix" }
 material-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "materialColorUtilities" }

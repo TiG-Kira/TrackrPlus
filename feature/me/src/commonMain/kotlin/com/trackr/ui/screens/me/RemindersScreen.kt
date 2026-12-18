@@ -1,5 +1,6 @@
 package com.trackr.ui.screens.me
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.trackr.core.designsystem.component.dashboard.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -164,9 +165,11 @@ fun RemindersScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
+                            // 收缩态对齐 miuix 紧凑标题口径：title3(20sp) + Medium
                             Text(
                                 text = stringResource(MeRes.string.reminders_title),
-                                fontWeight = FontWeight.Bold
+                                fontSize = MiuixTheme.textStyles.title3.fontSize,
+                                fontWeight = FontWeight.Medium,
                             )
                             if (state.reminders.isNotEmpty()) {
                                 Surface(

@@ -43,6 +43,14 @@ sealed interface ArrivalState {
     data class Arriving(val nextBusMinutes: Int? = null, val nextBusStops: Int? = null) : ArrivalState
 
     /**
+     * 即将进站：车已走到本站这一格、还没停靠，ETA 落在进站区间（[ArrivalRules.isBusApproachingStop]）。
+     * 「已进站」只留给真正停靠的 [Arriving]；在途但很接近的车用本状态显示大字「即将进站」。
+     * @param nextBusMinutes 后面那辆车还有几分钟
+     * @param nextBusStops 后面那辆车还有几站（没有分钟时用）
+     */
+    data class Imminent(val nextBusMinutes: Int? = null, val nextBusStops: Int? = null) : ArrivalState
+
+    /**
      * 车都过了，今天还有车。只给下一班始发发车时间，不估到站。
      * @param nextDeparture 下一班从始发站发车的时间（HH:mm）；拿不到为 null
      */
@@ -147,6 +155,7 @@ object ArrivalText {
             ?: return statusTextRank(statusText) ?: RANK_NO_BUS
         return when (val state = stateForBus(targetOrder, bus)) {
             is ArrivalState.Arriving -> 0
+            is ArrivalState.Imminent -> 1
             is ArrivalState.OnTheWay -> state.minutes?.let { it * 60 }
                 ?: state.stopsAway?.let { it * STOP_SECONDS_ESTIMATE }
                 ?: RANK_UNKNOWN
@@ -175,30 +184,35 @@ object ArrivalText {
     /**
      * 由一辆最近的车判状态（首页、站点页的行只有这一辆）。
      * 拿不到站序（[targetOrder] 或车的 order <= 0）时只看到站标志和 ETA。
+     *
+     * 显示口径（区别于上车判定）：「已进站」只留给真正停靠（[ArrivalRules.isBusStoppedAtOrder]）；
+     * 走到本站格子、还没停靠、ETA 在进站区间的车是「即将进站」（[ArrivalState.Imminent]），
+     * 不再借 [ArrivalRules.isBusArrivedAtOrder] 的宽松判定把它写成「已进站」。
      */
     fun stateForBus(targetOrder: Int, bus: LiveBus): ArrivalState {
         if (targetOrder <= 0 || bus.order <= 0) {
-            return if (ArrivalRules.isBusStopped(bus) || ArrivalRules.isEtaImminent(bus.etaSeconds)) {
-                ArrivalState.Arriving()
-            } else {
-                ArrivalState.OnTheWay(stopsAway = null, minutes = minutesOf(bus.etaSeconds))
+            return when {
+                ArrivalRules.isBusStopped(bus) -> ArrivalState.Arriving()
+                ArrivalRules.isEtaImminent(bus.etaSeconds) -> ArrivalState.Imminent()
+                else -> ArrivalState.OnTheWay(stopsAway = null, minutes = minutesOf(bus.etaSeconds))
             }
         }
-        // 已开过目标站（两次轮询之间错过停靠）也算到站，由 ArrivalRules 判
-        return if (ArrivalRules.isBusArrivedAtOrder(targetOrder, bus)) {
-            ArrivalState.Arriving()
-        } else {
-            ArrivalState.OnTheWay(stopsAway = targetOrder - bus.order, minutes = minutesOf(bus.etaSeconds))
+        return when {
+            ArrivalRules.isBusStoppedAtOrder(targetOrder, bus) -> ArrivalState.Arriving()
+            ArrivalRules.isBusApproachingStop(targetOrder, bus) -> ArrivalState.Imminent()
+            else -> ArrivalState.OnTheWay(stopsAway = targetOrder - bus.order, minutes = minutesOf(bus.etaSeconds))
         }
     }
 
     /**
-     * 由追踪会话判状态（通知、追踪卡）：尚未选到车为 [ArrivalState.Loading]，
-     * 到站按 [ArrivalRules.isSessionArrived]。
+     * 由追踪会话判状态（通知、追踪卡）：尚未选到车为 [ArrivalState.Loading]；
+     * 「已进站」只认会话的到站标志，ETA 进站但未停靠是 [ArrivalState.Imminent]
+     * （提醒触发仍用宽松的 [ArrivalRules.isSessionArrived]，显示收紧）。
      */
     fun stateForSession(session: TrackingSessionState): ArrivalState = when {
         session.stopsRemaining < 0 -> ArrivalState.Loading
-        ArrivalRules.isSessionArrived(session) -> ArrivalState.Arriving()
+        session.stopsRemaining == 0 && session.isBusArrivedAtStop -> ArrivalState.Arriving()
+        session.stopsRemaining == 0 && ArrivalRules.isEtaImminent(session.etaSeconds) -> ArrivalState.Imminent()
         else -> ArrivalState.OnTheWay(stopsAway = session.stopsRemaining, minutes = minutesOf(session.etaSeconds))
     }
 
@@ -222,15 +236,14 @@ object ArrivalText {
         val nearest = nearestBus(targetOrder, buses)
         if (nearest != null) {
             val state = stateForBus(targetOrder, nearest)
-            if (state !is ArrivalState.Arriving) return state
+            if (state !is ArrivalState.Arriving && state !is ArrivalState.Imminent) return state
             val following = nearestBus(targetOrder, buses - nearest)
-            return if (following == null) {
-                state
-            } else {
-                ArrivalState.Arriving(
-                    nextBusMinutes = minutesOf(following.etaSeconds),
-                    nextBusStops = (targetOrder - following.order).takeIf { targetOrder > 0 && following.order > 0 }
-                )
+            if (following == null) return state
+            val nextBusMinutes = minutesOf(following.etaSeconds)
+            val nextBusStops = (targetOrder - following.order).takeIf { targetOrder > 0 && following.order > 0 }
+            return when (state) {
+                is ArrivalState.Arriving -> ArrivalState.Arriving(nextBusMinutes, nextBusStops)
+                else -> ArrivalState.Imminent(nextBusMinutes, nextBusStops)
             }
         }
         return when (operatingState) {
@@ -298,6 +311,20 @@ object ArrivalText {
                     short = listOfNotNull("已进站", nextPart).joinToString(" · "),
                     tone = ArrivalTone.Go,
                     spoken = "${who}车${toStop.ifEmpty { "到站" }}了，快去上车" +
+                        (nextPart?.let { "，$it" } ?: "")
+                )
+            }
+
+            is ArrivalState.Imminent -> {
+                val nextPart = state.nextBusMinutes?.let { "下一辆 $it 分钟" }
+                    ?: state.nextBusStops?.let { "下一辆还有 $it 站" }
+                ArrivalDisplay(
+                    value = "即将进站",
+                    unit = null,
+                    detail = listOfNotNull("快去上车", nextPart).joinToString(" · "),
+                    short = listOfNotNull("即将进站", nextPart).joinToString(" · "),
+                    tone = ArrivalTone.Go,
+                    spoken = "${who}车即将${toStop.ifEmpty { "进站" }}，快去上车" +
                         (nextPart?.let { "，$it" } ?: "")
                 )
             }

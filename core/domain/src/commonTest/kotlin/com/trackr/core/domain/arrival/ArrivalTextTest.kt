@@ -112,11 +112,13 @@ class ArrivalTextTest {
 
     @Test
     fun arriving_followsArrivalRules() {
-        // 上游到站标志
+        // 上游到站标志（真停靠）
         assertTrue(runningLine(5, listOf(bus(order = 5, isArrived = true))) is ArrivalState.Arriving)
-        // ETA 在 1..45 秒
-        assertTrue(runningLine(5, listOf(bus(order = 5, etaSeconds = 45))) is ArrivalState.Arriving)
+        // ETA 在 1..45 秒、还没停靠：显示口径收紧为「即将进站」（Imminent），不再写「已进站」
+        assertTrue(runningLine(5, listOf(bus(order = 5, etaSeconds = 45))) is ArrivalState.Imminent)
+        assertFalse(runningLine(5, listOf(bus(order = 5, etaSeconds = 45))) is ArrivalState.Arriving)
         assertFalse(runningLine(5, listOf(bus(order = 5, etaSeconds = 46))) is ArrivalState.Arriving)
+        assertFalse(runningLine(5, listOf(bus(order = 5, etaSeconds = 46))) is ArrivalState.Imminent)
         // ETA <= 0 不算到站
         assertFalse(runningLine(5, listOf(bus(order = 5, etaSeconds = 0))) is ArrivalState.Arriving)
         // 坐标有效时插值 >= 0.98 算停靠
@@ -381,7 +383,8 @@ class ArrivalTextTest {
         val base = TrackingSessionState(isActive = true, stopsRemaining = 2, etaSeconds = 240)
         assertEquals(ArrivalState.OnTheWay(2, 4), ArrivalText.stateForSession(base))
         assertEquals(ArrivalState.Loading, ArrivalText.stateForSession(base.copy(stopsRemaining = -1)))
-        assertEquals(ArrivalState.Arriving(), ArrivalText.stateForSession(base.copy(stopsRemaining = 0, etaSeconds = 30)))
+        // 剩 0 站、ETA 进站区间但会话未标记到站：显示「即将进站」（Imminent）
+        assertEquals(ArrivalState.Imminent(), ArrivalText.stateForSession(base.copy(stopsRemaining = 0, etaSeconds = 30)))
         assertEquals(
             ArrivalState.Arriving(),
             ArrivalText.stateForSession(base.copy(stopsRemaining = 0, isBusArrivedAtStop = true, etaSeconds = 0))
