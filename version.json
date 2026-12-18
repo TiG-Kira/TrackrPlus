@@ -1,12 +1,12 @@
 {
-  "versionCode": 11,
-  "versionName": "1.0.10",
+  "versionCode": 12,
+  "versionName": "1.0.11",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 页面底色改回 miuix 默认底色 + 恢复详情页底栏\n- miuix 语义与 Material 相反：background 是窗口色（纯白/纯黑），surface 才是\n  miuix 页面默认底色（miuix Scaffold 自身 containerColor 默认即 surface）。\n  v1.0.9 误用 background，页面变纯白 → 白色圆钮与白底栏融进背景，\n  公交详情页底栏看起来「消失」。Scaffold 默认值与 7 处页面统一改回 surface。\n- GlassBar 玻璃层下补一层半透明 surface 衬底：玻璃折射后与页面同色时\n  底栏仍有边界，不会整条看不见；线路详情底栏衬底色同步改为 surface",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.10",
+  "changelog": "fix: 底栏圆钮垫板找回可见底板 + 站点顶栏按钮间距对齐线路页\n- GlassCircleIconButton 新增 plateColor：底栏圆钮夹在 GlassBar 内，页级\n  backdrop 在该处只有页面底色，玻璃折射后与底栏同色只剩阴影；垫一层同\n  顶栏 fill 的 surfaceContainerHigh 圆板，保留柔光同时找回可见底板\n- 站点详情顶栏收藏/导航按钮各加 6dp 左侧间距，与线路详情顶栏对齐\n- 顺带清理两处 Elder 页面误用的 background 页面底色，统一回 surface",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.11",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.10/trackrplus-1.0.10-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.10/trackrplus-1.0.10-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.11/trackrplus-1.0.11-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.11/trackrplus-1.0.11-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-18",
   "forceUpdate": false
