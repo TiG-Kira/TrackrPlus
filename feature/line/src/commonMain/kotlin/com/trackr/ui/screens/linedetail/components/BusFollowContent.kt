@@ -18,14 +18,14 @@ import androidx.compose.foundation.layout.width
 import com.trackr.ui.screens.linedetail.rememberFollowStopsState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.ButtonDefaults
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.OutlinedButton
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -40,7 +40,6 @@ import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_back
 import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_chevron_right
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.busColors
 import com.trackr.core.designsystem.theme.monoLabel
 import com.trackr.core.domain.math.RouteProjectionMath
@@ -110,7 +109,7 @@ fun BusFollowContent(
     hasFollowUpRoutes: Boolean = false,
     onOpenFollowUpPicker: () -> Unit = {}
 ) {
-    val busColors = MaterialTheme.busColors
+    val busColors = TrackrTheme.busColors
 
     Column(
         modifier = modifier
@@ -137,17 +136,17 @@ fun BusFollowContent(
                 }
                 Text(
                     text = stringResource(LineRes.string.line_follow_title, followedPlate ?: stringResource(LineRes.string.line_follow_unknown_plate)),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = TrackrTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = TrackrTheme.colorScheme.onSurface,
                     modifier = Modifier.trackrSharedBounds(key = busSharedKey)
                 )
                 Text(
                     text = stringResource(LineRes.string.line_follow_heading, lineDetail.line.endStop),
                     fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -163,7 +162,7 @@ fun BusFollowContent(
             ) {
                 Text(
                     text = stringResource(LineRes.string.line_follow_gone),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp
                 )
             }
@@ -173,7 +172,7 @@ fun BusFollowContent(
             // 统计概要卡
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surface,
+                color = TrackrTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -184,21 +183,21 @@ fun BusFollowContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(LineRes.string.line_follow_to_terminus), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(stringResource(LineRes.string.line_follow_stops, stopsLeftToTerminus), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                        Text(stringResource(LineRes.string.line_follow_to_terminus), fontSize = 11.sp, color = TrackrTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(LineRes.string.line_follow_stops, stopsLeftToTerminus), style = TrackrTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                     }
                     // 部分数据源不提供时速（为 0）或车辆停站时为 0：和线路列表、到站页一样，没有时速就不画这一栏（#58）
                     if (followedBus.speedKmh > 0) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(stringResource(LineRes.string.line_follow_speed), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("${followedBus.speedKmh.toInt()} km/h", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                            Text(stringResource(LineRes.string.line_follow_speed), fontSize = 11.sp, color = TrackrTheme.colorScheme.onSurfaceVariant)
+                            Text("${followedBus.speedKmh.toInt()} km/h", style = TrackrTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                         }
                     }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Text(stringResource(LineRes.string.line_follow_eta), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(LineRes.string.line_follow_eta), fontSize = 11.sp, color = TrackrTheme.colorScheme.onSurfaceVariant)
                         val etaText = if (followedBus.etaSeconds > 0) RouteProjectionMath.formatEtaText(followedBus.etaSeconds) else stringResource(LineRes.string.line_no_prediction)
                         BusArrivalBadge(
                             text = etaText,
@@ -214,7 +213,7 @@ fun BusFollowContent(
                 Text(
                     text = stringResource(LineRes.string.line_distance_to_wait_station, followDistance),
                     fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -224,7 +223,7 @@ fun BusFollowContent(
                 text = stringResource(LineRes.string.line_follow_stops_flow),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -307,7 +306,7 @@ fun BusFollowContent(
                             // 站点序号
                             Text(
                                 text = stop.order.toString().padStart(2, '0'),
-                                style = MaterialTheme.typography.monoLabel,
+                                style = TrackrTheme.typography.monoLabel,
                                 color = when {
                                     isCurrent -> busColors.busArrivingAmber
                                     isPassed -> busColors.busPassedGray.copy(alpha = 0.6f)
@@ -324,7 +323,7 @@ fun BusFollowContent(
                                 color = when {
                                     isCurrent -> busColors.busArrivingAmber
                                     isPassed -> busColors.busPassedGray
-                                    else -> MaterialTheme.colorScheme.onSurface
+                                    else -> TrackrTheme.colorScheme.onSurface
                                 },
                                 modifier = Modifier.weight(1f)
                             )
@@ -383,7 +382,7 @@ private fun FollowTrackButton(
         when (action) {
             is FollowTrackAction.Available -> Button(
                 onClick = onClick,
-                shape = MaterialTheme.shapes.medium,
+                shape = TrackrTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
                 Text(
@@ -396,8 +395,8 @@ private fun FollowTrackButton(
 
             is FollowTrackAction.Tracking -> OutlinedButton(
                 onClick = onClick,
-                shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                shape = TrackrTheme.shapes.medium,
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = TrackrTheme.colorScheme.error),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
                 Text(
@@ -413,7 +412,7 @@ private fun FollowTrackButton(
             Spacer(modifier = Modifier.height(8.dp))
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surface,
+                color = TrackrTheme.colorScheme.surface,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onOpenFollowUpPicker)
@@ -428,7 +427,7 @@ private fun FollowTrackButton(
                     Text(
                         text = stringResource(LineRes.string.line_follow_next_label),
                         fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = TrackrTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -436,9 +435,9 @@ private fun FollowTrackButton(
                         fontSize = 13.sp,
                         fontWeight = if (followUpRouteName != null) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (followUpRouteName != null) {
-                            MaterialTheme.colorScheme.primary
+                            TrackrTheme.colorScheme.primary
                         } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                            TrackrTheme.colorScheme.onSurfaceVariant
                         },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -447,7 +446,7 @@ private fun FollowTrackButton(
                     Icon(
                         imageVector = vectorResource(Res.drawable.ic_chevron_right),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = TrackrTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -461,7 +460,7 @@ private fun FollowTrackButton(
                 is FollowTrackAction.Passed -> stringResource(LineRes.string.line_follow_track_passed, action.stopName)
             },
             fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = TrackrTheme.colorScheme.onSurfaceVariant
         )
     }
 }

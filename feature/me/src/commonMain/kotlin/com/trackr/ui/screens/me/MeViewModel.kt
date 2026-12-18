@@ -7,9 +7,9 @@ import com.trackr.core.data.repository.SettingsRepository
 import com.trackr.core.domain.platform.BoardingTraceLog
 import com.trackr.core.domain.platform.LocationSource
 import com.trackr.core.model.CustomSourceConfig
+import com.trackr.core.model.EngineMode
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.core.model.RailMode
-import com.trackr.core.model.ThemeMode
 import com.trackr.core.model.UiMode
 import com.trackr.ui.platform.LiveUpdateAccess
 import com.trackr.ui.platform.LiveUpdateStatus
@@ -57,7 +57,8 @@ data class MeUiState(
     val versionName: String? = null,
     val elderMode: Boolean = false,
     val railMode: RailMode = RailMode.Horizontal,
-    val themeMode: ThemeMode = ThemeMode.System,
+    /** 当前生效的数据源模式（内置车来了 / 掌公数据 / 灵致数据 / 自定义） */
+    val engineMode: EngineMode = EngineMode.CHELAILE,
     val userMessages: List<UserMessage> = emptyList()
 )
 
@@ -80,13 +81,11 @@ sealed interface MeEvent {
     data object OpenAlertChannelSettings : MeEvent
     data class SetElderMode(val enabled: Boolean) : MeEvent
     data class SetRailMode(val mode: RailMode) : MeEvent
-    data class SetThemeMode(val mode: ThemeMode) : MeEvent
     data class MessageShown(val id: Long) : MeEvent
 
     data object OpenAmapKey : MeEvent
     data object OpenDataSource : MeEvent
     data object OpenAbout : MeEvent
-    data object OpenThemeSettings : MeEvent
 }
 
 /** 点了「导出上车判定记录」但暂无记录（或分享面板打不开）时的提示 */
@@ -131,7 +130,7 @@ class MeViewModel(
         .combine(settings.voiceAlerts) { part, enabled -> part.copy(voiceAlerts = enabled) }
         .combine(settings.uiMode) { part, mode -> part.copy(elderMode = mode == UiMode.Elder) }
         .combine(settings.railMode) { part, mode -> part.copy(railMode = mode) }
-        .combine(settings.themeMode) { part, mode -> part.copy(themeMode = mode) }
+        .combine(settings.engineMode) { part, mode -> part.copy(engineMode = mode) }
 
     private val mapKeyStatus = combine(amapKeys.hasMapKey, amapKeys.canShowMap) { has, canShow ->
         amapKeyStatusText(has, canShow)
@@ -158,8 +157,8 @@ class MeViewModel(
                 settings.uiMode.value == UiMode.Elder,
                 settings.railMode.value,
                 settings.autoStopAfterBoarding.value,
-                settings.themeMode.value,
-                settings.voiceAlerts.value
+                settings.voiceAlerts.value,
+                settings.engineMode.value
             ),
             PlatformStatus(liveUpdateStatus.value, notificationHealthStatus.value, backgroundLocationGranted.value),
             amapKeyStatusText(amapKeys.hasMapKey.value, amapKeys.canShowMap.value),
@@ -192,13 +191,11 @@ class MeViewModel(
             // 第 30 步只换主题；长辈版导航和页面在第 31–34 步
             is MeEvent.SetElderMode -> settings.setUiMode(if (event.enabled) UiMode.Elder else UiMode.Standard)
             is MeEvent.SetRailMode -> settings.setRailMode(event.mode)
-            is MeEvent.SetThemeMode -> settings.setThemeMode(event.mode)
             is MeEvent.MessageShown -> notices.consume(event.id)
             // 导航与系统权限申请由 Route 处理
             MeEvent.OpenAmapKey,
             MeEvent.OpenDataSource,
             MeEvent.OpenAbout,
-            MeEvent.OpenThemeSettings,
             MeEvent.RequestBackgroundLocation -> Unit
         }
     }
@@ -228,7 +225,7 @@ class MeViewModel(
         showOnLockScreen = part.showOnLockScreen,
         elderMode = part.elderMode,
         railMode = part.railMode,
-        themeMode = part.themeMode,
+        engineMode = part.engineMode,
         // 和原来一样：实时通知关着时不显示胶囊权限
         liveUpdate = platform.liveUpdate?.takeIf { part.liveNotification },
         // 只在真有问题时出现，正常时那一行不该占地方
@@ -254,7 +251,7 @@ class MeViewModel(
         val elderMode: Boolean = false,
         val railMode: RailMode = RailMode.Horizontal,
         val autoStopAfterBoarding: Boolean = true,
-        val themeMode: ThemeMode = ThemeMode.System,
-        val voiceAlerts: Boolean = false
+        val voiceAlerts: Boolean = false,
+        val engineMode: EngineMode = EngineMode.CHELAILE
     )
 }

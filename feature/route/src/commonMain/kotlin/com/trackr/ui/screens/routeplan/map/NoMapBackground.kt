@@ -3,7 +3,7 @@ package com.trackr.ui.screens.routeplan.map
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -14,7 +14,7 @@ fun NoMapBackground(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .background(TrackrTheme.colorScheme.surfaceContainerLow)
             .testTag(ROUTE_PLAN_NO_MAP_TAG)
     )
 }

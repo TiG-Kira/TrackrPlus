@@ -17,14 +17,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.ui.LinearProgressIndicator
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.OutlinedTextField
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -38,7 +38,6 @@ import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_clear
 import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.core.designsystem.resources.ic_close
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.domain.platform.SpeechInput
 import com.trackr.feature.search.resources.Res as SearchRes
 import com.trackr.feature.search.resources.search_elder_hint
@@ -96,7 +95,7 @@ fun ElderSearchScreen(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = TrackrTheme.colorScheme.background,
         topBar = {
             ElderTopBar(title = stringResource(SearchRes.string.search_elder_title), onBack = { onEvent(SearchEvent.Back) })
         },
@@ -152,7 +151,7 @@ fun ElderSearchScreen(
                             onClick = { onEvent(SearchEvent.HistoryClicked(word)) },
                             modifier = Modifier.testTag(ElderSearchTags.history(word))
                         ) {
-                            Text(text = word, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            Text(text = word, style = TrackrTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -161,13 +160,13 @@ fun ElderSearchScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(dimens.spaceS)) {
                         Text(
                             text = stringResource(SearchRes.string.search_empty, queryText.trim()),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = TrackrTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = stringResource(SearchRes.string.search_empty_hint),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = TrackrTheme.typography.bodyLarge,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -192,7 +191,7 @@ fun ElderSearchScreen(
                                     Spacer(modifier = Modifier.width(dimens.spaceM))
                                     Text(
                                         text = row.title,
-                                        style = MaterialTheme.typography.titleMedium,
+                                        style = TrackrTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.weight(1f)
                                     )
@@ -200,8 +199,8 @@ fun ElderSearchScreen(
                                 if (row.detail.isNotBlank()) {
                                     Text(
                                         text = row.detail,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        style = TrackrTheme.typography.bodyLarge,
+                                        color = TrackrTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -211,10 +210,10 @@ fun ElderSearchScreen(
                             modifier = Modifier.testTag(ElderSearchTags.row(row.key))
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = row.stop.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(text = row.stop.name, style = TrackrTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 val sub = listOf(row.distance, row.lineNames).filter { it.isNotBlank() }.joinToString(" · ")
                                 if (sub.isNotBlank()) {
-                                    Text(text = sub, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(text = sub, style = TrackrTheme.typography.bodyLarge, color = TrackrTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -233,12 +232,13 @@ private fun ElderSearchField(query: String, onEvent: (SearchEvent) -> Unit) {
         onValueChange = { onEvent(SearchEvent.QueryChanged(it)) },
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = ElderButtonHeight)
             .testTag(ElderSearchTags.FIELD),
-        textStyle = MaterialTheme.typography.titleMedium,
-        placeholder = { Text(text = stringResource(SearchRes.string.search_elder_hint), style = MaterialTheme.typography.titleMedium) },
+        // 内层输入框自身也要 ≥ 64dp：长辈版所有可点元素（含输入框的可点击节点）都不能小于 64dp
+        fieldModifier = Modifier.heightIn(min = ElderButtonHeight),
+        textStyle = TrackrTheme.typography.titleMedium,
+        placeholder = { Text(text = stringResource(SearchRes.string.search_elder_hint), style = TrackrTheme.typography.titleMedium) },
         singleLine = true,
-        shape = MaterialTheme.shapes.medium,
+        shape = TrackrTheme.shapes.medium,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onEvent(SearchEvent.Submit) }),
         trailingIcon = if (query.isNotEmpty()) {
@@ -261,9 +261,9 @@ private fun ElderSearchField(query: String, onEvent: (SearchEvent) -> Unit) {
 private fun ElderSectionTitle(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleLarge,
+        style = TrackrTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onBackground,
+        color = TrackrTheme.colorScheme.onBackground,
         modifier = Modifier.padding(top = TrackrTheme.dimens.spaceS)
     )
 }
@@ -277,8 +277,8 @@ private fun ElderResultRow(
 ) {
     val dimens = TrackrTheme.dimens
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
+        shape = TrackrTheme.shapes.large,
+        color = TrackrTheme.colorScheme.surface,
         modifier = modifier.fillMaxWidth()
     ) {
         Row(

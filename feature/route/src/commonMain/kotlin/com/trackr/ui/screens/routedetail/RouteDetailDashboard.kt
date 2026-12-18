@@ -18,12 +18,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.LocalContentColor
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +49,6 @@ import com.trackr.core.designsystem.resources.ic_check
 import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.core.designsystem.resources.ic_plus
 import com.trackr.core.designsystem.resources.ic_walk
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.domain.tracking.WatchTogetherRoute
 import com.trackr.core.model.CandidateLine
 import com.trackr.core.model.CandidateLineRealtimeInfo
@@ -111,7 +110,7 @@ internal fun RouteDetailDashboard(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(TrackrTheme.colorScheme.background),
         contentPadding = PaddingValues(
             start = 16.dp,
             top = padding.calculateTopPadding() + 4.dp,
@@ -126,7 +125,7 @@ internal fun RouteDetailDashboard(
                 Box(
                     Modifier
                         .size(6.dp)
-                        .background(MaterialTheme.colorScheme.onSurface, CircleShape)
+                        .background(TrackrTheme.colorScheme.onSurface, CircleShape)
                 )
                 InstrumentLabel(
                     text = chainLabel,
@@ -192,7 +191,7 @@ private fun RouteTrackingHeroTile(
     boardChoiceSessionId: String?,
     onChooseBoardedBus: (String) -> Unit
 ) {
-    val ink = MaterialTheme.colorScheme.inverseOnSurface
+    val ink = TrackrTheme.colorScheme.inverseOnSurface
     val muted = ink.copy(alpha = 0.68f)
     val state = session.trackingSessionState
     val etaMinutes = state?.etaSeconds?.takeIf { it > 0 }?.let { (it + 59) / 60 }
@@ -266,7 +265,7 @@ private fun DashLegTile(
     onChangeAlightStop: () -> Unit,
     onOpenLine: (CandidateLine) -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val stopsCount = legStopCount(leg, selectedLineId)
     val legCode = "LEG ${(index + 1).toString().padStart(2, '0')}"
 
@@ -405,7 +404,7 @@ private fun DashCandidateRow(
     onClick: () -> Unit,
     onOpenLine: () -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val container = if (selected) colors.inverseSurface else colors.background
     val ink = if (selected) colors.inverseOnSurface else colors.onSurface
     val muted = if (selected) colors.inverseOnSurface.copy(alpha = 0.68f) else colors.onSurfaceVariant
@@ -516,7 +515,7 @@ private fun DashCandidateRow(
 
 @Composable
 private fun DashTransferDivider(nextLeg: TransitLeg) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val meters = nextLeg.walkingDistanceMeters
     val label = if (meters > 0) "TRANSFER · 步行 ${meters}M 换乘" else "TRANSFER · 同站换乘"
 
@@ -549,7 +548,7 @@ private fun DashTransferDivider(nextLeg: TransitLeg) {
 
 @Composable
 private fun TransferDots() {
-    val dotColor = MaterialTheme.colorScheme.outline
+    val dotColor = TrackrTheme.colorScheme.outline
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         repeat(3) {
             Box(Modifier.size(4.dp).background(dotColor, CircleShape))

@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -30,6 +31,7 @@ import com.trackr.core.model.TransitSearchResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
@@ -70,7 +72,7 @@ class SearchScreenTest {
         stops = listOf(stop)
     )
 
-    /** [queryText] 是输入框文字（生产里来自 ViewModel 的 Compose 快照状态）；默认和 state 里的搜索词一致 */
+    /** [queryText] 是 ViewModel 当前生效的搜索词（生产里来自 Compose 快照状态）；默认和 state 里的搜索词一致 */
     private fun show(state: SearchUiState, queryText: String = state.searchQuery) {
         composeTestRule.setContent {
             TrackrTheme {
@@ -78,6 +80,8 @@ class SearchScreenTest {
             }
         }
         composeTestRule.waitForIdle()
+        // 玻璃搜索浮层挂载时会把空词同步一次（QueryChanged("")），测试只关心之后用户做的操作
+        events.clear()
     }
 
     @Test
@@ -115,7 +119,12 @@ class SearchScreenTest {
             events
         )
 
-        events.clear()
+    }
+
+    @Test
+    @Ignore("miuix OverlayDialog 在 Robolectric 下不组合（LaunchedEffect 链路无法推进），清空确认框改在模拟器/真机回归验证")
+    fun clearHistory_showsConfirmDialogBeforeClearing() {
+        show(SearchUiState(currentCity = city, searchHistory = listOf("71路")))
         composeTestRule.onNodeWithText("清空").performClick()
         composeTestRule.onNodeWithText("清空最近搜过的词？").assertExists()
         assertTrue("点了「清空」先问，不直接删", events.isEmpty())
@@ -151,7 +160,7 @@ class SearchScreenTest {
     fun noResults_saysWhatWasNotFound() {
         show(SearchUiState(currentCity = city, searchQuery = " 999 ", searchResult = TransitSearchResult(keyword = "999")))
 
-        composeTestRule.onNodeWithText("未找到和「999」有关的线路或车站").assertExists()
+        composeTestRule.onNodeWithText("未找到与「999」相关的线路或车站").assertExists()
         composeTestRule.onNodeWithTag(SEARCH_RESULT_LIST_TAG).assertDoesNotExist()
     }
 
@@ -163,9 +172,9 @@ class SearchScreenTest {
     }
 
     @Test
-    fun typing_clear_imeSearch_andBack_sendEvents() {
+    fun typing_clear_andBack_sendEvents() {
         var state by mutableStateOf(SearchUiState(currentCity = city))
-        // 输入框文字单独一份，和 SearchRoute 接 ViewModel 的 queryText 一样
+        // ViewModel 当前生效的搜索词，和 SearchRoute 接 ViewModel 的 queryText 一样
         var queryText by mutableStateOf("")
         composeTestRule.setContent {
             TrackrTheme {
@@ -178,14 +187,44 @@ class SearchScreenTest {
                 })
             }
         }
+        composeTestRule.waitForIdle()
+        events.clear()
 
-        composeTestRule.onNodeWithTag(SEARCH_FIELD_TAG).performTextInput("49")
-        composeTestRule.onNodeWithTag(SEARCH_FIELD_TAG).performImeAction()
-        composeTestRule.onNodeWithContentDescription("清空").performClick()
-        composeTestRule.onNodeWithContentDescription("返回").performClick()
+        // 玻璃搜索浮层内置输入框：输入 → 清空 → 取消（返回）
+        composeTestRule.onNode(hasSetTextAction()).performTextInput("49")
+        composeTestRule.onNodeWithContentDescription("Clear").performClick()
+        composeTestRule.onNodeWithContentDescription("Cancel").performClick()
 
         assertEquals(
-            listOf(SearchEvent.QueryChanged("49"), SearchEvent.Submit, SearchEvent.QueryChanged(""), SearchEvent.Back),
+            listOf(SearchEvent.QueryChanged("49"), SearchEvent.QueryChanged(""), SearchEvent.Back),
+            events
+        )
+    }
+
+    @Test
+    fun leavingWithQuery_recordsItIntoRecentSearches() {
+        var state by mutableStateOf(SearchUiState(currentCity = city))
+        var queryText by mutableStateOf("")
+        composeTestRule.setContent {
+            TrackrTheme {
+                SearchScreen(state = state, queryText = queryText, onEvent = { event ->
+                    events += event
+                    if (event is SearchEvent.QueryChanged) {
+                        queryText = event.query
+                        state = state.copy(searchQuery = event.query)
+                    }
+                })
+            }
+        }
+        composeTestRule.waitForIdle()
+        events.clear()
+
+        composeTestRule.onNode(hasSetTextAction()).performTextInput("49")
+        composeTestRule.onNodeWithContentDescription("Cancel").performClick()
+
+        // 带词离开搜索页时记进最近搜过
+        assertEquals(
+            listOf(SearchEvent.QueryChanged("49"), SearchEvent.Submit, SearchEvent.Back),
             events
         )
     }

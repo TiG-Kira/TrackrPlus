@@ -4,7 +4,8 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.*
+import com.trackr.core.designsystem.ui.*
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,7 +90,7 @@ internal fun AlarmEditor(
     state: ReminderEditUiState, alarm: ScheduledReminder, padding: PaddingValues,
     pickTime: () -> Unit, pickEnd: () -> Unit, send: (ReminderEditEvent) -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val now by produceState(Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())) {
         while (true) {
             delay(30_000)

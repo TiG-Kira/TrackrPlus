@@ -27,23 +27,22 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.ButtonDefaults
+import com.trackr.core.designsystem.ui.CircularProgressIndicator
+import com.trackr.core.designsystem.ui.FilledTonalIconButton
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.OutlinedButton
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.SnackbarDuration
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -87,7 +86,6 @@ import com.trackr.core.designsystem.resources.ic_play
 import com.trackr.core.designsystem.resources.ic_swap
 import com.trackr.core.designsystem.resources.transit_code
 import com.trackr.core.designsystem.theme.busColors
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.BusLineDetail
 import com.trackr.core.model.BusStop
 import com.trackr.core.model.LineOperatingState
@@ -192,7 +190,6 @@ sealed interface LineDetailEvent {
  *
  * 底栏自己让开系统导航栏，列表底部留白 = Scaffold 的 innerPadding（含底栏和导航栏），三键导航下不重叠（issue #2）。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LineDetailScreen(
     state: LineDetailUiState,
@@ -291,7 +288,7 @@ fun LineDetailScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = TrackrTheme.colorScheme.background,
         topBar = {
             TrackrTheme.kit.topBar.Render(bento = {
                 DashTop(
@@ -306,15 +303,15 @@ fun LineDetailScreen(
                             modifier = Modifier
                                 .size(44.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surface)
+                                .background(TrackrTheme.colorScheme.surface)
                                 .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onToggleFavorite),
                             contentAlignment = Alignment.Center,
                         ) {
                             FavoriteStarIcon(
                                 isFavorite = state.isFavorite,
                                 contentDescription = if (state.isFavorite) "取消收藏" else "收藏",
-                                activeTint = MaterialTheme.colorScheme.primary,
-                                inactiveTint = MaterialTheme.colorScheme.onSurface,
+                                activeTint = TrackrTheme.colorScheme.primary,
+                                inactiveTint = TrackrTheme.colorScheme.onSurface,
                                 size = 20.dp,
                             )
                         }
@@ -737,8 +734,8 @@ private fun FollowUpRoutePickerDialog(
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = stringResource(LineRes.string.line_follow_next_picker_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
@@ -785,17 +782,17 @@ private fun FollowUpPickerRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyLarge,
+                style = TrackrTheme.typography.bodyLarge,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                color = if (selected) TrackrTheme.colorScheme.primary else TrackrTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -806,14 +803,13 @@ private fun FollowUpPickerRow(
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_check),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = TrackrTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
             )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LineTopBar(
     title: String,
@@ -853,7 +849,7 @@ private fun LineTopBar(
                 )
             }
         },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = TrackrTheme.colorScheme.background)
     )
 }
 
@@ -872,9 +868,9 @@ private fun DirectionHeader(
         // 换向已经挪到底栏，方向行整行留给站名；站名太长时在行里滚，不打省略号
         Text(
             text = "${line.startStop} → ${line.endStop}",
-            style = MaterialTheme.typography.bodyLarge,
+            style = TrackrTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = TrackrTheme.colorScheme.onSurface,
             maxLines = 1,
             softWrap = false,
             modifier = Modifier.overflowMarquee()
@@ -888,7 +884,7 @@ private fun DirectionHeader(
             Text(
                 text = meta,
                 fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f, fill = false)
             )
             TextButton(onClick = onOpenTimetable) {
@@ -918,7 +914,7 @@ private fun DiversionBanner(note: String) {
             )
             Text(
                 text = stringResource(LineRes.string.line_detail_diversion_body, note),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = TrackrTheme.colorScheme.onSurface,
                 fontSize = 12.sp
             )
         }
@@ -928,7 +924,7 @@ private fun DiversionBanner(note: String) {
 @Composable
 private fun ErrorBanner(text: String, onRetry: () -> Unit) {
     Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
+        color = TrackrTheme.colorScheme.errorContainer,
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -940,12 +936,12 @@ private fun ErrorBanner(text: String, onRetry: () -> Unit) {
         ) {
             Text(
                 text = text,
-                color = MaterialTheme.colorScheme.onErrorContainer,
+                color = TrackrTheme.colorScheme.onErrorContainer,
                 fontSize = 12.sp,
                 modifier = Modifier.weight(1f)
             )
             TextButton(onClick = onRetry) {
-                Text(text = stringResource(Res.string.action_retry), color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 12.sp)
+                Text(text = stringResource(Res.string.action_retry), color = TrackrTheme.colorScheme.onErrorContainer, fontSize = 12.sp)
             }
         }
     }
@@ -991,7 +987,7 @@ private fun HeroCard(
         followedBusId = if (state.panelMode == PanelMode.BUS_FOLLOW) state.followedBusId else null,
     )
     TrackrSurfaceCard(
-        containerColor = MaterialTheme.busColors.stationCardContainer,
+        containerColor = TrackrTheme.busColors.stationCardContainer,
         contentPadding = PaddingValues(0.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -1125,7 +1121,7 @@ private fun LineBottomBar(
                 else DashIcon(Res.drawable.ic_swap, "换向", size = 56, onClick = onSwitchDirection)
             }
             if (showTransitCode) {
-                Surface(onClick = onOpenTransitCode, shape = CircleShape, color = MaterialTheme.colorScheme.surface) {
+                Surface(onClick = onOpenTransitCode, shape = CircleShape, color = TrackrTheme.colorScheme.surface) {
                     Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
                         TrackrTheme.icons.Qr("乘车码", size = 22.dp)
                     }
@@ -1136,7 +1132,7 @@ private fun LineBottomBar(
         val switchDirectionLabel = stringResource(LineRes.string.line_detail_reverse)
         val switchingDirectionLabel = stringResource(LineRes.string.line_detail_switching)
         Surface(
-            color = MaterialTheme.colorScheme.surface,
+            color = TrackrTheme.colorScheme.surface,
             tonalElevation = 3.dp,
             shadowElevation = 6.dp
         ) {
@@ -1152,8 +1148,8 @@ private fun LineBottomBar(
                 if (isTracking) {
                     OutlinedButton(
                         onClick = onToggleTracking,
-                        shape = MaterialTheme.shapes.medium,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        shape = TrackrTheme.shapes.medium,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = TrackrTheme.colorScheme.error),
                         contentPadding = PaddingValues(horizontal = 12.dp),
                         modifier = Modifier
                             .weight(1f)
@@ -1170,7 +1166,7 @@ private fun LineBottomBar(
                     Button(
                         onClick = onToggleTracking,
                         enabled = canTrack,
-                        shape = MaterialTheme.shapes.medium,
+                        shape = TrackrTheme.shapes.medium,
                         contentPadding = PaddingValues(horizontal = 12.dp),
                         modifier = Modifier
                             .weight(1f)
@@ -1207,7 +1203,7 @@ private fun LineBottomBar(
                             // 换向要重新拉反向线路：转圈 + 禁用，挡住连点（否则会连改两次线路）
                             CircularProgressIndicator(
                                 strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                color = TrackrTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier
                                     .size(18.dp)
                                     .clearAndSetSemantics { }

@@ -38,7 +38,7 @@ object LegacyFixtures {
     fun writeAll(context: Context) {
         prefs(context, LegacyPrefs.TRANSIT).edit()
             .putString("selected_city_json", CITY_JSON)
-            .putString("engine_mode", "LEGACY_SOURCE_B")
+            .putString("engine_mode", "CHELAILE")
             .putString("aggregated_source_priority", "LEGACY_SOURCE_B_FIRST")
             .putString("preferred_transit_code_provider", "alipay")
             .putInt("nearby_stops_count", 6)

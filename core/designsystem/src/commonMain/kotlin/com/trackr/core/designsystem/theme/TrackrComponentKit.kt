@@ -1,7 +1,6 @@
 package com.trackr.core.designsystem.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
@@ -53,14 +52,14 @@ class FavoriteEditorRenderer internal constructor(
     val dragShape = if (style == ComponentStyle.Bento) RoundedCornerShape(24.dp) else RectangleShape
 
     val groupContainer: Color
-        @Composable get() = if (style == ComponentStyle.Bento) MaterialTheme.colorScheme.surface
-            else MaterialTheme.colorScheme.surfaceContainerLow
+        @Composable get() = if (style == ComponentStyle.Bento) TrackrTheme.colorScheme.surface
+            else TrackrTheme.colorScheme.surfaceContainerLow
     val itemContainer: Color
         @Composable get() = if (style == ComponentStyle.Bento) Color.Transparent
-            else MaterialTheme.colorScheme.surfaceContainerLow
+            else TrackrTheme.colorScheme.surfaceContainerLow
     val dragContainer: Color
         @Composable get() = if (style == ComponentStyle.Bento) Color.Transparent
-            else MaterialTheme.colorScheme.surfaceContainerHigh
+            else TrackrTheme.colorScheme.surfaceContainerHigh
 }
 
 @Immutable

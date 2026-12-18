@@ -36,6 +36,11 @@ class DeepLinkIntentsTest {
         source = DataSourceType.CUSTOM,
         lineName = "49路"
     )
+    // 旧版把 MYGOLBS 当成 CUSTOM 的别名；多源重构后 MYGOLBS 是真实源类型，旧 intent 直接路由掌公
+    private val legacyLine49Stack = DeepLink.Stack(
+        ScreenKey.Home,
+        listOf(line49.copy(source = DataSourceType.MYGOLBS))
+    )
     private val line49Stack = DeepLink.Stack(ScreenKey.Home, listOf(line49))
 
     private fun legacyLineIntent() = Intent(context, MainActivity::class.java).apply {
@@ -60,7 +65,7 @@ class DeepLinkIntentsTest {
 
     @Test
     fun legacyLineExtras_stillOpenTheSameLine() {
-        assertEquals(line49Stack, DeepLinkIntents.parse(legacyLineIntent()))
+        assertEquals(legacyLine49Stack, DeepLinkIntents.parse(legacyLineIntent()))
     }
 
     @Test

@@ -3,7 +3,8 @@ package com.trackr.ui.screens.linedetail
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.*
+import com.trackr.core.designsystem.ui.*
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -123,7 +124,7 @@ private fun LineDashboardHeroTile(
     onPickStop: () -> Unit,
     onOpenBusList: () -> Unit,
 ) {
-    val ink = MaterialTheme.colorScheme.inverseOnSurface
+    val ink = TrackrTheme.colorScheme.inverseOnSurface
     val muted = remember(ink) { ink.copy(alpha = .68f) }
     val dividerColor = remember(ink) { ink.copy(alpha = .14f) }
     val chipBg = remember(ink) { ink.copy(alpha = .1f) }
@@ -209,7 +210,7 @@ private fun LineDashboardMetaPill(
     stopCount: Int,
     onOpenTimetable: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()

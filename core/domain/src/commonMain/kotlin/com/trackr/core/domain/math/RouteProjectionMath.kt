@@ -104,6 +104,23 @@ object RouteProjectionMath {
     /**
      * 格式化距离文本（小于1公里显示米，大于等于1公里显示公里）
      */
+    /**
+     * 统一决定「到站距离」用哪个值：服务端距离优先（原始 zyoux 契约），坐标只在服务端值缺失时兜底。
+     */
+    fun resolveDistanceMeters(
+        serverDistance: Int?,
+        userLat: Double?,
+        userLng: Double?,
+        stationLat: Double,
+        stationLng: Double
+    ): Int? {
+        serverDistance?.takeIf { it > 0 }?.let { return it }
+        if (userLat != null && userLng != null) {
+            return calculateDistanceMeters(userLat, userLng, stationLat, stationLng)
+        }
+        return null
+    }
+
     fun formatDistanceText(meters: Int?): String {
         if (meters == null || meters <= 0) return ""
         return if (meters < 1000) {

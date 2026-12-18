@@ -4,7 +4,7 @@ import android.provider.Settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.rememberSystemReducedMotion
 import com.trackr.core.model.UiMode
-import com.trackr.core.model.UxProfile
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -41,7 +40,7 @@ class TrackrMotionContainersTest {
     fun panelTransition_rapidSwitchesSettleOnFinalStateWithoutStaleContent() {
         var step by mutableIntStateOf(0)
         composeTestRule.setContent {
-            TrackrTheme(uiMode = UiMode.Standard, uxProfile = UxProfile.NothingOs, reducedMotion = false) {
+            TrackrTheme(uiMode = UiMode.Standard, reducedMotion = false) {
                 TrackrPanelTransition(
                     targetState = step,
                     depthOf = { it },
@@ -71,7 +70,7 @@ class TrackrMotionContainersTest {
     fun panelTransition_reducedMotionSwitchesImmediately() {
         var step by mutableIntStateOf(0)
         composeTestRule.setContent {
-            TrackrTheme(uiMode = UiMode.Standard, uxProfile = UxProfile.MaterialDefault, reducedMotion = true) {
+            TrackrTheme(uiMode = UiMode.Standard, reducedMotion = true) {
                 TrackrPanelTransition(
                     targetState = step,
                     depthOf = { it },
@@ -95,7 +94,7 @@ class TrackrMotionContainersTest {
     fun expandableSection_reducedMotionTogglesImmediately() {
         var expanded by mutableStateOf(true)
         composeTestRule.setContent {
-            TrackrTheme(uiMode = UiMode.Standard, uxProfile = UxProfile.NothingOs, reducedMotion = true) {
+            TrackrTheme(uiMode = UiMode.Standard, reducedMotion = true) {
                 TrackrExpandableSection(expanded = expanded) {
                     Text("expandable_body")
                 }
@@ -117,7 +116,7 @@ class TrackrMotionContainersTest {
     fun panelTransition_animateSizeFalseSnapsHeightImmediately() {
         var tall by mutableStateOf(false)
         composeTestRule.setContent {
-            TrackrTheme(uiMode = UiMode.Standard, uxProfile = UxProfile.MaterialDefault, reducedMotion = false) {
+            TrackrTheme(uiMode = UiMode.Standard, reducedMotion = false) {
                 TrackrPanelTransition(
                     targetState = tall,
                     depthOf = { if (it) 1 else 0 },

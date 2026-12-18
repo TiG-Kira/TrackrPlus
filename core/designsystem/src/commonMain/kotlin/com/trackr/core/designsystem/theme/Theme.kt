@@ -4,10 +4,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
-import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -18,67 +14,47 @@ import com.trackr.core.designsystem.icon.iconPackFor
 import com.trackr.core.designsystem.theme.specs.LayoutSpec
 import com.trackr.core.designsystem.theme.specs.TrackrDesignSpecs
 import com.trackr.core.designsystem.theme.specs.TrackrMotionSpec
+import com.trackr.core.designsystem.ui.LocalMinimumInteractiveComponentSize
+import com.trackr.core.designsystem.ui.LocalTextStyle
 import com.trackr.core.model.IconPackStyle
-import com.trackr.core.model.SavedColorTheme
 import com.trackr.core.model.TabBarStyle
-import com.trackr.core.model.ThemeColors
-import com.trackr.core.model.ThemeMode
 import com.trackr.core.model.UiMode
-import com.trackr.core.model.UxProfile
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
+import com.trackr.core.designsystem.ui.LocalContentColor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
 
 private val LocalDarkTheme = staticCompositionLocalOf { false }
 private val LocalResolvedTheme = staticCompositionLocalOf {
-    ThemeResolver.resolve(UiMode.Standard, UxProfile.MaterialDefault)
+    ThemeResolver.resolve(UiMode.Standard)
 }
+internal val LocalTrackrColorScheme = staticCompositionLocalOf<TrackrColorScheme> { LightColorScheme }
+internal val LocalTrackrShapes = staticCompositionLocalOf<Shapes> { StandardShapes }
+internal val LocalTrackrTypeScale = staticCompositionLocalOf<Typography> { StandardTypography }
+internal val LocalTrackrMotionScheme = staticCompositionLocalOf<MotionScheme> { MotionScheme.expressive() }
 
 /**
- * 应用主题。根页面传入界面模式、深浅色、动态配色与多主题 UX Profile。
+ * 应用主题。根页面传入界面模式（标准版 / 长辈版）与深浅色。
  *
- * 优先级由 [ThemeResolver.resolve] 统一裁决：
- * `UiMode.Elder > 主题包(是否允许动态色) + 用户可选覆写`。
- * 组件只读 `MaterialTheme.*` 与 `TrackrTheme.*`，不直接判断皮肤或 [UiMode]。
+ * 全局唯一主题底座是 miuix `MiuixTheme`；追客+ 自有语义 Token 通过 `TrackrTheme.*` 读取。
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TrackrTheme(
     uiMode: UiMode = UiMode.Standard,
-    themeMode: ThemeMode = ThemeMode.System,
-    darkTheme: Boolean = when (themeMode) {
-        ThemeMode.System -> isSystemInDarkTheme()
-        ThemeMode.Light -> false
-        ThemeMode.Dark -> true
-    },
-    themeColors: ThemeColors? = null,
-    customColorTheme: SavedColorTheme? = null,
-    uxProfile: UxProfile = UxProfile.MaterialDefault,
+    darkTheme: Boolean = isSystemInDarkTheme(),
     reducedMotion: Boolean = rememberSystemReducedMotion(),
     content: @Composable () -> Unit,
 ) {
-    val resolved = remember(uiMode, uxProfile, reducedMotion) {
-        ThemeResolver.resolve(uiMode, uxProfile, reducedMotion)
+    val resolved = remember(uiMode, reducedMotion) {
+        ThemeResolver.resolve(uiMode, reducedMotion)
     }
-    val tokens = resolved.appearance
-    val baseColorScheme = if (themeColors != null && resolved.supportsDynamicColor) {
-        rememberThemeColorScheme(themeColors, darkTheme)
-    } else {
-        resolved.palette.colorScheme(darkTheme)
-    }
-    val baseTrackrColors = resolved.palette.colors(darkTheme)
-    val activeCustom = if (resolved.supportsDynamicColor) customColorTheme else null
-    val colorScheme = remember(baseColorScheme, activeCustom, darkTheme) {
-        val overrides = activeCustom?.let { if (darkTheme) it.dark else it.light }.orEmpty()
-        baseColorScheme.applyTokenOverrides(overrides)
-    }
-    val trackrColors = remember(baseTrackrColors, activeCustom, darkTheme) {
-        val overrides = activeCustom?.let { if (darkTheme) it.trackrDark else it.trackrLight }.orEmpty()
-        baseTrackrColors.applyTokenOverrides(overrides)
-    }
-    val trackrTypography = tokens.rememberTrackrTypography()
+    val tokens = resolved.tokens
+    val colorScheme = tokens.colorScheme(darkTheme)
+    val trackrColors = tokens.colors(darkTheme)
+    val trackrTypography = tokens.trackrTypography
     val busColors = remember(trackrColors, colorScheme) { legacyBusColors(trackrColors, colorScheme) }
     val extendedColors = remember(trackrColors, colorScheme) { legacyExtendedColors(trackrColors, colorScheme) }
+    val miuixMode = if (darkTheme) ColorSchemeMode.Dark else ColorSchemeMode.Light
 
     CompositionLocalProvider(
         LocalDarkTheme provides darkTheme,
@@ -87,30 +63,50 @@ fun TrackrTheme(
         LocalTrackrColors provides trackrColors,
         LocalTrackrDimens provides tokens.dimens,
         LocalTrackrTypography provides trackrTypography,
+        LocalTrackrColorScheme provides colorScheme,
+        LocalTrackrShapes provides tokens.shapes,
+        LocalTrackrTypeScale provides tokens.typography,
+        LocalTrackrMotionScheme provides tokens.motion,
         LocalMinimumInteractiveComponentSize provides tokens.dimens.minTouchTarget,
         LocalBusSemanticColors provides busColors,
         LocalExtendedColors provides extendedColors,
     ) {
-        // 追客+：全局 miuix 主题（与 Kiba 一致）作为最外层视觉底座——miuix 控件（TopAppBar、
-        // PullToRefresh、FloatingNavigationBar、Button/Switch 等）全部读 MiuixTheme.colorScheme；
-        // 内层保留 MaterialExpressiveTheme，使既有页面动画与 Material 语义 token 继续生效。
-        val miuixMode = if (darkTheme) ColorSchemeMode.Dark else ColorSchemeMode.Light
+        // 全局唯一视觉底座：miuix 主题（控件颜色 / 字体 / 深色模式均来自 miuix）。
         MiuixTheme(
             controller = remember(miuixMode) { ThemeController(colorSchemeMode = miuixMode) },
         ) {
-            MaterialExpressiveTheme(
-                colorScheme = colorScheme,
-                motionScheme = resolved.tokens.motion,
-                shapes = tokens.shapes,
-                typography = tokens.typography,
-                content = content,
-            )
+            CompositionLocalProvider(
+                LocalContentColor provides colorScheme.onSurface,
+                LocalTextStyle provides tokens.typography.bodyLarge,
+            ) {
+                content()
+            }
         }
     }
 }
 
-/** 主题里 M3 之外的 Token 与语义规格读取入口。 */
+/** 追客+ 语义 Token 与规格读取入口（替代原 MaterialTheme.*）。 */
 object TrackrTheme {
+    val colorScheme: TrackrColorScheme
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalTrackrColorScheme.current
+
+    val typography: Typography
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalTrackrTypeScale.current
+
+    val shapes: Shapes
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalTrackrShapes.current
+
+    val motionScheme: MotionScheme
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalTrackrMotionScheme.current
+
     val isDark: Boolean
         @Composable
         @ReadOnlyComposable
@@ -131,52 +127,39 @@ object TrackrTheme {
         @ReadOnlyComposable
         get() = LocalUiMode.current
 
-    val presetName: String
-        @Composable get() = org.jetbrains.compose.resources.stringResource(
-            ThemePackRegistry.get(LocalResolvedTheme.current.baseStyle).displayName
-        )
-
     val kit: TrackrComponentKit
         @Composable @ReadOnlyComposable
         get() = LocalResolvedTheme.current.kit
 
     val specs: TrackrDesignSpecs
-        @Composable
-        @ReadOnlyComposable
+        @Composable @ReadOnlyComposable
         get() = LocalResolvedTheme.current.specs
 
     val layout: LayoutSpec
-        @Composable
-        @ReadOnlyComposable
+        @Composable @ReadOnlyComposable
         get() = LocalResolvedTheme.current.specs.layout
 
     val motion: TrackrMotionSpec
-        @Composable
-        @ReadOnlyComposable
+        @Composable @ReadOnlyComposable
         get() = LocalResolvedTheme.current.specs.motion
 
     val iconPack: IconPackStyle
-        @Composable
-        @ReadOnlyComposable
+        @Composable @ReadOnlyComposable
         get() = LocalResolvedTheme.current.iconPack
 
     val icons: TrackrIconPack
-        @Composable
-        @ReadOnlyComposable
+        @Composable @ReadOnlyComposable
         get() = iconPackFor(LocalResolvedTheme.current.iconPack)
 
     val tabBar: TabBarStyle
-        @Composable
-        @ReadOnlyComposable
+        @Composable @ReadOnlyComposable
         get() = LocalResolvedTheme.current.tabBar
 
     val supportsDynamicColor: Boolean
-        @Composable
-        @ReadOnlyComposable
+        @Composable @ReadOnlyComposable
         get() = LocalResolvedTheme.current.supportsDynamicColor
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal object StandardTokens : ThemeTokens {
     override fun colorScheme(darkTheme: Boolean) = if (darkTheme) DarkColorScheme else LightColorScheme
     override fun colors(darkTheme: Boolean) = if (darkTheme) DarkTrackrColors else LightTrackrColors
@@ -188,7 +171,7 @@ internal object StandardTokens : ThemeTokens {
 }
 
 /**
- * 通用 M3E 弹性物理动画规格辅助函数
+ * 通用弹性物理动画规格辅助函数
  */
 fun <T> expressiveSpringSpec(
     dampingRatio: Float = Spring.DampingRatioMediumBouncy,

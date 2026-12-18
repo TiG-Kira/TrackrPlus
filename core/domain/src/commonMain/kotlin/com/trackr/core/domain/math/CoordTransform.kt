@@ -10,11 +10,11 @@ import kotlin.math.sqrt
  * WGS-84（GPS 原始坐标）与中国火星坐标 GCJ-02 互转。
  *
  * 坐标系分工：
- * - **系统定位**（LocationManager / Geocoder）与 Trackr 数据源协议均使用 **WGS-84**；
+ * - **系统定位**（LocationManager / Geocoder）与「车来了」接口均使用 **WGS-84**；
  * - **高德地图**渲染、公交算路、POI 检索、`LatLng` / `LatLonPoint` 全部要求 **GCJ-02**。
  *
  * 中国境内两者偏差 300~600 米。把 WGS-84 直接丢给高德，会让起点标记落到隔壁街区、
- * 算路方案整体偏移；反向把 GCJ-02 当 WGS-84 传给数据源，则会把附近站点算错。
+ * 算路方案整体偏移；反向把 GCJ-02 当 WGS-84 传给「车来了」，则会把附近站点算错。
  * 因此所有跨链路的坐标都必须在边界处显式转换，不允许"看起来差不多就直接传"。
  */
 object CoordTransform {
@@ -41,7 +41,7 @@ object CoordTransform {
     }
 
     /**
-     * GCJ-02 → WGS-84（把高德返回的坐标交给数据源或系统 Geocoder 前调用）。
+     * GCJ-02 → WGS-84（把高德返回的坐标交给「车来了」或系统 Geocoder 前调用）。
      * 采用不动点迭代反算，3 轮后误差在厘米级。
      */
     fun gcj02ToWgs84(lat: Double, lng: Double): Pair<Double, Double> {
@@ -61,6 +61,11 @@ object CoordTransform {
      * 偏移基本是定数（经度 +0.0065、纬度 +0.006）再叠一层小幅三角修正；这是百度坐标系
      * 自己的定义，境外也照样偏，不存在「境外不偏移」。
      */
+    /**
+     * 将 `"lng,lat"` 格式的 WGS-84 坐标串转换为 GCJ-02 坐标串，格式非法时原样返回。
+     * 用于拼装高德算路参数 `origin` / `destination`。
+     */
+    /** GCJ-02 → BD-09 */
     fun gcj02ToBd09(lat: Double, lng: Double): Pair<Double, Double> {
         val xPi = PI * 3000.0 / 180.0
         val z = sqrt(lng * lng + lat * lat) + 0.00002 * sin(lat * xPi)
@@ -78,22 +83,18 @@ object CoordTransform {
         return (z * sin(theta)) to (z * cos(theta))
     }
 
-    /** WGS-84 → BD-09 */
+    /** WGS-84 → BD-09（经 GCJ-02 中转） */
     fun wgs84ToBd09(lat: Double, lng: Double): Pair<Double, Double> {
-        val (gcjLat, gcjLng) = wgs84ToGcj02(lat, lng)
-        return gcj02ToBd09(gcjLat, gcjLng)
+        val (gLat, gLng) = wgs84ToGcj02(lat, lng)
+        return gcj02ToBd09(gLat, gLng)
     }
 
-    /** BD-09 → WGS-84 */
+    /** BD-09 → WGS-84（经 GCJ-02 中转） */
     fun bd09ToWgs84(lat: Double, lng: Double): Pair<Double, Double> {
-        val (gcjLat, gcjLng) = bd09ToGcj02(lat, lng)
-        return gcj02ToWgs84(gcjLat, gcjLng)
+        val (gLat, gLng) = bd09ToGcj02(lat, lng)
+        return gcj02ToWgs84(gLat, gLng)
     }
 
-    /**
-     * 将 `"lng,lat"` 格式的 WGS-84 坐标串转换为 GCJ-02 坐标串，格式非法时原样返回。
-     * 用于拼装高德算路参数 `origin` / `destination`。
-     */
     fun wgs84PairToGcj02Pair(lngLat: String): String {
         val parts = lngLat.split(",")
         if (parts.size != 2) return lngLat

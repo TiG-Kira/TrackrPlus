@@ -4,9 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshState
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import com.trackr.core.designsystem.ui.PullToRefreshState
+import com.trackr.core.designsystem.ui.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -27,7 +26,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
  * @param state 兼容既有调用方的旧状态参数；miuix 刷新状态在内部自持，不使用该参数。
  * @param indicatorTopPadding 刷新指示器顶部预留（映射到 miuix 的 contentPadding.top）。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrackrPullToRefreshBox(
     isRefreshing: Boolean,

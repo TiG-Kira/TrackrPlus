@@ -1,6 +1,6 @@
 package com.trackr.ui.screens.routeplan
 
-import androidx.compose.material3.Scaffold
+import com.trackr.core.designsystem.ui.Scaffold
 import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -26,14 +26,13 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Card
+import com.trackr.core.designsystem.ui.CardDefaults
+import com.trackr.core.designsystem.ui.CircularProgressIndicator
+import com.trackr.core.designsystem.ui.OutlinedButton
+import com.trackr.core.designsystem.ui.SnackbarHost
+import com.trackr.core.designsystem.ui.SnackbarHostState
+import com.trackr.core.designsystem.ui.Text
 import com.trackr.ui.bottombar.LocalBottomBarHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -168,7 +167,7 @@ private fun BottomSheetCard(
             .animateContentSize()
             .testTag("bottom_route_sheet"),
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = TrackrTheme.colorScheme.surface)
     ) {
         Column(
             modifier = Modifier
@@ -180,7 +179,7 @@ private fun BottomSheetCard(
                     .align(Alignment.CenterHorizontally)
                     .size(36.dp, 4.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.outlineVariant)
+                    .background(TrackrTheme.colorScheme.outlineVariant)
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -197,13 +196,13 @@ private fun BottomSheetCard(
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
                             strokeWidth = 2.5.dp,
-                            color = MaterialTheme.colorScheme.primary
+                            color = TrackrTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = stringResource(RouteRes.string.route_plan_loading),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = TrackrTheme.typography.bodyMedium,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -217,8 +216,8 @@ private fun BottomSheetCard(
                     ) {
                         Text(
                             text = state.planError,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
+                            style = TrackrTheme.typography.bodySmall,
+                            color = TrackrTheme.colorScheme.error,
                             modifier = Modifier.testTag("route_plan_error")
                         )
                         Spacer(modifier = Modifier.height(8.dp))

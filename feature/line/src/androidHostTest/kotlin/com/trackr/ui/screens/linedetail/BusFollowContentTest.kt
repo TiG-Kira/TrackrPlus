@@ -11,7 +11,6 @@ import com.trackr.core.model.BusLineDirection
 import com.trackr.core.model.BusStop
 import com.trackr.core.model.DataSourceType
 import com.trackr.core.model.LiveBus
-import com.trackr.core.model.UxProfile
 import com.trackr.ui.screens.linedetail.components.BusFollowContent
 import com.trackr.ui.screens.linedetail.components.FollowTrackAction
 import org.junit.Assert.assertTrue
@@ -156,7 +155,7 @@ class BusFollowContentTest {
         var trackClicked = false
 
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile.NothingOs) {
+            TrackrTheme {
                 BusFollowDashboard(
                     lineDetail = lineDetail,
                     followedBus = followedBus,

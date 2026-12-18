@@ -1,4 +1,4 @@
-// 测试辅助：KMP（Android + iosArm64 + iosSimulatorArm64），给各模块的测试用。
+// 测试辅助：KMP（仅 Android），给各模块的测试用。
 // 平台能力接口的 Fake 和 FakeClock（第 7 步）；:core:data 仓库接口的 Fake（第 8 步，由原 FakeTransitRepository 按接口拆出）。
 plugins {
     alias(libs.plugins.trackr.kmp.library)

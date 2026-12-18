@@ -1,6 +1,6 @@
-// 业务通用组件：KMP + Compose Multiplatform（Android + iosArm64 + iosSimulatorArm64）。
+// 业务通用组件：KMP + Compose Multiplatform（仅 Android）。
 // 被两个以上 feature 用的东西放这里（重构计划 §2.2）：组件和轮询协调器等纯逻辑都在 commonMain；
-// androidMain / iosMain 只放平台实现（剪贴板），androidMain 另有 LiveUpdateSettings 接口。
+// androidMain 只放平台实现（剪贴板），androidMain 另有 LiveUpdateSettings 接口。
 plugins {
     alias(libs.plugins.trackr.kmp.library)
     alias(libs.plugins.trackr.kmp.compose)
@@ -21,7 +21,6 @@ kotlin {
             implementation(libs.compose.mp.animation)
             implementation(libs.compose.mp.foundation)
             implementation(libs.compose.mp.ui)
-            implementation(libs.compose.mp.material3)
             // :core:designsystem 的图标（Res.drawable.*，第 19 步乘车码按钮等 commonMain 组件用）
             implementation(libs.compose.mp.components.resources)
             implementation(libs.jetbrains.lifecycle.viewmodel)
@@ -33,14 +32,17 @@ kotlin {
             implementation(libs.miuix.ui)
             implementation(libs.miuix.material)
             implementation(libs.miuix.icons.symbol)
+            // 玻璃按钮的取景层类型 / 采样（KMP 公共 API）
+            implementation(libs.miuix.blur)
         }
         androidMain.dependencies {
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
             implementation(libs.androidx.compose.ui)
-            implementation(libs.androidx.compose.material3)
             implementation(libs.androidx.compose.material.icons.core)
             implementation(libs.androidx.compose.material.icons.extended)
             implementation(libs.androidx.core.ktx)
+            // Android：glassPanel 玻璃表面
+            implementation(libs.miuix.glass)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -53,6 +55,8 @@ kotlin {
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
             implementation(libs.androidx.compose.ui.test.junit4)
             implementation(libs.androidx.compose.ui.test.manifest)
+            // elder 通知对话框（miuix OverlayDialog）测试：手动提供 NavigationEventDispatcherOwner
+            implementation(libs.androidx.navigationevent.compose)
             runtimeOnly("org.robolectric:android-all:14-robolectric-10818077")
         }
     }

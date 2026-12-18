@@ -10,11 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,22 +65,22 @@ fun ChooseBoardedBusContent(
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
         Text(
             text = stringResource(StopRes.string.stop_choose_title),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.onSurface
+            style = TrackrTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+            color = TrackrTheme.colorScheme.onSurface
         )
         Text(
             text = choice.subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = TrackrTheme.typography.bodyMedium,
+            color = TrackrTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp, bottom = 14.dp)
         )
         TrackrSurfaceCard(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = TrackrTheme.colorScheme.surfaceContainerHigh,
             contentPadding = PaddingValues(0.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             choice.options.forEachIndexed { index, option ->
-                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    if (index > 0) HorizontalDivider(color = TrackrTheme.colorScheme.outlineVariant)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -95,7 +95,7 @@ fun ChooseBoardedBusContent(
                             if (option.endStop.isNotBlank()) {
                                 Text(
                                     text = "→ ${option.endStop}",
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                                    style = TrackrTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -103,15 +103,15 @@ fun ChooseBoardedBusContent(
                             if (option.plate.isNotBlank()) {
                                 Text(
                                     text = option.plate,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = TrackrTheme.typography.bodySmall,
+                                    color = TrackrTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
                         Icon(
                             imageVector = TrackrIcons.ChevronRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = TrackrTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -120,7 +120,7 @@ fun ChooseBoardedBusContent(
             onClick = { onChoose(null) },
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
         ) {
-            Text(stringResource(StopRes.string.stop_not_yet), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(StopRes.string.stop_not_yet), color = TrackrTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

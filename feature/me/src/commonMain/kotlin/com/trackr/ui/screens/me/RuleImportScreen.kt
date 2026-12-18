@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-
 package com.trackr.ui.screens.me
 
 import androidx.compose.foundation.background
@@ -24,19 +22,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.CircularProgressIndicator
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Tab
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,7 +58,6 @@ import com.trackr.core.designsystem.resources.action_back
 import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_place
 import com.trackr.core.designsystem.resources.ic_warning
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.CustomSourceConfig
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -82,7 +78,7 @@ fun RuleImportScreen(
     canPickFile: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     var selectedTab by rememberSaveable { mutableStateOf(AddSourceTab.RULE) }
 
     val availableMethods = buildList {
@@ -141,6 +137,7 @@ fun RuleImportScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .testTag("rule_import_list")
                 .padding(bottom = innerPadding.calculateBottomPadding()),
             contentPadding = PaddingValues(
                 start = 16.dp,
@@ -415,10 +412,10 @@ private fun SegmentedTabButton(
     modifier: Modifier = Modifier,
     height: Int = 38
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     TrackrTheme.kit.settingsRows.Render(classic = {
         Tab(selected, onClick, modifier) {
-            Text(label, Modifier.padding(vertical = 12.dp), style = MaterialTheme.typography.labelLarge)
+            Text(label, Modifier.padding(vertical = 12.dp), style = TrackrTheme.typography.labelLarge)
         }
     }, bento = {
         Box(
@@ -440,7 +437,7 @@ private fun SegmentedTabButton(
 
 @Composable
 private fun RuleErrorsCard(errors: List<String>) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     SettingsFormGroup(color = colors.errorContainer, padding = 16, gap = 6) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -452,17 +449,17 @@ private fun RuleErrorsCard(errors: List<String>) {
             Spacer(Modifier.width(8.dp))
             Text(
                 text = "规则有 ${errors.size} 处问题",
-                style = MaterialTheme.typography.titleSmall,
+                style = TrackrTheme.typography.titleSmall,
                 color = colors.onErrorContainer
             )
         }
         errors.take(MAX_SHOWN_ERRORS).forEach { err ->
-            Text(text = "• $err", style = MaterialTheme.typography.bodySmall, color = colors.onErrorContainer)
+            Text(text = "• $err", style = TrackrTheme.typography.bodySmall, color = colors.onErrorContainer)
         }
         if (errors.size > MAX_SHOWN_ERRORS) {
             Text(
                 text = "另有 ${errors.size - MAX_SHOWN_ERRORS} 处…",
-                style = MaterialTheme.typography.labelSmall,
+                style = TrackrTheme.typography.labelSmall,
                 color = colors.onErrorContainer
             )
         }
@@ -473,7 +470,7 @@ private const val MAX_SHOWN_ERRORS = 4
 
 @Composable
 private fun RuleSummaryCard(summary: RuleSummaryUi, libraryFull: Boolean) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     SettingsFormGroup(modifier = Modifier.testTag("card_rule_summary"), padding = 18, gap = 12) {
         DashRow {
             Text(
@@ -507,7 +504,7 @@ private fun RuleSummaryCard(summary: RuleSummaryUi, libraryFull: Boolean) {
         if (libraryFull) {
             Text(
                 text = "规则最多存 ${CustomSourceConfig.MAX_SAVED_RULES} 份，请先在数据源列表里删掉一份再导入。",
-                style = MaterialTheme.typography.bodySmall,
+                style = TrackrTheme.typography.bodySmall,
                 color = colors.error
             )
         }
@@ -532,13 +529,13 @@ private fun RulePrivacyConfirmDialog(
             ) {
                 Text(
                     text = "规则「${summary.name}」会向以下域名发送请求：",
-                    style = MaterialTheme.typography.bodyMedium
+                    style = TrackrTheme.typography.bodyMedium
                 )
                 summary.hosts.forEach { host ->
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = host.host,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = TrackrTheme.typography.bodyMedium,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Medium
                         )
@@ -547,8 +544,8 @@ private fun RulePrivacyConfirmDialog(
                                 append(host.endpoints)
                                 if (host.receivesLocation) append(" · 会发送定位坐标")
                             },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (host.receivesLocation) TrackrTheme.colors.warn else MaterialTheme.colorScheme.onSurfaceVariant
+                            style = TrackrTheme.typography.bodySmall,
+                            color = if (host.receivesLocation) TrackrTheme.colors.warn else TrackrTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -563,7 +560,7 @@ private fun RulePrivacyConfirmDialog(
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = "你的位置坐标将被发送至上述域名（用于附近站点或定位选城）。",
-                            style = MaterialTheme.typography.bodySmall,
+                            style = TrackrTheme.typography.bodySmall,
                             color = TrackrTheme.colors.warn
                         )
                     }

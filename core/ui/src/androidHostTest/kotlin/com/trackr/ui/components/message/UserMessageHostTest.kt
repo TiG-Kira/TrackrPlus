@@ -1,8 +1,9 @@
 package com.trackr.ui.components.message
 
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -12,6 +13,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventDispatcher
+import androidx.navigationevent.NavigationEventDispatcherOwner
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.UiMode
 import org.junit.Assert.assertEquals
@@ -28,6 +32,12 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "w360dp-h800dp")
 class UserMessageHostTest {
 
+    // miuix OverlayDialog 内部走 androidx NavigationBackHandler，需要 NavigationEventDispatcherOwner；
+    // Robolectric 的空 Activity 环境不提供（ComponentActivity 1.13 未实现该接口），测试里手动补上。
+    private class TestOwner : NavigationEventDispatcherOwner {
+        override val navigationEventDispatcher = NavigationEventDispatcher()
+    }
+
     @get:Rule
     val composeTestRule = createComposeRule()
 
@@ -36,19 +46,21 @@ class UserMessageHostTest {
     /** 一个最简单的页面：消息放在列表里，宿主显示第一条，回报后删掉 */
     @Composable
     private fun Page(uiMode: UiMode, initial: List<HostMessage>) {
-        TrackrTheme(uiMode = uiMode, darkTheme = false) {
-            val messages = remember { mutableStateListOf<HostMessage>().apply { addAll(initial) } }
-            Scaffold(
-                snackbarHost = {
-                    UserMessageHost(
-                        message = messages.firstOrNull(),
-                        onResult = { key, action ->
-                            results += key to action
-                            messages.removeAll { it.key == key }
-                        }
-                    )
-                }
-            ) { Text("页面") }
+        CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides TestOwner()) {
+            TrackrTheme(uiMode = uiMode, darkTheme = false) {
+                val messages = remember { mutableStateListOf<HostMessage>().apply { addAll(initial) } }
+                Scaffold(
+                    snackbarHost = {
+                        UserMessageHost(
+                            message = messages.firstOrNull(),
+                            onResult = { key, action ->
+                                results += key to action
+                                messages.removeAll { it.key == key }
+                            }
+                        )
+                    }
+                ) { Text("页面") }
+            }
         }
     }
 

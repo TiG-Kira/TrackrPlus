@@ -11,7 +11,7 @@
   tsapi / mpsapi.amap.com，以及定位用的星历 gnss-eph.oss-cn-hangzhou.aliyuncs.com。
   所以只对这几处放开明文，其余一律 https。
 
-  用户自行接入的数据源服务（「我的 → 数据源」）同样必须是 https。
+  内置「车来了」「掌公数据」接口为 https；用户自行接入的数据源服务（「我的 → 数据源」）同样必须是 https。
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
@@ -19,5 +19,7 @@
         <domain includeSubdomains="true">amap.com</domain>
         <domain includeSubdomains="true">autonavi.com</domain>
         <domain includeSubdomains="false">gnss-eph.oss-cn-hangzhou.aliyuncs.com</domain>
+        <!-- 掌上出行（灵致数据）城市清单只有明文 HTTP（LenzApiClient.CITY_INDEX_URL） -->
+        <domain includeSubdomains="true">222.76.217.238</domain>
     </domain-config>
 </network-security-config>

@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,7 +22,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.ic_walk
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.ui.screens.favoritesgroup.components.legLineColor
 import com.trackr.ui.screens.routeplan.PlanSegment
 import org.jetbrains.compose.resources.vectorResource
@@ -41,7 +40,7 @@ internal fun SegmentBar(segments: List<PlanSegment>, modifier: Modifier = Modifi
         modifier = modifier
             .fillMaxWidth()
             .height(26.dp)
-            .clip(MaterialTheme.shapes.small)
+            .clip(TrackrTheme.shapes.small)
             .testTag("scheme_segment_bar"),
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
@@ -63,7 +62,7 @@ internal fun SegmentBar(segments: List<PlanSegment>, modifier: Modifier = Modifi
                     segment.isWalk -> Icon(
                         imageVector = vectorResource(Res.drawable.ic_walk),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = TrackrTheme.colorScheme.onSurface,
                         modifier = Modifier
                             .layout { measurable, constraints ->
                                 if (constraints.maxWidth < 14.dp.roundToPx()) {
@@ -80,8 +79,8 @@ internal fun SegmentBar(segments: List<PlanSegment>, modifier: Modifier = Modifi
 
                     segment.label.isNotEmpty() -> Text(
                         text = segment.label,
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = if (segment.legIndex == 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.surface,
+                        style = TrackrTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = if (segment.legIndex == 0) TrackrTheme.colorScheme.onPrimary else TrackrTheme.colorScheme.surface,
                         maxLines = 1,
                         overflow = TextOverflow.Clip
                     )

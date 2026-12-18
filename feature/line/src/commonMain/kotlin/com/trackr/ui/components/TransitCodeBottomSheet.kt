@@ -12,15 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberBottomSheetState
+import com.trackr.core.designsystem.ui.Checkbox
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.ModalBottomSheet
+import com.trackr.core.designsystem.ui.SheetValue
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +47,6 @@ import org.jetbrains.compose.resources.vectorResource
 /**
  * 乘车码快捷唤醒 BottomSheet 选择弹窗（支持支付宝与云闪付）
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransitCodeBottomSheet(
     onDismiss: () -> Unit,
@@ -68,7 +66,7 @@ fun TransitCodeBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = TrackrTheme.colorScheme.surface
     ) {
         Column(
             modifier = Modifier
@@ -79,14 +77,14 @@ fun TransitCodeBottomSheet(
         ) {
             Text(
                 text = stringResource(Res.string.transit_code),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface
+                style = TrackrTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = TrackrTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = stringResource(LineRes.string.line_code_pick),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.bodySmall,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -94,7 +92,7 @@ fun TransitCodeBottomSheet(
             // 1. 支付宝乘车码选项卡
             Surface(
                 onClick = { onSelectProvider(TransitCodeProvider.ALIPAY, rememberChoice) },
-                shape = MaterialTheme.shapes.medium,
+                shape = TrackrTheme.shapes.medium,
                 color = alipayColor.copy(alpha = 0.08f),
                 tonalElevation = 1.dp,
                 modifier = Modifier.fillMaxWidth()
@@ -123,8 +121,8 @@ fun TransitCodeBottomSheet(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(LineRes.string.line_code_alipay),
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = TrackrTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                            color = TrackrTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -135,7 +133,7 @@ fun TransitCodeBottomSheet(
             // 2. 云闪付乘车码选项卡
             Surface(
                 onClick = { onSelectProvider(TransitCodeProvider.UNIONPAY, rememberChoice) },
-                shape = MaterialTheme.shapes.medium,
+                shape = TrackrTheme.shapes.medium,
                 color = unionpayColor.copy(alpha = 0.08f),
                 tonalElevation = 1.dp,
                 modifier = Modifier.fillMaxWidth()
@@ -164,8 +162,8 @@ fun TransitCodeBottomSheet(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(LineRes.string.line_code_unionpay),
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = TrackrTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                            color = TrackrTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -193,14 +191,14 @@ fun TransitCodeBottomSheet(
                 ) {
                     Text(
                         text = stringResource(LineRes.string.line_code_remember),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = TrackrTheme.typography.bodySmall,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = stringResource(LineRes.string.line_code_long_press),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
+                        style = TrackrTheme.typography.labelSmall,
+                        color = TrackrTheme.colorScheme.primary
                     )
                 }
             }

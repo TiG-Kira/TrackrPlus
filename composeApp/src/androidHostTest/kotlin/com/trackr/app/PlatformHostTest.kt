@@ -1,7 +1,7 @@
 package com.trackr.app
 
 import androidx.activity.ComponentActivity
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf

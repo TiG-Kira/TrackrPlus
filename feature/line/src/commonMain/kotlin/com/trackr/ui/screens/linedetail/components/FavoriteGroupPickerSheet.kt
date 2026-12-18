@@ -7,10 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +33,6 @@ import org.jetbrains.compose.resources.vectorResource
  *
  * @param onPick 选中的分组 id；null = 不分组
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavoriteGroupPickerSheet(
     groups: List<FavoriteGroup>,
@@ -68,16 +66,16 @@ private fun GroupRow(name: String, selected: Boolean, onClick: () -> Unit) {
     ) {
         Text(
             text = name,
-            style = MaterialTheme.typography.bodyLarge,
+            style = TrackrTheme.typography.bodyLarge,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            color = if (selected) TrackrTheme.colorScheme.primary else TrackrTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         if (selected) {
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_check),
                 contentDescription = stringResource(LineRes.string.line_group_current),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = TrackrTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
             )
         }

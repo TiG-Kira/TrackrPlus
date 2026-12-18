@@ -8,15 +8,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.FilterChip
+import com.trackr.core.designsystem.ui.FilterChipDefaults
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.OutlinedTextField
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,7 +67,7 @@ internal fun SaveFavoriteDialog(
         title = {
             Text(
                 text = stringResource(RouteRes.string.route_save_title),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                style = TrackrTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
             )
         },
         text = {
@@ -77,8 +77,8 @@ internal fun SaveFavoriteDialog(
             ) {
                 Text(
                     text = stringResource(RouteRes.string.route_save_scheme, scheme.title, scheme.durationMinutes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
 
                 OutlinedTextField(
@@ -91,7 +91,7 @@ internal fun SaveFavoriteDialog(
 
                 Text(
                     text = stringResource(RouteRes.string.route_save_pick_group),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+                    style = TrackrTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
                 )
 
                 Row(
@@ -103,7 +103,7 @@ internal fun SaveFavoriteDialog(
                         onClick = { selectedGroupId = null },
                         label = { Text(stringResource(RouteRes.string.route_save_all)) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
+                            selectedContainerColor = TrackrTheme.colorScheme.primaryContainer
                         )
                     )
                     favoriteGroups.forEach { group ->
@@ -112,7 +112,7 @@ internal fun SaveFavoriteDialog(
                             onClick = { selectedGroupId = group.id },
                             label = { Text(group.name) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
+                                selectedContainerColor = TrackrTheme.colorScheme.primaryContainer
                             )
                         )
                     }

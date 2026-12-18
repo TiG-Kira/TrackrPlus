@@ -7,13 +7,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.OutlinedButton
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -48,13 +48,13 @@ internal fun LiveUpdateGuideDialog(
         icon = {
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
+                color = TrackrTheme.colorScheme.primaryContainer,
                 modifier = Modifier.size(48.dp)
             ) {
                 Icon(
                     imageVector = vectorResource(Res.drawable.ic_bell),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = TrackrTheme.colorScheme.primary,
                     modifier = Modifier
                         .padding(10.dp)
                         .size(28.dp)
@@ -66,7 +66,7 @@ internal fun LiveUpdateGuideDialog(
                 text = stringResource(MeRes.string.me_live_guide_title),
                 fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = TrackrTheme.colorScheme.onSurface
             )
         },
         text = {
@@ -75,13 +75,13 @@ internal fun LiveUpdateGuideDialog(
                     text = stringResource(MeRes.string.me_live_guide_body),
                     fontSize = 13.sp,
                     lineHeight = 19.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(MeRes.string.me_live_guide_fallback),
                     fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.primary
+                    color = TrackrTheme.colorScheme.primary
                 )
             }
         },

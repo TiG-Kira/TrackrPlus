@@ -19,22 +19,23 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import com.trackr.core.designsystem.ui.Icon
 import com.trackr.ui.components.common.TrackrMiuixLargeTopBar as LargeTopAppBar
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
+import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
+import com.trackr.core.designsystem.ui.rememberPullToRefreshState
 import com.trackr.ui.bottombar.LocalBottomBarHeight
 import com.trackr.ui.components.common.TrackrPullToRefreshBox
 import com.trackr.ui.motion.LocalSharedOriginRegistry
 import com.trackr.ui.perf.trackrLayoutTrace
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,13 +57,12 @@ import com.trackr.ui.components.message.UserMessageHost
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.ic_arrow_drop_down
 import com.trackr.core.designsystem.resources.ic_search
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.feature.bus.citypicker.CityPickerBottomSheet
 import com.trackr.feature.bus.resources.Res as BusRes
 import com.trackr.feature.bus.resources.bus_home_search_hint
 import com.trackr.feature.bus.resources.bus_home_switch_city
 import com.trackr.ui.components.transitcode.TransitCodeChooserSheet
-import com.trackr.ui.components.transitcode.TransitCodeFab
+import com.trackr.ui.bottombar.LocalTransitCodeBarState
 import com.trackr.ui.components.transitcode.rememberTransitCodeFabState
 import com.trackr.ui.bottombar.LocalBottomBarCollapseOffset
 import kotlin.math.roundToInt
@@ -104,7 +104,6 @@ internal object BusHomeTags {
  * 本城线路（数据源支持时才有，默认折叠成 3 条），
  * 右下角「乘车码」悬浮按钮（往下滑缩小、往上滑展开）。下拉刷新。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BusHomeScreen(
     state: BusHomeUiState,
@@ -116,6 +115,25 @@ fun BusHomeScreen(
     val inlineCode = kit.inlineTransitCode
     val showFab = state.showTransitCodeButton && !inlineCode
     val fabState = if (showFab) rememberTransitCodeFabState() else null
+    // 追客+：乘车码按钮交由根底栏统一渲染（展开态 GlassNavigationBar trailingAction /
+    // 收窄态右端单格玻璃方，与左端当前页单格同一底边线，Kiba 同款几何）。
+    val transitCodeBar = LocalTransitCodeBarState.current
+    SideEffect {
+        if (transitCodeBar != null) {
+            if (showFab && fabState != null) {
+                transitCodeBar.update(
+                    visible = true,
+                    expanded = fabState.expanded,
+                    onClick = { onEvent(BusHomeEvent.TransitCodeClicked) },
+                )
+            } else {
+                transitCodeBar.hide()
+            }
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose { transitCodeBar?.hide() }
+    }
     // 「本城线路」展开没有：纯界面状态，换城市后回到折叠
     var cityLinesExpanded by rememberSaveable(state.currentCity.cityId) { mutableStateOf(false) }
     // 标题栏和「我的」页一样，用 Material3 原生的滚动折叠：往下滑收成一条，往上滑展开（Dashboard 顶栏不折叠，跳过分配）
@@ -139,20 +157,6 @@ fun BusHomeScreen(
                 )
             })
         },
-        floatingActionButton = {
-            // 「我的」里已关闭就不显示（用 NFC 刷卡的人嫌它挡住列表最后几条）
-            if (showFab && fabState != null) {
-                val bottomBarCollapseOffset = LocalBottomBarCollapseOffset.current
-                TransitCodeFab(
-                    expanded = fabState.expanded,
-                    onClick = { onEvent(BusHomeEvent.TransitCodeClicked) },
-                    // 底栏（页签）盖在页面上面，按钮要让开它；底栏收起时再把它挪到系统导航栏上方
-                    modifier = Modifier
-                        .padding(bottom = LocalBottomBarHeight.current)
-                        .offset { IntOffset(0, bottomBarCollapseOffset().roundToInt()) }
-                )
-            }
-        },
         // 一次性消息：一条一条显示，显示完回报
         snackbarHost = {
             UserMessageHost(
@@ -165,7 +169,7 @@ fun BusHomeScreen(
         val pullState = rememberPullToRefreshState()
         val layoutDirection = LocalLayoutDirection.current
         val dimens = TrackrTheme.dimens
-        val colors = MaterialTheme.colorScheme
+        val colors = TrackrTheme.colorScheme
         val cardCornerRadius = TrackrTheme.specs.surface.cardCornerRadius
         val cardShape = remember(cardCornerRadius) { RoundedCornerShape(cardCornerRadius) }
         val grid = kit.favorites.supportsHalfWidth || kit.supportsWatchGrid
@@ -288,7 +292,6 @@ fun BusHomeScreen(
 }
 
 /** 顶栏：大标题是城市名（v3），点它换城市；和「我的」页一样滚动收起成一条 */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BusHomeTopBar(
     cityName: String,
@@ -318,8 +321,8 @@ private fun BusHomeTopBar(
         },
         scrollBehavior = scrollBehavior,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+            containerColor = TrackrTheme.colorScheme.surface,
+            scrolledContainerColor = TrackrTheme.colorScheme.surfaceContainer
         )
     )
 }
@@ -330,7 +333,7 @@ private fun SearchEntry(onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = TrackrTheme.colorScheme.surfaceVariant,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = dimens.screenPadding)
@@ -343,14 +346,14 @@ private fun SearchEntry(onClick: () -> Unit) {
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_search),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(dimens.spaceS))
             Text(
                 text = stringResource(BusRes.string.bus_home_search_hint),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.bodyLarge,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -374,8 +377,8 @@ private fun LocationHint(issue: LocationIssue, onEvent: (BusHomeEvent) -> Unit) 
         Spacer(modifier = Modifier.width(dimens.spaceS))
         Text(
             text = stringResource(issue.messageRes),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = TrackrTheme.typography.bodySmall,
+            color = TrackrTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
@@ -397,7 +400,7 @@ internal fun SectionHeader(
             .padding(start = TrackrTheme.dimens.screenPadding + 4.dp, end = TrackrTheme.dimens.spaceXs, top = TrackrTheme.dimens.spaceM),
         contentAlignment = Alignment.CenterStart
     ) {
-        Text(text = title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(text = title, style = TrackrTheme.typography.titleMedium, color = TrackrTheme.colorScheme.onSurface)
         if (trailing != null) {
             Box(modifier = Modifier.align(Alignment.CenterEnd)) { trailing() }
         }

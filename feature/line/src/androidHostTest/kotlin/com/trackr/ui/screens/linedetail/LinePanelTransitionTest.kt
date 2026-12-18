@@ -1,6 +1,6 @@
 package com.trackr.ui.screens.linedetail
 
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,7 +12,6 @@ import com.trackr.core.designsystem.component.TrackrPanelTransition
 import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.LiveBus
 import com.trackr.core.model.UiMode
-import com.trackr.core.model.UxProfile
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,7 +33,7 @@ class LinePanelTransitionTest {
         var followedBus by mutableStateOf<LiveBus?>(bus)
 
         composeTestRule.setContent {
-            TrackrTheme(uiMode = UiMode.Standard, uxProfile = UxProfile.NothingOs, reducedMotion = false) {
+            TrackrTheme(uiMode = UiMode.Standard, reducedMotion = false) {
                 val transitionState = rememberFollowedBusTransitionState(
                     activeMode = mode,
                     activeFollowedBusId = followedBusId,
@@ -91,7 +90,7 @@ class LinePanelTransitionTest {
         var followedBus by mutableStateOf<LiveBus?>(busA)
 
         composeTestRule.setContent {
-            TrackrTheme(uiMode = UiMode.Standard, uxProfile = UxProfile.NothingOs, reducedMotion = false) {
+            TrackrTheme(uiMode = UiMode.Standard, reducedMotion = false) {
                 val transitionState = rememberFollowedBusTransitionState(
                     activeMode = mode,
                     activeFollowedBusId = followedBusId,
@@ -151,7 +150,7 @@ class LinePanelTransitionTest {
         var followedBus by mutableStateOf<LiveBus?>(busA)
 
         composeTestRule.setContent {
-            TrackrTheme(uiMode = UiMode.Standard, uxProfile = UxProfile.NothingOs, reducedMotion = false) {
+            TrackrTheme(uiMode = UiMode.Standard, reducedMotion = false) {
                 val transitionState = rememberFollowedBusTransitionState(
                     activeMode = mode,
                     activeFollowedBusId = followedBusId,
@@ -201,7 +200,7 @@ class LinePanelTransitionTest {
         var followBackTo by mutableStateOf(PanelMode.BUS_LIST)
 
         composeTestRule.setContent {
-            TrackrTheme(uiMode = UiMode.Standard, uxProfile = UxProfile.NothingOs, reducedMotion = false) {
+            TrackrTheme(uiMode = UiMode.Standard, reducedMotion = false) {
                 val outerKey = LinePanelKey(
                     mode = if (panelMode == PanelMode.BUS_FOLLOW) PanelMode.BUS_FOLLOW else PanelMode.STATION_CARD,
                     followedBusId = if (panelMode == PanelMode.BUS_FOLLOW) "bus-1" else null,

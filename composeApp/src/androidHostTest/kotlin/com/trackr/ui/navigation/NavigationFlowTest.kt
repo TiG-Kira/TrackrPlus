@@ -2,7 +2,7 @@ package com.trackr.ui.navigation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier

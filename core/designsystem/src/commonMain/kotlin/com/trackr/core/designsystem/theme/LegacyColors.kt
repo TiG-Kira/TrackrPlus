@@ -1,7 +1,5 @@
 package com.trackr.core.designsystem.theme
 
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -10,7 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
 // 旧名别名：v3 之前的两套语义色（BusSemanticColors、ExtendedColors）。
-// 字段名不变，值全部指向 v3 色（TrackrColors + ColorScheme）。
+// 字段名不变，值全部指向 v3 色（TrackrColors + TrackrColorScheme）。
 // 线路页（走向条、主卡、车辆列表）、规划页和 :core:ui 的 BusArrivalBadge / LegLineColor 还在读这些旧名，所以本文件还不能删；
 // 新代码读 TrackrTheme.colors / MaterialTheme.colorScheme。
 
@@ -45,7 +43,7 @@ data class ExtendedColors(
 )
 
 /** v3：车快到 / 已到都用绿；已过站用灰；轨道用品牌蓝；条件停靠与预警用橙。 */
-internal fun legacyBusColors(colors: TrackrColors, scheme: ColorScheme) = BusSemanticColors(
+internal fun legacyBusColors(colors: TrackrColors, scheme: TrackrColorScheme) = BusSemanticColors(
     busRunningGreen = colors.go,
     busArrivingAmber = colors.go,
     busPassedGray = colors.walk,
@@ -59,7 +57,7 @@ internal fun legacyBusColors(colors: TrackrColors, scheme: ColorScheme) = BusSem
 )
 
 /** v3：不同程不再用不同颜色，第 2 程也用品牌蓝。 */
-internal fun legacyExtendedColors(colors: TrackrColors, scheme: ColorScheme) = ExtendedColors(
+internal fun legacyExtendedColors(colors: TrackrColors, scheme: TrackrColorScheme) = ExtendedColors(
     success = colors.go,
     successContainer = colors.goContainer,
     onSuccessContainer = colors.go,
@@ -79,13 +77,13 @@ val LocalBusSemanticColors = staticCompositionLocalOf { LightBusSemanticColors }
 val LocalExtendedColors = staticCompositionLocalOf { LightExtendedColors }
 
 /** 旧名：当前主题的公交语义色。 */
-val MaterialTheme.busColors: BusSemanticColors
+val TrackrTheme.busColors: BusSemanticColors
     @Composable
     @ReadOnlyComposable
     get() = LocalBusSemanticColors.current
 
 /** 旧名：当前主题的扩展语义色。 */
-val MaterialTheme.extendedColors: ExtendedColors
+val TrackrTheme.extendedColors: ExtendedColors
     @Composable
     @ReadOnlyComposable
     get() = LocalExtendedColors.current

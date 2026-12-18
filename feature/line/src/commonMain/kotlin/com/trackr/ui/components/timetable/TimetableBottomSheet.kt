@@ -13,12 +13,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,8 +47,7 @@ import org.jetbrains.compose.resources.vectorResource
 /**
  * 发车时刻表 BottomSheet 弹窗（基于 TrackrBottomSheet 统一规范封装）
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable
+@OptIn(ExperimentalLayoutApi::class)@Composable
 fun TimetableBottomSheet(
     timetable: LineTimetable,
     line: BusLineDirection?,
@@ -80,7 +78,7 @@ fun TimetableBottomSheet(
                     Text(
                         text = stringResource(LineRes.string.line_timetable_terminals, line?.startStop ?: "", line?.endStop ?: ""),
                         fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = TrackrTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 IconButton(onClick = onDismiss) {
@@ -94,7 +92,7 @@ fun TimetableBottomSheet(
             if (!timetable.nextDeparture.isNullOrEmpty()) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                    color = TrackrTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -104,14 +102,14 @@ fun TimetableBottomSheet(
                         Icon(
                             imageVector = vectorResource(Res.drawable.ic_clock),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = TrackrTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(LineRes.string.line_timetable_next, timetable.nextDeparture.toString(), timetable.nextDepartureSource ?: stringResource(LineRes.string.line_timetable_predicted)),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = TrackrTheme.colorScheme.onPrimaryContainer
                         )
                     }
                 }
@@ -138,7 +136,7 @@ fun TimetableBottomSheet(
                             text = if (seg.intervalTips.isNotEmpty()) seg.intervalTips else if (seg.intervalMinutes > 0) stringResource(LineRes.string.line_timetable_interval_minutes, seg.intervalMinutes) else stringResource(LineRes.string.line_timetable_planned),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.primary
+                            color = TrackrTheme.colorScheme.primary
                         )
                     }
                 }
@@ -159,8 +157,8 @@ fun TimetableBottomSheet(
                 ) {
                     timetable.todayDepartures.forEach { time ->
                         Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.surfaceVariant
+                            shape = TrackrTheme.shapes.small,
+                            color = TrackrTheme.colorScheme.surfaceVariant
                         ) {
                             Text(
                                 text = time,
@@ -188,8 +186,8 @@ fun TimetableBottomSheet(
                 ) {
                     timetable.yesterdayDepartures.forEach { time ->
                         Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.surfaceVariant
+                            shape = TrackrTheme.shapes.small,
+                            color = TrackrTheme.colorScheme.surfaceVariant
                         ) {
                             Text(
                                 text = time,
@@ -206,7 +204,7 @@ fun TimetableBottomSheet(
                 Text(
                     text = timetable.depDesc,
                     fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             }
 

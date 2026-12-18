@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-
 package com.trackr.ui.screens.routeedit
 
 import com.trackr.core.designsystem.theme.TrackrTheme
@@ -30,28 +28,26 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.Card
+import com.trackr.core.designsystem.ui.CardDefaults
+import com.trackr.core.designsystem.ui.Checkbox
+import com.trackr.core.designsystem.ui.CircularProgressIndicator
+import com.trackr.core.designsystem.ui.FilterChip
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.ui.InputChip
+import com.trackr.core.designsystem.ui.ModalBottomSheet
+import com.trackr.core.designsystem.ui.OutlinedButton
+import com.trackr.core.designsystem.ui.OutlinedTextField
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
+import com.trackr.core.designsystem.ui.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -156,7 +152,7 @@ fun RouteEditScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface
+                        containerColor = TrackrTheme.colorScheme.surface
                     )
                 )
             })
@@ -319,7 +315,7 @@ private fun DraftLegCard(
             .fillMaxWidth()
             .testTag("draft_leg_$index"),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = TrackrTheme.colorScheme.surfaceContainerLow
         )
     ) {
         Column(
@@ -333,30 +329,30 @@ private fun DraftLegCard(
                 Box(
                     modifier = Modifier
                         .size(24.dp)
-                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                        .background(TrackrTheme.colorScheme.primary, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "${index + 1}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimary
+                        style = TrackrTheme.typography.labelMedium,
+                        color = TrackrTheme.colorScheme.onPrimary
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "第 ${index + 1} 程",
-                    style = MaterialTheme.typography.titleSmall,
+                    style = TrackrTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
                 if (index > 0) {
                     TextButton(onClick = onMoveUp, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                        Text("上移", style = MaterialTheme.typography.labelMedium)
+                        Text("上移", style = TrackrTheme.typography.labelMedium)
                     }
                 }
                 if (!isLast) {
                     TextButton(onClick = onMoveDown, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                        Text("下移", style = MaterialTheme.typography.labelMedium)
+                        Text("下移", style = TrackrTheme.typography.labelMedium)
                     }
                 }
                 if (total > 1) {
@@ -364,7 +360,7 @@ private fun DraftLegCard(
                         Icon(
                             imageVector = vectorResource(Res.drawable.ic_delete),
                             contentDescription = "删除本程",
-                            tint = MaterialTheme.colorScheme.error,
+                            tint = TrackrTheme.colorScheme.error,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -393,8 +389,8 @@ private fun DraftLegCard(
                         } else {
                             "候选线路"
                         },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = TrackrTheme.typography.labelMedium,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)
                     )
                     if (leg.candidateLines.isNotEmpty()) {
@@ -425,8 +421,8 @@ private fun DraftLegCard(
                 if (leg.candidateLines.isEmpty()) {
                     Text(
                         text = if (leg.fromStop == null) "请先选上车站" else "未选线路",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = TrackrTheme.typography.bodySmall,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
                     FlowRow(
@@ -495,7 +491,7 @@ private fun StepRow(
 ) {
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = TrackrTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, onClick = onClick)
@@ -508,18 +504,18 @@ private fun StepRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.labelSmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = TrackrTheme.typography.bodyMedium,
                     fontWeight = if (placeholder) FontWeight.Normal else FontWeight.SemiBold,
                     color = if (placeholder) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        TrackrTheme.colorScheme.onSurfaceVariant
                     } else {
-                        MaterialTheme.colorScheme.onSurface
+                        TrackrTheme.colorScheme.onSurface
                     },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -527,8 +523,8 @@ private fun StepRow(
             }
             Text(
                 text = actionLabel,
-                style = MaterialTheme.typography.labelMedium,
-                color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                style = TrackrTheme.typography.labelMedium,
+                color = if (enabled) TrackrTheme.colorScheme.primary else TrackrTheme.colorScheme.outline
             )
         }
     }
@@ -554,7 +550,7 @@ private fun StopPickerSheet(
         ) {
             Text(
                 text = "选择第 ${sheet.legIndex + 1} 程上车站",
-                style = MaterialTheme.typography.titleMedium,
+                style = TrackrTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
             OutlinedTextField(
@@ -590,8 +586,8 @@ private fun StopPickerSheet(
                         item {
                             Text(
                                 text = sheet.error,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = TrackrTheme.typography.bodySmall,
+                                color = TrackrTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(12.dp)
                             )
                         }
@@ -615,8 +611,8 @@ private fun StopPickerSheet(
                         item {
                             Text(
                                 text = "收藏的站",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = TrackrTheme.typography.labelMedium,
+                                color = TrackrTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
                             )
                         }
@@ -644,8 +640,8 @@ private fun StopPickerSheet(
                         item {
                             Text(
                                 text = "附近站点",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = TrackrTheme.typography.labelMedium,
+                                color = TrackrTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
                             )
                         }
@@ -686,17 +682,17 @@ private fun StopOptionRow(
         Icon(
             imageVector = vectorResource(icon),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = TrackrTheme.colorScheme.primary,
             modifier = Modifier.size(18.dp)
         )
         Spacer(modifier = Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(text = name, style = TrackrTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             if (subtitle.isNotBlank()) {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -731,7 +727,7 @@ private fun LinePickerSheet(
             ) {
                 Text(
                     text = "${sheet.stopName} · 选线路",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = TrackrTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
@@ -747,8 +743,8 @@ private fun LinePickerSheet(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         text = "方向 / 站台",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = TrackrTheme.typography.labelSmall,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant
                     )
                     Row(
                         modifier = Modifier
@@ -809,14 +805,14 @@ private fun LinePickerSheet(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("正在加载该方向线路…", style = MaterialTheme.typography.bodyMedium)
+                        Text("正在加载该方向线路…", style = TrackrTheme.typography.bodyMedium)
                     }
                 }
                 sheet.error != null -> {
                     Text(
                         text = sheet.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
+                        style = TrackrTheme.typography.bodyMedium,
+                        color = TrackrTheme.colorScheme.error,
                         modifier = Modifier.padding(vertical = 16.dp)
                     )
                 }
@@ -828,7 +824,7 @@ private fun LinePickerSheet(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("正在筛选可直达 $targetAlight 的线路…", style = MaterialTheme.typography.bodyMedium)
+                        Text("正在筛选可直达 $targetAlight 的线路…", style = TrackrTheme.typography.bodyMedium)
                     }
                 }
                 else -> {
@@ -848,8 +844,8 @@ private fun LinePickerSheet(
                     if (displayLines.isEmpty() && sheet.filterByAlightStop && !targetAlight.isNullOrBlank()) {
                         Text(
                             text = "当前站台暂无可直达 $targetAlight 的线路，可切换方向站台或查看「全部经停线路」",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = TrackrTheme.typography.bodyMedium,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 16.dp)
                         )
                     } else LazyColumn(
@@ -880,26 +876,26 @@ private fun LinePickerSheet(
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.ic_bus),
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = TrackrTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = status.line.name,
-                                        style = MaterialTheme.typography.titleSmall,
+                                        style = TrackrTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold
                                     )
                                     if (subtitle.isNotBlank()) {
                                         Text(
                                             text = subtitle,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            style = TrackrTheme.typography.bodySmall,
+                                            color = TrackrTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
                             }
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                            HorizontalDivider(color = TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                         }
                     }
                 }
@@ -933,7 +929,7 @@ private fun AlightPickerSheet(
             ) {
                 Text(
                     text = "选择第 ${sheet.legIndex + 1} 程下车站",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = TrackrTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
@@ -953,8 +949,8 @@ private fun AlightPickerSheet(
                     if (sheet.directionSummary.isNotBlank()) {
                         Text(
                             text = "当前方向：${sheet.directionSummary}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = TrackrTheme.typography.bodySmall,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
@@ -979,7 +975,7 @@ private fun AlightPickerSheet(
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = if (sheet.isReversing) "换向中…" else "换向",
-                                style = MaterialTheme.typography.labelMedium
+                                style = TrackrTheme.typography.labelMedium
                             )
                         }
                     }
@@ -1001,15 +997,15 @@ private fun AlightPickerSheet(
                             } else {
                                 "正在计算所选线路的共同下游站点…"
                             },
-                            style = MaterialTheme.typography.bodyMedium
+                            style = TrackrTheme.typography.bodyMedium
                         )
                     }
                 }
                 sheet.error != null -> {
                     Text(
                         text = sheet.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
+                        style = TrackrTheme.typography.bodyMedium,
+                        color = TrackrTheme.colorScheme.error,
                         modifier = Modifier.padding(vertical = 12.dp)
                     )
                 }
@@ -1036,26 +1032,26 @@ private fun AlightPickerSheet(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = option.stop.name,
-                                        style = MaterialTheme.typography.bodyLarge,
+                                        style = TrackrTheme.typography.bodyLarge,
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                        color = if (selected) TrackrTheme.colorScheme.primary else TrackrTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = rideText,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        style = TrackrTheme.typography.bodySmall,
+                                        color = TrackrTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 if (selected) {
                                     Icon(
                                         imageVector = vectorResource(Res.drawable.ic_check),
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = TrackrTheme.colorScheme.primary,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
                             }
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                            HorizontalDivider(color = TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                         }
                     }
                 }

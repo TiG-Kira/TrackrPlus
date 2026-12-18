@@ -9,11 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.CircularProgressIndicator
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,15 +40,15 @@ fun FullscreenLoadingView(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator(
-                color = MaterialTheme.colorScheme.primary,
+                color = TrackrTheme.colorScheme.primary,
                 strokeWidth = 3.dp
             )
             if (!message.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = TrackrTheme.typography.bodyMedium,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
             }
@@ -79,14 +79,14 @@ fun FullscreenErrorView(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
+                tint = TrackrTheme.colorScheme.error,
                 modifier = Modifier.size(48.dp)
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = errorMessage,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = TrackrTheme.typography.bodyLarge,
+                color = TrackrTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
             )
             if (onRetry != null) {
@@ -115,7 +115,7 @@ fun EmptyStateCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(16.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        containerColor = TrackrTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
         contentPadding = PaddingValues(24.dp)
     ) {
         Column(
@@ -127,22 +127,22 @@ fun EmptyStateCard(
                     imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier.size(36.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    tint = TrackrTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                 )
                 Spacer(modifier = Modifier.height(10.dp))
             }
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = TrackrTheme.typography.bodyMedium,
+                color = TrackrTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
             if (!subMessage.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = subMessage,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     textAlign = TextAlign.Center
                 )
             }
@@ -150,7 +150,7 @@ fun EmptyStateCard(
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(
                     onClick = onAction,
-                    shape = MaterialTheme.shapes.medium
+                    shape = TrackrTheme.shapes.medium
                 ) {
                     Text(actionText)
                 }
@@ -183,22 +183,22 @@ fun EmptyStateView(
                     imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier.size(48.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                    tint = TrackrTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             }
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = TrackrTheme.typography.bodyMedium,
+                color = TrackrTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
             if (!subMessage.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = subMessage,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     textAlign = TextAlign.Center
                 )
             }

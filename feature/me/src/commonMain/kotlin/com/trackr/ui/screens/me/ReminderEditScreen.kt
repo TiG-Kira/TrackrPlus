@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.trackr.ui.screens.me
 
 import com.trackr.core.designsystem.component.dashboard.*
@@ -22,21 +20,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
+import com.trackr.core.designsystem.ui.TimePicker
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTimePickerState
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
+import com.trackr.core.designsystem.ui.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +50,6 @@ import com.trackr.core.designsystem.component.TrackrBottomActionBar
 import com.trackr.core.designsystem.component.TrackrSurfaceCard
 import com.trackr.core.designsystem.component.TrackrSwitch
 import com.trackr.core.designsystem.resources.Res
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.eta
 import com.trackr.core.designsystem.resources.action_back
 import com.trackr.core.designsystem.resources.action_cancel
@@ -112,7 +108,7 @@ fun ReminderEditScreen(
             TrackrTheme.kit.topBar.Render(bento = {
                 DashTop("编辑定时提醒", "SCHEDULE EDITOR", { onEvent(ReminderEditEvent.Back) }) {
                     if (draft != null) DashIcon(Res.drawable.ic_delete, "删除提醒", Modifier.testTag("btn_delete_reminder"),
-                        tint = MaterialTheme.colorScheme.error) { onEvent(ReminderEditEvent.AskDelete) }
+                        tint = TrackrTheme.colorScheme.error) { onEvent(ReminderEditEvent.AskDelete) }
                 }
             }, classic = {
                 TopAppBar(
@@ -134,13 +130,13 @@ fun ReminderEditScreen(
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.ic_delete),
                                     contentDescription = stringResource(MeRes.string.me_reminder_delete),
-                                    tint = MaterialTheme.colorScheme.error
+                                    tint = TrackrTheme.colorScheme.error
                                 )
                             }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface
+                        containerColor = TrackrTheme.colorScheme.surface
                     )
                 )
             })
@@ -210,7 +206,7 @@ fun ReminderEditScreen(
                 item(key = "options") {
                     TrackrSurfaceCard(
                         modifier = Modifier.fillMaxWidth(),
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        containerColor = TrackrTheme.colorScheme.surfaceContainerLow,
                         contentPadding = PaddingValues(0.dp)
                     ) {
                         RepeatPresetRow(
@@ -222,7 +218,7 @@ fun ReminderEditScreen(
                         if (state.supportsAutoStart) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(horizontal = 16.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                color = TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                             )
                             Row(
                                 modifier = Modifier
@@ -234,8 +230,8 @@ fun ReminderEditScreen(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(MeRes.string.me_reminder_auto_start),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        style = TrackrTheme.typography.bodyLarge,
+                                        color = TrackrTheme.colorScheme.onSurface
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
@@ -249,7 +245,7 @@ fun ReminderEditScreen(
                                     val endTimeOn = draft.endHour != null && draft.endMinute != null
                                     HorizontalDivider(
                                         modifier = Modifier.padding(horizontal = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                        color = TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                     )
                                     Row(
                                         modifier = Modifier
@@ -261,13 +257,13 @@ fun ReminderEditScreen(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = stringResource(MeRes.string.me_reminder_auto_end),
-                                                style = MaterialTheme.typography.bodyLarge,
-                                                color = MaterialTheme.colorScheme.onSurface
+                                                style = TrackrTheme.typography.bodyLarge,
+                                                color = TrackrTheme.colorScheme.onSurface
                                             )
                                             Text(
                                                 text = stringResource(MeRes.string.me_reminder_auto_end_desc),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                style = TrackrTheme.typography.bodySmall,
+                                                color = TrackrTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                         Spacer(modifier = Modifier.width(12.dp))
@@ -292,28 +288,28 @@ fun ReminderEditScreen(
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
                                                     text = stringResource(MeRes.string.me_reminder_end_time),
-                                                    style = MaterialTheme.typography.bodyLarge,
-                                                    color = MaterialTheme.colorScheme.onSurface
+                                                    style = TrackrTheme.typography.bodyLarge,
+                                                    color = TrackrTheme.colorScheme.onSurface
                                                 )
                                                 if (!draft.hasEndTime) {
                                                     Text(
                                                         text = stringResource(MeRes.string.me_reminder_end_time_same_hint),
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.error
+                                                        style = TrackrTheme.typography.bodySmall,
+                                                        color = TrackrTheme.colorScheme.error
                                                     )
                                                 }
                                             }
                                             Text(
                                                 text = formattedEnd,
-                                                style = MaterialTheme.typography.titleMedium,
+                                                style = TrackrTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.primary
+                                                color = TrackrTheme.colorScheme.primary
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Icon(
                                                 imageVector = vectorResource(Res.drawable.ic_chevron_right),
                                                 contentDescription = stringResource(MeRes.string.me_reminder_set_end_time),
-                                                tint = MaterialTheme.colorScheme.primary,
+                                                tint = TrackrTheme.colorScheme.primary,
                                                 modifier = Modifier.size(20.dp)
                                             )
                                         }
@@ -323,7 +319,7 @@ fun ReminderEditScreen(
                                 if (state.showExactAlarmHint) {
                                     HorizontalDivider(
                                         modifier = Modifier.padding(horizontal = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                        color = TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                                     )
                                     ExactAlarmHint(onOpenSettings = { onEvent(ReminderEditEvent.OpenExactAlarmSettings) })
                                 }
@@ -368,7 +364,7 @@ fun ReminderEditScreen(
             text = { Text(if (draft != null) stringResource(MeRes.string.me_reminder_delete_body, reminderSummary(draft)) else "") },
             confirmButton = {
                 TextButton(onClick = { onEvent(ReminderEditEvent.ConfirmDelete) }) {
-                    Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(Res.string.action_delete), color = TrackrTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -394,13 +390,13 @@ private fun MissingReminder(
     ) {
         Text(
             text = if (loading) stringResource(MeRes.string.me_reminder_loading) else stringResource(MeRes.string.me_reminder_gone),
-            style = MaterialTheme.typography.titleMedium
+            style = TrackrTheme.typography.titleMedium
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = if (loading) "" else stringResource(MeRes.string.me_reminder_gone_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = TrackrTheme.typography.bodySmall,
+            color = TrackrTheme.colorScheme.onSurfaceVariant
         )
         if (!loading) {
             Spacer(modifier = Modifier.height(16.dp))
@@ -424,13 +420,13 @@ private fun TimeCard(
         Surface(
             onClick = onClick,
             shape = RoundedCornerShape(TrackrTheme.specs.surface.cardCornerRadius),
-            color = MaterialTheme.colorScheme.surface,
+            color = TrackrTheme.colorScheme.surface,
             modifier = Modifier.testTag("card_reminder_time")
         ) {
             Text(
                 text = reminder.formatTime(),
-                style = MaterialTheme.typography.eta.copy(fontSize = 48.sp, lineHeight = 56.sp),
-                color = MaterialTheme.colorScheme.onSurface,
+                style = TrackrTheme.typography.eta.copy(fontSize = 48.sp, lineHeight = 56.sp),
+                color = TrackrTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 28.dp, vertical = 14.dp)
             )
         }
@@ -446,7 +442,7 @@ private fun ReminderTargetCard(
     TrackrSurfaceCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = TrackrTheme.colorScheme.surfaceContainerLow,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Row(
@@ -463,13 +459,13 @@ private fun ReminderTargetCard(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer
+                        color = TrackrTheme.colorScheme.primaryContainer
                     ) {
                         Text(
                             text = reminder.lineName,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = TrackrTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            color = TrackrTheme.colorScheme.onPrimaryContainer,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -487,8 +483,8 @@ private fun ReminderTargetCard(
                     if (directionText != null) {
                         Text(
                             text = directionText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = TrackrTheme.typography.bodySmall,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
@@ -503,9 +499,9 @@ private fun ReminderTargetCard(
                     ) {
                         Text(
                             text = reminder.targetStopName,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = TrackrTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = TrackrTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
@@ -516,8 +512,8 @@ private fun ReminderTargetCard(
                             } else {
                                 stringResource(MeRes.string.me_reminder_board_tag, reminder.targetOrder)
                             },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = TrackrTheme.typography.labelMedium,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1
                         )
                     }
@@ -527,7 +523,7 @@ private fun ReminderTargetCard(
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_chevron_right),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -585,18 +581,18 @@ private fun Pill(
         onClick = onClick,
         shape = CircleShape,
         color = if (selected) {
-            MaterialTheme.colorScheme.primary
+            TrackrTheme.colorScheme.primary
         } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
+            TrackrTheme.colorScheme.surfaceContainerHigh
         }
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelLarge,
+            style = TrackrTheme.typography.labelLarge,
             color = if (selected) {
-                MaterialTheme.colorScheme.onPrimary
+                TrackrTheme.colorScheme.onPrimary
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                TrackrTheme.colorScheme.onSurfaceVariant
             },
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
         )
@@ -613,9 +609,9 @@ private fun DayToggle(
         onClick = onClick,
         shape = CircleShape,
         color = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer
+            TrackrTheme.colorScheme.primaryContainer
         } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
+            TrackrTheme.colorScheme.surfaceContainerHigh
         },
         modifier = Modifier.size(38.dp)
     ) {
@@ -625,11 +621,11 @@ private fun DayToggle(
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
+                style = TrackrTheme.typography.labelLarge,
                 color = if (selected) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
+                    TrackrTheme.colorScheme.onPrimaryContainer
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    TrackrTheme.colorScheme.onSurfaceVariant
                 }
             )
         }
@@ -647,22 +643,22 @@ internal fun ExactAlarmHint(onOpenSettings: () -> Unit) {
         Icon(
             imageVector = vectorResource(Res.drawable.ic_warning),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
+            tint = TrackrTheme.colorScheme.error,
             modifier = Modifier.size(18.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(MeRes.string.me_reminder_no_alarm_permission),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.bodySmall,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
             TextButton(
                 onClick = onOpenSettings,
                 contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
                 modifier = Modifier.testTag("btn_exact_alarm_settings")
             ) {
-                Text(stringResource(MeRes.string.me_reminder_go_settings), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(MeRes.string.me_reminder_go_settings), style = TrackrTheme.typography.labelLarge)
             }
         }
     }

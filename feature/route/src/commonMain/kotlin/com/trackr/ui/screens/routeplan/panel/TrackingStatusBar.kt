@@ -4,11 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.ButtonDefaults
+import com.trackr.core.designsystem.ui.FilledTonalButton
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.component.TrackrSurfaceCard
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_end
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.GroupTrackingSessionState
 import com.trackr.core.model.LegPhase
 import com.trackr.feature.route.resources.Res as RouteRes
@@ -36,8 +35,8 @@ internal fun TrackingStatusBar(
     modifier: Modifier = Modifier
 ) {
     val inverted = TrackrTheme.specs.surface.useInvertedHeroSurface
-    val containerColor = if (inverted) MaterialTheme.colorScheme.inverseSurface else MaterialTheme.colorScheme.primaryContainer
-    val contentColor = if (inverted) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onPrimaryContainer
+    val containerColor = if (inverted) TrackrTheme.colorScheme.inverseSurface else TrackrTheme.colorScheme.primaryContainer
+    val contentColor = if (inverted) TrackrTheme.colorScheme.inverseOnSurface else TrackrTheme.colorScheme.onPrimaryContainer
     TrackrSurfaceCard(
         modifier = modifier
             .fillMaxWidth()
@@ -53,7 +52,7 @@ internal fun TrackingStatusBar(
         ) {
             Text(
                 text = trackingStatusText(session),
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                style = TrackrTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                 color = contentColor,
                 modifier = Modifier
                     .weight(1f)
@@ -70,8 +69,8 @@ internal fun TrackingStatusBar(
             Button(
                 onClick = onStopTracking,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    containerColor = TrackrTheme.colorScheme.errorContainer,
+                    contentColor = TrackrTheme.colorScheme.onErrorContainer
                 ),
                 modifier = Modifier.testTag("btn_plan_stop_tracking")
             ) {

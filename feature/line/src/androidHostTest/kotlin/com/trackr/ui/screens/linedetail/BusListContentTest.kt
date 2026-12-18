@@ -10,7 +10,6 @@ import com.trackr.core.model.BusLineDirection
 import com.trackr.core.model.BusStop
 import com.trackr.core.model.DataSourceType
 import com.trackr.core.model.LiveBus
-import com.trackr.core.model.UxProfile
 import com.trackr.ui.screens.linedetail.components.BusListContent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -110,7 +109,7 @@ class BusListContentTest {
         var selectedBusId: String? = null
 
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile.NothingOs) {
+            TrackrTheme {
                 BusListDashboard(
                     lineDetail = detail,
                     selectedStop = stops[4],

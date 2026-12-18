@@ -9,7 +9,7 @@ import com.trackr.core.designsystem.theme.ThemeResolver
 import com.trackr.core.model.IconPackStyle
 import com.trackr.data.repository.ITransitRepository
 import com.trackr.widget.BusStopWidgetProvider
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /** 只切换桌面别名。通知、小组件、导入文件和快捷方式始终可直接打开 MainActivity。 */
@@ -19,8 +19,8 @@ internal class LauncherIconSync(private val context: Context) {
     private val matrix = ComponentName(context, "com.trackr.MatrixLauncher")
 
     suspend fun observe(repository: ITransitRepository) {
-        combine(repository.uiMode, repository.uxProfile) { mode, profile ->
-            ThemeResolver.resolve(mode, profile).iconPack
+        repository.uiMode.map { mode ->
+            ThemeResolver.resolve(mode).iconPack
         }.distinctUntilChanged().collect { pack ->
             try {
                 if (applyIcon(pack)) {

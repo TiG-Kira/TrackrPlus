@@ -9,13 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.specs.HeroStyle
 
 /**
@@ -70,9 +69,9 @@ private fun StandardHeroTile(
     val dimens = TrackrTheme.dimens
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = TrackrTheme.shapes.medium,
+        color = TrackrTheme.colorScheme.primaryContainer,
+        contentColor = TrackrTheme.colorScheme.onPrimaryContainer,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
@@ -114,8 +113,8 @@ private fun MatrixHeroTile(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(surfaceSpec.cardCornerRadius),
-        color = MaterialTheme.colorScheme.inverseSurface,
-        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        color = TrackrTheme.colorScheme.inverseSurface,
+        contentColor = TrackrTheme.colorScheme.inverseOnSurface,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(

@@ -1,16 +1,15 @@
 package com.trackr.ui.components.arrival
 
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.LocalContentColor
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import com.trackr.core.designsystem.component.TrackrHeroTile
 import com.trackr.core.designsystem.component.TrackrProximityDots
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.eta
 import com.trackr.core.domain.arrival.ArrivalTone
 
@@ -38,7 +37,7 @@ fun ArrivalHeroTile(
         header = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelLarge,
+                style = TrackrTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -47,7 +46,7 @@ fun ArrivalHeroTile(
             TextButton(onClick = onAction, modifier = actionModifier) {
                 Text(
                     text = actionLabel,
-                    color = if (isInvertedHero) TrackrTheme.colors.inverseAccent else MaterialTheme.colorScheme.error,
+                    color = if (isInvertedHero) TrackrTheme.colors.inverseAccent else TrackrTheme.colorScheme.error,
                 )
             }
         },
@@ -64,7 +63,7 @@ fun ArrivalHeroTile(
             }
             Text(
                 text = arrival.big,
-                style = MaterialTheme.typography.eta,
+                style = TrackrTheme.typography.eta,
                 color = metricColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -74,7 +73,7 @@ fun ArrivalHeroTile(
             {
                 Text(
                     text = detail,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = TrackrTheme.typography.bodyMedium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )

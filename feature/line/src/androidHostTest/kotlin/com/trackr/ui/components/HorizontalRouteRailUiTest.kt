@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.BusStop
 import com.trackr.core.model.LiveBus
-import com.trackr.core.model.UxProfile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
@@ -134,7 +133,7 @@ class HorizontalRouteRailUiTest {
         )
 
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile.NothingOs) {
+            TrackrTheme {
                 HorizontalRouteRail(
                     stops = stops,
                     buses = listOf(bus),
@@ -166,7 +165,7 @@ class HorizontalRouteRailUiTest {
         )
 
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile.NothingOs) {
+            TrackrTheme {
                 ExpressiveRouteRail(
                     stops = stops,
                     buses = listOf(bus),
@@ -352,7 +351,7 @@ class HorizontalRouteRailUiTest {
 
         composeTestRule.setContent {
             scrollState = rememberScrollState()
-            TrackrTheme(uxProfile = UxProfile.NothingOs) {
+            TrackrTheme {
                 HorizontalRouteRail(
                     stops = sixtyStops,
                     buses = emptyList(),
@@ -400,7 +399,7 @@ class HorizontalRouteRailUiTest {
                     fontScale = 1.5f,
                 )
             ) {
-                TrackrTheme(uxProfile = UxProfile.NothingOs) {
+                TrackrTheme {
                     HorizontalRouteRail(
                         stops = sixtyStops,
                         buses = emptyList(),

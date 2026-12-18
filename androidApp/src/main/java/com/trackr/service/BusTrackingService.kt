@@ -40,6 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
@@ -238,7 +239,7 @@ class BusTrackingService : LifecycleService() {
             trackingRepository.sessions.collect { onSessionsChanged(it) }
         }
         lifecycleScope.launch(Dispatchers.Main) {
-            combine(settings.uiMode, settings.uxProfile, settings.themeColors, settings.customColorThemes) { _, _, _, _ ->
+            settings.uiMode.map {
                 liveProgressNotifier.themes.current(this@BusTrackingService)
             }.distinctUntilChanged().collect {
                 trackingRepository.sessions.value

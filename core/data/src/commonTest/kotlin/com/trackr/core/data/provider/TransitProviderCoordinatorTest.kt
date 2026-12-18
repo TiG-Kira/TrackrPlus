@@ -4,6 +4,7 @@ import com.trackr.core.model.BusLineDetail
 import com.trackr.core.model.BusLineDirection
 import com.trackr.core.model.BusLineSummary
 import com.trackr.core.model.DataSourceType
+import com.trackr.core.model.EngineMode
 import com.trackr.core.model.LineTimetable
 import com.trackr.core.model.NearbyStop
 import com.trackr.core.model.TransitCity
@@ -14,7 +15,6 @@ import com.trackr.core.network.provider.model.StopDetailRequest
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -35,7 +35,7 @@ class TransitProviderCoordinatorTest {
         assertTrue(coordinator.getSupportedCities().isEmpty())
         assertTrue(coordinator.getNearbyStops(city, 31.2, 121.4).isEmpty())
         assertNull(coordinator.resolveCityByLocation(31.2, 121.4))
-        assertFailsWith<IllegalStateException> { coordinator.search(city, "1") }
+        assertTrue(coordinator.search(city, "1").lines.isEmpty())
     }
 
     @Test
@@ -50,7 +50,7 @@ class TransitProviderCoordinatorTest {
                 )
             )
         }
-        val result = TransitProviderCoordinator(provider).search(city, "1")
+        val result = TransitProviderCoordinator(provider).search(city, "1", mode = EngineMode.CUSTOM)
 
         assertEquals(listOf("2路", "10路"), result.lines.map { it.name })
         assertEquals(listOf("s1"), result.stops.map { it.stopId })

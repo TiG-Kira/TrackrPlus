@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
  *
  * - commonMain：`:core:*`（feature 只依赖 core，不互相依赖）、CMP、KMP 版 ViewModel / lifecycle-compose、Koin。
  *   ViewModel、UiState、页面、`xxxEntries()` 都放这里。
- * - androidMain：Jetpack Compose（Material 3、图标）。只放平台实现（`:feature:route` 的高德 SDK 和地图、
+ * - androidMain：Jetpack Compose（图标）。只放平台实现（`:feature:route` 的高德 SDK 和地图、
  *   `:feature:search` 的语音输入），页面不放这里。
  * - 测试：commonTest（kotlin.test + `:core:testing` 的 Fake + coroutines-test）、androidHostTest（Robolectric + Compose UI 测试）。
  */
@@ -34,7 +34,9 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
                     implementation(libs.lib("compose-mp-foundation"))
                     implementation(libs.lib("compose-mp-ui"))
                     implementation(libs.lib("compose-mp-animation"))
-                    implementation(libs.lib("compose-mp-material3"))
+                    implementation(libs.lib("miuix-ui"))
+                    implementation(libs.lib("miuix-material"))
+                    implementation(libs.lib("miuix-icons-symbol"))
                     implementation(libs.lib("jetbrains-lifecycle-viewmodel"))
                     implementation(libs.lib("jetbrains-lifecycle-runtime-compose"))
                     implementation(libs.lib("kotlinx-coroutines-core"))
@@ -47,7 +49,6 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
                 sourceSets.getByName("androidMain").dependencies {
                     implementation(project.dependencies.platform(libs.lib("androidx-compose-bom")))
                     implementation(libs.lib("androidx-compose-ui"))
-                    implementation(libs.lib("androidx-compose-material3"))
                     implementation(libs.lib("androidx-compose-material-icons-core"))
                     implementation(libs.lib("androidx-compose-material-icons-extended"))
                     implementation(libs.lib("androidx-compose-ui-tooling-preview"))

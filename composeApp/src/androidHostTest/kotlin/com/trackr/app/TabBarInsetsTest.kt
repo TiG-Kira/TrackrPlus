@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import com.trackr.core.designsystem.ui.Scaffold
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -34,7 +34,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.trackr.app.navigation.FloatingCapsuleTabBar
 import com.trackr.core.designsystem.theme.TrackrTheme
-import com.trackr.core.model.UxProfile
 import com.trackr.core.navigation.ScreenKey
 import com.trackr.ui.bottombar.LocalBottomBarCollapseOffset
 import com.trackr.ui.bottombar.LocalBottomBarHeight
@@ -129,7 +128,7 @@ class TabBarInsetsTest {
                 )
             }
 
-            TrackrTheme(uxProfile = UxProfile.NothingOs) {
+            TrackrTheme {
                 CompositionLocalProvider(
                     LocalBottomBarHeight provides barContentHeight,
                     LocalBottomBarCollapseOffset provides collapseOffset,

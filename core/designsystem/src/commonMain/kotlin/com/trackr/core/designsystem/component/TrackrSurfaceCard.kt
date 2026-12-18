@@ -6,14 +6,13 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.contentColorFor
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.trackr.core.designsystem.theme.TrackrTheme
 
 /**
  * 通用卡片容器，完全由当前主题的 [com.trackr.core.designsystem.theme.specs.SurfaceSpec] 驱动。
@@ -24,7 +23,7 @@ fun TrackrSurfaceCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+    containerColor: Color = TrackrTheme.colorScheme.surfaceContainer,
     contentColor: Color = contentColorFor(containerColor),
     contentPadding: PaddingValues = PaddingValues(TrackrTheme.dimens.cardPadding),
     content: @Composable ColumnScope.() -> Unit,
@@ -32,7 +31,7 @@ fun TrackrSurfaceCard(
     val surfaceSpec = TrackrTheme.specs.surface
     val shape = RoundedCornerShape(surfaceSpec.cardCornerRadius)
     val border = if (surfaceSpec.cardBorderWidth > 0.dp) {
-        BorderStroke(surfaceSpec.cardBorderWidth, MaterialTheme.colorScheme.outlineVariant)
+        BorderStroke(surfaceSpec.cardBorderWidth, TrackrTheme.colorScheme.outlineVariant)
     } else null
 
     if (onClick != null) {

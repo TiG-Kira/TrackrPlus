@@ -1,8 +1,8 @@
 package com.trackr.app
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalDensity
 

@@ -5,7 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import com.trackr.core.designsystem.ui.*
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,7 +22,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.trackr.core.designsystem.resources.*
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.*
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -30,7 +30,7 @@ import com.trackr.core.designsystem.theme.eta
 import org.jetbrains.compose.resources.DrawableResource
 
 @Composable
-fun SignalDot(color: Color = MaterialTheme.colorScheme.secondary, modifier: Modifier = Modifier) {
+fun SignalDot(color: Color = TrackrTheme.colorScheme.secondary, modifier: Modifier = Modifier) {
     Box(modifier.size(7.dp).background(color, CircleShape))
 }
 
@@ -53,7 +53,7 @@ private fun instrumentTextStyle(size: Int): TextStyle = when (size) {
 fun InstrumentLabel(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    color: Color = TrackrTheme.colorScheme.onSurfaceVariant,
     size: Int = 10,
 ) {
     Text(
@@ -75,8 +75,8 @@ fun MatrixMetric(
     color: Color = LocalContentColor.current,
 ) {
     val numeric = remember(value) { value.all { it in 'A'..'Z' || it.isDigit() || it in " .:" } }
-    val etaStyle = MaterialTheme.typography.eta
-    val bodyMedium = MaterialTheme.typography.bodyMedium
+    val etaStyle = TrackrTheme.typography.eta
+    val bodyMedium = TrackrTheme.typography.bodyMedium
     val style = remember(numeric, size, etaStyle, bodyMedium) {
         if (numeric) {
             etaStyle.copy(fontSize = size.sp, lineHeight = size.sp, letterSpacing = (-size * 0.04f).sp)
@@ -140,7 +140,7 @@ fun MatrixTitle(
     description: String = text,
     color: Color = LocalContentColor.current,
 ) {
-    val etaStyle = MaterialTheme.typography.eta
+    val etaStyle = TrackrTheme.typography.eta
     val styled = remember(text, size, etaStyle) {
         val matrixSpan = SpanStyle(
             fontFamily = etaStyle.fontFamily,
@@ -212,11 +212,11 @@ fun DashTile(
     inverse: Boolean = false,
     padding: Int = 16,
     gap: Int = 10,
-    color: Color = if (inverse) MaterialTheme.colorScheme.inverseSurface else MaterialTheme.colorScheme.surfaceContainer,
+    color: Color = if (inverse) TrackrTheme.colorScheme.inverseSurface else TrackrTheme.colorScheme.surfaceContainer,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val cornerRadius = TrackrTheme.specs.surface.cardCornerRadius
     val shape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
     CompositionLocalProvider(LocalContentColor provides if (inverse) colors.inverseOnSurface else colors.onSurface) {
@@ -232,8 +232,8 @@ fun DashTile(
 fun DashIcon(
     icon: DrawableResource, label: String, modifier: Modifier = Modifier,
     inverse: Boolean = false, size: Int = 44,
-    color: Color = if (inverse) MaterialTheme.colorScheme.inverseSurface else MaterialTheme.colorScheme.surface,
-    tint: Color = if (inverse) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onSurface,
+    color: Color = if (inverse) TrackrTheme.colorScheme.inverseSurface else TrackrTheme.colorScheme.surface,
+    tint: Color = if (inverse) TrackrTheme.colorScheme.inverseOnSurface else TrackrTheme.colorScheme.onSurface,
     onClick: () -> Unit
 ) {
     Box(modifier.size(size.dp).clip(CircleShape).background(color).clickable(role = Role.Button, onClick = onClick),
@@ -247,7 +247,7 @@ fun DashTop(
     title: String, subtitle: String = "", back: (() -> Unit)? = null, matrix: Boolean = false,
     badge: String = "", titleModifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     DashRow(Modifier.fillMaxWidth().background(colors.background)
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
         .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 12.dp)) {
@@ -269,8 +269,8 @@ fun DashTop(
 @Composable
 fun DashChip(
     label: String, modifier: Modifier = Modifier, selected: Boolean = false, size: Int = 11,
-    background: Color = if (selected) MaterialTheme.colorScheme.inverseSurface else MaterialTheme.colorScheme.background,
-    ink: Color = if (selected) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onSurface,
+    background: Color = if (selected) TrackrTheme.colorScheme.inverseSurface else TrackrTheme.colorScheme.background,
+    ink: Color = if (selected) TrackrTheme.colorScheme.inverseOnSurface else TrackrTheme.colorScheme.onSurface,
     dot: Color? = null, onClick: (() -> Unit)? = null
 ) {
     DashRow(modifier.clip(CircleShape).background(background)
@@ -298,7 +298,7 @@ fun DashButton(
     text: String, modifier: Modifier = Modifier, primary: Boolean = true, enabled: Boolean = true,
     height: Int = 56, dot: Boolean = primary, onClick: () -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val bg = if (primary) colors.inverseSurface else colors.surface
     val ink = if (primary) colors.inverseOnSurface else colors.onSurface
     Row(modifier.heightIn(min = height.dp).clip(CircleShape).background(bg.copy(alpha = if (enabled) 1f else .45f))

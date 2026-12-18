@@ -5,7 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import com.trackr.core.designsystem.ui.*
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,7 +22,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.ui.graphics.SolidColor
 import com.trackr.core.designsystem.component.TrackrBottomSheet
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CityDirectory(
     current: TransitCity, located: TransitCity?, province: String, cities: List<TransitCity>, query: String,
@@ -29,7 +29,7 @@ internal fun CityDirectory(
     relocate: () -> Unit, dismiss: () -> Unit, modifier: Modifier,
     offline: Set<String>, recent: List<TransitCity>, hot: List<TransitCity>?
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val groups = remember(cities) {
         val grouped = cities.groupBy { it.province.ifBlank { ProvinceCityCatalog.inferProvince(it.cityName) } }
         (ProvinceCityCatalog.PROVINCE_ORDER + grouped.keys).distinct().filter { it in grouped }
@@ -83,7 +83,7 @@ internal fun CityDirectory(
                 DashIcon(Res.drawable.ic_close, "关闭", onClick = dismiss)
             }
             BasicTextField(query, search, Modifier.fillMaxWidth(), singleLine = true,
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
+                textStyle = TrackrTheme.typography.bodyMedium.copy(color = colors.onSurface),
                 cursorBrush = SolidColor(colors.onSurface)) { field ->
                 DashRow(Modifier.clip(CircleShape).background(colors.surface).heightIn(min = 48.dp)
                     .padding(horizontal = 16.dp), 10) {

@@ -18,8 +18,6 @@ import com.trackr.core.model.BusLineDirection
 import com.trackr.core.model.BusStop
 import com.trackr.core.model.LiveBus
 import com.trackr.core.model.RailMode
-import com.trackr.core.model.UxProfile
-import com.trackr.core.model.VisualStyle
 import com.trackr.ui.components.HorizontalRailTags
 import com.trackr.ui.screens.linedetail.components.BusListContent
 import org.junit.Assert.assertEquals
@@ -90,7 +88,7 @@ class LineLayoutIsolationTest {
         )
 
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile(baseStyle = VisualStyle.Material)) {
+            TrackrTheme {
                 LineDetailScreen(state = uiState, onEvent = {})
             }
         }
@@ -118,7 +116,7 @@ class LineLayoutIsolationTest {
         var selectedBusId: String? = null
 
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile(baseStyle = VisualStyle.Nothing)) {
+            TrackrTheme {
                 Box(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
                     BusListDashboard(
                         lineDetail = detail,
@@ -143,7 +141,7 @@ class LineLayoutIsolationTest {
         var selectedBusId: String? = null
 
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile(baseStyle = VisualStyle.Material)) {
+            TrackrTheme {
                 Box(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
                     BusListContent(
                         lineDetail = detail,

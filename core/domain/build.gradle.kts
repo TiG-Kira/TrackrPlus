@@ -1,5 +1,5 @@
-// 领域层：KMP 纯 Kotlin（Android + iosArm64 + iosSimulatorArm64）。
-// 到站文字与口径、追踪的纯函数状态机、坐标投影与转换，以及平台能力接口（实现放 :androidApp / iosMain）。
+// 领域层：KMP 纯 Kotlin（仅 Android）。
+// 到站文字与口径、追踪的纯函数状态机、坐标投影与转换，以及平台能力接口（实现放 :androidApp）。
 // commonMain 不碰 java.* / android.*（重构计划 §2.1）。
 plugins {
     alias(libs.plugins.trackr.kmp.library)

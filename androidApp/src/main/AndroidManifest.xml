@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- miuix-blur / miuix-glass 的 AAR 声明 minSdk 33；应用保留 minSdk 26，
+         运行时由 isRuntimeShaderSupported() 闸门回落到纯色/渐隐（API 33 以下不启用着色器玻璃）。 -->
+    <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur,top.yukonga.miuix.kmp.glass" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -35,6 +40,19 @@
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="upwallet" />
+        </intent>
+
+        <!-- 滴滴出行（乘车码）：Android 11+ 包可见性限制，不声明就查不到已安装 -->
+        <package android:name="com.sdu.didi.psnger" />
+        <package android:name="com.didi.passenger" />
+        <package android:name="com.didiglobal.passenger" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="didipasnger" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="diditaxi" />
         </intent>
 
         <!-- 系统语音输入（长辈版搜索的话筒）：查手机上有没有识别界面，没有就不显示话筒。不要录音权限 -->

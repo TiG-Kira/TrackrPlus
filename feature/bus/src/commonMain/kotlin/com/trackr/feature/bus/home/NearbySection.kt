@@ -15,12 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.LazyGridScope
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.CircularProgressIndicator
+import com.trackr.core.designsystem.theme.TrackrColorScheme
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +35,6 @@ import com.trackr.core.designsystem.resources.action_relocate
 import com.trackr.core.designsystem.resources.action_retry
 import com.trackr.core.designsystem.resources.ic_chevron_right
 import androidx.compose.foundation.lazy.grid.items
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.item
 import com.trackr.feature.bus.resources.Res as BusRes
 import com.trackr.feature.bus.resources.bus_nearby_empty
@@ -61,7 +60,7 @@ internal fun LazyGridScope.nearbySection(
     state: BusHomeUiState,
     style: SlotRenderer,
     wideText: Boolean = false,
-    colors: ColorScheme,
+    colors: TrackrColorScheme,
     cardShape: Shape,
     originRegistry: SharedOriginRegistry? = null,
     onEvent: (BusHomeEvent) -> Unit
@@ -143,7 +142,7 @@ private fun NearbyStopCard(
     val dimens = TrackrTheme.dimens
     val horizontalInset = dimens.cardPadding
     TrackrSurfaceCard(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = TrackrTheme.colorScheme.surface,
         contentPadding = PaddingValues(0.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -164,12 +163,12 @@ private fun NearbyStopCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = stop.name, style = MaterialTheme.typography.item, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(text = stop.name, style = TrackrTheme.typography.item, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (stop.meta.isNotBlank()) {
                         Text(
                             text = stop.meta,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = TrackrTheme.typography.bodySmall,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -178,7 +177,7 @@ private fun NearbyStopCard(
                 Icon(
                     imageVector = vectorResource(Res.drawable.ic_chevron_right),
                     contentDescription = stringResource(BusRes.string.bus_nearby_stop_detail),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             }
             if (stop.lines.isNotEmpty()) {
@@ -228,13 +227,13 @@ private fun NearbyLineRow(
                     .trackrLineOriginSharedBounds(
                         key = sharedKey,
                         originRegistry = originRegistry,
-                        clipShape = MaterialTheme.shapes.small,
+                        clipShape = TrackrTheme.shapes.small,
                     ),
             )
             Spacer(modifier = Modifier.width(dimens.spaceS))
             Text(
                 text = line.direction,
-                style = MaterialTheme.typography.bodyMedium,
+                style = TrackrTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -248,7 +247,7 @@ private fun NearbyLineRow(
         ) {
             Text(
                 text = line.arrival.big,
-                style = MaterialTheme.typography.item,
+                style = TrackrTheme.typography.item,
                 color = arrivalToneColor(line.arrival.tone),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -257,8 +256,8 @@ private fun NearbyLineRow(
                 Spacer(modifier = Modifier.width(dimens.spaceS))
                 Text(
                     text = line.arrival.small,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

@@ -27,11 +27,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.LocalContentColor
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -64,7 +64,6 @@ import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_favorite
 import com.trackr.core.designsystem.resources.action_unfavorite
 import com.trackr.core.designsystem.resources.ic_qr_code
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.domain.arrival.ArrivalDisplay
 import com.trackr.core.domain.arrival.ArrivalTone
 import com.trackr.feature.stop.resources.Res as StopRes
@@ -88,7 +87,7 @@ private val TransferTileShape = RoundedCornerShape(20.dp)
 @Composable
 internal fun StopTop(state: StopDetailUiState, send: (StopDetailEvent) -> Unit) {
     if (state.selecting) {
-        val colors = MaterialTheme.colorScheme
+        val colors = TrackrTheme.colorScheme
         val subtitle = listOf(state.stopName, state.selectedPlatformLabel)
             .filter { it.isNotBlank() }
             .joinToString(" · ")
@@ -135,7 +134,7 @@ internal fun StopTop(state: StopDetailUiState, send: (StopDetailEvent) -> Unit) 
                 modifier = Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface)
+                    .background(TrackrTheme.colorScheme.surface)
                     .testTag(StopDetailTags.STATION_FAVORITE)
                     .clickable(role = Role.Button) { send(StopDetailEvent.ToggleStationFavorite) },
                 contentAlignment = Alignment.Center,
@@ -143,15 +142,15 @@ internal fun StopTop(state: StopDetailUiState, send: (StopDetailEvent) -> Unit) 
                 FavoriteStarIcon(
                     isFavorite = state.isStationFavorite,
                     contentDescription = if (state.isStationFavorite) "取消收藏整站" else "收藏整站",
-                    activeTint = MaterialTheme.colorScheme.primary,
-                    inactiveTint = MaterialTheme.colorScheme.onSurface,
+                    activeTint = TrackrTheme.colorScheme.primary,
+                    inactiveTint = TrackrTheme.colorScheme.onSurface,
                     size = 20.dp,
                 )
             }
             Box(
                 Modifier.size(44.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface)
+                    .background(TrackrTheme.colorScheme.surface)
                     .testTag(StopDetailTags.NAVIGATE)
                     .clickable(role = Role.Button) { send(StopDetailEvent.OpenExternalMap) },
                 Alignment.Center
@@ -198,7 +197,7 @@ internal fun LazyListScope.dashboardStopItems(
         DashRow(
             Modifier.fillMaxWidth()
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .background(TrackrTheme.colorScheme.surfaceVariant)
                 .padding(4.dp)
                 .then(if (state.platformLabels.size > 2) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
         ) {
@@ -207,7 +206,7 @@ internal fun LazyListScope.dashboardStopItems(
                 Box(
                     (if (state.platformLabels.size > 2) Modifier.widthIn(min = 136.dp) else Modifier.weight(1f))
                         .clip(CircleShape)
-                        .background(if (active) MaterialTheme.colorScheme.inverseSurface else Color.Transparent)
+                        .background(if (active) TrackrTheme.colorScheme.inverseSurface else Color.Transparent)
                         .clickable { send(StopDetailEvent.SelectPlatform(i)) }
                         .heightIn(min = 40.dp)
                         .padding(horizontal = 8.dp),
@@ -215,8 +214,8 @@ internal fun LazyListScope.dashboardStopItems(
                 ) {
                     InstrumentLabel(
                         label,
-                        color = if (active) MaterialTheme.colorScheme.inverseOnSurface
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (active) TrackrTheme.colorScheme.inverseOnSurface
+                        else TrackrTheme.colorScheme.onSurfaceVariant,
                         size = 13
                     )
                 }
@@ -234,7 +233,7 @@ internal fun LazyListScope.dashboardStopItems(
                 if (watch.boardedDetail.isNotBlank()) {
                     Text(
                         watch.boardedDetail,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = TrackrTheme.typography.bodyMedium,
                         color = LocalContentColor.current.copy(alpha = 0.72f),
                     )
                 }
@@ -247,7 +246,7 @@ internal fun LazyListScope.dashboardStopItems(
         DashRow(Modifier.padding(vertical = 6.dp)) {
             SignalDot()
             InstrumentLabel("WATCHING ${watch.lineCount} LINES", Modifier.weight(1f), LocalContentColor.current, 12)
-            DashChip("+ 加一条", background = MaterialTheme.colorScheme.surface) { send(StopDetailEvent.AddLine) }
+            DashChip("+ 加一条", background = TrackrTheme.colorScheme.surface) { send(StopDetailEvent.AddLine) }
         }
     }
     // 与首页共用领域层的到站顺序，避免从本地化文案反推 ETA。
@@ -266,7 +265,7 @@ internal fun LazyListScope.dashboardStopItems(
                 DashRow {
                     MatrixMetric(first.eta(), 40, Modifier.weight(1f), first.arrival.headline)
                     Column(Modifier.weight(.8f), horizontalAlignment = Alignment.End) {
-                        DashChip(first.lineName, size = 13, background = MaterialTheme.colorScheme.surface)
+                        DashChip(first.lineName, size = 13, background = TrackrTheme.colorScheme.surface)
                         InstrumentLabel("→ ${first.endStop}", Modifier.padding(top = 6.dp), muted, 11)
                     }
                 }
@@ -300,11 +299,11 @@ internal fun LazyListScope.dashboardStopItems(
     item(key = "watch_status", contentType = "watch_status") {
         DashRow(
             Modifier.fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+                .background(TrackrTheme.colorScheme.surfaceVariant, CircleShape)
                 .padding(horizontal = 14.dp, vertical = 6.dp)
         ) {
             TrackrTheme.icons.Bus(null, size = 18.dp)
-            InstrumentLabel("自动判定上车 · 也可手动确认", Modifier.weight(1f), MaterialTheme.colorScheme.onSurface, 12)
+            InstrumentLabel("自动判定上车 · 也可手动确认", Modifier.weight(1f), TrackrTheme.colorScheme.onSurface, 12)
             if (state.showTransitCodeButton) DashIcon(Res.drawable.ic_qr_code, "乘车码", size = 36) {
                 send(StopDetailEvent.OpenTransitCode)
             }
@@ -336,8 +335,8 @@ private fun LazyListScope.dashboardLineItems(
                 InstrumentLabel("NO LINES · 暂无线路", size = 11)
                 Text(
                     stringResource(StopRes.string.stop_no_lines),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = TrackrTheme.typography.bodyMedium,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -377,14 +376,14 @@ private fun DashboardStopLinesHeader(
             InstrumentLabel(
                 "PICK LINES · 点击勾选",
                 Modifier.weight(1f),
-                MaterialTheme.colorScheme.onSurface,
+                TrackrTheme.colorScheme.onSurface,
                 size = 11
             )
         } else {
             InstrumentLabel(
                 if (underWatch) "ALL LINES · 本站全部线路" else "LINES · $rowCount 条线路",
                 Modifier.weight(1f),
-                MaterialTheme.colorScheme.onSurfaceVariant,
+                TrackrTheme.colorScheme.onSurfaceVariant,
                 size = 11
             )
         }
@@ -393,12 +392,12 @@ private fun DashboardStopLinesHeader(
                 InstrumentLabel(
                     if (sortByArrival) "SORT · ARRIVAL" else "SORT · DEFAULT",
                     Modifier.clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface)
+                        .background(TrackrTheme.colorScheme.surface)
                         .clickable(onClick = openMenu)
                         .testTag(LineSortToggleTags.TRIGGER)
                         .semantics { contentDescription = label }
                         .padding(horizontal = 12.dp, vertical = 5.dp),
-                    MaterialTheme.colorScheme.onSurface,
+                    TrackrTheme.colorScheme.onSurface,
                     size = 10
                 )
             }
@@ -406,8 +405,7 @@ private fun DashboardStopLinesHeader(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
+@OptIn(ExperimentalFoundationApi::class)@Composable
 private fun DashboardStopLineRow(
     row: StopLineRowUi,
     selecting: Boolean,
@@ -415,7 +413,7 @@ private fun DashboardStopLineRow(
     send: (StopDetailEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val trackrColors = TrackrTheme.colors
     val cornerRadius = TrackrTheme.specs.surface.cardCornerRadius
     val cardShape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
@@ -533,7 +531,7 @@ private fun DashboardStopLineRow(
                     }
                     Text(
                         text = if (row.endStop.isNotBlank()) "→ ${row.endStop}" else row.lineName,
-                        style = MaterialTheme.typography.bodyLarge.copy(
+                        style = TrackrTheme.typography.bodyLarge.copy(
                             fontSize = 15.sp,
                             lineHeight = 20.sp,
                             fontWeight = FontWeight.Medium,
@@ -610,7 +608,7 @@ private fun DashboardStopLineRow(
 
 @Composable
 private fun SelectIndicatorCircle(checked: Boolean, enabled: Boolean) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     when {
         checked -> Box(
             modifier = Modifier
@@ -643,7 +641,7 @@ private fun SelectIndicatorCircle(checked: Boolean, enabled: Boolean) {
 
 @Composable
 private fun DashboardTransferTile(text: String) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     DashRow(
         modifier = Modifier
             .fillMaxWidth()
@@ -660,7 +658,7 @@ private fun DashboardTransferTile(text: String) {
         )
         Text(
             text = text,
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+            style = TrackrTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
             color = colors.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

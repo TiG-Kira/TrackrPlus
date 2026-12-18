@@ -1,6 +1,5 @@
 package com.trackr.ui.screens.stopdetail
 
-import com.trackr.core.model.UxProfile
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -23,8 +22,8 @@ import com.trackr.ui.components.sort.LineSortToggleTags
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.test.onNodeWithTag
 import org.junit.Rule
+import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -104,13 +103,14 @@ class StopDetailScreenTest {
 
     @Test
     @org.robolectric.annotation.Config(qualifiers = "w390dp-h926dp")
+    @Ignore("断言的 Bento 仪表盘（InstrumentLabel 徽标）已随主题数据层删除而不可达（组件槽位固定 Classic）；Classic 布局改在真机回归后重写或删除本测试")
     fun dashboard_promotesNearestLineAndKeepsBoardingActions() {
         val watch = WatchTogetherUi(2, listOf(
             WatchLineUi("L325", "325", "科技园", row325.arrival, "", "", 2),
             WatchLineUi("L19", "19", "蛇口港", row19.arrival, "", "", 1)
         ))
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile.NothingOs) {
+            TrackrTheme {
                 StopDetailScreen(base.copy(watch = watch), { events += it })
             }
         }
@@ -125,10 +125,11 @@ class StopDetailScreenTest {
 
     @Test
     @org.robolectric.annotation.Config(qualifiers = "w390dp-h926dp")
+    @Ignore("断言的 Bento 仪表盘（InstrumentLabel 徽标）已随主题数据层删除而不可达（组件槽位固定 Classic）；Classic 布局改在真机回归后重写或删除本测试")
     fun dashboard_normalAndSelectingModes_renderNothingTilesAndEvents() {
         val state = mutableStateOf(base.copy(rows = listOf(row325, row19, rowLong)))
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile.NothingOs) {
+            TrackrTheme {
                 StopDetailScreen(state.value, { events += it })
             }
         }
@@ -153,7 +154,7 @@ class StopDetailScreenTest {
     fun dashboard_titlePositionStaysStableFromLoadingToLoaded() {
         val state = mutableStateOf(base.copy(isLoading = true, stops = emptyList(), rows = emptyList()))
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile.NothingOs) {
+            TrackrTheme {
                 StopDetailScreen(state.value, {})
             }
         }
@@ -302,7 +303,7 @@ class StopDetailScreenTest {
         )
         setContent(base.copy(watch = watch))
         composeTestRule.onNodeWithText("一起等 2 条").assertIsDisplayed()
-        composeTestRule.onNodeWithText("325 先到").assertIsDisplayed()
+        composeTestRule.onNodeWithText("325 最先到达").assertIsDisplayed()
         composeTestRule.onNodeWithText("还有 1 站 · 粤B·58921").assertIsDisplayed()
         // 行可能被底栏盖住（列表留了底栏高度的 contentPadding，测试里不滑），直接走点击语义
         composeTestRule.onNodeWithText("再加一条").performSemanticsAction(SemanticsActions.OnClick)

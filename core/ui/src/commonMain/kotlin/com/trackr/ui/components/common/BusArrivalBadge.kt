@@ -2,9 +2,9 @@ package com.trackr.ui.components.common
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -63,10 +63,10 @@ fun computeArrivalStatus(
  */
 @Composable
 fun arrivalToneColor(tone: ArrivalTone): Color = when (tone) {
-    ArrivalTone.Go -> MaterialTheme.extendedColors.success
-    ArrivalTone.Normal -> MaterialTheme.colorScheme.onSurface
-    ArrivalTone.Mute -> MaterialTheme.colorScheme.onSurfaceVariant
-    ArrivalTone.Warn -> MaterialTheme.extendedColors.warning
+    ArrivalTone.Go -> TrackrTheme.extendedColors.success
+    ArrivalTone.Normal -> TrackrTheme.colorScheme.onSurface
+    ArrivalTone.Mute -> TrackrTheme.colorScheme.onSurfaceVariant
+    ArrivalTone.Warn -> TrackrTheme.extendedColors.warning
 }
 
 /**
@@ -76,23 +76,23 @@ fun arrivalToneColor(tone: ArrivalTone): Color = when (tone) {
 fun BusArrivalBadge(
     statusInfo: BusArrivalStatusInfo,
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.small,
+    shape: Shape = TrackrTheme.shapes.small,
     containerColor: Color? = null,
     contentColor: Color? = null,
-    textStyle: TextStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+    textStyle: TextStyle = TrackrTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
     maxLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Ellipsis
 ) {
     val defaultContainerColor = if (statusInfo.isHighlighted) {
-        MaterialTheme.colorScheme.primaryContainer
+        TrackrTheme.colorScheme.primaryContainer
     } else {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        TrackrTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     }
     val defaultContentColor = if (statusInfo.isHighlighted) {
-        MaterialTheme.colorScheme.onPrimaryContainer
+        TrackrTheme.colorScheme.onPrimaryContainer
     } else {
-        MaterialTheme.colorScheme.primary
+        TrackrTheme.colorScheme.primary
     }
 
     Surface(
@@ -119,10 +119,10 @@ fun BusArrivalBadge(
     text: String,
     modifier: Modifier = Modifier,
     isHighlighted: Boolean = text.contains("已到站") || text.contains("即将进站"),
-    shape: Shape = MaterialTheme.shapes.small,
+    shape: Shape = TrackrTheme.shapes.small,
     containerColor: Color? = null,
     contentColor: Color? = null,
-    textStyle: TextStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+    textStyle: TextStyle = TrackrTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
     maxLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Ellipsis

@@ -1,11 +1,5 @@
 package com.trackr.core.designsystem.theme
 
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
@@ -37,7 +31,7 @@ internal val ElderDarkTrackrColors = TrackrColors(
     walk = Color(0xFFB8C0CA),
 )
 
-internal val ElderLightColorScheme: ColorScheme = lightColorScheme(
+internal val ElderLightColorScheme: TrackrColorScheme = lightColorScheme(
     primary = Color(0xFF0B47B8),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFD6E2FF),
@@ -75,7 +69,7 @@ internal val ElderLightColorScheme: ColorScheme = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE6E9EE),
 )
 
-internal val ElderDarkColorScheme: ColorScheme = darkColorScheme(
+internal val ElderDarkColorScheme: TrackrColorScheme = darkColorScheme(
     primary = Color(0xFFA8C4FF),
     onPrimary = Color(0xFF001A4D),
     primaryContainer = Color(0xFF173A80),
@@ -144,7 +138,6 @@ internal val ElderDimens = StandardDimens.copy(
     minTouchTarget = 64.dp,
 )
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal object ElderTokens : ThemeTokens {
     override fun colorScheme(darkTheme: Boolean) = if (darkTheme) ElderDarkColorScheme else ElderLightColorScheme
     override fun colors(darkTheme: Boolean) = if (darkTheme) ElderDarkTrackrColors else ElderLightTrackrColors

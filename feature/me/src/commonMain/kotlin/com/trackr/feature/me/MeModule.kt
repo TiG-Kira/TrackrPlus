@@ -1,8 +1,5 @@
 package com.trackr.feature.me
 
-import com.trackr.ui.screens.me.CustomColorThemesViewModel
-import com.trackr.ui.screens.me.ThemeJsonIoViewModel
-import com.trackr.ui.screens.me.ThemeSettingsViewModel
 import com.trackr.core.data.repository.PendingRuleImportHolder
 import com.trackr.core.domain.platform.AppVersionInfo
 import com.trackr.core.navigation.ScreenKey
@@ -74,17 +71,6 @@ val meModule = module {
             reminderRepository = get(),
             alarms = get(),
             notices = get()
-        )
-    }
-    viewModel { ThemeSettingsViewModel(settings = get()) }
-    viewModel { CustomColorThemesViewModel(settings = get(), notices = get()) }
-    viewModel { (key: ScreenKey.ThemeJsonIo) ->
-        ThemeJsonIoViewModel(
-            initialTab = key.initialTab,
-            initialThemeId = key.themeId,
-            settings = get(),
-            notices = get(),
-            ruleUrlFetcher = getOrNull(),
         )
     }
     viewModel { AmapKeyViewModel(amapKeys = get(), signingInfo = get(), defaults = get(), notices = get()) }

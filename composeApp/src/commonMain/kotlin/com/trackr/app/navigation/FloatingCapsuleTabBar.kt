@@ -17,10 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -35,7 +34,6 @@ import com.trackr.app.bottomTabLabel
 import com.trackr.core.designsystem.component.dashboard.DashboardBarHeight
 import com.trackr.core.designsystem.component.dashboard.DashboardTab
 import com.trackr.core.designsystem.component.dashboard.DashboardTabContent
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.navigation.ScreenKey
 
 /**
@@ -50,8 +48,7 @@ internal class FloatingCapsuleTabBar(private val instrumentTabs: Boolean = false
     private val barHeight = if (instrumentTabs) DashboardBarHeight else 68.dp
     override val initialContentHeight = barHeight + bottomGap
 
-    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-    @Composable
+        @Composable
     override fun Content(
         tabs: List<ScreenKey>,
         selected: ScreenKey,
@@ -69,8 +66,8 @@ internal class FloatingCapsuleTabBar(private val instrumentTabs: Boolean = false
         ) {
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.inverseSurface,
-                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                color = TrackrTheme.colorScheme.inverseSurface,
+                contentColor = TrackrTheme.colorScheme.inverseOnSurface,
                 shadowElevation = 6.dp,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -112,7 +109,6 @@ internal class FloatingCapsuleTabBar(private val instrumentTabs: Boolean = false
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FloatingCapsuleTabItem(
     key: ScreenKey,
@@ -123,13 +119,13 @@ private fun FloatingCapsuleTabItem(
     val motion = TrackrTheme.motion
     val animateTab = motion.microMotionEnabled && !motion.reducedMotion
     val tintState = animateColorAsState(
-        targetValue = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = if (isSelected) 1f else .56f),
-        animationSpec = if (animateTab) MaterialTheme.motionScheme.fastEffectsSpec() else snap(),
+        targetValue = TrackrTheme.colorScheme.inverseOnSurface.copy(alpha = if (isSelected) 1f else .56f),
+        animationSpec = if (animateTab) TrackrTheme.motionScheme.fastEffectsSpec() else snap(),
         label = "floating_tab_tint_${key::class.simpleName}",
     )
     val dotScaleState = animateFloatAsState(
         targetValue = if (isSelected) 1f else 0f,
-        animationSpec = if (animateTab) MaterialTheme.motionScheme.fastSpatialSpec() else snap(),
+        animationSpec = if (animateTab) TrackrTheme.motionScheme.fastSpatialSpec() else snap(),
         label = "floating_tab_dot_${key::class.simpleName}",
     )
     Column(
@@ -150,7 +146,7 @@ private fun FloatingCapsuleTabItem(
                     alpha = scale.coerceIn(0f, 1f)
                 }
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondary),
+                .background(TrackrTheme.colorScheme.secondary),
         )
     }
 }
@@ -164,7 +160,7 @@ private fun FloatingCapsuleTabTintContent(
     val tint = tintProvider()
     AppTabIcon(key, contentDescription = null, tint = tint, size = 20.dp)
     Spacer(Modifier.height(3.dp))
-    Text(label, style = MaterialTheme.typography.labelSmall, color = tint, maxLines = 1)
+    Text(label, style = TrackrTheme.typography.labelSmall, color = tint, maxLines = 1)
 }
 
 private fun dashboardTab(key: ScreenKey): DashboardTab = when (key) {

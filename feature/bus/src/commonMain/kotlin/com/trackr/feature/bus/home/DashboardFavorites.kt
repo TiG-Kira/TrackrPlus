@@ -4,6 +4,7 @@ import com.trackr.ui.components.arrival.TileName
 import com.trackr.ui.components.arrival.TileBadge
 import com.trackr.ui.components.arrival.FavoriteBusTileContent
 import com.trackr.core.designsystem.component.dashboard.*
+import com.trackr.core.designsystem.ui.TextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -23,9 +24,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.theme.TrackrColorScheme
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -42,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_edit
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.groupAccentColor
 import com.trackr.core.model.FavoriteGroup
 import com.trackr.feature.bus.resources.Res as BusRes
@@ -60,7 +60,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun DashboardFavoritesHeader(state: BusHomeUiState, hasAny: Boolean, onEvent: (BusHomeEvent) -> Unit, showCreate: Boolean) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().padding(top = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
@@ -88,7 +88,7 @@ internal fun DashboardFavoritesHeader(state: BusHomeUiState, hasAny: Boolean, on
             state.favoriteGroups.forEach { Group(it) }
         }
         if (showCreate) {
-            androidx.compose.material3.TextButton(
+            TextButton(
                 onClick = { onEvent(BusHomeEvent.CreateRoute) },
                 modifier = Modifier.testTag("btn_home_create_route")
             ) { Text("新建路线") }
@@ -106,7 +106,7 @@ internal fun DashboardFavoritesHeader(state: BusHomeUiState, hasAny: Boolean, on
 internal fun LazyGridScope.dashboardFavorites(
     rows: List<FavoriteRowUi>,
     compact: Boolean,
-    colors: ColorScheme,
+    colors: TrackrColorScheme,
     cardShape: Shape,
     originRegistry: SharedOriginRegistry? = null,
     onEvent: (BusHomeEvent) -> Unit,
@@ -211,7 +211,7 @@ private fun StationTile(row: FavoriteRowUi.Station, modifier: Modifier) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     row.lines.forEachIndexed { index, line ->
                         TileBadge("${line.lineName} · ${line.arrival.readout(short = true)}",
-                            ink = if (index == 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                            ink = if (index == 0) TrackrTheme.colorScheme.onSurface else TrackrTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

@@ -1,18 +1,14 @@
 package com.trackr.core.designsystem.component.dashboard
 
-import androidx.compose.material3.MaterialTheme
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.eta
-import com.trackr.core.model.UxProfile
-import com.trackr.core.model.VisualStyle
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,11 +24,11 @@ class DashTopMatrixTitleTest {
 
     @Test
     fun mixedChineseAndDigits_usesMatrixFontForDigitsAndSansForChinese() {
-        var etaFamily: FontFamily? = null
+        var etaFeatureSettings: String? = null
 
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile(baseStyle = VisualStyle.Nothing)) {
-                etaFamily = MaterialTheme.typography.eta.fontFamily
+            TrackrTheme {
+                etaFeatureSettings = TrackrTheme.typography.eta.fontFeatureSettings
                 DashTop(title = "23号夜班", back = {}, matrix = true)
             }
         }
@@ -43,11 +39,12 @@ class DashTopMatrixTitleTest {
         assertEquals("23号夜班", text.text)
         assertEquals(2, text.spanStyles.size)
 
+        // 数字段：eta 字号 + 等宽数字特性（矩阵字体已随主题层删除，fontFamily 恢复默认）
         val matrixSpan = text.spanStyles[0]
         assertEquals(0, matrixSpan.start)
         assertEquals(2, matrixSpan.end)
-        assertNotNull(etaFamily)
-        assertEquals(etaFamily, matrixSpan.item.fontFamily)
+        assertEquals("tnum", etaFeatureSettings)
+        assertEquals("tnum", matrixSpan.item.fontFeatureSettings)
         assertEquals(24.sp, matrixSpan.item.fontSize)
 
         val cjkSpan = text.spanStyles[1]
@@ -59,11 +56,8 @@ class DashTopMatrixTitleTest {
 
     @Test
     fun pureAsciiTitle_usesSingleMatrixSpan() {
-        var etaFamily: FontFamily? = null
-
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile(baseStyle = VisualStyle.Nothing)) {
-                etaFamily = MaterialTheme.typography.eta.fontFamily
+            TrackrTheme {
                 DashTop(title = "K03", back = {}, matrix = true)
             }
         }
@@ -73,14 +67,14 @@ class DashTopMatrixTitleTest {
         val text = node.config[SemanticsProperties.Text].single()
         assertEquals("K03", text.text)
         assertEquals(1, text.spanStyles.size)
-        assertEquals(etaFamily, text.spanStyles[0].item.fontFamily)
+        assertEquals("tnum", text.spanStyles[0].item.fontFeatureSettings)
         assertEquals(24.sp, text.spanStyles[0].item.fontSize)
     }
 
     @Test
     fun pureChineseTitle_staysReadableTitleSize() {
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile(baseStyle = VisualStyle.Nothing)) {
+            TrackrTheme {
                 DashTop(title = "旅游专线", back = {}, matrix = true)
             }
         }

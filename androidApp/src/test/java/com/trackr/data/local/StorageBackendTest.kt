@@ -245,7 +245,8 @@ class StorageBackendTest {
         val viaNew = seen(open())
         val viaLegacy = seen(open(forceLegacy = true))
 
-        assertEquals(EngineMode.CUSTOM, viaNew.engine)
+        // 聚合模式（ALL）按 zyoux 语义解析成内置「车来了」（CHELAILE）；CUSTOM 现在专指用户自定义源
+        assertEquals(EngineMode.CHELAILE, viaNew.engine)
         assertEquals(viaLegacy, viaNew)
         assertEquals(before, legacySnapshot())
     }

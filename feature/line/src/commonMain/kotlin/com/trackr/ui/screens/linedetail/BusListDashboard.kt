@@ -16,9 +16,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -40,7 +40,6 @@ import com.trackr.core.designsystem.component.dashboard.SignalDot
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_chevron_right
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.domain.math.RouteProjectionMath
 import com.trackr.core.model.BusLineDetail
 import com.trackr.core.model.BusStop
@@ -85,7 +84,7 @@ internal fun BusListDashboard(
     useLazyList: Boolean = false,
     busSharedOrigin: BusSharedOriginState? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val currentOrder = selectedStop?.order ?: 1
     val keyedBuses = remember(lineDetail.buses, currentOrder) {
         busesForStop(lineDetail.buses, currentOrder)
@@ -271,7 +270,7 @@ private fun DashBusRow(
     busSharedOrigin: BusSharedOriginState?,
     onClick: () -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val isAtStop = bus.order == currentOrder && bus.isArrived
     val stopsLeft = (currentOrder - bus.order).coerceAtLeast(0)
 

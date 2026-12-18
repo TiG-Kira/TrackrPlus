@@ -62,6 +62,10 @@ miuix-ui = { group = "top.yukonga.miuix.kmp", name = "miuix-ui", version.ref = "
 miuix-material = { group = "top.yukonga.miuix.kmp", name = "miuix-material", version.ref = "miuix" }
 miuix-icons-symbol = { group = "top.yukonga.miuix.kmp", name = "miuix-icons-symbol", version.ref = "miuix" }
 miuix-blur = { group = "top.yukonga.miuix.kmp", name = "miuix-blur", version.ref = "miuix" }
+# 玻璃导航栏 / glassPanel 目前只有 Android 产物（iOS 在 actual 里回退 miuix-ui FloatingNavigationBar）
+miuix-glass = { group = "top.yukonga.miuix.kmp", name = "miuix-glass", version.ref = "miuix" }
+# 设置页标准控件：ArrowPreference / SwitchPreference / Card
+miuix-preference = { group = "top.yukonga.miuix.kmp", name = "miuix-preference", version.ref = "miuix" }
 material-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "materialColorUtilities" }
 amap-search = { group = "com.amap.api", name = "3dmap-location-search", version.ref = "amap3dBundle" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -102,6 +106,8 @@ androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+# miuix OverlayDialog 内部的 NavigationBackHandler 依赖此库；测试里手动提供 owner 时也要引用
+androidx-navigationevent-compose = { group = "androidx.navigationevent", name = "navigationevent-compose", version = "1.2.0" }
 
 # ---- build-logic（约定插件）编译用，compileOnly ----
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }

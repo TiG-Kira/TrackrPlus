@@ -6,13 +6,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.contentColorFor
-import androidx.compose.material3.rememberBottomSheetState
+import com.trackr.core.designsystem.ui.BottomSheetDefaults
+import com.trackr.core.designsystem.ui.ModalBottomSheet
+import com.trackr.core.designsystem.ui.SheetState
+import com.trackr.core.designsystem.ui.SheetValue
+import com.trackr.core.designsystem.ui.contentColorFor
+import com.trackr.core.designsystem.ui.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,7 +28,6 @@ import com.trackr.core.designsystem.theme.TrackrTheme
  * - 默认自带安全边距处理 (导航栏 navigationBarsPadding + 软键盘 imePadding)
  * - 标准拖拽手柄规范
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrackrBottomSheet(
     onDismissRequest: () -> Unit,

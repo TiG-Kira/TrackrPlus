@@ -17,12 +17,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.ButtonDefaults
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.OutlinedButton
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -38,7 +38,6 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_boarded
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.eta
 import com.trackr.feature.bus.resources.Res as BusRes
 import com.trackr.feature.bus.resources.bus_elder_arrived_go
@@ -84,7 +83,7 @@ fun ElderArrivalAlert(alert: ArrivalAlertUi, onEvent: (ArrivalAlertEvent) -> Uni
     val dimens = TrackrTheme.dimens
     // 浅色主题 go 是深绿配白字，深色主题 go 是亮绿配深色字；surface 两边都对得上（同「出示乘车码」）
     val background = TrackrTheme.colors.go
-    val onBackground = MaterialTheme.colorScheme.surface
+    val onBackground = TrackrTheme.colorScheme.surface
 
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
@@ -114,13 +113,13 @@ fun ElderArrivalAlert(alert: ArrivalAlertUi, onEvent: (ArrivalAlertEvent) -> Uni
                     Spacer(modifier = Modifier.width(dimens.spaceM))
                     Text(
                         text = "→ ${alert.endStop}",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = TrackrTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
                 }
             }
-            val titleStyle = MaterialTheme.typography.eta.copy(color = onBackground, textAlign = TextAlign.Start)
+            val titleStyle = TrackrTheme.typography.eta.copy(color = onBackground, textAlign = TextAlign.Start)
             BasicText(
                 text = stringResource(BusRes.string.bus_elder_arrived_title),
                 style = titleStyle,
@@ -130,14 +129,14 @@ fun ElderArrivalAlert(alert: ArrivalAlertUi, onEvent: (ArrivalAlertEvent) -> Uni
             )
             Text(
                 text = stringResource(BusRes.string.bus_elder_arrived_go, stationName(alert.stopName)),
-                style = MaterialTheme.typography.headlineSmall,
+                style = TrackrTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
             // 能滚动（字放到 2 倍时一屏放不下），所以按钮不用 weight 顶到底，空一段就行
             Spacer(modifier = Modifier.heightIn(min = dimens.spaceXl))
             Button(
                 onClick = { onEvent(ArrivalAlertEvent.OpenTransitCode) },
-                shape = MaterialTheme.shapes.medium,
+                shape = TrackrTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(containerColor = onBackground, contentColor = background),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -146,13 +145,13 @@ fun ElderArrivalAlert(alert: ArrivalAlertUi, onEvent: (ArrivalAlertEvent) -> Uni
             ) {
                 Text(
                     text = stringResource(BusRes.string.bus_elder_arrived_transit_code),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = TrackrTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
             }
             OutlinedButton(
                 onClick = { onEvent(ArrivalAlertEvent.Boarded) },
-                shape = MaterialTheme.shapes.medium,
+                shape = TrackrTheme.shapes.medium,
                 border = BorderStroke(2.dp, onBackground),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = onBackground),
                 modifier = Modifier
@@ -162,7 +161,7 @@ fun ElderArrivalAlert(alert: ArrivalAlertUi, onEvent: (ArrivalAlertEvent) -> Uni
             ) {
                 Text(
                     text = stringResource(Res.string.action_boarded),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = TrackrTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
             }

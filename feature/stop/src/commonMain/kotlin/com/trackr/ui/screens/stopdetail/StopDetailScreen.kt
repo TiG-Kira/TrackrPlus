@@ -27,21 +27,20 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.Checkbox
+import com.trackr.core.designsystem.ui.CircularProgressIndicator
+import com.trackr.core.designsystem.ui.FilledTonalIconButton
+import com.trackr.core.designsystem.ui.FilterChip
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.LocalContentColor
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.OutlinedButton
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
 import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.Composable
@@ -65,7 +64,6 @@ import com.trackr.core.designsystem.resources.action_favorite
 import com.trackr.core.designsystem.resources.action_retry
 import com.trackr.core.designsystem.resources.action_unfavorite
 import com.trackr.core.designsystem.resources.transit_code
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.eta
 import com.trackr.core.designsystem.theme.monoLabel
 import com.trackr.core.domain.arrival.ArrivalDisplay
@@ -103,7 +101,6 @@ import org.jetbrains.compose.resources.stringResource
  * 一起等进行中**不替换线路列表**：只是在上方多一张「最先到」的小卡片（第 36 步）。
  * 之前整页换成追踪视图，同时追好几条线时这个站的其他线路就都点不进去了。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StopDetailScreen(
     state: StopDetailUiState,
@@ -141,13 +138,13 @@ fun StopDetailScreen(
                 Spacer(Modifier.height(16.dp))
                 Text(
                     stringResource(StopRes.string.stop_loading),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodyMedium,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             state.errorMessage != null && state.stops.isEmpty() -> CenterMessage(contentPadding) {
-                Text(state.errorMessage, style = MaterialTheme.typography.bodyLarge)
+                Text(state.errorMessage, style = TrackrTheme.typography.bodyLarge)
                 Spacer(Modifier.height(16.dp))
                 Button(onClick = { onEvent(StopDetailEvent.Retry) }) { Text(stringResource(Res.string.action_retry)) }
             }
@@ -195,7 +192,6 @@ fun StopDetailScreen(
 
 // ------------------------------------------------------------------ 顶栏 / 底栏
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StopDetailTopBar(state: StopDetailUiState, watch: WatchTogetherUi?, onEvent: (StopDetailEvent) -> Unit) {
     val (title, subtitle) = when {
@@ -209,15 +205,15 @@ private fun StopDetailTopBar(state: StopDetailUiState, watch: WatchTogetherUi?, 
             Column {
                 Text(
                     title,
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                    style = TrackrTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 if (subtitle.isNotBlank()) {
                     Text(
                         subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = TrackrTheme.typography.bodySmall,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -277,7 +273,7 @@ object StopDetailTags {
 private fun StopDetailBottomBar(state: StopDetailUiState, watch: WatchTogetherUi?, onEvent: (StopDetailEvent) -> Unit) {
     // 没有站点数据时不放按钮（选线、一起等都没得选）
     if (state.stops.isEmpty() && watch == null) return
-    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp) {
+    Surface(color = TrackrTheme.colorScheme.surface, tonalElevation = 3.dp) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -326,7 +322,7 @@ private fun StopDetailBottomBar(state: StopDetailUiState, watch: WatchTogetherUi
                             .then(if (watch.isOnBoard) Modifier.weight(1f) else Modifier)
                             .heightIn(min = 48.dp)
                     ) {
-                        Text(stringResource(Res.string.action_end), color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(Res.string.action_end), color = TrackrTheme.colorScheme.error)
                     }
                     if (state.showTransitCodeButton) TransitCodeButton(onEvent)
                 }
@@ -381,8 +377,8 @@ internal fun LazyListScope.lineItems(state: StopDetailUiState, onEvent: (StopDet
         item(key = "empty", contentType = "empty") {
             Text(
                 stringResource(StopRes.string.stop_no_lines),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = TrackrTheme.typography.bodyMedium,
+                color = TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp)
             )
         }
@@ -421,8 +417,7 @@ private fun PlatformChips(labels: List<String>, selected: Int, onEvent: (StopDet
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
+@OptIn(ExperimentalFoundationApi::class)@Composable
 private fun StopLineRow(
     row: StopLineRowUi,
     selecting: Boolean,
@@ -455,7 +450,7 @@ private fun StopLineRow(
         ({ onEvent(StopDetailEvent.StartSelectingWith(row.key)) })
     }
     TrackrSurfaceCard(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = TrackrTheme.colorScheme.surfaceContainerLow,
         contentPadding = PaddingValues(0.dp),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -501,13 +496,13 @@ private fun StopLineRow(
                             .trackrLineOriginSharedBounds(
                                 key = sharedKey,
                                 originRegistry = originRegistry,
-                                clipShape = MaterialTheme.shapes.small,
+                                clipShape = TrackrTheme.shapes.small,
                             ),
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = if (row.endStop.isNotBlank()) "→ ${row.endStop}" else row.lineName,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                        style = TrackrTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -518,8 +513,8 @@ private fun StopLineRow(
                     if (row.hours.isNotBlank() && !selecting) {
                         Text(
                             text = row.hours,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = TrackrTheme.typography.bodySmall,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
@@ -580,12 +575,12 @@ private fun LazyListScope.watchHeader(watch: WatchTogetherUi, onEvent: (StopDeta
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(TrackrIcons.Plus, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Icon(TrackrIcons.Plus, contentDescription = null, tint = TrackrTheme.colorScheme.primary)
             Spacer(Modifier.width(12.dp))
             Text(
                 stringResource(StopRes.string.stop_add_line),
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.bodyLarge
+                color = TrackrTheme.colorScheme.primary,
+                style = TrackrTheme.typography.bodyLarge
             )
         }
     }
@@ -595,8 +590,8 @@ private fun LazyListScope.watchHeader(watch: WatchTogetherUi, onEvent: (StopDeta
 private fun HeroCard(kicker: String, big: String, unit: String?, detail: String) {
     val surfaceSpec = TrackrTheme.specs.surface
     val inverted = surfaceSpec.useInvertedHeroSurface
-    val containerColor = if (inverted) MaterialTheme.colorScheme.inverseSurface else MaterialTheme.colorScheme.primary
-    val contentColor = if (inverted) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onPrimary
+    val containerColor = if (inverted) TrackrTheme.colorScheme.inverseSurface else TrackrTheme.colorScheme.primary
+    val contentColor = if (inverted) TrackrTheme.colorScheme.inverseOnSurface else TrackrTheme.colorScheme.onPrimary
     Surface(
         shape = RoundedCornerShape(surfaceSpec.cardCornerRadius),
         color = containerColor,
@@ -606,24 +601,24 @@ private fun HeroCard(kicker: String, big: String, unit: String?, detail: String)
         Column(modifier = Modifier.padding(18.dp)) {
             Text(
                 text = kicker,
-                style = if (inverted) MaterialTheme.typography.monoLabel else MaterialTheme.typography.labelLarge
+                style = if (inverted) TrackrTheme.typography.monoLabel else TrackrTheme.typography.labelLarge
             )
             Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 4.dp)) {
                 Text(
                     text = big,
                     style = if (unit != null) {
-                        MaterialTheme.typography.eta
+                        TrackrTheme.typography.eta
                     } else {
-                        MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold)
+                        TrackrTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold)
                     }
                 )
                 if (unit != null) {
                     Spacer(Modifier.width(4.dp))
-                    Text(unit, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 6.dp))
+                    Text(unit, style = TrackrTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 6.dp))
                 }
             }
             if (detail.isNotBlank()) {
-                Text(detail, style = MaterialTheme.typography.bodyMedium)
+                Text(detail, style = TrackrTheme.typography.bodyMedium)
             }
         }
     }
@@ -633,14 +628,14 @@ private fun HeroCard(kicker: String, big: String, unit: String?, detail: String)
 internal fun LineBadge(name: String, modifier: Modifier = Modifier) {
     if (name.isBlank()) return
     Surface(
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = TrackrTheme.shapes.small,
+        color = TrackrTheme.colorScheme.primaryContainer,
+        contentColor = TrackrTheme.colorScheme.onPrimaryContainer,
         modifier = modifier
     ) {
         Text(
             text = name,
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+            style = TrackrTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.widthIn(min = 40.dp).padding(horizontal = 8.dp, vertical = 4.dp)
@@ -659,9 +654,9 @@ private fun ArrivalColumn(arrival: ArrivalDisplay, modifier: Modifier = Modifier
                 text = arrival.value,
                 color = color,
                 style = if (numeric) {
-                    MaterialTheme.typography.eta.copy(fontSize = 24.sp, lineHeight = 28.sp)
+                    TrackrTheme.typography.eta.copy(fontSize = 24.sp, lineHeight = 28.sp)
                 } else {
-                    MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
+                    TrackrTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
                 },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -669,14 +664,14 @@ private fun ArrivalColumn(arrival: ArrivalDisplay, modifier: Modifier = Modifier
             val unit = arrival.unit
             if (unit != null) {
                 Spacer(Modifier.width(2.dp))
-                Text(unit, color = color, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(bottom = 3.dp))
+                Text(unit, color = color, style = TrackrTheme.typography.labelMedium, modifier = Modifier.padding(bottom = 3.dp))
             }
         }
         if (arrival.detail.isNotBlank()) {
             Text(
                 arrival.detail,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (arrival.detailIsWarning) TrackrTheme.colors.warn else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = TrackrTheme.typography.bodySmall,
+                color = if (arrival.detailIsWarning) TrackrTheme.colors.warn else TrackrTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -688,16 +683,16 @@ private fun ArrivalColumn(arrival: ArrivalDisplay, modifier: Modifier = Modifier
 private fun toneColor(tone: ArrivalTone): Color = when (tone) {
     ArrivalTone.Go -> TrackrTheme.colors.go
     ArrivalTone.Warn -> TrackrTheme.colors.warn
-    ArrivalTone.Mute -> MaterialTheme.colorScheme.onSurfaceVariant
-    ArrivalTone.Normal -> MaterialTheme.colorScheme.onSurface
+    ArrivalTone.Mute -> TrackrTheme.colorScheme.onSurfaceVariant
+    ArrivalTone.Normal -> TrackrTheme.colorScheme.onSurface
 }
 
 @Composable
 private fun Hint(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = TrackrTheme.typography.bodySmall,
+        color = TrackrTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)
     )
 }

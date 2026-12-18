@@ -1,20 +1,12 @@
 package com.trackr.core.designsystem.theme
 
-import com.trackr.core.model.ComponentSlot
-import com.trackr.core.model.ComponentStyle
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
-import androidx.compose.material3.MaterialTheme
+import com.trackr.core.designsystem.ui.LocalMinimumInteractiveComponentSize
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import com.trackr.core.model.ThemeColorSource
-import com.trackr.core.model.ThemeColors
-import com.trackr.core.model.ThemeSeed
 import com.trackr.core.model.UiMode
-import com.trackr.core.model.UxProfile
-import com.trackr.core.model.VisualStyle
 import com.trackr.core.model.IconPackStyle
-import com.trackr.core.model.TabBarStyle
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,11 +43,11 @@ class TrackrThemeTest {
         val c = Captured()
         composeTestRule.setContent {
             TrackrTheme(darkTheme = darkTheme) {
-                c.primary = MaterialTheme.colorScheme.primary
-                c.background = MaterialTheme.colorScheme.background
+                c.primary = TrackrTheme.colorScheme.primary
+                c.background = TrackrTheme.colorScheme.background
                 c.colors = TrackrTheme.colors
-                c.bus = MaterialTheme.busColors
-                c.extended = MaterialTheme.extendedColors
+                c.bus = TrackrTheme.busColors
+                c.extended = TrackrTheme.extendedColors
             }
         }
         composeTestRule.waitForIdle()
@@ -107,8 +99,8 @@ class TrackrThemeTest {
         var mode: UiMode? = null
         composeTestRule.setContent {
             TrackrTheme {
-                etaSize = MaterialTheme.typography.eta.fontSize
-                itemSize = MaterialTheme.typography.item.fontSize
+                etaSize = TrackrTheme.typography.eta.fontSize
+                itemSize = TrackrTheme.typography.item.fontSize
                 dimens = TrackrTheme.dimens
                 minTouch = LocalMinimumInteractiveComponentSize.current
                 mode = TrackrTheme.uiMode
@@ -137,7 +129,7 @@ class TrackrThemeTest {
         var mode: UiMode? = null
         composeTestRule.setContent {
             TrackrTheme(uiMode = UiMode.Elder, darkTheme = false) {
-                val t = MaterialTheme.typography
+                val t = TrackrTheme.typography
                 etaSize = t.eta.fontSize
                 itemSize = t.item.fontSize
                 bodySize = t.bodyMedium.fontSize
@@ -165,7 +157,7 @@ class TrackrThemeTest {
         var colors: TrackrColors? = null
         composeTestRule.setContent {
             TrackrTheme(uiMode = UiMode.Elder, darkTheme = false) {
-                light = MaterialTheme.colorScheme.onSurface to MaterialTheme.colorScheme.surface
+                light = TrackrTheme.colorScheme.onSurface to TrackrTheme.colorScheme.surface
                 colors = TrackrTheme.colors
             }
         }
@@ -186,8 +178,8 @@ class TrackrThemeTest {
         var text = Color.Unspecified
         composeTestRule.setContent {
             TrackrTheme(uiMode = UiMode.Elder, darkTheme = true) {
-                bg = MaterialTheme.colorScheme.background
-                text = MaterialTheme.colorScheme.onBackground
+                bg = TrackrTheme.colorScheme.background
+                text = TrackrTheme.colorScheme.onBackground
             }
         }
         composeTestRule.waitForIdle()
@@ -198,15 +190,13 @@ class TrackrThemeTest {
     @Test
     fun arrivedBusContent_isReadableAcrossThemesAndModes() {
         for (mode in UiMode.entries) {
-            for (style in VisualStyle.entries) {
-                val tokens = ThemeResolver.resolve(mode, UxProfile(baseStyle = style)).tokens
-                for (dark in listOf(false, true)) {
-                    val bus = legacyBusColors(tokens.colors(dark), tokens.colorScheme(dark))
-                    assertTrue(
-                        "$mode $style dark=$dark 到站图标和文字的对比度应至少为 4.5",
-                        contrast(bus.busArrivedContent, bus.busArrivingAmber) >= 4.5
-                    )
-                }
+            val tokens = ThemeResolver.resolve(mode).tokens
+            for (dark in listOf(false, true)) {
+                val bus = legacyBusColors(tokens.colors(dark), tokens.colorScheme(dark))
+                assertTrue(
+                    "$mode dark=$dark 到站图标和文字的对比度应至少为 4.5",
+                    contrast(bus.busArrivedContent, bus.busArrivingAmber) >= 4.5
+                )
             }
         }
     }
@@ -232,67 +222,32 @@ class TrackrThemeTest {
     }
 
     @Test
-    fun nothingProfile_ignoresDynamicThemeColorsAndExposesNothingSpecs() {
-        var primary = Color.Unspecified
-        var secondary = Color.Unspecified
-        var supportsDynamic = true
-        var tabBar: TabBarStyle? = null
-        composeTestRule.setContent {
-            TrackrTheme(
-                uiMode = UiMode.Standard,
-                darkTheme = false,
-                themeColors = ThemeColors(source = ThemeColorSource.Preset, preset = ThemeSeed.Teal),
-                uxProfile = UxProfile.NothingOs,
-            ) {
-                primary = MaterialTheme.colorScheme.primary
-                secondary = MaterialTheme.colorScheme.secondary
-                supportsDynamic = TrackrTheme.supportsDynamicColor
-                tabBar = TrackrTheme.tabBar
-            }
-        }
-        composeTestRule.waitForIdle()
-        assertEquals(Color(0xFF111111), primary)
-        assertEquals(Color(0xFFD71921), secondary)
-        assertTrue(!supportsDynamic)
-        assertEquals(TabBarStyle.FloatingCapsule, tabBar)
-    }
-
-    @Test
-    fun elderMode_overridesNothingProfileAndPreservesAccessibilityDefaults() {
+    fun elderMode_preservesAccessibilityDefaults() {
         var minTouch = 0.dp
         var primary = Color.Unspecified
-        var favorites: ComponentStyle? = null
         var iconPack: IconPackStyle? = null
         composeTestRule.setContent {
-            TrackrTheme(
-                uiMode = UiMode.Elder,
-                darkTheme = false,
-                themeColors = ThemeColors(source = ThemeColorSource.Preset, preset = ThemeSeed.Teal),
-                uxProfile = UxProfile.NothingOs,
-            ) {
+            TrackrTheme(uiMode = UiMode.Elder, darkTheme = false) {
                 minTouch = LocalMinimumInteractiveComponentSize.current
-                primary = MaterialTheme.colorScheme.primary
-                favorites = TrackrTheme.kit[ComponentSlot.Favorites]
+                primary = TrackrTheme.colorScheme.primary
                 iconPack = TrackrTheme.iconPack
             }
         }
         composeTestRule.waitForIdle()
         assertEquals(64.dp, minTouch)
         assertEquals(ElderLightColorScheme.primary, primary)
-        assertEquals(ComponentStyle.Classic, favorites)
         assertEquals(IconPackStyle.LineVector, iconPack)
     }
 
     @Test
-    fun nothingInverseHeroColors_meetWcagAAInBothLightAndDark() {
+    fun inverseHeroColors_meetWcagAAInBothLightAndDark() {
+        // 标准配色是 miuix 默认调色板，反色英雄区的对比度由 miuix 保证；
+        // 旧的 Nothing 矩阵主题已随主题数据层一起删除。
         for (dark in listOf(false, true)) {
-            val resolved = ThemeResolver.resolve(UiMode.Standard, UxProfile.NothingOs)
+            val resolved = ThemeResolver.resolve(UiMode.Standard)
             val scheme = resolved.tokens.colorScheme(dark)
-            val colors = resolved.tokens.colors(dark)
             val bg = scheme.inverseSurface
             assertTrue("dark=$dark inverseOnSurface contrast", contrast(scheme.inverseOnSurface, bg) >= 7.0)
-            assertTrue("dark=$dark inverseAccent contrast", contrast(colors.inverseAccent, bg) >= 4.5)
-            assertTrue("dark=$dark inverseWarn contrast", contrast(colors.inverseWarn, bg) >= 4.5)
         }
     }
 
@@ -306,42 +261,5 @@ class TrackrThemeTest {
         }
         composeTestRule.waitUntil(timeoutMillis = 3_000) { licenseText.isNotEmpty() }
         assertTrue(licenseText.contains("SIL OPEN FONT LICENSE"))
-    }
-
-    @Test
-    fun actualPaletteChanges_withoutChangingKitOrTypography() {
-        val palette = androidx.compose.runtime.mutableStateOf(VisualStyle.Material)
-        val dark = androidx.compose.runtime.mutableStateOf(false)
-        var actual = Color.Unspecified
-        var tiled = false
-        val colors = ThemeColors(source = ThemeColorSource.Preset, preset = ThemeSeed.Teal)
-        composeTestRule.setContent {
-            TrackrTheme(
-                uxProfile = UxProfile.NothingOs.copy(paletteOverride = palette.value),
-                darkTheme = dark.value,
-                themeColors = colors,
-            ) {
-                actual = MaterialTheme.colorScheme.primary
-                tiled = TrackrTheme.kit.favorites.supportsHalfWidth
-                assertEquals(ThemePackRegistry.get(VisualStyle.Nothing).tokens.typography, MaterialTheme.typography)
-            }
-        }
-        for (night in listOf(false, true)) {
-            for (style in VisualStyle.entries) {
-                composeTestRule.runOnIdle {
-                    palette.value = style
-                    dark.value = night
-                }
-                composeTestRule.runOnIdle {
-                    val expected = if (style == VisualStyle.Nothing) {
-                        ThemePackRegistry.get(style).tokens.colorScheme(night)
-                    } else {
-                        generatedThemeColorScheme(Color(0xFF000000L or ThemeSeed.Teal.rgb.toLong()), colors.style, night)
-                    }
-                    assertEquals(expected.primary, actual)
-                    assertTrue(tiled)
-                }
-            }
-        }
     }
 }

@@ -23,14 +23,12 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.FilterChip
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.ui.OutlinedTextField
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -91,9 +89,9 @@ fun CityPickerItemRow(
             .clip(shape)
             .clickable(onClick = onClick),
         color = if (isCurrent) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+            TrackrTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
         } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
+            TrackrTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
         },
         shape = shape
     ) {
@@ -113,13 +111,13 @@ fun CityPickerItemRow(
             ) {
                 Text(
                     text = city.cityName,
-                    style = MaterialTheme.typography.bodyLarge.copy(
+                    style = TrackrTheme.typography.bodyLarge.copy(
                         fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium
                     ),
                     color = if (isCurrent) {
-                        MaterialTheme.colorScheme.primary
+                        TrackrTheme.colorScheme.primary
                     } else {
-                        MaterialTheme.colorScheme.onSurface
+                        TrackrTheme.colorScheme.onSurface
                     }
                 )
                 if (showProvinceBadge) {
@@ -131,12 +129,12 @@ fun CityPickerItemRow(
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant
+                            color = TrackrTheme.colorScheme.surfaceVariant
                         ) {
                             Text(
                                 text = listOf(prov, trail).filter { it.isNotBlank() }.joinToString(" · "),
                                 fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = TrackrTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -151,27 +149,27 @@ fun CityPickerItemRow(
             ) {
                 if (isCurrent) {
                     Surface(
-                        shape = MaterialTheme.shapes.extraSmall,
-                        color = MaterialTheme.colorScheme.primary
+                        shape = TrackrTheme.shapes.extraSmall,
+                        color = TrackrTheme.colorScheme.primary
                     ) {
                         Text(
                             text = stringResource(BusRes.string.bus_city_current),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            color = TrackrTheme.colorScheme.onPrimary,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                         )
                     }
                 }
                 if (isLocated) {
                     Surface(
-                        shape = MaterialTheme.shapes.extraSmall,
-                        color = MaterialTheme.colorScheme.tertiaryContainer
+                        shape = TrackrTheme.shapes.extraSmall,
+                        color = TrackrTheme.colorScheme.tertiaryContainer
                     ) {
                         Text(
                             text = stringResource(BusRes.string.bus_city_located),
                             fontSize = 10.sp,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            color = TrackrTheme.colorScheme.onTertiaryContainer,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                         )
                     }
@@ -180,9 +178,9 @@ fun CityPickerItemRow(
                     // 数据源声明支持城市在线探测、且这个城市此刻连不上
                     DataSourceBadge(
                         text = "离线",
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.outline,
-                        shape = MaterialTheme.shapes.extraSmall,
+                        containerColor = TrackrTheme.colorScheme.surfaceVariant,
+                        contentColor = TrackrTheme.colorScheme.outline,
+                        shape = TrackrTheme.shapes.extraSmall,
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 1.dp)
                     )
                 }
@@ -204,15 +202,15 @@ private fun PrefectureHeaderRow(name: String, province: String) {
     ) {
         Text(
             text = name,
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = TrackrTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+            color = TrackrTheme.colorScheme.onSurfaceVariant
         )
         if (province.isNotBlank()) {
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = province,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.outline
+                style = TrackrTheme.typography.labelSmall,
+                color = TrackrTheme.colorScheme.outline
             )
         }
     }
@@ -221,7 +219,6 @@ private fun PrefectureHeaderRow(name: String, province: String) {
 /**
  * 全国 480+ 城市三级（省份 → 地级市 → 县级市）选择器 BottomSheet
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CityPickerBottomSheet(
     currentCity: TransitCity,
@@ -266,8 +263,8 @@ fun CityPickerBottomSheet(
                     Column {
                         Text(
                             text = stringResource(BusRes.string.bus_city_title),
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = TrackrTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            color = TrackrTheme.colorScheme.onSurface
                         )
                     }
                     IconButton(onClick = onDismiss) {
@@ -284,7 +281,7 @@ fun CityPickerBottomSheet(
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text(stringResource(BusRes.string.bus_city_search_hint)) },
                     singleLine = true,
-                    shape = MaterialTheme.shapes.medium,
+                    shape = TrackrTheme.shapes.medium,
                     leadingIcon = {
                         Icon(imageVector = vectorResource(Res.drawable.ic_search), contentDescription = stringResource(BusRes.string.bus_city_search))
                     },
@@ -323,8 +320,8 @@ fun CityPickerBottomSheet(
                     ) {
                         Text(
                             text = stringResource(BusRes.string.bus_city_match_count, matchingCities.size),
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = TrackrTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = TrackrTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
@@ -371,7 +368,7 @@ fun CityPickerBottomSheet(
                     ) {
                         Surface(
                             modifier = Modifier
-                                .clip(MaterialTheme.shapes.small)
+                                .clip(TrackrTheme.shapes.small)
                                 .then(
                                     if (locatedCity != null) {
                                         Modifier.clickable { onSelectCity(locatedCity) }
@@ -379,8 +376,8 @@ fun CityPickerBottomSheet(
                                         Modifier
                                     }
                                 ),
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                            shape = TrackrTheme.shapes.small,
+                            color = TrackrTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -390,7 +387,7 @@ fun CityPickerBottomSheet(
                                     imageVector = vectorResource(Res.drawable.ic_my_location),
                                     contentDescription = null,
                                     modifier = Modifier.size(14.dp),
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = TrackrTheme.colorScheme.primary
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 val locatedLabel = locatedCity?.let { loc ->
@@ -403,18 +400,18 @@ fun CityPickerBottomSheet(
                                     } else {
                                         stringResource(BusRes.string.bus_city_selected_name, currentCity.cityName)
                                     },
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.primary
+                                    style = TrackrTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = TrackrTheme.colorScheme.primary
                                 )
                             }
                         }
 
                         Surface(
                             modifier = Modifier
-                                .clip(MaterialTheme.shapes.small)
+                                .clip(TrackrTheme.shapes.small)
                                 .clickable { onRelocate() },
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+                            shape = TrackrTheme.shapes.small,
+                            color = TrackrTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -424,13 +421,13 @@ fun CityPickerBottomSheet(
                                     imageVector = vectorResource(Res.drawable.ic_my_location),
                                     contentDescription = null,
                                     modifier = Modifier.size(14.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    tint = TrackrTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = stringResource(Res.string.action_relocate),
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = TrackrTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                    color = TrackrTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -492,7 +489,7 @@ fun CityPickerBottomSheet(
                                 .width(116.dp)
                                 .fillMaxHeight(),
                             shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                            color = TrackrTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
                         ) {
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
@@ -510,7 +507,7 @@ fun CityPickerBottomSheet(
                                             .fillMaxWidth()
                                             .clickable { onSelectProvince(prov) },
                                         color = if (isSelected) {
-                                            MaterialTheme.colorScheme.surface
+                                            TrackrTheme.colorScheme.surface
                                         } else {
                                             Color.Transparent
                                         }
@@ -527,7 +524,7 @@ fun CityPickerBottomSheet(
                                                         .width(4.dp)
                                                         .height(18.dp)
                                                         .background(
-                                                            MaterialTheme.colorScheme.primary,
+                                                            TrackrTheme.colorScheme.primary,
                                                             CircleShape
                                                         )
                                                 )
@@ -538,24 +535,24 @@ fun CityPickerBottomSheet(
 
                                             Text(
                                                 text = prov,
-                                                style = MaterialTheme.typography.bodyMedium.copy(
+                                                style = TrackrTheme.typography.bodyMedium.copy(
                                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                                 ),
                                                 color = if (isSelected) {
-                                                    MaterialTheme.colorScheme.primary
+                                                    TrackrTheme.colorScheme.primary
                                                 } else {
-                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                    TrackrTheme.colorScheme.onSurfaceVariant
                                                 },
                                                 modifier = Modifier.weight(1f)
                                             )
 
                                             Text(
                                                 text = "$count",
-                                                style = MaterialTheme.typography.labelSmall,
+                                                style = TrackrTheme.typography.labelSmall,
                                                 color = if (isSelected) {
-                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                                                    TrackrTheme.colorScheme.primary.copy(alpha = 0.7f)
                                                 } else {
-                                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
+                                                    TrackrTheme.colorScheme.outline.copy(alpha = 0.6f)
                                                 }
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
@@ -574,8 +571,8 @@ fun CityPickerBottomSheet(
                         ) {
                             Text(
                                 text = stringResource(BusRes.string.bus_city_province_count, activeProvince, provinceCities.size),
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = TrackrTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = TrackrTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp)
                             )
 

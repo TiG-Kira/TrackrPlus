@@ -20,13 +20,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.ic_arrow_drop_down
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.busColors
 import com.trackr.core.designsystem.theme.eta
 import com.trackr.core.designsystem.theme.extendedColors
@@ -87,8 +86,7 @@ internal object StationArrivalTags {
  * @param collapsed 收起主卡：只留一行「候车站 + 到站 + 展开」
  * @param onToggleCollapsed 收起 / 展开；null = 不显示按钮（长辈版或测试）
  */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
+@OptIn(ExperimentalLayoutApi::class)@Composable
 fun StationArrivalContent(
     static: LineStatic,
     live: LineLive?,
@@ -179,13 +177,13 @@ fun StationArrivalContent(
                     Spacer(modifier = Modifier.width(6.dp))
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = MaterialTheme.busColors.conditionStopBorder.copy(alpha = 0.15f)
+                        color = TrackrTheme.busColors.conditionStopBorder.copy(alpha = 0.15f)
                     ) {
                         Text(
                             text = selectedStop.statusNote.orEmpty(),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.busColors.conditionStopBorder,
+                            color = TrackrTheme.busColors.conditionStopBorder,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
@@ -197,7 +195,7 @@ fun StationArrivalContent(
                 Text(
                     text = stringResource(LineRes.string.line_station_order, currentOrder),
                     fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             }
             if (onToggleCollapsed != null) {
@@ -226,20 +224,20 @@ fun StationArrivalContent(
                         text = arrival.detail,
                         fontSize = 13.sp,
                         color = if (arrival.detailIsWarning) {
-                            MaterialTheme.extendedColors.warning
+                            TrackrTheme.extendedColors.warning
                         } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                            TrackrTheme.colorScheme.onSurfaceVariant
                         }
                     )
                 }
                 busFacts.forEachIndexed { index, fact ->
                     if (index > 0 || arrival.detail.isNotBlank()) {
-                        Text(text = "·", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(text = "·", fontSize = 13.sp, color = TrackrTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(
                         text = fact,
                         fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -248,7 +246,7 @@ fun StationArrivalContent(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        HorizontalDivider(color = TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -257,7 +255,7 @@ fun StationArrivalContent(
             Text(
                 text = followingText.orEmpty(),
                 fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = TrackrTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -286,9 +284,9 @@ fun StationArrivalContent(
 private fun StopPickChip(stop: BusStop?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = TrackrTheme.shapes.small,
+        color = TrackrTheme.colorScheme.primaryContainer,
+        contentColor = TrackrTheme.colorScheme.onPrimaryContainer,
         modifier = modifier.testTag(StationArrivalTags.PICK_STOP)
     ) {
         Text(
@@ -311,14 +309,14 @@ private fun TrackingBadge() {
         Box(
             modifier = Modifier
                 .size(8.dp)
-                .background(MaterialTheme.colorScheme.primary, CircleShape)
+                .background(TrackrTheme.colorScheme.primary, CircleShape)
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = stringResource(LineRes.string.line_station_tracking),
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary
+            color = TrackrTheme.colorScheme.primary
         )
     }
 }
@@ -332,7 +330,7 @@ private fun CollapseButton(expanded: Boolean, onClick: () -> Unit) {
             contentDescription = stringResource(
                 if (expanded) LineRes.string.line_station_collapse_card else LineRes.string.line_station_expand_card
             ),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = TrackrTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .size(22.dp)
                 .rotate(if (expanded) 180f else 0f)
@@ -357,7 +355,7 @@ private fun ArrivalHeadline(
     color: Color,
     transitionKey: String,
 ) {
-    val etaStyle = MaterialTheme.typography.eta
+    val etaStyle = TrackrTheme.typography.eta
     val motion = TrackrTheme.motion
     val transitionDuration = motion.panel.durationMillis
     val renderValue: @Composable (String, String?, Color) -> Unit = { value, unit, valueColor ->

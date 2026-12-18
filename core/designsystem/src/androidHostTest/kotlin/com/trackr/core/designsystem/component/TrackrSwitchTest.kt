@@ -17,7 +17,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.UiMode
-import com.trackr.core.model.UxProfile
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +35,7 @@ class TrackrSwitchTest {
     fun nothingSwitch_exposesSwitchRoleMinTouchTargetAndToggles() {
         var checked by mutableStateOf(false)
         rule.setContent {
-            TrackrTheme(uiMode = UiMode.Standard, uxProfile = UxProfile.NothingOs) {
+            TrackrTheme(uiMode = UiMode.Standard) {
                 TrackrSwitch(
                     checked = checked,
                     onCheckedChange = { checked = it },
@@ -63,7 +62,7 @@ class TrackrSwitchTest {
     @Test
     fun elderSwitch_keeps64dpTouchTargetEvenWhenProfileIsNothing() {
         rule.setContent {
-            TrackrTheme(uiMode = UiMode.Elder, uxProfile = UxProfile.NothingOs) {
+            TrackrTheme(uiMode = UiMode.Elder) {
                 TrackrSwitch(
                     checked = true,
                     onCheckedChange = {},

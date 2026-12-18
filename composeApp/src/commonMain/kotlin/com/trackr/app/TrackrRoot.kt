@@ -22,11 +22,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.ime
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.Scaffold
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -59,7 +61,6 @@ import androidx.navigation3.ui.NavDisplay
 import com.trackr.core.data.repository.AmapKeyRepository
 import com.trackr.core.designsystem.component.LocalSharedAnimatedVisibilityScope
 import com.trackr.core.designsystem.component.LocalSharedTransitionScope
-import com.trackr.core.designsystem.theme.ThemeResolver
 import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.rememberSystemReducedMotion
 import com.trackr.core.designsystem.theme.specs.NavigationMotionSpec
@@ -73,6 +74,7 @@ import com.trackr.core.navigation.ScreenKey
 import com.trackr.core.navigation.TrackrTransitions
 import com.trackr.core.navigation.deeplink.DeepLink
 import com.trackr.core.navigation.scene.BottomSheetSceneStrategy
+import com.trackr.core.navigation.scene.isBottomSheetDestination
 import com.trackr.core.navigation.rememberNavigationState
 import com.trackr.feature.bus.busEntries
 import com.trackr.feature.favorites.favoritesEntries
@@ -89,9 +91,18 @@ import com.trackr.ui.motion.LocalSharedOriginRegistry
 import com.trackr.ui.motion.rememberSharedOriginRegistry
 import com.trackr.ui.perf.trackrLayoutTrace
 import com.trackr.app.navigation.AppTabBar
-import com.trackr.app.navigation.CollapsedNavOrb
+import com.trackr.app.navigation.BarCollapsePolicy
+import com.trackr.app.navigation.BarCollapseState
+import com.trackr.app.navigation.LocalGlassTabBarBackdrop
+import com.trackr.app.navigation.LocalGlassTabBarExpand
+import com.trackr.app.navigation.LocalGlassTabBarProgress
 import com.trackr.app.navigation.MiuixFloatingTabBar
+import com.trackr.ui.bottombar.LocalTransitCodeBarState
+import com.trackr.ui.bottombar.TransitCodeBarState
 import com.trackr.ui.bottombar.LocalBottomBarCollapseFraction
+import com.trackr.ui.bottombar.LocalGlassBackdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import com.trackr.feature.bus.home.BusHomeViewModel
 import com.trackr.ui.screens.routedetail.RouteDetailViewModel
 import com.trackr.ui.screens.routeplan.RoutePlanViewModel
@@ -116,97 +127,47 @@ fun TrackrRoot(
     val shellViewModel = koinViewModel<AppShellViewModel>()
     val shell by shellViewModel.shell.collectAsStateWithLifecycle()
     val reducedMotion = rememberSystemReducedMotion()
-    val resolvedTarget = remember(shell.uiMode, shell.uxProfile, reducedMotion) {
-        ThemeResolver.resolve(shell.uiMode, shell.uxProfile, reducedMotion)
-    }
-    // 路线规划页含原生地图视图（AndroidView / UIKitView），处于该页签时关闭全屏快照捕获，自动降级为直接切换
-    var allowThemeSnapshot by remember { mutableStateOf(false) }
-    // 仅将影响视觉外观的字段纳入快照触发键；修改动效开关不触发整屏主题快照，保留开关自身流畅动画
-    val visualUxProfile = remember(shell.uxProfile) {
-        shell.uxProfile.copy(
-            sharedElementsOverride = null,
-            microMotionOverride = null,
-        )
-    }
-    val themeVisualState = remember(
-        shell.uiMode,
-        shell.themeMode,
-        shell.themeColors,
-        shell.activeCustomTheme,
-        visualUxProfile,
-    ) {
-        ThemeVisualState(
-            uiMode = shell.uiMode,
-            themeMode = shell.themeMode,
-            themeColors = shell.themeColors,
-            customColorTheme = shell.activeCustomTheme,
-            uxProfile = visualUxProfile,
-        )
-    }
-    ThemeTransitionHost(
-        targetState = themeVisualState,
-        style = resolvedTarget.specs.motion.themeSwitch,
-        allowSnapshot = ENABLE_THEME_SNAPSHOT && allowThemeSnapshot,
+    TrackrTheme(
+        uiMode = shell.uiMode,
         reducedMotion = reducedMotion,
-    ) { displayed ->
-        val effectiveUxProfile = remember(
-            displayed.uxProfile,
-            shell.uxProfile.sharedElementsOverride,
-            shell.uxProfile.microMotionOverride,
-        ) {
-            displayed.uxProfile.copy(
-                sharedElementsOverride = shell.uxProfile.sharedElementsOverride,
-                microMotionOverride = shell.uxProfile.microMotionOverride,
-            )
-        }
-        TrackrTheme(
-            uiMode = displayed.uiMode,
-            themeMode = displayed.themeMode,
-            themeColors = displayed.themeColors,
-            customColorTheme = displayed.customColorTheme,
-            uxProfile = effectiveUxProfile,
-            reducedMotion = reducedMotion,
-        ) {
-            Surface(modifier = Modifier.fillMaxSize()) {
-                // 原来在 NavDisplay 外取、跨页共享的 ViewModel（首页、搜索、规划 / 收藏）仍挂在这一层
-                val appViewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current) {
-                    "TrackrRoot 要放在有 ViewModelStoreOwner 的地方（Activity / ComposeUIViewController）"
+    ) {
+        Surface(modifier = Modifier.fillMaxSize()) {
+            // 原来在 NavDisplay 外取、跨页共享的 ViewModel（首页、搜索、规划 / 收藏）仍挂在这一层
+            val appViewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current) {
+                "TrackrRoot 要放在有 ViewModelStoreOwner 的地方（Activity / ComposeUIViewController）"
+            }
+            CompositionLocalProvider(LocalAppViewModelStoreOwner provides appViewModelStoreOwner) {
+                // Android：地图会话（切页签不销毁地图）；iOS：直接显示
+                val amapKeys = koinInject<AmapKeyRepository>()
+                val privacyConsent by amapKeys.privacyConsent.collectAsStateWithLifecycle()
+                // 长辈版没有地图规划，不建地图会话
+                PlatformHost(enabled = privacyConsent == true && shell.uiMode == UiMode.Standard) {
+                    // 标准版 3 个页签各一条栈；长辈版一条栈、没有底栏（§8.4）。切换模式时新模式从首页开始（Q9）
+                    UiModeNavHost(
+                        uiMode = shell.uiMode,
+                        standard = {
+                            TrackrNavApp(
+                                deepLink = deepLink,
+                                onDeepLinkConsumed = onDeepLinkConsumed,
+                                onAmapPrivacyAccepted = onAmapPrivacyAccepted,
+                            )
+                        },
+                        elder = {
+                            ElderNavApp(
+                                deepLink = deepLink,
+                                onDeepLinkConsumed = onDeepLinkConsumed
+                            )
+                        }
+                    )
                 }
-                CompositionLocalProvider(LocalAppViewModelStoreOwner provides appViewModelStoreOwner) {
-                    // Android：地图会话（切页签不销毁地图）；iOS：直接显示
-                    val amapKeys = koinInject<AmapKeyRepository>()
-                    val privacyConsent by amapKeys.privacyConsent.collectAsStateWithLifecycle()
-                    // 长辈版没有地图规划，不建地图会话
-                    PlatformHost(enabled = privacyConsent == true && displayed.uiMode == UiMode.Standard) {
-                        // 标准版 3 个页签各一条栈；长辈版一条栈、没有底栏（§8.4）。切换模式时新模式从首页开始（Q9）
-                        UiModeNavHost(
-                            uiMode = displayed.uiMode,
-                            standard = {
-                                TrackrNavApp(
-                                    deepLink = deepLink,
-                                    onDeepLinkConsumed = onDeepLinkConsumed,
-                                    onAmapPrivacyAccepted = onAmapPrivacyAccepted,
-                                    onAllowThemeSnapshotChanged = { allowThemeSnapshot = it },
-                                )
-                            },
-                            elder = {
-                                LaunchedEffect(Unit) { allowThemeSnapshot = true }
-                                ElderNavApp(
-                                    deepLink = deepLink,
-                                    onDeepLinkConsumed = onDeepLinkConsumed
-                                )
-                            }
-                        )
-                    }
-                    // 申请定位与通知权限（Android：首次打开时弹说明再申请；iOS：直接申请使用期间定位）。
-                    // 说明对话框和系统权限弹窗都关掉后，系统字体 ≥ 1.3 倍时再提示一次「试试长辈版」，两个对话框不叠在一起
-                    PermissionOnboarding {
-                        FontScalePrompt(
-                            dismissed = shell.fontScalePromptDismissed,
-                            onEnableElder = shellViewModel::enableElderFromPrompt,
-                            onDismiss = shellViewModel::dismissFontScalePrompt
-                        )
-                    }
+                // 申请定位与通知权限（Android：首次打开时弹说明再申请；iOS：直接申请使用期间定位）。
+                // 说明对话框和系统权限弹窗都关掉后，系统字体 ≥ 1.3 倍时再提示一次「试试长辈版」，两个对话框不叠在一起
+                PermissionOnboarding {
+                    FontScalePrompt(
+                        dismissed = shell.fontScalePromptDismissed,
+                        onEnableElder = shellViewModel::enableElderFromPrompt,
+                        onDismiss = shellViewModel::dismissFontScalePrompt
+                    )
                 }
             }
         }
@@ -214,25 +175,14 @@ fun TrackrRoot(
 }
 
 // 独立的构建期性能对照开关。禁用共享布局时不创建 Lookahead 作用域和导航装饰器。
-private const val ENABLE_THEME_SNAPSHOT = true
 private const val ENABLE_SHARED_LAYOUT = true
 private const val ENABLE_DENSE_ANCHORS = true
 
-private data class ThemeVisualState(
-    val uiMode: UiMode,
-    val themeMode: com.trackr.core.model.ThemeMode,
-    val themeColors: com.trackr.core.model.ThemeColors?,
-    val customColorTheme: com.trackr.core.model.SavedColorTheme?,
-    val uxProfile: com.trackr.core.model.UxProfile,
-)
-
-@OptIn(ExperimentalSharedTransitionApi::class)
-@Composable
+@OptIn(ExperimentalSharedTransitionApi::class)@Composable
 private fun TrackrNavApp(
     deepLink: DeepLink?,
     onDeepLinkConsumed: () -> Unit,
     onAmapPrivacyAccepted: () -> Unit,
-    onAllowThemeSnapshotChanged: (Boolean) -> Unit = {},
 ) {
     // 3 个页签各一条返回栈 + 当前页签，跨进程重建恢复（:core:navigation，重构计划 §3.3）
     val navigationState = rememberNavigationState()
@@ -292,35 +242,51 @@ private fun TrackrNavApp(
         onDeepLinkConsumed()
     }
 
-    // 追客+：底栏统一改用 miuix 浮动导航栏（保留 AppTabBar 契约以复用显隐逻辑）
+    // 追客+：底栏统一改用 miuix 浮动玻璃导航栏（Kiba 同款 GlassNavigationBar + 共享内容取景层）
     val tabBar: AppTabBar = remember { MiuixFloatingTabBar() }
     val isTopLevel = navigationState.isAtTabRoot
+    val collapseScope = rememberCoroutineScope()
+    val barCollapse = remember(collapseScope) { BarCollapseState(collapseScope) }
+    // 内容取景层：页面内容挂 .layerBackdrop，底栏玻璃胶囊 / 收窄单格 / 渐隐蒙版都采样它。
+    val glassNavBackdrop = rememberLayerBackdrop()
+    val transitCodeBarState = remember { TransitCodeBarState() }
+    val density = LocalDensity.current
 
-    // 控制滑动时底部导航栏平滑收起与展开
-    var isNavigationBarVisible by rememberSaveable { mutableStateOf(true) }
-
-    // 切换 Tab 或从子页面返回根页面时，确保导航栏重置为显示状态
+    // 切 Tab 或从子页面返回根页面时，底栏复位为展开态（Kiba / AM++ 同款：换页回两行）
     LaunchedEffect(isTopLevel, navigationState.topLevel) {
         if (isTopLevel) {
-            isNavigationBarVisible = true
+            barCollapse.expand()
         }
     }
 
-    val nestedScrollConnection = remember(isTopLevel, tabBar) {
+    // 收窄触发：累计滚动距离（与 Kiba 同口径 64dp 阈值）。方向反转清零；触发后清零重新累计。
+    val nestedScrollConnection = remember(barCollapse, isTopLevel, density, tabBar) {
         object : NestedScrollConnection {
+            private var acc = 0f
             override fun onPostScroll(
                 consumed: Offset,
                 available: Offset,
                 source: NestedScrollSource
             ): Offset {
-                if (isTopLevel && tabBar.collapsesOnScroll) {
-                    // 手指向上推，浏览下方更多内容 -> 向下滑出隐藏导航栏
-                    if (consumed.y < -8f) {
-                        isNavigationBarVisible = false
-                    }
-                    // 手指向下拉，回看上方内容或在顶部下拉 -> 向上滑入显示导航栏
-                    else if (consumed.y > 8f || available.y > 8f) {
-                        isNavigationBarVisible = true
+                if (!isTopLevel || !tabBar.collapsesOnScroll) {
+                    acc = 0f
+                    return Offset.Zero
+                }
+                val dy = consumed.y + available.y
+                if (dy != 0f) {
+                    if (acc * dy < 0f) acc = 0f
+                    acc += dy
+                    val threshold = with(density) { 64.dp.toPx() }
+                    when {
+                        // 上滑看更多内容 → 收窄成左端单格胶囊；下滑回看 → 展开回底栏
+                        acc <= -threshold -> {
+                            acc = 0f
+                            barCollapse.request(true)
+                        }
+                        acc >= threshold -> {
+                            acc = 0f
+                            barCollapse.request(false)
+                        }
                     }
                 }
                 return Offset.Zero
@@ -336,36 +302,20 @@ private fun TrackrNavApp(
         )
     }
 
-    val navBarTranslationYState = animateFloatAsState(
-        targetValue = if (isNavigationBarVisible) 0f else 1f,
-        animationSpec = if (motion.reducedMotion) {
-            snap()
-        } else {
-            spring(
-                dampingRatio = Spring.DampingRatioNoBouncy,
-                stiffness = Spring.StiffnessMediumLow
-            )
-        },
-        label = "navBarTranslationY"
-    )
-
-    // 页面里贴底的悬浮元素（首页「乘车码」）要跟着底栏一起收起：给它一个「底栏已经滑下去多少」的距离。
-    // 高度含系统导航栏内边距，收起后按钮仍停在系统栏上方，所以只按净高度挪。
+    // 页面里贴底的悬浮元素（首页「乘车码」）要跟着底栏一起收窄：给它一个「底栏已经收窄多少」的进度与位移。
     var navBarHeightPx by remember { mutableIntStateOf(0) }
     LaunchedEffect(tabBar) {
         navBarHeightPx = 0
-        isNavigationBarVisible = true
+        barCollapse.expand()
     }
-    val density = LocalDensity.current
     val systemNavBarInsetPx = WindowInsets.navigationBars.getBottom(density)
-    // 延迟读取 navBarTranslationYState.value 到 Layout/Draw 阶段，避免滚动收起底栏时每帧重组整棵 TrackrNavApp
-    val bottomBarCollapseOffset: () -> Float = remember(navBarTranslationYState, navBarHeightPx, systemNavBarInsetPx) {
+    // 延迟读取收窄进度到 Layout/Draw 阶段，避免滚动收窄底栏时每帧重组整棵 TrackrNavApp。
+    // 位移按底栏净内容高度（与 LocalBottomBarHeight 同源）计：收窄后乘车码按钮下沉，
+    // 从「底栏上方」落到与左端单格胶囊同一条底边。
+    val bottomBarNetHeightPx = with(density) { tabBar.initialContentHeight.toPx() }
+    val bottomBarCollapseOffset: () -> Float = remember(barCollapse, bottomBarNetHeightPx) {
         {
-            computeBottomBarCollapseOffsetPx(
-                translationFraction = navBarTranslationYState.value,
-                navBarHeightPx = navBarHeightPx,
-                systemNavBarInsetPx = systemNavBarInsetPx,
-            )
+            BarCollapsePolicy.progress(barCollapse.progress) * bottomBarNetHeightPx
         }
     }
 
@@ -381,14 +331,6 @@ private fun TrackrNavApp(
             derivedStateOf { imeInsets.getBottom(density) > systemNavBarInsetPx }
         }
         !keyboardVisible
-    }
-    val allowThemeSnapshot = shouldAllowThemeSnapshot(
-        topLevel = navigationState.topLevel,
-        showTabBar = showTabBar,
-        tabBarSupportsSnapshot = tabBar.supportsThemeSnapshot,
-    )
-    LaunchedEffect(allowThemeSnapshot) {
-        onAllowThemeSnapshotChanged(allowThemeSnapshot)
     }
     val tabBarContentHeight = computeBottomBarContentHeight(
         showTabBar = showTabBar,
@@ -420,7 +362,13 @@ private fun TrackrNavApp(
     val sharedScopeDecorator = remember {
         NavEntryDecorator<NavKey> { entry ->
             CompositionLocalProvider(
-                LocalSharedAnimatedVisibilityScope provides LocalNavAnimatedContentScope.current
+                // nav3 在 OverlayScene（如「选上车线路」弹层）里读这个 Local 会直接抛异常——
+                // 弹层目的地跳过页面级动画作用域，提供 null（消费者本来就支持 null）。
+                LocalSharedAnimatedVisibilityScope provides if (entry.isBottomSheetDestination()) {
+                    null
+                } else {
+                    LocalNavAnimatedContentScope.current
+                }
             ) {
                 entry.Content()
             }
@@ -431,13 +379,18 @@ private fun TrackrNavApp(
         LocalSharedOriginRegistry provides sharedOriginRegistry,
         LocalBottomBarCollapseOffset provides bottomBarCollapseOffset,
         LocalBottomBarHeight provides tabBarContentHeight,
-        LocalBottomBarCollapseFraction provides { navBarTranslationYState.value },
+        LocalBottomBarCollapseFraction provides { BarCollapsePolicy.progress(barCollapse.progress) },
+        LocalGlassTabBarBackdrop provides glassNavBackdrop,
+        LocalGlassBackdrop provides glassNavBackdrop,
+        LocalGlassTabBarProgress provides { BarCollapsePolicy.progress(barCollapse.progress) },
+        LocalGlassTabBarExpand provides { barCollapse.expand() },
+        LocalTransitCodeBarState provides transitCodeBarState,
     ) {
         Scaffold(
             modifier = Modifier.nestedScroll(nestedScrollConnection),
             contentWindowInsets = WindowInsets(0.dp),
             bottomBar = {
-                val bar: @Composable () -> Unit = {
+                if (showTabBar) {
                     tabBar.Content(
                         tabs = visibleTabs,
                         selected = navigationState.topLevel,
@@ -445,47 +398,7 @@ private fun TrackrNavApp(
                         modifier = Modifier.onSizeChanged { navBarHeightPx = it.height },
                     )
                 }
-                if (tabBar.collapsesOnScroll) {
-                    // 追客+：不再把导航栏藏出屏幕，而是收缩到左下角小圆钮（圆钮显示当前页图标）。
-                    if (showTabBar) {
-                        Box(modifier = Modifier.fillMaxWidth()) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .graphicsLayer {
-                                        val f = navBarTranslationYState.value
-                                        val scale = 1f - 0.86f * f
-                                        scaleX = scale
-                                        scaleY = scale
-                                        alpha = 1f - f
-                                        transformOrigin = TransformOrigin(0f, 1f)
-                                    },
-                            ) { bar() }
-                            // 小圆钮：与收缩动画同一条弹簧进度，由左下角渐显放大
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomStart)
-                                    .padding(start = 18.dp, bottom = 12.dp)
-                                    .graphicsLayer {
-                                        val f = navBarTranslationYState.value
-                                        val s = 0.5f + 0.5f * f
-                                        scaleX = s
-                                        scaleY = s
-                                        alpha = f
-                                    },
-                            ) {
-                                CollapsedNavOrb(
-                                    key = navigationState.topLevel,
-                                    onClick = { isNavigationBarVisible = true },
-                                )
-                            }
-                        }
-                    }
-                } else if (showTabBar) {
-                    // 原生视图不套 Compose 图层位移动画，避免点击区域和 UIKit 位置不同步。
-                    bar()
-                }
-            }
+            },
         ) { _ ->
             // 保持导航宿主组合结构稳定：动态开关共享元素或系统弱动效时，不销毁重建 NavDisplay，
             // 仅通过 LocalSharedTransitionScope 与 TrackrTheme.motion 控制共享元素是否挂载。
@@ -502,7 +415,7 @@ private fun TrackrNavApp(
                         extraDecorators = decorators,
                     ),
                     onBack = { navigator.back() },
-                    modifier = Modifier.fillMaxSize().trackrLayoutTrace("nav_display"),
+                    modifier = Modifier.fillMaxSize().layerBackdrop(glassNavBackdrop).trackrLayoutTrace("nav_display"),
                     // 弹层型目的地（§3.7）：entry 带 BottomSheetSceneStrategy.bottomSheet() 就叠在上一页上；其余照常单页
                     sceneStrategies = remember { listOf(BottomSheetSceneStrategy<NavKey>()) },
                     transitionSpec = navTransitions.push,
@@ -525,24 +438,32 @@ private fun TrackrNavApp(
     }
 
     if (showAmapPrivacyDialog && hasMapKey && privacyConsent != true) {
-        AlertDialog(
+        // 追客+：隐私说明弹窗改用 miuix OverlayDialog（标题 / 正文 / 按钮全部走 miuix 组件）
+        OverlayDialog(
+            show = true,
+            title = "高德地图隐私说明",
+            summary = "路线规划会使用高德地图与公交服务获取地图、地点提示和公交路线。相关请求会包含你输入的地点及必要的位置信息，请阅读并同意高德隐私政策后继续。",
             onDismissRequest = { showAmapPrivacyDialog = false },
-            title = { Text("高德地图隐私说明") },
-            text = {
-                Text("路线规划会使用高德地图与公交服务获取地图、地点提示和公交路线。相关请求会包含你输入的地点及必要的位置信息，请阅读并同意高德隐私政策后继续。")
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    amapKeys.setPrivacyConsent(true)
-                    showAmapPrivacyDialog = false
-                    onAmapPrivacyAccepted()
-                    navigator.selectTab(ScreenKey.RoutePlan)
-                }) { Text("同意并继续") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showAmapPrivacyDialog = false }) { Text("暂不使用") }
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(
+                    text = "暂不使用",
+                    onClick = { showAmapPrivacyDialog = false },
+                )
+                TextButton(
+                    text = "同意并继续",
+                    onClick = {
+                        amapKeys.setPrivacyConsent(true)
+                        showAmapPrivacyDialog = false
+                        onAmapPrivacyAccepted()
+                        navigator.selectTab(ScreenKey.RoutePlan)
+                    },
+                )
             }
-        )
+        }
     }
 }
 
@@ -574,17 +495,6 @@ internal fun computeBottomBarCollapseOffsetPx(
     navBarHeightPx: Int,
     systemNavBarInsetPx: Int,
 ): Float = translationFraction * (navBarHeightPx - systemNavBarInsetPx).coerceAtLeast(0)
-
-/**
- * 是否允许执行根级主题快照捕获：
- * - 路线规划页含原生地图视图（AndroidView / UIKitView），禁止快照；
- * - 可见底栏不支持 Compose 快照（如 iOS 原生 UIKitAppTabBar）时禁止快照。
- */
-internal fun shouldAllowThemeSnapshot(
-    topLevel: ScreenKey,
-    showTabBar: Boolean,
-    tabBarSupportsSnapshot: Boolean,
-): Boolean = topLevel != ScreenKey.RoutePlan && (!showTabBar || tabBarSupportsSnapshot)
 
 /** 将 `:core:designsystem` 的导航动效规格桥接为 `:core:navigation` 的纯配置，保持模块边界单向。 */
 internal fun NavigationMotionSpec.toNavTransitionConfig(): NavTransitionConfig = NavTransitionConfig(

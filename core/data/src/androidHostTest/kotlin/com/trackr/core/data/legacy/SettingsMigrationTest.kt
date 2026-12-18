@@ -38,7 +38,7 @@ class SettingsMigrationTest {
         val result = migration.migrate(emptyPreferences())
         migration.cleanUp()
 
-        assertEquals("CUSTOM", result[SettingsKeys.ENGINE_MODE])
+        assertEquals("CHELAILE", result[SettingsKeys.ENGINE_MODE])
         assertEquals(6, result[SettingsKeys.NEARBY_STOPS_COUNT])
         assertEquals(false, result[SettingsKeys.LIVE_NOTIFICATION_ENABLED])
         assertEquals(2, result[SettingsKeys.FAVORITES_GROUP_MIGRATION_VERSION])
@@ -58,14 +58,14 @@ class SettingsMigrationTest {
 
     @Test
     fun settings_reimport_overwritesOnlyKeysPresentInLegacy() = runBlocking {
-        LegacyFixtures.prefs(context, LegacyPrefs.TRANSIT).edit().putString("engine_mode", "LEGACY_SOURCE").commit()
+        LegacyFixtures.prefs(context, LegacyPrefs.TRANSIT).edit().putString("engine_mode", "MYGOLBS").commit()
         val current = mutablePreferencesOf(
             SettingsKeys.ENGINE_MODE to "LEGACY_SOURCE_B",
             SettingsKeys.NEARBY_STOPS_COUNT to 8,
             SettingsKeys.LEGACY_IMPORT_GEN to 0
         )
         val result = LegacySettingsMigration(context, generation = 1).migrate(current)
-        assertEquals("CUSTOM", result[SettingsKeys.ENGINE_MODE])
+        assertEquals("MYGOLBS", result[SettingsKeys.ENGINE_MODE])
         assertEquals(8, result[SettingsKeys.NEARBY_STOPS_COUNT])
         assertEquals(1, result[SettingsKeys.LEGACY_IMPORT_GEN])
     }
@@ -119,12 +119,17 @@ class SettingsMigrationTest {
     }
 
     @Test
-    fun dataSource_anyLegacyValue_becomesCustom() {
-        // 已不内置任何数据源：旧版本存过什么都落成「自行接入」，没存过的保持没存
-        assertEquals("CUSTOM", migrateDataSource("ALL", "LEGACY_SOURCE_B_FIRST"))
-        assertEquals("CUSTOM", migrateDataSource("LEGACY_SOURCE", null))
-        assertEquals("CUSTOM", migrateDataSource("LEGACY_SOURCE_B", "LEGACY_PRIORITY"))
-        assertEquals("CUSTOM", migrateDataSource(null, "LEGACY_SOURCE_B_FIRST"))
+    fun dataSource_legacyValues_mapToBuiltinSources() {
+        // 内置三源恢复后：新枚举原样保留；聚合 ALL 按优先级落成车来了 / 掌公数据；认不出来的当没存
+        assertEquals("CHELAILE", migrateDataSource("ALL", "LEGACY_SOURCE_B_FIRST"))
+        assertEquals("MYGOLBS", migrateDataSource("ALL", "MYGOLBS_FIRST"))
+        assertEquals("CHELAILE", migrateDataSource("CHELAILE", null))
+        assertEquals("MYGOLBS", migrateDataSource("MYGOLBS", "LEGACY_PRIORITY"))
+        assertEquals("LENZ", migrateDataSource("LENZ", null))
+        assertEquals("MYGOLBS", migrateDataSource(null, "MYGOLBS_FIRST"))
+        assertNull(migrateDataSource("LEGACY_SOURCE", null))
+        assertNull(migrateDataSource("LEGACY_SOURCE_B", "LEGACY_PRIORITY"))
+        assertNull(migrateDataSource(null, "LEGACY_SOURCE_B_FIRST"))
         assertNull(migrateDataSource(null, null))
     }
 

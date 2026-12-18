@@ -5,8 +5,6 @@ import android.util.Log
 import com.trackr.core.data.local.SerialWriter
 import com.trackr.core.data.local.TransitLocalSnapshot
 import com.trackr.core.data.local.TransitLocalStore
-import com.trackr.core.data.local.UxProfileCodec
-import com.trackr.core.data.theme.CustomColorThemeCodec
 import com.trackr.core.data.provider.TransitProviderCoordinator
 import com.trackr.core.data.repository.DefaultFavoritesRepository
 import com.trackr.core.data.repository.DefaultRealtimeRepository
@@ -18,7 +16,6 @@ import com.trackr.core.model.AlertThreshold
 import com.trackr.core.model.BusLineDetail
 import com.trackr.core.model.BusLineDirection
 import com.trackr.core.model.BusLineSummary
-import com.trackr.core.model.CustomColorThemeLibrary
 import com.trackr.core.model.CustomSourceConfig
 import com.trackr.core.model.DataSourceType
 import com.trackr.core.model.EngineMode
@@ -29,10 +26,7 @@ import com.trackr.core.model.TransitCity
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.core.model.TransitSearchResult
 import com.trackr.core.model.RailMode
-import com.trackr.core.model.ThemeColors
-import com.trackr.core.model.ThemeMode
 import com.trackr.core.model.UiMode
-import com.trackr.core.model.UxProfile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -151,20 +145,6 @@ class TransitRepository(
     private val _railMode = MutableStateFlow(RailMode.entries.firstOrNull { it.name == initial.railMode } ?: RailMode.Horizontal)
     override val railMode: StateFlow<RailMode> = _railMode.asStateFlow()
 
-    private val _themeColors = MutableStateFlow(
-        initial.themeColorsJson?.let { runCatching { json.decodeFromString<ThemeColors>(it).normalized() }.getOrNull() } ?: ThemeColors()
-    )
-    override val themeColors: StateFlow<ThemeColors> = _themeColors.asStateFlow()
-
-    private val _customColorThemes = MutableStateFlow(CustomColorThemeCodec.decodeLibrary(initial.customColorThemesJson))
-    override val customColorThemes: StateFlow<CustomColorThemeLibrary> = _customColorThemes.asStateFlow()
-
-    private val _themeMode = MutableStateFlow(ThemeMode.entries.firstOrNull { it.name == initial.themeMode } ?: ThemeMode.System)
-    override val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
-
-    private val _uxProfile = MutableStateFlow(UxProfileCodec.decode(initial.uxProfileJson))
-    override val uxProfile: StateFlow<UxProfile> = _uxProfile.asStateFlow()
-
     private val _fontScalePromptDismissed = MutableStateFlow(initial.fontScalePromptDismissed ?: false)
     override val fontScalePromptDismissed: StateFlow<Boolean> = _fontScalePromptDismissed.asStateFlow()
 
@@ -263,35 +243,14 @@ class TransitRepository(
         writer.enqueue { store.saveRailMode(mode.name) }
     }
 
-    override fun setThemeColors(colors: ThemeColors) {
-        val normalized = colors.normalized()
-        _themeColors.value = normalized
-        writer.enqueue { store.saveThemeColors(json.encodeToString(normalized)) }
-    }
-
-    override fun setCustomColorThemes(library: CustomColorThemeLibrary) {
-        val normalized = library.normalized()
-        _customColorThemes.value = normalized
-        writer.enqueue { store.saveCustomColorThemes(CustomColorThemeCodec.encodeLibrary(normalized)) }
-    }
-
-    override fun setThemeMode(mode: ThemeMode) {
-        _themeMode.value = mode
-        writer.enqueue { store.saveThemeMode(mode.name) }
-    }
-
-    override fun setUxProfile(profile: UxProfile) {
-        _uxProfile.value = profile
-        writer.enqueue { store.saveUxProfile(UxProfileCodec.encode(profile)) }
-    }
-
     override fun dismissFontScalePrompt() {
         if (_fontScalePromptDismissed.value) return
         _fontScalePromptDismissed.value = true
         writer.enqueue { store.saveFontScalePromptDismissed(true) }
     }
 
-    private fun loadInitialEngineMode(): EngineMode = EngineMode.fromName(initial.engineMode)
+    private fun loadInitialEngineMode(): EngineMode =
+        EngineMode.entries.firstOrNull { it.name == initial.engineMode } ?: EngineMode.CHELAILE
 
     override fun setEngineMode(mode: EngineMode) {
         _engineMode.value = mode

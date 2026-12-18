@@ -1,6 +1,6 @@
 package com.trackr.app.navigation
 
-import androidx.compose.material3.LocalContentColor
+import com.trackr.core.designsystem.ui.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color

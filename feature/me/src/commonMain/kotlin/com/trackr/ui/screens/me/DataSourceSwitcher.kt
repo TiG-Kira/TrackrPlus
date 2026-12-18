@@ -5,6 +5,7 @@ import com.trackr.core.data.repository.SettingsRepository
 import com.trackr.core.data.repository.UserLocationStore
 import com.trackr.core.model.CustomSourceConfig
 import com.trackr.core.model.CustomSourceMode
+import com.trackr.core.model.EngineMode
 import com.trackr.core.model.TransitCity
 import com.trackr.core.model.findSameCity
 import com.trackr.core.network.provider.rule.RuleInspection
@@ -35,6 +36,15 @@ class DataSourceSwitcher(
 
     val customSource: StateFlow<CustomSourceConfig> get() = settings.customSource
 
+    /** 当前生效的数据源模式（内置车来了 / 掌公数据 / 灵致数据 / 自定义） */
+    val engineMode: StateFlow<EngineMode> get() = settings.engineMode
+
+    /** 切到某个内置数据源（车来了 / 掌公数据 / 灵致数据） */
+    fun useBuiltin(mode: EngineMode) {
+        if (mode == EngineMode.CUSTOM) return
+        settings.setEngineMode(mode)
+    }
+
     /** 当前配置（页面按它算出新配置再交回 [save]） */
     val current: CustomSourceConfig get() = settings.customSource.value
 
@@ -46,9 +56,16 @@ class DataSourceSwitcher(
         return true
     }
 
-    fun save(config: CustomSourceConfig) {
+    /**
+     * 写入自定义数据源配置。[activate] 为 true 时（启用规则 / 切换规则 / 保存自建服务）同时把数据源模式切回 [EngineMode.CUSTOM]；
+     * 删除规则、改令牌这类不切换数据源的操作传 false，免得把正在用的内置源顶掉。
+     */
+    fun save(config: CustomSourceConfig, activate: Boolean = true) {
         val before = settings.customSource.value
         settings.setCustomSource(config)
+        if (activate && config.isConfigured && settings.engineMode.value != EngineMode.CUSTOM) {
+            settings.setEngineMode(EngineMode.CUSTOM)
+        }
         val repo = realtime ?: return
         if (!config.isConfigured || sourceIdentity(before) == sourceIdentity(config)) return
         scope.launch {

@@ -9,12 +9,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Checkbox
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.component.TrackrBottomSheet
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.ic_qr_code
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.core.ui.resources.Res as UiRes
 import com.trackr.core.ui.resources.ui_code_chooser_remember
@@ -41,7 +39,6 @@ import org.jetbrains.compose.resources.vectorResource
  *
  * @param onSelect 选了哪个平台、要不要记成默认
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransitCodeChooserSheet(
     onDismiss: () -> Unit,
@@ -59,8 +56,8 @@ fun TransitCodeChooserSheet(
         ) {
             Text(
                 text = stringResource(UiRes.string.ui_code_chooser_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                style = TrackrTheme.typography.titleMedium,
+                color = TrackrTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(dimens.spaceL))
             ProviderRow(
@@ -90,8 +87,8 @@ fun TransitCodeChooserSheet(
                 Checkbox(checked = rememberChoice, onCheckedChange = { rememberChoice = it })
                 Text(
                     text = stringResource(UiRes.string.ui_code_chooser_remember),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodyMedium,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -102,7 +99,7 @@ fun TransitCodeChooserSheet(
 private fun ProviderRow(label: String, brand: Color, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
+        shape = TrackrTheme.shapes.medium,
         color = brand.copy(alpha = 0.08f),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -110,7 +107,7 @@ private fun ProviderRow(label: String, brand: Color, onClick: () -> Unit) {
             modifier = Modifier.padding(horizontal = TrackrTheme.dimens.cardPadding, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(shape = MaterialTheme.shapes.small, color = brand, modifier = Modifier.size(36.dp)) {
+            Surface(shape = TrackrTheme.shapes.small, color = brand, modifier = Modifier.size(36.dp)) {
                 Icon(
                     imageVector = vectorResource(Res.drawable.ic_qr_code),
                     contentDescription = null,
@@ -119,7 +116,7 @@ private fun ProviderRow(label: String, brand: Color, onClick: () -> Unit) {
                 )
             }
             Spacer(modifier = Modifier.width(TrackrTheme.dimens.spaceM))
-            Text(text = label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = label, style = TrackrTheme.typography.bodyLarge, color = TrackrTheme.colorScheme.onSurface)
         }
     }
 }

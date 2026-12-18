@@ -1,243 +1,79 @@
 package com.trackr.core.network.provider.chelaile
 
+import com.trackr.core.domain.math.RouteProjectionMath
+import com.trackr.core.domain.platform.MonotonicClock
+import com.trackr.core.domain.platform.ProcessMonotonicClock
 import com.trackr.core.model.BusLineDetail
 import com.trackr.core.model.BusLineDirection
-import com.trackr.core.model.BusLineSummary
-import com.trackr.core.model.BusStop
 import com.trackr.core.model.DataSourceType
-import com.trackr.core.model.LineOperatingState
 import com.trackr.core.model.LineTimetable
-import com.trackr.core.model.LiveBus
 import com.trackr.core.model.NearbyStop
-import com.trackr.core.model.NearbyStopLineStatus
 import com.trackr.core.model.TransitCity
 import com.trackr.core.model.TransitSearchResult
-import com.trackr.core.network.provider.ITransitProvider
+import com.trackr.core.model.isPureSubwayStation
+import com.trackr.core.network.provider.BaseTransitProvider
 import com.trackr.core.network.provider.model.LineDetailRequest
 import com.trackr.core.network.provider.model.StopDetailRequest
-import com.trackr.core.network.provider.rule.RuleCodec
-import com.trackr.core.network.provider.rule.platformAesDecrypt
-import com.trackr.core.network.remote.common.BaseTransitApiClient
-import io.ktor.client.HttpClient
-import io.ktor.client.request.header
-import io.ktor.client.request.parameter
-import io.ktor.client.request.url
-import io.ktor.http.HttpMethod
-import kotlinx.io.IOException
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
+import com.trackr.core.network.remote.chelaile.ChelaileApiClient
+import com.trackr.core.network.remote.common.SingleFlightCache
+import com.trackr.core.network.remote.lenz.LenzIds
+import com.trackr.core.network.remote.mygolbs.MygolbsIds
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 /**
- * 内置「车来了」实时公交数据源。
- *
- * 接口协议、签名与响应解密方式来自反编译安装包中内置的 Chelaile 客户端：
- * - 所有 `/api/` 请求带微信小程序默认参数，并用 `md5(参数串 + 盐)` 生成 `cryptoSign`；
- * - 响应外层是 `jsonr.data`，其中的 `encryptResult` 为 AES-256-ECB + PKCS7 加密的 Base64；
- * - 城市列表 `/wwd/ncitylist` 与逆地理接口直接返回明文 JSON。
+ * 车来了（Chelaile）数据源 Provider
+ * 内聚加密请求、多物理站台并发补全、同源经纬度就近兜底与纯地铁过滤
  */
 class ChelaileTransitProvider(
-    httpClient: HttpClient
-) : BaseTransitApiClient(httpClient), ITransitProvider {
+    private val chelaileClient: ChelaileApiClient,
+    /** 单调时钟：各级补全缓存的过期判断；测试可注入 */
+    private val clock: MonotonicClock = ProcessMonotonicClock
+) : BaseTransitProvider() {
 
     override val sourceType: DataSourceType = DataSourceType.CHELAILE
 
-    override val cacheKey: String = "chelaile:v1"
+    /** 附近站实时补全（encryptedPhyStnDetail）短缓存：同一站台 20 秒内复用，首页轮询不再每轮补全 */
+    private val nearbyCompletionCache = SingleFlightCache<String, List<NearbyStop>>(
+        ttlMillis = NEARBY_COMPLETION_TTL_MS,
+        maxEntries = 64,
+        clock = clock
+    )
 
-    override fun supportsLine(lineId: String): Boolean = lineId.isNotBlank()
+    /** 站点详情中其他物理站台的补全缓存：只在首次（或缓存过期后）补全一次 */
+    private val platformCompletionCache = SingleFlightCache<String, List<NearbyStop>>(
+        ttlMillis = PLATFORM_COMPLETION_TTL_MS,
+        maxEntries = 64,
+        clock = clock
+    )
 
-    override fun supportsStop(request: StopDetailRequest): Boolean =
-        !request.physicalStId.isNullOrBlank() || !request.stopId.isNullOrBlank()
+    /** 补全请求并发上限，避免附近站数量调大时同时打出十几个请求 */
+    private val completionSemaphore = Semaphore(MAX_CONCURRENT_COMPLETIONS)
 
-    override fun supportsLocationRadar(): Boolean = true
+    /** 主查询返回空结果的站点 key -> 记录时刻；有效期内直接走经纬度兜底，不再重复主查询 */
+    private val emptyMainQueryAt = LockedLongMap()
 
-    override fun stopDetailIncludesBuses(): Boolean = true
+    /** 车来了接住所有不是掌上公交 / 掌上出行协议的 id（旧行为） */
+    override fun ownsId(id: String): Boolean = !MygolbsIds.isMygolbsId(id) && !LenzIds.isLenzId(id)
 
-    // ---------------------------------------------------------------------
-    // 请求基础设施
-    // ---------------------------------------------------------------------
+    /** 一个 id 都没给时按旧行为算车来了 */
+    override val missingIdMeansOwned: Boolean = true
 
-    private val json = Json { isLenient = true; ignoreUnknownKeys = true }
-
-    /** 参数签名：`"k"="v"&...` + 固定盐，取 MD5 小写十六进制 */
-    private fun sign(params: Map<String, String>): String {
-        val raw = params.entries.joinToString("&") { "\"${it.key}\"=\"${it.value}\"" } + SIGN_SALT
-        return RuleCodec.md5Hex(raw.encodeToByteArray())
-    }
-
-    private suspend fun requestText(
-        path: String,
-        extra: Map<String, String>,
-        signed: Boolean
-    ): String {
-        val params = LinkedHashMap<String, String>(DEFAULT_PARAMS)
-        params.putAll(extra)
-        val finalParams = if (signed) {
-            LinkedHashMap<String, String>(params).apply { put("cryptoSign", sign(params)) }
-        } else {
-            params
-        }
-        val response = executeHttpCall {
-            method = HttpMethod.Get
-            url("$BASE_DOMAIN$path")
-            finalParams.forEach { (k, v) -> parameter(k, v) }
-            header("User-Agent", USER_AGENT)
-            header("Referer", REFERER)
-            header("xweb_xhr", "1")
-            header("Accept", "*/*")
-            header("Content-Type", "text")
-            header("Accept-Language", "zh-CN,zh;q=0.9")
-            header("Sec-Fetch-Site", "cross-site")
-            header("Sec-Fetch-Mode", "cors")
-            header("Sec-Fetch-Dest", "empty")
-        }
-        if (!response.isSuccessful) throw IOException("HTTP ${response.code} error for ${response.safeUrl}")
-        return response.body
-    }
-
-    /** 微信小程序接口：校验外层信封，必要时 AES 解密 `encryptResult` */
-    private suspend fun requestEncrypted(path: String, extra: Map<String, String>): JsonElement {
-        val body = requestText(path, extra, signed = true)
-        return parseEnvelope(body)
-    }
-
-    /** 明文接口：直接从根对象取 `data`（或根对象本身） */
-    private suspend fun requestPlainData(path: String, extra: Map<String, String>, signed: Boolean): JsonElement {
-        val body = requestText(path, extra, signed = signed)
-        val root = parseJsonObject(body)
-        return root["data"] ?: root
-    }
-
-    private fun parseJsonObject(text: String): JsonObject {
-        val start = text.indexOf('{')
-        if (start < 0) throw IOException("数据源响应不是 JSON")
-        var depth = 0
-        var inString = false
-        var escaped = false
-        var end = text.length
-        for (i in start until text.length) {
-            val c = text[i]
-            if (inString) {
-                when {
-                    escaped -> escaped = false
-                    c == '\\' -> escaped = true
-                    c == '"' -> inString = false
-                }
-            } else {
-                when (c) {
-                    '"' -> inString = true
-                    '{' -> depth++
-                    '}' -> {
-                        depth--
-                        if (depth == 0) {
-                            end = i + 1
-                            break
-                        }
-                    }
-                }
-            }
-        }
-        return try {
-            json.parseToJsonElement(text.substring(start, end)) as? JsonObject
-                ?: throw IOException("数据源响应不是 JSON 对象")
-        } catch (e: IOException) {
-            throw e
-        } catch (e: Exception) {
-            throw IOException("数据源响应解析失败：${e.message}", e)
-        }
-    }
-
-    private fun parseEnvelope(body: String): JsonElement {
-        val root = parseJsonObject(body)
-        val data = (root["jsonr"] as? JsonObject)?.get("data") as? JsonObject
-            ?: (root["data"] as? JsonObject)
-            ?: throw IOException("数据源响应缺少 data")
-        val encrypted = data.str("encryptResult")
-        if (encrypted.isBlank()) return data
-        return decryptResult(encrypted)
-    }
-
-    private fun decryptResult(encrypted: String): JsonElement {
-        val cipherBytes = RuleCodec.decodeBase64(encrypted, "encryptResult")
-        val plainBytes = RuleCodec.stripPkcs7(
-            platformAesDecrypt(RuleCodec.AesMode.ECB, AES_KEY.encodeToByteArray(), null, cipherBytes)
-        ) ?: throw IOException("数据源响应解密失败")
-        return try {
-            json.parseToJsonElement(plainBytes.decodeToString())
-        } catch (e: Exception) {
-            throw IOException("数据源响应解密后不是合法 JSON", e)
-        }
-    }
-
-    // ---------------------------------------------------------------------
-    // 城市与逆地理
-    // ---------------------------------------------------------------------
-
-    override suspend fun getSupportedCities(): List<TransitCity> {
-        val data = requestPlainData("/wwd/ncitylist", emptyMap(), signed = false)
-        val list = (data as? JsonObject)?.arr("cityList") ?: emptyList()
-        return list.mapNotNull { c ->
-            val id = c.str("cityId").trim()
-            val name = c.str("cityName").trim()
-            if (id.isBlank() || name.isBlank()) return@mapNotNull null
-            TransitCity(
-                cityId = id,
-                cityName = name,
-                pinyin = c.str("pinyin"),
-                supportSubway = c.int("supportSubway", 0) == 1,
-                isHot = c.int("isHot", 0) == 1
-            )
-        }
-    }
-
-    private suspend fun reverseGeocode(wgsLat: Double, wgsLng: Double): JsonObject? {
-        val lat = coord(wgsLat)
-        val lng = coord(wgsLng)
-        val data = runCatching {
-            requestPlainData(
-                "/api/transfer/transit!getLocationByGps.action",
-                mapOf(
-                    "lat" to lat,
-                    "lng" to lng,
-                    "geo_lat" to lat,
-                    "geo_lng" to lng,
-                    "gpsType" to "wgs",
-                    "geo_type" to "wgs"
-                ),
-                signed = true
-            )
-        }.getOrNull() as? JsonObject ?: return null
-        return data.obj("regeocode")
-    }
+    override suspend fun loadSupportedCities(): List<TransitCity> =
+        chelaileClient.getCities(hotOnly = false)
 
     override suspend fun resolveCityByLocation(wgsLat: Double, wgsLng: Double): String? {
-        val comp = reverseGeocode(wgsLat, wgsLng)?.obj("addressComponent") ?: return null
-        val province = comp.str("province").trim()
-        val cityValue = (comp["city"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
-        val city = cityValue.ifBlank { province }
-        return city.ifBlank { null }
+        return chelaileClient.reverseGeocodeCityName(wgsLat, wgsLng)
     }
 
     override suspend fun resolveDistrictByLocation(wgsLat: Double, wgsLng: Double): String? {
-        val comp = reverseGeocode(wgsLat, wgsLng)?.obj("addressComponent") ?: return null
-        return comp.str("district").trim().ifBlank { null }
+        return chelaileClient.reverseGeocodeDistrictName(wgsLat, wgsLng)
     }
-
-    override suspend fun resolveLocationByCoords(wgsLat: Double, wgsLng: Double): Pair<String?, String?> {
-        val comp = reverseGeocode(wgsLat, wgsLng)?.obj("addressComponent") ?: return null to null
-        val province = comp.str("province").trim()
-        val cityValue = (comp["city"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
-        val city = cityValue.ifBlank { province }.ifBlank { null }
-        val district = comp.str("district").trim().ifBlank { null }
-        return city to district
-    }
-
-    // ---------------------------------------------------------------------
-    // 搜索
-    // ---------------------------------------------------------------------
 
     override suspend fun search(
         city: TransitCity,
@@ -245,60 +81,13 @@ class ChelaileTransitProvider(
         userLat: Double?,
         userLng: Double?
     ): TransitSearchResult {
-        val data = requestEncrypted(
-            "/api/bus/query!nSearch.action",
-            mapOf(
-                "cityId" to city.cityId,
-                "localCityId" to city.cityId,
-                "key" to keyword,
-                "supportPhyStn" to "true"
-            )
+        return chelaileClient.search(
+            cityId = city.cityId,
+            keyword = keyword,
+            userLat = userLat,
+            userLng = userLng
         )
-        val result = (data as? JsonObject)?.let { it.obj("result") ?: it } ?: JsonObject(emptyMap())
-
-        val grouped = LinkedHashMap<String, MutableList<JsonObject>>()
-        for (l in result.arr("lines")) {
-            val key = l.str("lineNo").ifBlank { l.str("name") + "::" + l.str("lineId") }
-            grouped.getOrPut(key) { mutableListOf() }.add(l)
-        }
-        val lines = grouped.values.mapNotNull { rows ->
-            val first = rows.firstOrNull() ?: return@mapNotNull null
-            val name = first.str("name").ifBlank { first.str("lineNo") }
-            if (name.isBlank()) return@mapNotNull null
-            val directions = rows.map { l -> toLineDirection(l, city, name) }
-            BusLineSummary(
-                name = name,
-                lineNo = first.str("lineNo"),
-                isSubway = first.int("subwayV2", 0) == 1,
-                directions = directions,
-                source = DataSourceType.CHELAILE
-            )
-        }
-
-        val stops = result.arr("stations").mapNotNull { s ->
-            val id = s.str("sId")
-            val name = s.str("sn")
-            if (id.isBlank() && name.isBlank()) return@mapNotNull null
-            val lat = s.dblOrNull("wgsLat") ?: s.dbl("lat")
-            val lng = s.dblOrNull("wgsLng") ?: s.dbl("lng")
-            NearbyStop(
-                stopId = id,
-                name = name,
-                distanceMeters = s.intOrNull("distance"),
-                wgsLat = lat,
-                wgsLng = lng,
-                physicalStId = s.str("physicalStId").ifBlank { null },
-                namesakeStId = s.str("namesakeStId").ifBlank { null },
-                isSubway = s.int("subwayV2", 0) == 1,
-                source = DataSourceType.CHELAILE
-            )
-        }
-        return TransitSearchResult(keyword = keyword, lines = lines, stops = stops)
     }
-
-    // ---------------------------------------------------------------------
-    // 附近站点 / 站点详情
-    // ---------------------------------------------------------------------
 
     override suspend fun getNearbyStops(
         city: TransitCity,
@@ -306,217 +95,223 @@ class ChelaileTransitProvider(
         wgsLng: Double,
         limit: Int
     ): List<NearbyStop> {
-        val lat = coord(wgsLat)
-        val lng = coord(wgsLng)
-        val data = requestEncrypted(
-            "/api/bus/stop!encryptedHomePage.action",
-            mapOf(
-                "cityId" to city.cityId,
-                "localCityId" to "undefined",
-                "lat" to lat,
-                "lng" to lng,
-                "geo_lat" to lat,
-                "geo_lng" to lng,
-                "type" to "5",
-                "permission" to "0"
-            )
-        )
-        val near = (data as? JsonObject)?.arr("nearSts") ?: emptyList()
-        return near.take(limit).map { toNearbyStop(it, city) }
+        val rawStops = chelaileClient.getNearbyStops(
+            cityId = city.cityId,
+            wgsLat = wgsLat,
+            wgsLng = wgsLng,
+            limit = limit
+        ).filter { !it.isPureSubwayStation }
+
+        // 车来了 encryptedHomePage 接口只对前 2 个站点填充实时到站数据（hasBusInfo: true），
+        // 从第 3 个站点开始 lines 中的实时车辆为空且 shortDesc 为空。
+        // 对缺少实时数据的站点，在 coroutineScope 中并发调用 getStopDetail 补全实时数据。
+        val needsCompletion = rawStops.any { stop ->
+            stop.lines.isNotEmpty() &&
+                    stop.lines.all { it.approachingBuses.isEmpty() && it.statusText.isBlank() && it.preArrivalTime.isNullOrBlank() } &&
+                    (!stop.physicalStId.isNullOrBlank() || stop.stopId.isNotBlank())
+        }
+
+        if (!needsCompletion) {
+            return withPlatformCounts(rawStops)
+        }
+
+        return withPlatformCounts(coroutineScope {
+            rawStops.map { stop ->
+                async {
+                    val needsFetch = stop.lines.isNotEmpty() &&
+                            stop.lines.all { it.approachingBuses.isEmpty() && it.statusText.isBlank() && it.preArrivalTime.isNullOrBlank() } &&
+                            (!stop.physicalStId.isNullOrBlank() || stop.stopId.isNotBlank())
+
+                    if (needsFetch) {
+                        // 补全只取线路与实时状态，与用户坐标无关，可按站台复用
+                        val cacheKey = "${city.cityId}|${stop.physicalStId.orEmpty()}|${stop.stopId}"
+                        val subResult = runCatching {
+                            nearbyCompletionCache.get(cacheKey) {
+                                completionSemaphore.withPermit {
+                                    chelaileClient.getStopDetail(
+                                        cityId = city.cityId,
+                                        physicalStId = stop.physicalStId.orEmpty(),
+                                        namesakeStId = stop.namesakeStId,
+                                        stationId = stop.stopId,
+                                        userLat = wgsLat,
+                                        userLng = wgsLng
+                                    )
+                                }
+                            }
+                        }.getOrNull()
+
+                        val matched = subResult?.firstOrNull {
+                            (!stop.physicalStId.isNullOrBlank() && it.physicalStId == stop.physicalStId && it.lines.any { l -> l.line.lineId.isNotBlank() }) ||
+                                    (stop.stopId.isNotBlank() && it.stopId == stop.stopId && it.lines.any { l -> l.line.lineId.isNotBlank() })
+                        } ?: subResult?.firstOrNull { it.lines.any { l -> l.line.lineId.isNotBlank() } }
+
+                        // 补全用的是站点详情接口，顺手拿到了同名站台的真实个数，比按附近列表猜更准
+                        val platformCount = maxOf(stop.platformCount, subResult?.size ?: 1)
+
+                        if (matched != null && matched.lines.isNotEmpty()) {
+                            stop.copy(
+                                lines = matched.lines,
+                                subwayLineNames = if (matched.subwayLineNames.isNotEmpty()) matched.subwayLineNames else stop.subwayLineNames,
+                                platformCount = platformCount
+                            )
+                        } else stop.copy(platformCount = platformCount)
+                    } else stop
+                }
+            }.awaitAll()
+        })
     }
 
-    override suspend fun getStopDetail(city: TransitCity, request: StopDetailRequest): List<NearbyStop> {
-        val lat = request.stationLat?.let(::coord) ?: request.userLat?.let(::coord) ?: ""
-        val lng = request.stationLng?.let(::coord) ?: request.userLng?.let(::coord) ?: ""
-        val data = requestEncrypted(
-            "/api/bus/stop!encryptedPhyStnDetail.action",
-            mapOf(
-                "cityId" to city.cityId,
-                "localCityId" to city.cityId,
-                "physicalStId" to (request.physicalStId ?: request.stopId ?: ""),
-                "namesakeStId" to (request.namesakeStId ?: ""),
-                "firstLineId" to "",
-                "stationId" to "",
-                "lat" to lat,
-                "lng" to lng,
-                "geo_lat" to lat,
-                "geo_lng" to lng,
-                "actionState" to "1",
-                "permission" to "0"
+    override suspend fun getStopDetail(
+        city: TransitCity,
+        request: StopDetailRequest
+    ): List<NearbyStop> {
+        val stationLat = request.stationLat
+        val stationLng = request.stationLng
+        val hasFallbackCoords = stationLat != null && stationLng != null && stationLat > 0.0 && stationLng > 0.0
+        val mainQueryKey = "${city.cityId}|${request.physicalStId.orEmpty()}|${request.namesakeStId.orEmpty()}|${request.stopId.orEmpty()}"
+
+        // 阶段 1：主查询（近期已确认主查询为空且有经纬度兜底时跳过，直接走兜底）
+        val skipMainQuery = hasFallbackCoords && emptyMainQueryAt[mainQueryKey]?.let { at ->
+            clock.elapsedMillis() - at in 0 until EMPTY_MAIN_QUERY_TTL_MS
+        } == true
+        val rawStops = if (skipMainQuery) {
+            emptyList()
+        } else {
+            chelaileClient.getStopDetail(
+                cityId = city.cityId,
+                physicalStId = request.physicalStId.orEmpty(),
+                namesakeStId = request.namesakeStId,
+                stationId = request.stopId,
+                userLat = request.userLat,
+                userLng = request.userLng
             )
-        )
-        val stations = (data as? JsonObject)?.arr("stationList") ?: emptyList()
-        return stations.mapNotNull { st ->
-            val id = st.str("sId")
-            val name = st.str("sn")
-            if (id.isBlank() && name.isBlank()) return@mapNotNull null
-            val lines = st.arr("lines").mapNotNull { li -> toNearbyLine(li, city) }
-            val metroNames = st.arr("metros").mapNotNull { m -> m.str("fullName").ifBlank { null } }
-            if (lines.isEmpty() && metroNames.isEmpty()) return@mapNotNull null
-            NearbyStop(
-                stopId = id,
-                name = name,
-                distanceMeters = st.intOrNull("distance"),
-                wgsLat = st.dblOrNull("wgsLat") ?: st.dbl("lat"),
-                wgsLng = st.dblOrNull("wgsLng") ?: st.dbl("lng"),
-                lines = lines,
-                subwayLineNames = metroNames,
-                source = DataSourceType.CHELAILE
-            )
+        }
+
+        // 车来了接口只为当前查询的 physicalStId 返回完整线路与实时数据，其他物理站台为占位空壳
+        // 当存在多个物理站台且其他站台尚未填充完整线路时，并发补全各物理站台的完整线路信息
+        val stops = if (rawStops.size > 1 && rawStops.any { s -> s.lines.isNotEmpty() && s.lines.all { it.line.lineId.isBlank() } }) {
+            coroutineScope {
+                rawStops.map { stop ->
+                    async {
+                        val needsFetch = stop.lines.isNotEmpty() && stop.lines.all { it.line.lineId.isBlank() }
+                        val physicalStId = stop.physicalStId
+                        if (needsFetch && !physicalStId.isNullOrBlank()) {
+                            // 其他物理站台的补全按站台缓存，3 秒轮询时不再每轮重复补全；
+                            // 用户切到该站台后，页面会以它为主查询拿到最新实时数据
+                            val cacheKey = "${city.cityId}|${stop.physicalStId}"
+                            val subResult = runCatching {
+                                platformCompletionCache.get(cacheKey) {
+                                    completionSemaphore.withPermit {
+                                        chelaileClient.getStopDetail(
+                                            cityId = city.cityId,
+                                            physicalStId = physicalStId,
+                                            namesakeStId = stop.namesakeStId ?: request.namesakeStId,
+                                            stationId = stop.stopId.takeIf { it.isNotBlank() } ?: request.stopId,
+                                            userLat = request.userLat,
+                                            userLng = request.userLng
+                                        )
+                                    }
+                                }
+                            }.getOrNull()
+                            // 只认「同一个物理站台」的补全结果。以前这里还有一层
+                            // `?: subResult.firstOrNull { 有线路 }` 的兜底，服务端没按查询的站台返回时
+                            // 会把**别的站台**的线路贴到这个站台上，切过去看到的就是另一个站台的内容。
+                            // 认不出来就保持空壳，页面选中它时会自己以它为主查询再拉一次。
+                            val matched = subResult?.firstOrNull { candidate ->
+                                candidate.physicalStId == stop.physicalStId &&
+                                    candidate.lines.any { l -> l.line.lineId.isNotBlank() }
+                            }
+                            if (matched != null) {
+                                stop.copy(
+                                    lines = matched.lines,
+                                    subwayLineNames = if (matched.subwayLineNames.isNotEmpty()) matched.subwayLineNames else stop.subwayLineNames
+                                )
+                            } else stop
+                        } else stop
+                    }
+                }.awaitAll()
+            }
+        } else {
+            rawStops
+        }
+
+        val filteredStops = stops.filter { !it.isPureSubwayStation }
+        if (filteredStops.isNotEmpty()) {
+            emptyMainQueryAt.remove(mainQueryKey)
+            // 站点详情接口返回的就是这个站名的全部物理站台，个数直接可数
+            return filteredStops.map { it.copy(platformCount = filteredStops.size) }
+        }
+
+        // 阶段 2：同源经纬度就近兜底与距离计算
+        if (stationLat != null && stationLng != null && hasFallbackCoords) {
+            if (!skipMainQuery) {
+                emptyMainQueryAt[mainQueryKey] = clock.elapsedMillis()
+            }
+            val nearby = chelaileClient.getNearbyStops(
+                cityId = city.cityId,
+                wgsLat = stationLat,
+                wgsLng = stationLng,
+                limit = 6
+            ).filter { !it.isPureSubwayStation }
+
+            val matched = if (!request.stopName.isNullOrBlank()) {
+                val filtered = nearby.filter { it.name.contains(request.stopName) || request.stopName.contains(it.name) }
+                if (filtered.isNotEmpty()) filtered else nearby
+            } else {
+                nearby
+            }
+
+            val userLat = request.userLat
+            val userLng = request.userLng
+            val withCounts = withPlatformCounts(matched)
+            return if (userLat != null && userLng != null) {
+                withCounts.map { s ->
+                    if ((s.distanceMeters ?: 0) <= 0) {
+                        val d = RouteProjectionMath.calculateDistanceMeters(userLat, userLng, s.wgsLat, s.wgsLng)
+                        s.copy(distanceMeters = d)
+                    } else s
+                }
+            } else {
+                withCounts
+            }
+        }
+
+        return emptyList()
+    }
+
+    /**
+     * 补上「同名站台数」。
+     *
+     * 主口径是接口自带的 `namesakeStSize`（见 [com.trackr.core.network.remote.chelaile.ChelaileApiClient.getNearbyStops]），
+     * 这里只是它缺失时的兜底：附近站接口一个站名只回一条，所以按 `namesakeStId` 分组数条数
+     * 通常只能数到 1，**不能拿它覆盖上游给的更大的值**（已在别处数到更大的就保留大的那个）。
+     */
+    private fun withPlatformCounts(stops: List<NearbyStop>): List<NearbyStop> {
+        if (stops.isEmpty()) return stops
+        val keyOf = { stop: NearbyStop ->
+            stop.namesakeStId?.takeIf { it.isNotBlank() } ?: "name:${stop.name}"
+        }
+        val groups = stops.groupBy(keyOf)
+        return stops.map { stop ->
+            val count = groups[keyOf(stop)].orEmpty()
+                .map { it.physicalStId?.takeIf(String::isNotBlank) ?: it.stopId }
+                .distinct()
+                .size
+            if (count > stop.platformCount) stop.copy(platformCount = count) else stop
         }
     }
 
-    private fun toNearbyStop(s: JsonObject, city: TransitCity): NearbyStop {
-        val lat = s.dblOrNull("wgsLat") ?: s.dbl("lat")
-        val lng = s.dblOrNull("wgsLng") ?: s.dbl("lng")
-        val lines = s.arr("lines").mapNotNull { li -> toNearbyLine(li, city) }
-        val subwayNames = s.arr("subwayV2Lines").mapNotNull { m ->
-            val line = m.obj("line")
-            line?.str("lineName")?.ifBlank { null } ?: m.str("lineName").ifBlank { null }
-        }
-        return NearbyStop(
-            stopId = s.str("sId"),
-            name = s.str("sn"),
-            distanceMeters = s.intOrNull("distance"),
-            wgsLat = lat,
-            wgsLng = lng,
-            physicalStId = s.str("physicalStId").ifBlank { null },
-            namesakeStId = s.str("namesakeStId").ifBlank { null },
-            isSubway = s.int("isSubway", 0) == 1,
-            lines = lines,
-            subwayLineNames = subwayNames,
-            source = DataSourceType.CHELAILE
-        )
-    }
-
-    private fun toNearbyLine(li: JsonObject, city: TransitCity): NearbyStopLineStatus? {
-        val line = li.obj("line") ?: return null
-        val lineId = line.str("lineId")
-        val name = line.str("name").ifBlank { line.str("lineNo") }
-        if (lineId.isBlank() && name.isBlank()) return null
-        val target = li.obj("targetStation")
-        val targetOrder = target?.int("order", 0) ?: 0
-        val status = line.str("shortDesc").trim().ifBlank { line.str("nextOperationTimeDesc").trim() }
-        val buses = li.arr("stnStates").map { b -> toLiveBus(b, targetOrder.takeIf { it > 0 }) }
-        return NearbyStopLineStatus(
-            line = BusLineDirection(
-                lineId = lineId,
-                name = name,
-                lineNo = line.str("lineNo"),
-                direction = line.int("direction", 0),
-                startStop = line.str("startSn"),
-                endStop = line.str("endSn"),
-                firstTime = line.str("firstTime"),
-                lastTime = line.str("lastTime"),
-                price = line.str("price"),
-                source = DataSourceType.CHELAILE,
-                mygolbsCityCode = city.cityId,
-                mygolbsCityName = city.cityName
-            ),
-            targetOrder = targetOrder,
-            targetStopId = target?.str("sId") ?: "",
-            targetStopName = target?.str("sn") ?: "",
-            statusText = status,
-            preArrivalTime = li.str("preArrivalTime").ifBlank { null },
-            approachingBuses = buses
-        )
-    }
-
-    // ---------------------------------------------------------------------
-    // 线路详情 / 时刻表
-    // ---------------------------------------------------------------------
-
-    override suspend fun getLineDetail(city: TransitCity, request: LineDetailRequest): BusLineDetail {
-        val lat = request.wgsLat?.let(::coord) ?: ""
-        val lng = request.wgsLng?.let(::coord) ?: ""
-        val data = requestEncrypted(
-            "/api/bus/line!encryptedLineDetail.action",
-            mapOf(
-                "cityId" to city.cityId,
-                "localCityId" to city.cityId,
-                "lineId" to request.lineId,
-                "lat" to lat,
-                "lng" to lng,
-                "geo_lat" to lat,
-                "geo_lng" to lng
-            )
-        ) as? JsonObject ?: JsonObject(emptyMap())
-        val lineObj = data.obj("line").orEmpty()
-        val lineName = lineObj.str("name").ifBlank {
-            lineObj.str("lineNo").ifBlank { request.lineNameHint }
-        }
-        val lineId = lineObj.str("lineId").ifBlank { request.lineId }
-        val line = BusLineDirection(
-            lineId = lineId,
-            name = lineName,
-            lineNo = lineObj.str("lineNo"),
-            direction = lineObj.intOrNull("direction") ?: request.directionHint,
-            startStop = lineObj.str("startSn"),
-            endStop = lineObj.str("endSn"),
-            firstTime = lineObj.str("firstTime"),
-            lastTime = lineObj.str("lastTime"),
-            price = lineObj.str("price"),
-            source = DataSourceType.CHELAILE,
-            mygolbsCityCode = city.cityId,
-            mygolbsCityName = city.cityName
-        )
-
-        val stops = data.arr("stations").mapNotNull { s ->
-            val sId = s.str("sId")
-            val sn = s.str("sn")
-            val order = s.int("order", 0)
-            if (sId.isBlank() && sn.isBlank()) return@mapNotNull null
-            BusStop(
-                stopId = sId,
-                name = sn,
-                order = order,
-                wgsLat = s.dblOrNull("wgsLat") ?: s.dbl("lat"),
-                wgsLng = s.dblOrNull("wgsLng") ?: s.dbl("lng"),
-                physicalStId = s.str("physicalStId").ifBlank { null },
-                namesakeStId = s.str("namesakeStId").ifBlank { null },
-                metroTransfers = s.arr("metros").mapNotNull { m -> m.str("fullName").ifBlank { null } }
-            )
-        }
-
-        val targetOrder = data.intOrNull("targetOrder") ?: request.targetOrder ?: 0
-        val buses = data.arr("buses").map { b -> toLiveBus(b, targetOrder.takeIf { it > 0 }) }
-
-        val reverse = data.arr("otherlines").firstOrNull()?.let { rev ->
-            BusLineDirection(
-                lineId = rev.str("lineId"),
-                name = lineName,
-                lineNo = line.lineNo,
-                direction = if (line.direction == 0) 1 else 0,
-                startStop = rev.str("startSn"),
-                endStop = rev.str("endSn"),
-                firstTime = rev.str("firstTime"),
-                lastTime = rev.str("lastTime"),
-                price = rev.str("price").ifBlank { line.price },
-                source = DataSourceType.CHELAILE,
-                mygolbsCityCode = city.cityId,
-                mygolbsCityName = city.cityName
-            )
-        }
-
-        val desc = lineObj.str("shortDesc").trim().ifBlank { lineObj.str("desc").trim() }
-        val stateCode = lineObj.intOrNull("state")
-        val operatingState = when {
-            desc.contains("停运") -> LineOperatingState.SUSPENDED
-            desc.contains("末班") || desc.contains("不在运营") || stateCode == -3 -> LineOperatingState.ENDED
-            stateCode == -1 -> LineOperatingState.WAITING
-            stateCode == 1 -> LineOperatingState.NO_REALTIME
-            else -> LineOperatingState.RUNNING
-        }
-
-        return BusLineDetail(
-            line = line,
-            reverseDirection = reverse,
-            stops = stops,
-            buses = buses,
-            operatingState = operatingState,
-            statusDescription = data.str("depDesc").ifBlank { lineObj.str("shortDesc") },
-            nextDepartureFromStart = data.str("preArrivalTime").ifBlank { null },
-            targetOrder = targetOrder
+    override suspend fun getLineDetail(
+        city: TransitCity,
+        request: LineDetailRequest
+    ): BusLineDetail {
+        return chelaileClient.getLineDetail(
+            cityId = city.cityId,
+            lineId = request.lineId,
+            targetOrder = request.targetOrder,
+            stationId = request.stationId,
+            wgsLat = request.wgsLat,
+            wgsLng = request.wgsLng
         )
     }
 
@@ -525,139 +320,36 @@ class ChelaileTransitProvider(
         line: BusLineDirection,
         atTimeHHMM: String?
     ): LineTimetable {
-        val fallback = LineTimetable(
+        val lineNo = line.lineNo.ifBlank { line.name }
+        return chelaileClient.getTimetable(
+            cityId = city.cityId,
             lineId = line.lineId,
-            lineName = line.name,
-            depDesc = line.firstTime.takeIf { it.isNotBlank() }?.let { "首班 $it" }.orEmpty()
-        )
-        val data = runCatching {
-            requestEncrypted(
-                "/api/bus/line!preStartTimetableNew.action",
-                mapOf(
-                    "cityId" to city.cityId,
-                    "lineId" to line.lineId,
-                    "lineNo" to line.name.ifBlank { line.lineNo },
-                    "direction" to line.direction.toString(),
-                    "tabType" to "0"
-                )
-            ) as? JsonObject
-        }.getOrNull() ?: return fallback
-        val departures = (data["timetable"] as? JsonArray)?.mapNotNull { el ->
-            (el as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
-                ?: (el as? JsonObject)?.str("departureTime")?.takeIf { it.isNotBlank() }
-        } ?: emptyList()
-        return LineTimetable(
-            lineId = line.lineId,
-            lineName = line.name,
-            nextDeparture = departures.firstOrNull(),
-            todayDepartures = departures,
-            depDesc = fallback.depDesc
+            lineNo = lineNo,
+            direction = line.direction,
+            atTimeHHMM = atTimeHHMM
         )
     }
 
-    // ---------------------------------------------------------------------
-    // 字段映射
-    // ---------------------------------------------------------------------
+    companion object {
+        const val NEARBY_COMPLETION_TTL_MS = 20_000L
+        const val PLATFORM_COMPLETION_TTL_MS = 120_000L
+        const val EMPTY_MAIN_QUERY_TTL_MS = 180_000L
+        const val MAX_CONCURRENT_COMPLETIONS = 4
+    }
+}
 
-    private fun toLineDirection(l: JsonObject, city: TransitCity, fallbackName: String): BusLineDirection =
-        BusLineDirection(
-            lineId = l.str("lineId"),
-            name = l.str("name").ifBlank { fallbackName },
-            lineNo = l.str("lineNo"),
-            direction = l.int("direction", 0),
-            startStop = l.str("startSn"),
-            endStop = l.str("endSn"),
-            firstTime = l.str("firstTime"),
-            lastTime = l.str("lastTime"),
-            price = l.str("price"),
-            source = DataSourceType.CHELAILE,
-            mygolbsCityCode = city.cityId,
-            mygolbsCityName = city.cityName
-        )
+/** 加锁的 String -> Long 表（代替 ConcurrentHashMap，commonMain 可用） */
+private class LockedLongMap {
+    private val lock = SynchronizedObject()
+    private val map = HashMap<String, Long>()
 
-    private fun toLiveBus(b: JsonObject, targetOrder: Int?): LiveBus {
-        val travel = b.arr("travels").firstOrNull()
-        val travelTime = travel?.intOrNull("travelTime") ?: b.intOrNull("travelTime") ?: -1
-        val recommTip = travel?.str("recommTip")?.ifBlank { null }
-        val order = b.int("order", 0)
-        val state = b.int("state", 0)
-        val isArrived = state == 1
-        val distanceToWait = b.intOrNull("distanceToWaitStn")
-        val distanceToDest = b.intOrNull("distanceToDest") ?: b.intOrNull("distanceToTgt")
-        val etaSeconds = if (travelTime > 0) travelTime else -1
-        // 车来了只给整数目标站序，不给站间插值；到站贴站，在途默认停在两站中点
-        @Suppress("UNUSED_VARIABLE")
-        val unusedTargetOrder = targetOrder
-        val progress = if (isArrived) 1f else 0.5f
-        return LiveBus(
-            busId = b.str("busId"),
-            plateOrFleetNo = b.str("licence").ifBlank { b.str("busDesc") },
-            order = order,
-            segmentProgress = progress,
-            isArrived = isArrived,
-            wgsLat = b.dbl("lat"),
-            wgsLng = b.dbl("lng"),
-            speedKmh = b.dbl("speed"),
-            capacityLevel = b.int("capacity", -1),
-            distanceToTargetMeters = distanceToWait ?: distanceToDest,
-            etaSeconds = etaSeconds,
-            expectedArrivalTimeText = recommTip,
-            nextStopName = b.str("nextStationName").ifBlank { null }
-        )
+    operator fun get(key: String): Long? = synchronized(lock) { map[key] }
+
+    operator fun set(key: String, value: Long) {
+        synchronized(lock) { map[key] = value }
     }
 
-    private fun coord(value: Double): String = value.toString()
-
-    // ---------------------------------------------------------------------
-    // JSON 取值辅助
-    // ---------------------------------------------------------------------
-
-    private fun JsonObject.str(key: String, default: String = ""): String =
-        (this[key] as? JsonPrimitive)?.contentOrNull ?: default
-
-    private fun JsonObject.int(key: String, default: Int = 0): Int = intOrNull(key) ?: default
-
-    private fun JsonObject.intOrNull(key: String): Int? {
-        val v = (this[key] as? JsonPrimitive)?.contentOrNull ?: return null
-        return v.toIntOrNull() ?: v.toDoubleOrNull()?.toInt()
-    }
-
-    private fun JsonObject.dbl(key: String, default: Double = 0.0): Double = dblOrNull(key) ?: default
-
-    private fun JsonObject.dblOrNull(key: String): Double? =
-        (this[key] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()
-
-    private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
-
-    private fun JsonObject.arr(key: String): List<JsonObject> =
-        (this[key] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()
-
-    private fun JsonObject?.orEmpty(): JsonObject = this ?: JsonObject(emptyMap())
-
-    private companion object {
-        const val BASE_DOMAIN = "https://web.chelaile.net.cn"
-        const val SIGN_SALT = "qwihrnbtmj"
-        const val AES_KEY = "FF32AE65FBFD19414EAAFF6291A54B42"
-        const val USER_AGENT =
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " +
-                "Chrome/132.0.0.0 Safari/537.36 MicroMessenger/7.0.20.1781(0x6700143B) NetType/WIFI " +
-                "MiniProgramEnv/Windows WindowsWechat/WMPF WindowsWechat(0x63090a13) " +
-                "UnifiedPCWindowsWechat(0xf254160a) XWEB/18055"
-        const val REFERER = "https://servicewechat.com/wx71d589ea01ce3321/814/page-frame.html"
-
-        val DEFAULT_PARAMS: Map<String, String> = linkedMapOf(
-            "s" to "h5",
-            "wxs" to "wx_app",
-            "sign" to "1",
-            "h5RealData" to "1",
-            "v" to "3.11.28",
-            "src" to "weixinapp_cx",
-            "ctm_mp" to "mp_wx",
-            "vc" to "2",
-            "favoriteGray" to "1",
-            "gpstype" to "wgs",
-            "geo_type" to "wgs",
-            "scene" to "1256"
-        )
+    fun remove(key: String) {
+        synchronized(lock) { map.remove(key) }
     }
 }

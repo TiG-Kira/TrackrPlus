@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -128,7 +128,7 @@ private fun CustomSwatch(custom: GroupColor.Custom?, onClick: () -> Unit) {
 @Composable
 private fun ColorSwatch(color: GroupColor?, selected: Boolean, onClick: () -> Unit) {
     val label = stringResource(groupColorLabel(color))
-    val outline = MaterialTheme.colorScheme.outline
+    val outline = TrackrTheme.colorScheme.outline
     val fill = color?.let { groupAccentColor(it) }
     Box(
         modifier = Modifier
@@ -161,7 +161,7 @@ private fun ColorSwatch(color: GroupColor?, selected: Boolean, onClick: () -> Un
                 imageVector = vectorResource(Res.drawable.ic_check),
                 contentDescription = null,
                 tint = when {
-                    fill == null -> MaterialTheme.colorScheme.onSurface
+                    fill == null -> TrackrTheme.colorScheme.onSurface
                     fill.luminance() > 0.6f -> Color.Black
                     else -> Color.White
                 },

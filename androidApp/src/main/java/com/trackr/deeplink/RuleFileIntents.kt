@@ -135,6 +135,9 @@ object RuleFileIntents {
             uri.lastPathSegment
         }
         return raw
+            // Windows 上 file:// URI 的 lastPathSegment 可能整段带反斜杠路径，统一按两种分隔符取最后一段
+            ?.replace('\\', '/')
+            ?.substringAfterLast('/')
             ?.filterNot(Char::isISOControl)
             ?.trim()
             ?.take(MAX_DISPLAY_NAME_LENGTH)

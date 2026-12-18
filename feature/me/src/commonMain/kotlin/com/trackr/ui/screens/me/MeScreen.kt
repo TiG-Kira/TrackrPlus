@@ -1,15 +1,9 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.trackr.ui.screens.me
 
-import com.trackr.core.designsystem.component.dashboard.*
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -19,28 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import com.trackr.ui.components.common.TrackrMiuixLargeTopBar as LargeTopAppBar
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
-import com.trackr.core.designsystem.component.TrackrSwitch
-import com.trackr.ui.bottombar.LocalBottomBarHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,19 +28,18 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.RadioButton
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_cancel
-import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.core.designsystem.resources.transit_code
-import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.model.EngineMode
 import com.trackr.core.model.RailMode
-import com.trackr.core.model.ThemeMode
-import com.trackr.feature.me.resources.theme_title
-import com.trackr.feature.me.resources.me_theme_system
-import com.trackr.feature.me.resources.me_theme_light
-import com.trackr.feature.me.resources.me_theme_dark
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.feature.me.resources.Res as MeRes
 import com.trackr.feature.me.resources.me_about_app
@@ -76,24 +50,23 @@ import com.trackr.feature.me.resources.me_auto_stop_after_boarding
 import com.trackr.feature.me.resources.me_auto_stop_after_boarding_desc
 import com.trackr.feature.me.resources.me_background_location
 import com.trackr.feature.me.resources.me_background_location_desc_off
-import com.trackr.feature.me.resources.me_export_boarding_trace
-import com.trackr.feature.me.resources.me_export_boarding_trace_desc
-import com.trackr.feature.me.resources.me_voice_alerts
 import com.trackr.feature.me.resources.me_data_source
 import com.trackr.feature.me.resources.me_elder_mode
+import com.trackr.feature.me.resources.me_export_boarding_trace
+import com.trackr.feature.me.resources.me_export_boarding_trace_desc
 import com.trackr.feature.me.resources.me_group_display
-import com.trackr.feature.me.resources.me_rail_mode
 import com.trackr.feature.me.resources.me_group_map
 import com.trackr.feature.me.resources.me_group_notify
 import com.trackr.feature.me.resources.me_group_travel
 import com.trackr.feature.me.resources.me_live_notify
+import com.trackr.feature.me.resources.me_live_update_name
 import com.trackr.feature.me.resources.me_lockscreen
 import com.trackr.feature.me.resources.me_notify_broken
 import com.trackr.feature.me.resources.me_notify_broken_channel
 import com.trackr.feature.me.resources.me_notify_broken_live
 import com.trackr.feature.me.resources.me_notify_broken_permission
 import com.trackr.feature.me.resources.me_notify_fix
-import com.trackr.feature.me.resources.me_live_update_name
+import com.trackr.feature.me.resources.me_rail_mode
 import com.trackr.feature.me.resources.me_status_chip_off
 import com.trackr.feature.me.resources.me_status_chip_on
 import com.trackr.feature.me.resources.me_status_chip_settings
@@ -101,12 +74,23 @@ import com.trackr.feature.me.resources.me_status_chip_unsupported
 import com.trackr.feature.me.resources.me_title
 import com.trackr.feature.me.resources.me_transit_code_button
 import com.trackr.feature.me.resources.me_version
+import com.trackr.feature.me.resources.me_voice_alerts
+import com.trackr.ui.bottombar.LocalBottomBarHeight
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
- * 「我的」页（v3）：分组「显示」（长辈版开关）「出行」「通知」「地图」「关于」。
- * 无状态，只有哪个对话框 / Sheet 开着是本地状态。
+ * 「我的」设置页：严格使用 miuix 的 [Scaffold] + [TopAppBar]（大标题随滚动收起/展开）
+ * 与 [ArrowPreference] / [SwitchPreference]，分组容器使用 miuix [Card]。
+ *
+ * 无状态，只有哪个对话框 / 引导弹窗开着是本地状态。
  */
 @Composable
 fun MeScreen(
@@ -120,133 +104,121 @@ fun MeScreen(
     // 状态栏胶囊「去开启」的说明弹窗：只有用户自己点进来时才出现，开始追踪时不弹（issue #29）
     var showLiveUpdateGuide by rememberSaveable { mutableStateOf(false) }
 
-
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = MiuixScrollBehavior()
     val layoutDirection = LocalLayoutDirection.current
-    val themeModeLabels = mapOf(
-        ThemeMode.System to stringResource(MeRes.string.me_theme_system),
-        ThemeMode.Light to stringResource(MeRes.string.me_theme_light),
-        ThemeMode.Dark to stringResource(MeRes.string.me_theme_dark)
-    )
+    val warn = TrackrTheme.colors.warn
 
-    val compactTitle = TrackrTheme.kit.topBar.fixed
-    val display = TrackrTheme.kit.display
-    val rows = TrackrTheme.kit.settingsRows
     Scaffold(
-        modifier = if (compactTitle) modifier else modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = MiuixTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets.safeDrawing,
-        snackbarHost = { MeMessageHost(state.userMessages, Modifier.padding(bottom = LocalBottomBarHeight.current)) { onEvent(MeEvent.MessageShown(it)) } },
+        snackbarHost = {
+            MeMessageHost(
+                state.userMessages,
+                Modifier.padding(bottom = LocalBottomBarHeight.current)
+            ) { onEvent(MeEvent.MessageShown(it)) }
+        },
         topBar = {
-            TrackrTheme.kit.topBar.Render(bento = {
-                DashTop("我的", badge = state.versionName?.let { "V$it" }.orEmpty())
-            }, classic = {
-                LargeTopAppBar(
-                    title = { Text(text = stringResource(MeRes.string.me_title), fontWeight = FontWeight.Bold) },
-                    scrollBehavior = scrollBehavior,
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                    )
-                )
-            })
+            TopAppBar(
+                title = stringResource(MeRes.string.me_title),
+                largeTitle = stringResource(MeRes.string.me_title),
+                scrollBehavior = scrollBehavior
+            )
         }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .testTag("me_list")
                 .consumeWindowInsets(innerPadding),
             contentPadding = PaddingValues(
                 start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp,
-                top = innerPadding.calculateTopPadding() + if (compactTitle) 0.dp else 8.dp,
+                top = innerPadding.calculateTopPadding() + 4.dp,
                 end = innerPadding.calculateEndPadding(layoutDirection) + 16.dp,
                 bottom = innerPadding.calculateBottomPadding() + LocalBottomBarHeight.current + 24.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(if (rows.dense) 16.dp else 20.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 长辈版开关（SettingsRepository.uiMode）
-            display.appendItems(bento = {
-                item("group_display") { DisplayTiles(state, onEvent) }
-            }, classic = {
-                item(key = "group_display", contentType = "settings_group") {
-                    SettingsGroup(title = stringResource(MeRes.string.me_group_display)) {
-                        SwitchRow(
-                            title = stringResource(MeRes.string.me_elder_mode),
-                            checked = state.elderMode,
-                            onCheckedChange = { onEvent(MeEvent.SetElderMode(it)) }
-                        )
-                        GroupDivider()
-                        SettingRow(
-                            title = stringResource(MeRes.string.me_rail_mode),
-                            value = railModeLabel(state.railMode),
-                            onClick = { showRailModeDialog = true }
-                        )
-                        GroupDivider()
-                        SettingRow(
-                            title = stringResource(MeRes.string.theme_title),
-                            modifier = Modifier.testTag("row_theme_settings"),
-                            value = themeModeLabels.getValue(state.themeMode),
-                            onClick = { onEvent(MeEvent.OpenThemeSettings) }
-                        )
-                    }
+            // 分组「显示」：长辈版开关 + 线路走向条样式
+            item(key = "group_display", contentType = "settings_group") {
+                SettingsGroup(title = stringResource(MeRes.string.me_group_display)) {
+                    SwitchPreference(
+                        title = stringResource(MeRes.string.me_elder_mode),
+                        checked = state.elderMode,
+                        onCheckedChange = { onEvent(MeEvent.SetElderMode(it)) }
+                    )
+                    GroupDivider()
+                    ArrowPreference(
+                        title = stringResource(MeRes.string.me_rail_mode),
+                        endActions = { PreferenceValue(railModeLabel(state.railMode)) },
+                        onClick = { showRailModeDialog = true }
+                    )
                 }
-            })
+            }
 
+            // 分组「出行」
             item(key = "group_trip", contentType = "settings_group") {
                 SettingsGroup(title = stringResource(MeRes.string.me_group_travel)) {
-                    SettingRow(
+                    ArrowPreference(
                         title = stringResource(MeRes.string.me_data_source),
-                        value = customSourceLabel(state.customSource),
-                        valueColor = if (state.customSource.isConfigured) null else TrackrTheme.colors.warn,
+                        summary = "当前生效的数据源，点击查看或切换",
+                        endActions = {
+                            PreferenceValue(activeSourceLabel(state.engineMode, state.customSource))
+                        },
                         onClick = { onEvent(MeEvent.OpenDataSource) },
                         modifier = Modifier.testTag("row_data_source")
                     )
                     GroupDivider()
-                    SwitchRow(
+                    SwitchPreference(
                         title = stringResource(MeRes.string.me_transit_code_button),
                         checked = state.showTransitCodeButton,
                         onCheckedChange = { onEvent(MeEvent.SetShowTransitCodeButton(it)) }
                     )
                     GroupDivider()
-                    SettingRow(
+                    ArrowPreference(
                         title = stringResource(Res.string.transit_code),
-                        value = transitCodeLabel(state.preferredTransitCode),
+                        endActions = { PreferenceValue(transitCodeLabel(state.preferredTransitCode)) },
                         onClick = { showTransitCodeDialog = true }
                     )
                     GroupDivider()
-                    SettingRow(
+                    ArrowPreference(
                         title = stringResource(MeRes.string.me_arrival_alert),
-                        value = alertThresholdLabel(state.alertThresholdStops),
+                        endActions = { PreferenceValue(alertThresholdLabel(state.alertThresholdStops)) },
                         onClick = { showAlertThresholdDialog = true }
                     )
                     GroupDivider()
-                    SwitchRow(
+                    SwitchPreference(
                         title = stringResource(MeRes.string.me_auto_stop_after_boarding),
-                        subtitle = stringResource(MeRes.string.me_auto_stop_after_boarding_desc),
+                        summary = stringResource(MeRes.string.me_auto_stop_after_boarding_desc),
                         checked = state.autoStopAfterBoarding,
                         onCheckedChange = { onEvent(MeEvent.SetAutoStopAfterBoarding(it)) }
                     )
                     state.backgroundLocationGranted?.let { granted ->
                         GroupDivider()
-                        SettingRow(
+                        ArrowPreference(
                             title = stringResource(MeRes.string.me_background_location),
-                            subtitle = if (granted) null else stringResource(MeRes.string.me_background_location_desc_off),
-                            value = stringResource(
-                                if (granted) MeRes.string.me_status_chip_on else MeRes.string.me_notify_fix
-                            ),
-                            valueColor = if (granted) null else TrackrTheme.colors.warn,
+                            summary = if (granted) null else stringResource(MeRes.string.me_background_location_desc_off),
+                            endActions = {
+                                PreferenceValue(
+                                    stringResource(
+                                        if (granted) MeRes.string.me_status_chip_on else MeRes.string.me_notify_fix
+                                    ),
+                                    color = if (granted) null else warn
+                                )
+                            },
                             onClick = { if (!granted) onEvent(MeEvent.RequestBackgroundLocation) }
                         )
                     }
                     if (state.canExportBoardingTrace) {
                         GroupDivider()
-                        SettingRow(
+                        ArrowPreference(
                             title = stringResource(MeRes.string.me_export_boarding_trace),
-                            subtitle = stringResource(MeRes.string.me_export_boarding_trace_desc),
+                            summary = stringResource(MeRes.string.me_export_boarding_trace_desc),
                             onClick = { onEvent(MeEvent.ExportBoardingTrace) }
                         )
                     }
                     GroupDivider()
-                    SwitchRow(
+                    SwitchPreference(
                         title = stringResource(MeRes.string.me_voice_alerts),
                         checked = state.voiceAlerts,
                         onCheckedChange = { onEvent(MeEvent.SetVoiceAlerts(it)) }
@@ -254,15 +226,16 @@ fun MeScreen(
                 }
             }
 
+            // 分组「通知」
             item(key = "group_notification", contentType = "settings_group") {
                 SettingsGroup(title = stringResource(MeRes.string.me_group_notify)) {
-                    SwitchRow(
+                    SwitchPreference(
                         title = stringResource(MeRes.string.me_live_notify),
                         checked = state.isLiveNotificationEnabled,
                         onCheckedChange = { onEvent(MeEvent.SetLiveNotificationEnabled(it)) }
                     )
                     GroupDivider()
-                    SwitchRow(
+                    SwitchPreference(
                         title = stringResource(MeRes.string.me_lockscreen),
                         checked = state.showOnLockScreen,
                         onCheckedChange = { onEvent(MeEvent.SetShowOnLockScreen(it)) }
@@ -270,36 +243,37 @@ fun MeScreen(
                     // 系统那边把提醒已关闭 / 降级了：说清楚是哪一项，点击直达对应设置页
                     state.notificationHealth?.let { health ->
                         GroupDivider()
-                        SettingRow(
+                        ArrowPreference(
                             title = stringResource(MeRes.string.me_notify_broken),
-                            subtitle = when {
+                            summary = when {
                                 !health.notificationsEnabled ->
                                     stringResource(MeRes.string.me_notify_broken_permission)
                                 !health.alertChannelAudible ->
                                     stringResource(MeRes.string.me_notify_broken_channel)
                                 else -> stringResource(MeRes.string.me_notify_broken_live)
                             },
-                            value = stringResource(MeRes.string.me_notify_fix),
-                            valueColor = TrackrTheme.colors.warn,
+                            endActions = {
+                                PreferenceValue(stringResource(MeRes.string.me_notify_fix), color = warn)
+                            },
                             onClick = { onEvent(MeEvent.OpenAlertChannelSettings) }
                         )
                     }
                     state.liveUpdate?.let { liveUpdate ->
                         GroupDivider()
-                        SettingRow(
+                        ArrowPreference(
                             title = stringResource(MeRes.string.me_live_update_name),
-                            subtitle = if (liveUpdate.supported) null else {
+                            summary = if (liveUpdate.supported) null else {
                                 stringResource(MeRes.string.me_status_chip_unsupported)
                             },
-                            value = when {
-                                !liveUpdate.supported -> stringResource(MeRes.string.me_status_chip_settings)
-                                liveUpdate.allowed -> stringResource(MeRes.string.me_status_chip_on)
-                                else -> stringResource(MeRes.string.me_status_chip_off)
-                            },
-                            valueColor = if (liveUpdate.supported && !liveUpdate.allowed) {
-                                TrackrTheme.colors.warn
-                            } else {
-                                null
+                            endActions = {
+                                PreferenceValue(
+                                    text = when {
+                                        !liveUpdate.supported -> stringResource(MeRes.string.me_status_chip_settings)
+                                        liveUpdate.allowed -> stringResource(MeRes.string.me_status_chip_on)
+                                        else -> stringResource(MeRes.string.me_status_chip_off)
+                                    },
+                                    color = if (liveUpdate.supported && !liveUpdate.allowed) warn else null
+                                )
                             },
                             // 支持但没开：先说明开了有什么用，再去系统设置；已开 / 不支持直接跳设置
                             onClick = {
@@ -314,23 +288,30 @@ fun MeScreen(
                 }
             }
 
+            // 分组「地图」
             item(key = "group_map", contentType = "settings_group") {
                 SettingsGroup(title = stringResource(MeRes.string.me_group_map)) {
-                    SettingRow(
+                    ArrowPreference(
                         title = stringResource(MeRes.string.me_amap_title),
-                        value = state.amapKeyStatus,
+                        endActions = {
+                            PreferenceValue(state.amapKeyStatus, modifier = Modifier.testTag("text_amap_key_status"))
+                        },
                         onClick = { onEvent(MeEvent.OpenAmapKey) },
-                        modifier = Modifier.testTag("row_amap_key"),
-                        valueModifier = Modifier.testTag("text_amap_key_status")
+                        modifier = Modifier.testTag("row_amap_key")
                     )
                 }
             }
 
+            // 分组「关于」
             item(key = "group_about", contentType = "settings_group") {
                 SettingsGroup(title = stringResource(MeRes.string.me_about_title)) {
-                    SettingRow(
+                    ArrowPreference(
                         title = stringResource(MeRes.string.me_about_app),
-                        value = state.versionName?.let { stringResource(MeRes.string.me_version, it) },
+                        endActions = {
+                            state.versionName?.let {
+                                PreferenceValue(stringResource(MeRes.string.me_version, it))
+                            }
+                        },
                         onClick = { onEvent(MeEvent.OpenAbout) }
                     )
                 }
@@ -390,7 +371,6 @@ fun MeScreen(
             onDismiss = { showRailModeDialog = false }
         )
     }
-
 }
 
 private fun transitCodeLabel(provider: TransitCodeProvider): String = when (provider) {
@@ -407,143 +387,52 @@ private fun railModeLabel(mode: RailMode): String = when (mode) {
     RailMode.Vertical -> "竖排"
 }
 
-
-/** 一组设置：小号主色组标题 + 圆角卡片；行之间由调用方放 [GroupDivider] */
+/** 一组设置：小号主色组标题 + miuix [Card] 圆角卡片容器 */
 @Composable
 private fun SettingsGroup(
     title: String,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    TrackrTheme.kit.settingsRows.Render(bento = {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            InstrumentLabel(title, size = 11)
-            DashTile(padding = 0, gap = 0, content = content)
-        }
-    }, classic = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                ),
-                content = content
-            )
-        }
-    })
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = title,
+            style = TrackrTheme.typography.labelLarge,
+            color = TrackrTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 4.dp)
+        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 16.dp,
+            insideMargin = PaddingValues(0.dp),
+            colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+            content = content
+        )
+    }
 }
 
+/** miuix 设置行之间的分隔线（左右缩进与标题文字对齐） */
 @Composable
 private fun GroupDivider() {
     HorizontalDivider(
         modifier = Modifier.padding(horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        color = TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     )
 }
 
-/** 行的左边：标题 + 可选副标题 */
+/** 设置行右侧的当前值文字（作为 [ArrowPreference.endActions] 使用） */
 @Composable
-private fun RowTexts(
-    title: String,
-    subtitle: String?,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier) {
-        Text(
-            text = title,
-            style = if (TrackrTheme.kit.settingsRows.dense) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        if (subtitle != null) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp)
-            )
-        }
-    }
-}
-
-/** 可点的行：标题、副标题，右边值 + 箭头 */
-@Composable
-private fun SettingRow(
-    title: String,
-    onClick: () -> Unit,
+private fun PreferenceValue(
+    text: String,
     modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    value: String? = null,
-    valueColor: Color? = null,
-    valueModifier: Modifier = Modifier
+    color: Color? = null
 ) {
-    TrackrTheme.kit.settingsRows.Render(bento = {
-        DashRow(modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 6.dp)) {
-            RowTexts(title, subtitle, Modifier.weight(1f))
-            if (value != null) DashChip("$value ›", valueModifier.widthIn(max = 148.dp),
-                ink = valueColor ?: MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }, classic = {
-        Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .heightIn(min = 56.dp)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RowTexts(
-                title = title,
-                subtitle = subtitle,
-                modifier = Modifier.weight(1f)
-            )
-            if (value != null) {
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = value,
-                    modifier = valueModifier,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = valueColor ?: MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Spacer(Modifier.width(4.dp))
-            Icon(
-                imageVector = vectorResource(Res.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = valueColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-    })
-}
-
-/** 开关行：整行可点 */
-@Composable
-private fun SwitchRow(
-    title: String,
-    subtitle: String? = null,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp, vertical = if (TrackrTheme.kit.settingsRows.dense) 4.dp else 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RowTexts(title = title, subtitle = subtitle, modifier = Modifier.weight(1f))
-        Spacer(Modifier.width(12.dp))
-        TrackrSwitch(checked = checked, onCheckedChange = null)
-    }
+    Text(
+        text = text,
+        modifier = modifier,
+        style = TrackrTheme.typography.bodyMedium,
+        color = color ?: TrackrTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2
+    )
 }
 
 /** 单选对话框：点选项即选中并关闭；只有「取消」按钮 */
@@ -562,7 +451,7 @@ private fun <T> ChoiceDialog(
         text = {
             Column(modifier = Modifier.selectableGroup()) {
                 options.forEach { option ->
-                    Row(
+                    androidx.compose.foundation.layout.Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
@@ -574,8 +463,8 @@ private fun <T> ChoiceDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(selected = option == selected, onClick = null)
-                        Spacer(Modifier.width(12.dp))
-                        Text(text = label(option), style = MaterialTheme.typography.bodyLarge)
+                        androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 12.dp))
+                        Text(text = label(option), style = TrackrTheme.typography.bodyLarge)
                     }
                 }
             }

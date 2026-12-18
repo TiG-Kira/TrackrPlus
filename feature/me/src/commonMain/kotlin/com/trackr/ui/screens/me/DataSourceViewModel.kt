@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.trackr.core.model.CustomSourceConfig
 import com.trackr.core.model.CustomSourceMode
+import com.trackr.core.model.EngineMode
 import com.trackr.core.network.provider.rule.RuleValidationResult
 import com.trackr.core.network.provider.rule.RuleValidator
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,6 +57,8 @@ data class DataSourceUiState(
     val baseUrlError: Boolean = false,
     val protocolInUse: Boolean = false,
     val canSaveProtocol: Boolean = false,
+    /** 当前生效的数据源模式：内置车来了 / 掌公数据 / 灵致数据 / 自定义 */
+    val engineMode: EngineMode = EngineMode.CHELAILE,
     val userMessages: List<UserMessage> = emptyList()
 )
 
@@ -72,6 +75,8 @@ sealed interface DataSourceEvent {
     data object DeleteProtocol : DataSourceEvent
     /** 停用当前数据源（页面先确认） */
     data object Disconnect : DataSourceEvent
+    /** 切换到某个内置数据源（车来了 / 掌公数据 / 灵致数据） */
+    data class UseBuiltin(val mode: EngineMode) : DataSourceEvent
     data class MessageShown(val id: Long) : DataSourceEvent
 
     /** 打开规则详情页（Route 处理） */
@@ -101,14 +106,21 @@ class DataSourceViewModel(
 
     val uiState: StateFlow<DataSourceUiState> = combine(
         switcher.customSource,
+        switcher.engineMode,
         baseUrlInput,
         protocolTokenInput,
         notices.messages
-    ) { source, url, token, messages -> buildState(source, url, token, messages) }
+    ) { source, mode, url, token, messages -> buildState(source, mode, url, token, messages) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,
-            initialValue = buildState(config, baseUrlInput.value, protocolTokenInput.value, notices.messages.value)
+            initialValue = buildState(
+                config,
+                switcher.engineMode.value,
+                baseUrlInput.value,
+                protocolTokenInput.value,
+                notices.messages.value
+            )
         )
 
     fun onEvent(event: DataSourceEvent) {
@@ -121,8 +133,8 @@ class DataSourceViewModel(
             }
             is DataSourceEvent.DeleteRule -> {
                 val rule = config.ruleLibrary.firstOrNull { it.ruleDigest == event.digest } ?: return
-                val wasActive = config.isActiveRule(rule)
-                switcher.save(removeSavedRule(config, event.digest))
+                val wasActive = currentMode() == EngineMode.CUSTOM && config.isActiveRule(rule)
+                switcher.save(removeSavedRule(config, event.digest), activate = false)
                 notices.post(
                     if (wasActive) "已删除「${rule.displayName()}」，现在没有在用的数据源"
                     else "已删除「${rule.displayName()}」"
@@ -130,7 +142,7 @@ class DataSourceViewModel(
             }
             is DataSourceEvent.SetRuleToken -> {
                 if (config.ruleLibrary.none { it.ruleDigest == event.digest }) return
-                switcher.save(setSavedRuleToken(config, event.digest, event.token))
+                switcher.save(setSavedRuleToken(config, event.digest, event.token), activate = false)
                 notices.post(if (event.token.isBlank()) "已清除令牌" else "令牌已保存")
             }
             is DataSourceEvent.EditBaseUrl -> baseUrlInput.value = event.text
@@ -139,15 +151,17 @@ class DataSourceViewModel(
             DataSourceEvent.UseProtocol -> {
                 val url = config.normalizedBaseUrl
                 if (url.isBlank()) return
-                if (config.mode == CustomSourceMode.PROTOCOL_V1 && config.isConfigured) return
+                if (config.mode == CustomSourceMode.PROTOCOL_V1 && config.isConfigured && currentMode() == EngineMode.CUSTOM) return
                 switcher.save(saveProtocolSource(config, url, protocolTokenInput.value.trim()))
                 notices.post("已切换到自建服务 ${protocolHost(url)}")
             }
             DataSourceEvent.DeleteProtocol -> {
-                val wasActive = config.mode == CustomSourceMode.PROTOCOL_V1 && config.isConfigured
+                val wasActive = currentMode() == EngineMode.CUSTOM &&
+                    config.mode == CustomSourceMode.PROTOCOL_V1 && config.isConfigured
                 switcher.save(
                     if (config.mode == CustomSourceMode.PROTOCOL_V1) config.copy(baseUrl = "", token = "")
-                    else config.copy(baseUrl = "")
+                    else config.copy(baseUrl = ""),
+                    activate = false
                 )
                 baseUrlInput.value = ""
                 protocolTokenInput.value = ""
@@ -156,12 +170,19 @@ class DataSourceViewModel(
             DataSourceEvent.Disconnect -> {
                 if (!config.isConfigured) return
                 val wasProtocol = config.mode == CustomSourceMode.PROTOCOL_V1
-                switcher.save(disconnectSource(config))
+                switcher.save(disconnectSource(config), activate = false)
                 if (wasProtocol) {
                     baseUrlInput.value = ""
                     protocolTokenInput.value = ""
                 }
-                notices.post("已停用数据源")
+                switcher.useBuiltin(EngineMode.CHELAILE)
+                notices.post("已停用自定义数据源，已切回内置「车来了」")
+            }
+            is DataSourceEvent.UseBuiltin -> {
+                if (event.mode == EngineMode.CUSTOM) return
+                if (currentMode() == event.mode) return
+                switcher.useBuiltin(event.mode)
+                notices.post("已切换到内置「${event.mode.displayName}」数据源")
             }
             is DataSourceEvent.MessageShown -> notices.consume(event.id)
             is DataSourceEvent.OpenRuleDetail,
@@ -171,9 +192,11 @@ class DataSourceViewModel(
         }
     }
 
+    private fun currentMode(): EngineMode = switcher.engineMode.value
+
     private fun saveProtocol() {
         // 不读 uiState：它经 combine 异步更新，刚输入完可能还是旧的
-        val state = buildState(config, baseUrlInput.value, protocolTokenInput.value, emptyList())
+        val state = buildState(config, currentMode(), baseUrlInput.value, protocolTokenInput.value, emptyList())
         if (!state.canSaveProtocol) return
         val wasInUse = state.protocolInUse
         val url = baseUrlInput.value.trim()
@@ -184,12 +207,14 @@ class DataSourceViewModel(
 
     private fun buildState(
         source: CustomSourceConfig,
+        engineMode: EngineMode,
         url: String,
         token: String,
         messages: List<UserMessage>
     ): DataSourceUiState {
         val library = source.ruleLibrary
-        val protocolInUse = source.mode == CustomSourceMode.PROTOCOL_V1 && source.isConfigured
+        val customInUse = engineMode == EngineMode.CUSTOM
+        val protocolInUse = customInUse && source.mode == CustomSourceMode.PROTOCOL_V1 && source.isConfigured
         val savedProtocolUrl = source.normalizedBaseUrl
         val protocolConfigured = savedProtocolUrl.isNotBlank() &&
             CustomSourceConfig(mode = CustomSourceMode.PROTOCOL_V1, baseUrl = savedProtocolUrl).isConfigured
@@ -198,7 +223,7 @@ class DataSourceViewModel(
             candidate.normalizedBaseUrl != source.normalizedBaseUrl ||
             token.trim() != source.token
         return DataSourceUiState(
-            active = activeSource(source),
+            active = if (customInUse) activeSource(source) else null,
             rules = library.map { rule ->
                 val summary = summaryCache.getOrPut(rule.ruleDigest) {
                     (RuleValidator.inspect(rule.ruleJson) as? RuleValidationResult.Valid)?.inspection?.toSummary()
@@ -208,7 +233,7 @@ class DataSourceViewModel(
                     name = rule.displayName(),
                     hosts = rule.approvedHosts.joinToString("、"),
                     hostCount = rule.approvedHosts.size,
-                    active = source.isActiveRule(rule),
+                    active = customInUse && source.isActiveRule(rule),
                     token = rule.token,
                     summary = summary
                 )
@@ -222,6 +247,7 @@ class DataSourceViewModel(
             baseUrlError = url.isNotBlank() && !candidate.isConfigured,
             protocolInUse = protocolInUse,
             canSaveProtocol = candidate.isConfigured && changed,
+            engineMode = engineMode,
             userMessages = messages
         )
     }

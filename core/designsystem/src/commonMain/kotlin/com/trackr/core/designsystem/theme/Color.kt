@@ -1,8 +1,5 @@
 package com.trackr.core.designsystem.theme
 
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -51,7 +48,7 @@ internal val DarkTrackrColors = TrackrColors(
  * v3 蓝 `#1F5FD6`，浅色。不用动态取色。
  * secondary / tertiary 也用蓝：v3 只有一个品牌色（chip 选中、底栏指示器等 M3 组件读 secondaryContainer）。
  */
-internal val LightColorScheme: ColorScheme = lightColorScheme(
+internal val LightColorScheme: TrackrColorScheme = lightColorScheme(
     primary = Color(0xFF1F5FD6),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFDCE6FF),
@@ -90,7 +87,7 @@ internal val LightColorScheme: ColorScheme = lightColorScheme(
 )
 
 /** v3 蓝，深色。 */
-internal val DarkColorScheme: ColorScheme = darkColorScheme(
+internal val DarkColorScheme: TrackrColorScheme = darkColorScheme(
     primary = Color(0xFF8AB0FF),
     onPrimary = Color(0xFF082561),
     primaryContainer = Color(0xFF1D3B80),

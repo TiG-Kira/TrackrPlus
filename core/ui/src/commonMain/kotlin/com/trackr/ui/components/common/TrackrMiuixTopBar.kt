@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.TopAppBarColors
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
+import com.trackr.core.designsystem.ui.TopAppBarColors
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
+import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +39,7 @@ fun TrackrMiuixTopBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     @Suppress("UNUSED_PARAMETER") expandedHeight: Dp = 64.dp,
-    @Suppress("UNUSED_PARAMETER") windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
+    @Suppress("UNUSED_PARAMETER") windowInsets: WindowInsets = TopAppBarDefaults.windowInsets(),
     @Suppress("UNUSED_PARAMETER") colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
     @Suppress("UNUSED_PARAMETER") scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
@@ -90,7 +90,7 @@ fun TrackrMiuixLargeTopBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     @Suppress("UNUSED_PARAMETER") expandedHeight: Dp = 152.dp,
-    @Suppress("UNUSED_PARAMETER") windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
+    @Suppress("UNUSED_PARAMETER") windowInsets: WindowInsets = TopAppBarDefaults.windowInsets(),
     @Suppress("UNUSED_PARAMETER") colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
     @Suppress("UNUSED_PARAMETER") scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {

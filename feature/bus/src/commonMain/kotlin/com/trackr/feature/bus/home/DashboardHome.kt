@@ -25,11 +25,11 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,7 +53,6 @@ import com.trackr.core.designsystem.resources.ic_my_location
 import com.trackr.core.designsystem.resources.ic_plus
 import com.trackr.core.designsystem.resources.ic_search
 import com.trackr.core.designsystem.resources.transit_code
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.feature.bus.resources.Res as BusRes
 import com.trackr.feature.bus.resources.bus_home_search_hint
 import com.trackr.feature.bus.resources.bus_home_switch_city
@@ -77,7 +76,7 @@ internal fun ArrivalUi.readout(short: Boolean = false): String {
 
 @Composable
 internal fun DashboardTopBar(state: BusHomeUiState, onEvent: (BusHomeEvent) -> Unit) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().background(colors.background)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
@@ -170,7 +169,7 @@ private fun DashboardWatchHeroCard(
     watchCount: Int,
     onEvent: (BusHomeEvent) -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val ink = colors.inverseOnSurface
     val muted = ink.copy(alpha = 0.62f)
     val stops = card.stopsRemaining
@@ -270,7 +269,7 @@ private fun DashboardWatchMiniTile(
     card: TrackingCardUi,
     onEvent: (BusHomeEvent) -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val cornerRadius = TrackrTheme.specs.surface.cardCornerRadius
     val cardShape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
     val end = stringResource(Res.string.action_end)
@@ -347,7 +346,7 @@ private fun DashboardWatchMiniTile(
 
 @Composable
 internal fun DashboardTrackingCard(card: TrackingCardUi, onEvent: (BusHomeEvent) -> Unit) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val ink = colors.inverseOnSurface
     val muted = ink.copy(alpha = 0.62f)
     val stops = card.stopsRemaining
@@ -425,7 +424,7 @@ internal fun DashboardShortcuts(
     showNearest: Boolean,
 ) {
     val nearest = remember(state.nearbyCards) { state.nearbyCards.minByOrNull { it.distanceMeters ?: Int.MAX_VALUE } }
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val cornerRadius = TrackrTheme.specs.surface.cardCornerRadius
     val shape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
     val shortcuts: @Composable (Modifier) -> Unit = { tile ->

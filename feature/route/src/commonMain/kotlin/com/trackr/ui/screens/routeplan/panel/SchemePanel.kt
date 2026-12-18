@@ -15,12 +15,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.OutlinedButton
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -165,15 +165,15 @@ private fun SchemeTab(
     modifier: Modifier = Modifier
 ) {
     val scheme = tab.scheme
-    val subColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val subColor = if (selected) TrackrTheme.colorScheme.onPrimaryContainer else TrackrTheme.colorScheme.onSurfaceVariant
     Surface(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        color = if (selected) TrackrTheme.colorScheme.primaryContainer else TrackrTheme.colorScheme.surface,
         border = BorderStroke(
             1.dp,
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+            if (selected) TrackrTheme.colorScheme.primary else TrackrTheme.colorScheme.outlineVariant
         )
     ) {
         Column(
@@ -182,8 +182,8 @@ private fun SchemeTab(
         ) {
             Text(
                 text = tab.label,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
+                style = TrackrTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = if (selected) TrackrTheme.colorScheme.onPrimaryContainer else TrackrTheme.colorScheme.primary,
                 maxLines = 2,
                 textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis,
@@ -191,13 +191,13 @@ private fun SchemeTab(
             )
             Text(
                 text = stringResource(RouteRes.string.route_minutes, scheme.durationMinutes),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                style = TrackrTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = if (selected) TrackrTheme.colorScheme.onPrimaryContainer else TrackrTheme.colorScheme.onSurface,
                 maxLines = 1
             )
             Text(
                 text = schemeTransferText(scheme),
-                style = MaterialTheme.typography.labelSmall,
+                style = TrackrTheme.typography.labelSmall,
                 color = subColor,
                 maxLines = 1
             )
@@ -205,8 +205,7 @@ private fun SchemeTab(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
+@OptIn(ExperimentalLayoutApi::class)@Composable
 private fun SchemeDetail(
     page: Int,
     scheme: AmapTransitSchemeResult,
@@ -220,8 +219,8 @@ private fun SchemeDetail(
         // 分钟只在上面那排页签写一次，这里只写页签里没有的「出发 · 到」
         Text(
             text = departArriveText(nowMillis, scheme.durationMinutes),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onSurface,
+            style = TrackrTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = TrackrTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.testTag("scheme_depart_arrive_$page")
@@ -231,8 +230,8 @@ private fun SchemeDetail(
 
         Text(
             text = schemeSummaryText(scheme),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = TrackrTheme.typography.bodySmall,
+            color = TrackrTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("scheme_summary_$page")
         )
 
@@ -244,24 +243,24 @@ private fun SchemeDetail(
             ) {
                 Text(
                     text = stringResource(RouteRes.string.route_leg_n, legIndex + 1),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.labelMedium,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
                 leg.candidateLines.forEachIndexed { lineIndex, line ->
                     val isMain = lineIndex == 0
                     Surface(
                         onClick = { onLineClick(line) },
-                        shape = MaterialTheme.shapes.small,
-                        color = if (isMain) legLineColor(legIndex) else MaterialTheme.colorScheme.surfaceContainerHighest,
+                        shape = TrackrTheme.shapes.small,
+                        color = if (isMain) legLineColor(legIndex) else TrackrTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier.testTag("scheme_line_chip_${line.lineName}")
                     ) {
                         Text(
                             text = if (isMain) line.lineName else stringResource(RouteRes.string.route_scheme_or, line.lineName),
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            style = TrackrTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = when {
-                                !isMain -> MaterialTheme.colorScheme.onSurfaceVariant
-                                legIndex == 0 -> MaterialTheme.colorScheme.onPrimary
-                                else -> MaterialTheme.colorScheme.surface
+                                !isMain -> TrackrTheme.colorScheme.onSurfaceVariant
+                                legIndex == 0 -> TrackrTheme.colorScheme.onPrimary
+                                else -> TrackrTheme.colorScheme.surface
                             },
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )

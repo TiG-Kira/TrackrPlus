@@ -20,15 +20,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.theme.TrackrColorScheme
+import com.trackr.core.designsystem.ui.DropdownMenu
+import com.trackr.core.designsystem.ui.DropdownMenuItem
+import com.trackr.core.designsystem.ui.FilterChip
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +56,6 @@ import com.trackr.core.designsystem.resources.action_edit
 import com.trackr.core.designsystem.resources.ic_arrow_drop_down
 import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.core.designsystem.resources.ic_place
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.groupAccentColor
 import com.trackr.core.designsystem.theme.item
 import com.trackr.feature.bus.resources.Res as BusRes
@@ -100,7 +99,7 @@ internal fun LazyGridScope.favoritesSection(
     style: CollectionRenderer,
     createInHeader: Boolean,
     compactTiles: Boolean = false,
-    colors: ColorScheme,
+    colors: TrackrColorScheme,
     cardShape: Shape,
     originRegistry: SharedOriginRegistry? = null,
     onEvent: (BusHomeEvent) -> Unit
@@ -250,13 +249,13 @@ private fun FavoritesCityFilterToggle(
         ) {
             Text(
                 text = if (currentCityOnly) currentCityLabel else allCitiesLabel,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (currentCityOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.labelLarge,
+                color = if (currentCityOnly) TrackrTheme.colorScheme.primary else TrackrTheme.colorScheme.onSurfaceVariant
             )
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_arrow_drop_down),
                 contentDescription = null,
-                tint = if (currentCityOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (currentCityOnly) TrackrTheme.colorScheme.primary else TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -287,7 +286,7 @@ private fun CityFilterOption(label: String, selected: Boolean, tag: String, onCl
         text = { Text(label) },
         onClick = onClick,
         trailingIcon = if (selected) {
-            { Icon(TrackrIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
+            { Icon(TrackrIcons.Check, contentDescription = null, tint = TrackrTheme.colorScheme.primary) }
         } else {
             null
         },
@@ -320,13 +319,13 @@ internal fun SectionExpandToggle(
                 } else {
                     stringResource(BusRes.string.bus_favorites_expand, hiddenCount)
                 },
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.labelLarge,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_arrow_drop_down),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .size(20.dp)
                     .rotate(if (expanded) 180f else 0f)
@@ -396,7 +395,7 @@ private fun FavoriteStopRow(
     val badgeModifier = Modifier.trackrLineOriginSharedBounds(
         key = sharedKey,
         originRegistry = originRegistry,
-        clipShape = MaterialTheme.shapes.small,
+        clipShape = TrackrTheme.shapes.small,
     )
     RowCard(onClick = handleClick, testTag = tag, accent = accent) {
         FavoriteBusRowContent(row.lineName, row.boardText, row.direction, row.arrival, badgeModifier)
@@ -417,8 +416,8 @@ private fun FavoriteStationRow(row: FavoriteRowUi.Station, onClick: () -> Unit) 
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = row.title,
-                style = MaterialTheme.typography.item,
-                color = if (row.status == StationStatus.NotFound) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+                style = TrackrTheme.typography.item,
+                color = if (row.status == StationStatus.NotFound) TrackrTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -436,7 +435,7 @@ private fun FavoriteStationRow(row: FavoriteRowUi.Station, onClick: () -> Unit) 
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_chevron_right),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = TrackrTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -445,7 +444,7 @@ private fun FavoriteStationRow(row: FavoriteRowUi.Station, onClick: () -> Unit) 
 /** 「19 2 分 · 325 4 分 · M194 9 分」：线路号加粗，放不下就截掉 */
 @Composable
 private fun StationLinesText(lines: List<StationLineUi>) {
-    val emphasis = MaterialTheme.colorScheme.onSurface
+    val emphasis = TrackrTheme.colorScheme.onSurface
     val text = buildAnnotatedString {
         lines.forEachIndexed { index, line ->
             if (index > 0) append("  ")
@@ -458,8 +457,8 @@ private fun StationLinesText(lines: List<StationLineUi>) {
     }
     Text(
         text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = TrackrTheme.typography.bodySmall,
+        color = TrackrTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
@@ -469,8 +468,8 @@ private fun StationLinesText(lines: List<StationLineUi>) {
 private fun SubText(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = TrackrTheme.typography.bodySmall,
+        color = TrackrTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
@@ -480,9 +479,9 @@ private fun SubText(text: String) {
 @Composable
 internal fun StationBadge(muted: Boolean = false, modifier: Modifier = Modifier) {
     Surface(
-        shape = MaterialTheme.shapes.small,
-        color = if (muted) MaterialTheme.colorScheme.surfaceVariant else TrackrTheme.colors.goContainer,
-        contentColor = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else TrackrTheme.colors.go,
+        shape = TrackrTheme.shapes.small,
+        color = if (muted) TrackrTheme.colorScheme.surfaceVariant else TrackrTheme.colors.goContainer,
+        contentColor = if (muted) TrackrTheme.colorScheme.onSurfaceVariant else TrackrTheme.colors.go,
         modifier = modifier
     ) {
         Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
@@ -502,12 +501,12 @@ private fun FavoriteRouteRow(row: FavoriteRowUi.Route, onClick: () -> Unit) {
     val tag = BusHomeTags.favoriteRow(row.key)
     RowCard(onClick = onClick, testTag = tag, accent = accent) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = row.title, style = MaterialTheme.typography.item, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text = row.title, style = TrackrTheme.typography.item, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (row.linesText.isNotBlank()) {
                 Text(
                     text = row.linesText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -516,7 +515,7 @@ private fun FavoriteRouteRow(row: FavoriteRowUi.Route, onClick: () -> Unit) {
         Icon(
             imageVector = vectorResource(Res.drawable.ic_chevron_right),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = TrackrTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -541,7 +540,7 @@ internal fun RowCard(
     val dimens = TrackrTheme.dimens
     TrackrSurfaceCard(
         onClick = onClick,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = TrackrTheme.colorScheme.surface,
         contentPadding = PaddingValues(0.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -575,7 +574,7 @@ internal fun EmptyHint(text: String, action: (@Composable () -> Unit)? = null) {
             .fillMaxWidth()
             .padding(horizontal = TrackrTheme.dimens.screenPadding + 4.dp, vertical = TrackrTheme.dimens.spaceS)
     ) {
-        Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = text, style = TrackrTheme.typography.bodyMedium, color = TrackrTheme.colorScheme.onSurfaceVariant)
         action?.invoke()
     }
 }

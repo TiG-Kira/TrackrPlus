@@ -23,14 +23,14 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.CircularProgressIndicator
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +48,6 @@ import com.trackr.core.designsystem.resources.ic_arrow_drop_down
 import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.core.designsystem.resources.ic_person
 import com.trackr.core.designsystem.resources.ic_search
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.feature.bus.citypicker.CityPickerBottomSheet
 import com.trackr.feature.bus.home.BusHomeEvent
 import com.trackr.feature.bus.home.BusHomeMapper
@@ -132,7 +131,7 @@ fun ElderBusHomeScreen(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = TrackrTheme.colorScheme.background,
         topBar = {
             ElderHomeTopBar(
                 cityName = state.currentCity.cityName,
@@ -246,14 +245,14 @@ private fun ElderHomeTopBar(cityName: String, onCityClick: () -> Unit, onSetting
         ) {
             Text(
                 text = cityName,
-                style = MaterialTheme.typography.headlineSmall,
+                style = TrackrTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
+                color = TrackrTheme.colorScheme.onBackground
             )
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_arrow_drop_down),
                 contentDescription = stringResource(BusRes.string.bus_home_switch_city),
-                tint = MaterialTheme.colorScheme.onBackground
+                tint = TrackrTheme.colorScheme.onBackground
             )
         }
         Spacer(modifier = Modifier.weight(1f))
@@ -266,7 +265,7 @@ private fun ElderHomeTopBar(cityName: String, onCityClick: () -> Unit, onSetting
         ) {
             Icon(imageVector = vectorResource(Res.drawable.ic_person), contentDescription = null, modifier = Modifier.size(28.dp))
             Spacer(modifier = Modifier.width(dimens.spaceXs))
-            Text(text = stringResource(BusRes.string.bus_home_settings), style = MaterialTheme.typography.titleMedium)
+            Text(text = stringResource(BusRes.string.bus_home_settings), style = TrackrTheme.typography.titleMedium)
         }
     }
 }
@@ -276,9 +275,9 @@ private fun ElderSearchEntry(onClick: () -> Unit) {
     val dimens = TrackrTheme.dimens
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
+        shape = TrackrTheme.shapes.medium,
+        color = TrackrTheme.colorScheme.surface,
+        border = BorderStroke(2.dp, TrackrTheme.colorScheme.outline),
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = ElderButtonHeight)
@@ -291,14 +290,14 @@ private fun ElderSearchEntry(onClick: () -> Unit) {
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_search),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(28.dp)
             )
             Spacer(modifier = Modifier.width(dimens.spaceM))
             Text(
                 text = stringResource(BusRes.string.bus_elder_search_hint),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = TrackrTheme.typography.titleMedium,
+                color = TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -311,7 +310,7 @@ private fun ElderTrackingCard(card: TrackingCardUi, onOpen: () -> Unit, onReadAl
     val dimens = TrackrTheme.dimens
     Surface(
         onClick = onOpen,
-        shape = MaterialTheme.shapes.large,
+        shape = TrackrTheme.shapes.large,
         color = TrackrTheme.colors.goContainer,
         modifier = Modifier
             .fillMaxWidth()
@@ -321,7 +320,7 @@ private fun ElderTrackingCard(card: TrackingCardUi, onOpen: () -> Unit, onReadAl
             modifier = Modifier.padding(dimens.cardPadding),
             verticalArrangement = Arrangement.spacedBy(dimens.spaceS)
         ) {
-            Text(text = card.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(text = card.title, style = TrackrTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             ElderArrival(arrival = card.arrival, detail = card.detail)
             if (card.spoken.isNotBlank()) {
                 ElderButton(
@@ -349,7 +348,7 @@ private fun ElderLocationHint(issue: LocationIssue, onEvent: (BusHomeEvent) -> U
     Column(verticalArrangement = Arrangement.spacedBy(TrackrTheme.dimens.spaceS)) {
         Text(
             text = stringResource(issue.messageRes),
-            style = MaterialTheme.typography.bodyLarge,
+            style = TrackrTheme.typography.bodyLarge,
             color = TrackrTheme.colors.warn
         )
         ElderButton(
@@ -364,9 +363,9 @@ private fun ElderLocationHint(issue: LocationIssue, onEvent: (BusHomeEvent) -> U
 private fun ElderSectionTitle(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleLarge,
+        style = TrackrTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onBackground,
+        color = TrackrTheme.colorScheme.onBackground,
         modifier = Modifier.padding(top = TrackrTheme.dimens.spaceS)
     )
 }
@@ -380,8 +379,8 @@ private fun LazyListScope.elderFavorites(rows: List<FavoriteRowUi>, onEvent: (Bu
         item(key = "fav_empty", contentType = "empty_hint") {
             Text(
                 text = stringResource(BusRes.string.bus_elder_favorites_empty),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.bodyLarge,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
         }
         return
@@ -419,8 +418,8 @@ private fun ElderFavoriteStopCard(row: FavoriteRowUi.Stop, onClick: () -> Unit, 
     val dimens = TrackrTheme.dimens
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
+        shape = TrackrTheme.shapes.large,
+        color = TrackrTheme.colorScheme.surface,
         modifier = Modifier
             .fillMaxWidth()
             .testTag(ElderBusHomeTags.favorite(row.key))
@@ -432,9 +431,9 @@ private fun ElderFavoriteStopCard(row: FavoriteRowUi.Stop, onClick: () -> Unit, 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ElderLineBadge(name = row.lineName)
                 Spacer(modifier = Modifier.width(dimens.spaceM))
-                Text(text = row.boardText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(text = row.boardText, style = TrackrTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
-            Text(text = row.direction, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = row.direction, style = TrackrTheme.typography.bodyLarge, color = TrackrTheme.colorScheme.onSurfaceVariant)
             ElderArrival(arrival = row.arrival)
             ElderButton(
                 text = stringResource(BusRes.string.bus_elder_read_aloud),
@@ -457,8 +456,8 @@ private fun ElderFavoriteStationCard(row: FavoriteRowUi.Station, onClick: () -> 
     val dimens = TrackrTheme.dimens
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
+        shape = TrackrTheme.shapes.large,
+        color = TrackrTheme.colorScheme.surface,
         modifier = Modifier
             .fillMaxWidth()
             .testTag(ElderBusHomeTags.favorite(row.key))
@@ -470,7 +469,7 @@ private fun ElderFavoriteStationCard(row: FavoriteRowUi.Station, onClick: () -> 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = row.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = TrackrTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
@@ -479,21 +478,21 @@ private fun ElderFavoriteStationCard(row: FavoriteRowUi.Station, onClick: () -> 
             when (row.status) {
                 StationStatus.Loading -> Text(
                     text = stringResource(BusRes.string.bus_station_loading),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodyLarge,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
                 StationStatus.NotFound -> Text(
                     text = stringResource(BusRes.string.bus_station_not_found),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodyLarge,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
                 StationStatus.Ready -> row.lines.forEach { line ->
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(color = TrackrTheme.colorScheme.outlineVariant)
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             ElderLineBadge(name = line.lineName)
                             Spacer(modifier = Modifier.width(dimens.spaceM))
-                            Text(text = line.direction, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                            Text(text = line.direction, style = TrackrTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         }
                         ElderArrivalLine(arrival = line.arrival)
                     }
@@ -519,8 +518,8 @@ private fun ElderFavoriteRouteCard(row: FavoriteRowUi.Route, onClick: () -> Unit
     val dimens = TrackrTheme.dimens
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
+        shape = TrackrTheme.shapes.large,
+        color = TrackrTheme.colorScheme.surface,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = ElderButtonHeight)
@@ -528,9 +527,9 @@ private fun ElderFavoriteRouteCard(row: FavoriteRowUi.Route, onClick: () -> Unit
     ) {
         Row(modifier = Modifier.padding(dimens.cardPadding), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = row.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(text = row.title, style = TrackrTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 if (row.linesText.isNotBlank()) {
-                    Text(text = row.linesText, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = row.linesText, style = TrackrTheme.typography.bodyLarge, color = TrackrTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Icon(imageVector = vectorResource(Res.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.size(32.dp))
@@ -554,8 +553,8 @@ private fun LazyListScope.elderNearby(state: BusHomeUiState, onEvent: (BusHomeEv
             Column(verticalArrangement = Arrangement.spacedBy(TrackrTheme.dimens.spaceS)) {
                 Text(
                     text = state.nearbyError ?: stringResource(BusRes.string.bus_nearby_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodyLarge,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
                 ElderButton(
                     text = stringResource(Res.string.action_relocate),
@@ -578,8 +577,8 @@ private fun LazyListScope.elderNearby(state: BusHomeUiState, onEvent: (BusHomeEv
 private fun ElderNearbyStopCard(stop: NearbyStopUi, onOpenStop: () -> Unit, onOpenLine: (NearbyLineUi) -> Unit) {
     val dimens = TrackrTheme.dimens
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
+        shape = TrackrTheme.shapes.large,
+        color = TrackrTheme.colorScheme.surface,
         modifier = Modifier
             .fillMaxWidth()
             .testTag(ElderBusHomeTags.nearbyStop(stop.key))
@@ -594,9 +593,9 @@ private fun ElderNearbyStopCard(stop: NearbyStopUi, onOpenStop: () -> Unit, onOp
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = stop.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(text = stop.name, style = TrackrTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     if (stop.meta.isNotBlank()) {
-                        Text(text = stop.meta, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(text = stop.meta, style = TrackrTheme.typography.bodyMedium, color = TrackrTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Icon(
@@ -606,7 +605,7 @@ private fun ElderNearbyStopCard(stop: NearbyStopUi, onOpenStop: () -> Unit, onOp
                 )
             }
             stop.lines.forEach { line ->
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = TrackrTheme.colorScheme.outlineVariant)
                 ElderNearbyLineRow(line = line, onClick = { onOpenLine(line) })
             }
         }
@@ -632,7 +631,7 @@ private fun ElderNearbyLineRow(line: NearbyLineUi, onClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ElderLineBadge(name = line.lineName)
                 Spacer(modifier = Modifier.width(dimens.spaceM))
-                Text(text = line.direction, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text(text = line.direction, style = TrackrTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             }
             ElderArrivalLine(arrival = line.arrival)
         }
@@ -641,8 +640,7 @@ private fun ElderNearbyLineRow(line: NearbyLineUi, onClick: () -> Unit) {
 
 /** 附近站里一条线的到站：大字（按颜色）+ 小字，一行放不下就换行 */
 @Composable
-@OptIn(ExperimentalLayoutApi::class)
-private fun ElderArrivalLine(arrival: ArrivalUi) {
+@OptIn(ExperimentalLayoutApi::class)private fun ElderArrivalLine(arrival: ArrivalUi) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(TrackrTheme.dimens.spaceS),
         verticalArrangement = Arrangement.Bottom,
@@ -650,15 +648,15 @@ private fun ElderArrivalLine(arrival: ArrivalUi) {
     ) {
         Text(
             text = arrival.big,
-            style = MaterialTheme.typography.titleLarge,
+            style = TrackrTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = arrivalToneColor(arrival.tone)
         )
         if (arrival.small.isNotBlank()) {
             Text(
                 text = arrival.small,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.bodyMedium,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
         }
     }

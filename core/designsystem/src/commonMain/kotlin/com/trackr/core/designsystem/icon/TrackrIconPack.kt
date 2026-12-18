@@ -2,8 +2,8 @@ package com.trackr.core.designsystem.icon
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier

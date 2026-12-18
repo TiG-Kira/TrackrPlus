@@ -19,3 +19,9 @@ val LocalBottomBarCollapseOffset = staticCompositionLocalOf<() -> Float> { { 0f 
  * 由根布局在布局 / 绘制阶段读取，乘车码按钮据此同步缩小并下沉为与圆钮同尺寸的圆形按钮。
  */
 val LocalBottomBarCollapseFraction = staticCompositionLocalOf<() -> Float> { { 0f } }
+
+/**
+ * 页面取景层（根内容挂 `.layerBackdrop`）：页面里的玻璃控件（乘车码按钮等）
+ * 采样它做 miuix glass 折射，与顶栏 / 底栏共用同一条取样链；为 null 时回落纯色。
+ */
+val LocalGlassBackdrop = staticCompositionLocalOf<top.yukonga.miuix.kmp.blur.Backdrop?> { null }

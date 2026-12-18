@@ -12,11 +12,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsBus
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,7 +26,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.ui.navigation.LocalAppViewModelStoreOwner
 import com.trackr.feature.bus.home.BusHomeViewModel
 import com.trackr.ui.screens.routeplan.ProvideAmapMapSession
@@ -124,19 +123,19 @@ internal fun LocationPermissionOnboarding(
                 Icon(
                     imageVector = Icons.Default.DirectionsBus,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = TrackrTheme.colorScheme.primary
                 )
             },
             title = {
                 Text(
                     text = "位置信息权限说明",
-                    style = MaterialTheme.typography.titleMedium
+                    style = TrackrTheme.typography.titleMedium
                 )
             },
             text = {
                 Text(
                     text = "为了向您展示附近的公交站点、候车站距离以及途经线路的实时到站动态，追客需要在您使用应用期间获取设备的大致或精准位置信息。\n\n我们承诺：位置信息仅在本地用于附近公交站点匹配，不会用于追踪个人身份或与任何第三方共享。",
-                    style = MaterialTheme.typography.bodyMedium
+                    style = TrackrTheme.typography.bodyMedium
                 )
             },
             confirmButton = {

@@ -25,14 +25,20 @@ import com.trackr.core.domain.tracking.TrackingEngine
 import com.trackr.core.model.DataSourceType
 import com.trackr.core.network.provider.DefaultSourceTransitProvider
 import com.trackr.core.network.provider.chelaile.ChelaileTransitProvider
+import com.trackr.core.network.provider.lenz.LenzTransitProvider
+import com.trackr.core.network.provider.mygolbs.MygolbsTransitProvider
 import com.trackr.core.network.provider.custom.CustomTransitProvider
 import com.trackr.core.network.provider.rule.DelegatingCustomTransitProvider
 import com.trackr.core.network.provider.rule.HttpRuleUrlFetcher
 import com.trackr.core.network.provider.rule.RuleBasedTransitProvider
 import com.trackr.core.network.provider.rule.RuleUrlFetcher
 import com.trackr.core.network.remote.amap.AmapTransitApiClient
+import com.trackr.core.network.remote.chelaile.ChelaileApiClient
+import com.trackr.core.network.remote.common.NearbyLocationGate
 import com.trackr.core.network.remote.common.createRuleHttpClient
 import com.trackr.core.network.remote.common.createTrackrHttpClient
+import com.trackr.core.network.remote.lenz.LenzApiClient
+import com.trackr.core.network.remote.mygolbs.MygolbsApiClient
 import com.trackr.app.di.trackrModules
 import com.trackr.data.local.StorageBackend
 import com.trackr.data.location.AndroidLocationSource
@@ -97,6 +103,13 @@ val appModule: Module = module {
         DelegatingCustomTransitProvider(get(), get()) { koin.get<SettingsRepository>().customSource.value }
     }
     single { ChelaileTransitProvider(get()) }
+    // 内置三方源共用同一个附近站坐标精度门控（设置仓库和三个客户端都读它）
+    single { NearbyLocationGate() }
+    single { ChelaileApiClient(get(), nearbyLocationGate = get()) }
+    single { MygolbsApiClient(get(), nearbyLocationGate = get()) }
+    single { LenzApiClient(get(), nearbyLocationGate = get()) }
+    single { MygolbsTransitProvider(get()) }
+    single { LenzTransitProvider(get()) }
     single {
         val koin = getKoin()
         DefaultSourceTransitProvider(
@@ -109,7 +122,9 @@ val appModule: Module = module {
         TransitProviderCoordinator(
             mapOf(
                 DataSourceType.CUSTOM to get<DefaultSourceTransitProvider>(),
-                DataSourceType.CHELAILE to get<ChelaileTransitProvider>()
+                DataSourceType.CHELAILE to get<ChelaileTransitProvider>(),
+                DataSourceType.MYGOLBS to get<MygolbsTransitProvider>(),
+                DataSourceType.LENZ to get<LenzTransitProvider>()
             )
         )
     }

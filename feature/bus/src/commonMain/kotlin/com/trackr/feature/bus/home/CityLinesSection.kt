@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.CircularProgressIndicator
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.component.TrackrSurfaceCard
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.ic_chevron_right
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.item
 import com.trackr.feature.bus.resources.Res as BusRes
 import com.trackr.feature.bus.resources.bus_city_lines_count
@@ -101,7 +100,7 @@ private fun CityLineRow(line: CityLineUi, onClick: () -> Unit) {
     val dimens = TrackrTheme.dimens
     TrackrSurfaceCard(
         onClick = onClick,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = TrackrTheme.colorScheme.surface,
         contentPadding = PaddingValues(0.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -116,7 +115,7 @@ private fun CityLineRow(line: CityLineUi, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = line.lineName,
-                    style = MaterialTheme.typography.item,
+                    style = TrackrTheme.typography.item,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -128,8 +127,8 @@ private fun CityLineRow(line: CityLineUi, onClick: () -> Unit) {
                         } else {
                             "${line.startStop} → ${line.endStop}"
                         },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = TrackrTheme.typography.bodySmall,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -139,7 +138,7 @@ private fun CityLineRow(line: CityLineUi, onClick: () -> Unit) {
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_chevron_right),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = TrackrTheme.colorScheme.onSurfaceVariant
             )
         }
     }

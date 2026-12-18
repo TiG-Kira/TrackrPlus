@@ -1,11 +1,10 @@
 package com.trackr.core.navigation.scene
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
-import androidx.compose.material3.SheetState
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
+import com.trackr.core.designsystem.ui.ModalBottomSheet
+import com.trackr.core.designsystem.ui.ModalBottomSheetProperties
+import com.trackr.core.designsystem.ui.SheetState
+import com.trackr.core.designsystem.ui.SheetValue
+import com.trackr.core.designsystem.ui.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavMetadataKey
@@ -25,7 +24,9 @@ import androidx.navigation3.scene.SceneStrategyScope
  *
  * 要排在非弹层的 strategy 前面（NavDisplay 未找到弹层时退回单页显示）。
  */
-@OptIn(ExperimentalMaterial3Api::class)
+/** 弹层标记的 metadata key（entry.metadata 里带它就走 BottomSheet 弹层）。 */
+internal object BottomSheetKey : NavMetadataKey<ModalBottomSheetProperties>
+
 class BottomSheetSceneStrategy<T : Any> : SceneStrategy<T> {
 
     override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
@@ -48,12 +49,17 @@ class BottomSheetSceneStrategy<T : Any> : SceneStrategy<T> {
             put(BottomSheetKey, ModalBottomSheetProperties())
         }
 
-        internal object BottomSheetKey : NavMetadataKey<ModalBottomSheetProperties>
     }
+
 }
 
+/**
+ * entry 是否按弹层显示。装饰器（如 composeApp 里桥接 nav3 页面级动画作用域的那层）据此跳过
+ * `LocalNavAnimatedContentScope` 的读取——nav3 在 OverlayScene 里读它会直接抛 IllegalStateException。
+ */
+fun NavEntry<*>.isBottomSheetDestination(): Boolean = metadata[BottomSheetKey] != null
+
 /** 把一个 entry 放进 [ModalBottomSheet] 的 [OverlayScene]，下面的页照常显示。 */
-@OptIn(ExperimentalMaterial3Api::class)
 internal data class BottomSheetScene<T : Any>(
     override val key: T,
     override val previousEntries: List<NavEntry<T>>,

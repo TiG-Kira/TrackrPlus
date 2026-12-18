@@ -16,16 +16,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
+import com.trackr.core.designsystem.ui.TimePicker
+import com.trackr.core.designsystem.ui.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +41,6 @@ import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_cancel
 import com.trackr.core.designsystem.resources.action_confirm
 import com.trackr.core.designsystem.resources.ic_chevron_right
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.eta
 import com.trackr.core.model.ScheduledReminder
 import com.trackr.core.ui.resources.Res as UiRes
@@ -93,8 +91,7 @@ fun ScheduledReminderDialog(
 }
 
 /** 通用定时提醒弹窗（单线路、路线、一起等收藏共用） */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable
+@OptIn(ExperimentalLayoutApi::class)@Composable
 fun ScheduledReminderDialog(
     target: ReminderDialogTarget,
     initialReminder: ScheduledReminder? = null,
@@ -147,7 +144,7 @@ fun ScheduledReminderDialog(
         title = {
             Text(
                 text = stringResource(UiRes.string.ui_reminder_title),
-                style = MaterialTheme.typography.titleLarge,
+                style = TrackrTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         },
@@ -160,7 +157,7 @@ fun ScheduledReminderDialog(
             ) {
                 // 线路与站点信息卡片
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    color = TrackrTheme.colorScheme.surfaceContainerLow,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -176,13 +173,13 @@ fun ScheduledReminderDialog(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer
+                                color = TrackrTheme.colorScheme.primaryContainer
                             ) {
                                 Text(
                                     text = target.badge,
-                                    style = MaterialTheme.typography.titleSmall,
+                                    style = TrackrTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    color = TrackrTheme.colorScheme.onPrimaryContainer,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -191,8 +188,8 @@ fun ScheduledReminderDialog(
                             if (target.direction.isNotBlank()) {
                                 Text(
                                     text = target.direction,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = TrackrTheme.typography.bodySmall,
+                                    color = TrackrTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f, fill = false)
@@ -207,9 +204,9 @@ fun ScheduledReminderDialog(
                             ) {
                                 Text(
                                     text = target.stopName,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = TrackrTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    color = TrackrTheme.colorScheme.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f, fill = false)
@@ -217,8 +214,8 @@ fun ScheduledReminderDialog(
                                 if (target.stopAction.isNotBlank()) {
                                     Text(
                                         text = target.stopAction,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = TrackrTheme.typography.labelMedium,
+                                        color = TrackrTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1
                                     )
                                 }
@@ -233,13 +230,13 @@ fun ScheduledReminderDialog(
                 val formattedStart = "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
                 Surface(
                     onClick = { showStartTimePicker = true },
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = TrackrTheme.colorScheme.surfaceContainerHigh,
                     shape = RoundedCornerShape(TrackrTheme.specs.surface.cardCornerRadius)
                 ) {
                     Text(
                         text = formattedStart,
-                        style = MaterialTheme.typography.eta.copy(fontSize = 42.sp, lineHeight = 48.sp),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = TrackrTheme.typography.eta.copy(fontSize = 42.sp, lineHeight = 48.sp),
+                        color = TrackrTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 28.dp, vertical = 10.dp)
                     )
                 }
@@ -263,9 +260,9 @@ fun ScheduledReminderDialog(
                             },
                             shape = CircleShape,
                             color = if (isSelected) {
-                                MaterialTheme.colorScheme.primaryContainer
+                                TrackrTheme.colorScheme.primaryContainer
                             } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                TrackrTheme.colorScheme.surfaceContainerHigh
                             },
                             modifier = Modifier.size(34.dp)
                         ) {
@@ -275,11 +272,11 @@ fun ScheduledReminderDialog(
                             ) {
                                 Text(
                                     text = label,
-                                    style = MaterialTheme.typography.labelMedium,
+                                    style = TrackrTheme.typography.labelMedium,
                                     color = if (isSelected) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                        TrackrTheme.colorScheme.onPrimaryContainer
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                        TrackrTheme.colorScheme.onSurfaceVariant
                                     },
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                 )
@@ -302,18 +299,18 @@ fun ScheduledReminderDialog(
                             onClick = { selectedDays = days },
                             shape = CircleShape,
                             color = if (selected) {
-                                MaterialTheme.colorScheme.primary
+                                TrackrTheme.colorScheme.primary
                             } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                TrackrTheme.colorScheme.surfaceContainerHigh
                             }
                         ) {
                             Text(
                                 text = label,
-                                style = MaterialTheme.typography.labelMedium,
+                                style = TrackrTheme.typography.labelMedium,
                                 color = if (selected) {
-                                    MaterialTheme.colorScheme.onPrimary
+                                    TrackrTheme.colorScheme.onPrimary
                                 } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                    TrackrTheme.colorScheme.onSurfaceVariant
                                 },
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                             )
@@ -326,7 +323,7 @@ fun ScheduledReminderDialog(
                 // iOS reminders notify only; polling starts when the app is opened.
                 if (!supportsAutoStart) Text("到点发送通知，打开追客后可开始追踪")
                 if (supportsAutoStart) Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    color = TrackrTheme.colorScheme.surfaceContainerLow,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -342,7 +339,7 @@ fun ScheduledReminderDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = stringResource(UiRes.string.ui_reminder_auto_track),
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = TrackrTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -356,7 +353,7 @@ fun ScheduledReminderDialog(
                         if (autoStartTracking) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(horizontal = 12.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                color = TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                             )
                             Row(
                                 modifier = Modifier
@@ -376,13 +373,13 @@ fun ScheduledReminderDialog(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(UiRes.string.ui_reminder_end_time_toggle),
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        style = TrackrTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
                                         text = stringResource(UiRes.string.ui_reminder_end_time_desc),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        style = TrackrTheme.typography.bodySmall,
+                                        color = TrackrTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -410,20 +407,20 @@ fun ScheduledReminderDialog(
                                 ) {
                                     Text(
                                         text = stringResource(UiRes.string.ui_reminder_end_time_label),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        style = TrackrTheme.typography.bodyMedium,
+                                        color = TrackrTheme.colorScheme.onSurfaceVariant
                                     )
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
                                             text = formattedEnd,
-                                            style = MaterialTheme.typography.titleMedium,
+                                            style = TrackrTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.primary
+                                            color = TrackrTheme.colorScheme.primary
                                         )
                                         Icon(
                                             imageVector = vectorResource(Res.drawable.ic_chevron_right),
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
+                                            tint = TrackrTheme.colorScheme.primary,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }

@@ -26,12 +26,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Card
+import com.trackr.core.designsystem.ui.CardDefaults
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,7 +57,6 @@ import com.trackr.core.designsystem.resources.ic_close
 import com.trackr.core.designsystem.resources.ic_my_location
 import com.trackr.core.designsystem.resources.ic_search
 import com.trackr.core.designsystem.resources.ic_swap_vertical
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.extendedColors
 import com.trackr.core.model.AmapTipItem
 import com.trackr.feature.route.resources.Res as RouteRes
@@ -106,17 +105,17 @@ internal fun SearchConsole(
             DashTile(Modifier.testTag("top_search_console"), gap = 12) {
                 DashRow(gap = 12) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PlaceInputRow(originText, "起点", MaterialTheme.colorScheme.onSurface, "input_origin", "清空起点",
+                        PlaceInputRow(originText, "起点", TrackrTheme.colorScheme.onSurface, "input_origin", "清空起点",
                             ImeAction.Default, { onEvent(RoutePlanEvent.OriginChanged(it)) },
                             { onEvent(RoutePlanEvent.ClearOrigin) }, {}, { originFocused = it })
-                        PlaceInputRow(destText, "终点", MaterialTheme.colorScheme.secondary, "input_dest", "清空终点",
+                        PlaceInputRow(destText, "终点", TrackrTheme.colorScheme.secondary, "input_dest", "清空终点",
                             ImeAction.Search, { onEvent(RoutePlanEvent.DestChanged(it)) },
                             { onEvent(RoutePlanEvent.ClearDest) }, { onEvent(RoutePlanEvent.Submit) }, { destFocused = it })
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         DashIcon(
                             Res.drawable.ic_swap_vertical, stringResource(RouteRes.string.route_plan_swap),
-                            Modifier.testTag("btn_swap_origin_dest"), color = MaterialTheme.colorScheme.background
+                            Modifier.testTag("btn_swap_origin_dest"), color = TrackrTheme.colorScheme.background
                         ) { onEvent(RoutePlanEvent.SwapOriginDest) }
                         DashIcon(
                             Res.drawable.ic_search, stringResource(RouteRes.string.route_plan_go),
@@ -133,9 +132,9 @@ internal fun SearchConsole(
                     .testTag("top_search_console"),
                 shape = consoleShape,
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = TrackrTheme.colorScheme.surface
                 ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(1.dp, TrackrTheme.colorScheme.outlineVariant)
             ) {
                 Row(
                     modifier = Modifier
@@ -150,7 +149,7 @@ internal fun SearchConsole(
                         PlaceInputRow(
                             value = originText,
                             placeholder = stringResource(RouteRes.string.route_plan_from_hint),
-                            dotColor = MaterialTheme.extendedColors.success,
+                            dotColor = TrackrTheme.extendedColors.success,
                             inputTag = "input_origin",
                             clearDescription = stringResource(RouteRes.string.route_plan_clear_from),
                             imeAction = ImeAction.Default,
@@ -167,13 +166,13 @@ internal fun SearchConsole(
                                 .fillMaxWidth()
                                 .padding(start = 20.dp)
                                 .height(0.8.dp)
-                                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                                .background(TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                         )
 
                         PlaceInputRow(
                             value = destText,
                             placeholder = stringResource(RouteRes.string.route_plan_to_hint),
-                            dotColor = MaterialTheme.colorScheme.error,
+                            dotColor = TrackrTheme.colorScheme.error,
                             inputTag = "input_dest",
                             clearDescription = stringResource(RouteRes.string.route_plan_clear_to),
                             imeAction = ImeAction.Search,
@@ -197,13 +196,13 @@ internal fun SearchConsole(
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+                                .background(TrackrTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
                                 .testTag("btn_swap_origin_dest")
                         ) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.ic_swap_vertical),
                                 contentDescription = stringResource(RouteRes.string.route_plan_swap),
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = TrackrTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -213,13 +212,13 @@ internal fun SearchConsole(
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary)
+                                .background(TrackrTheme.colorScheme.primary)
                                 .testTag("btn_trigger_plan")
                         ) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.ic_search),
                                 contentDescription = stringResource(RouteRes.string.route_plan_go),
-                                tint = MaterialTheme.colorScheme.onPrimary,
+                                tint = TrackrTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -258,7 +257,7 @@ private fun PlaceInputRow(
     /** 这段文字用主色写（选中的「我的位置」）；其他文字用常规色 */
     highlightValue: String? = null
 ) {
-    val primary = MaterialTheme.colorScheme.primary
+    val primary = TrackrTheme.colorScheme.primary
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
@@ -275,7 +274,7 @@ private fun PlaceInputRow(
             modifier = Modifier
                 .weight(1f)
                 .then(if (TrackrTheme.kit.routeSearch.filledInput) Modifier.clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.background).padding(horizontal = 12.dp, vertical = 11.dp) else Modifier)
+                    .background(TrackrTheme.colorScheme.background).padding(horizontal = 12.dp, vertical = 11.dp) else Modifier)
                 .onFocusChanged { onFocusChanged(it.isFocused) }
                 .testTag(inputTag),
             keyboardOptions = KeyboardOptions(imeAction = imeAction),
@@ -286,17 +285,17 @@ private fun PlaceInputRow(
                 color = if (highlightValue != null && value == highlightValue) {
                     primary
                 } else {
-                    MaterialTheme.colorScheme.onSurface
+                    TrackrTheme.colorScheme.onSurface
                 }
             ),
             singleLine = true,
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            cursorBrush = SolidColor(TrackrTheme.colorScheme.primary),
             decorationBox = { innerTextField ->
                 if (value.isEmpty()) {
                     Text(
                         text = placeholder,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = TrackrTheme.typography.bodyMedium.copy(
+                            color = TrackrTheme.colorScheme.onSurfaceVariant
                         )
                     )
                 }
@@ -308,7 +307,7 @@ private fun PlaceInputRow(
                 Icon(
                     imageVector = vectorResource(Res.drawable.ic_close),
                     contentDescription = clearDescription,
-                    tint = MaterialTheme.colorScheme.outline,
+                    tint = TrackrTheme.colorScheme.outline,
                     modifier = Modifier.size(16.dp)
                 )
             }
@@ -330,13 +329,13 @@ private fun MyLocationRow(field: TipsField, onClick: () -> Unit) {
         Box(
             modifier = Modifier
                 .size(30.dp)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape),
+                .background(TrackrTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_my_location),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = TrackrTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -344,8 +343,8 @@ private fun MyLocationRow(field: TipsField, onClick: () -> Unit) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(RouteRes.string.route_plan_my_location),
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSurface
+                style = TrackrTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                color = TrackrTheme.colorScheme.onSurface
             )
             Text(
                 text = stringResource(
@@ -354,8 +353,8 @@ private fun MyLocationRow(field: TipsField, onClick: () -> Unit) {
                         TipsField.Dest -> RouteRes.string.route_plan_my_location_to
                     }
                 ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline
+                style = TrackrTheme.typography.bodySmall,
+                color = TrackrTheme.colorScheme.outline
             )
         }
     }
@@ -374,10 +373,10 @@ private fun TipsCard(
             .fillMaxWidth()
             .padding(top = 6.dp)
             .heightIn(max = 280.dp)
-            .shadow(elevation = 6.dp, shape = MaterialTheme.shapes.medium)
+            .shadow(elevation = 6.dp, shape = TrackrTheme.shapes.medium)
             .testTag("route_plan_tips"),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        shape = TrackrTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = TrackrTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             if (myLocationField != null) {
@@ -415,15 +414,15 @@ private fun TipRow(tip: AmapTipItem, onClick: () -> Unit) {
         Icon(
             imageVector = vectorResource(if (isStation) Res.drawable.ic_bus else Res.drawable.ic_search),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = TrackrTheme.colorScheme.primary,
             modifier = Modifier.size(18.dp)
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = tip.name,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSurface,
+                style = TrackrTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                color = TrackrTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -434,8 +433,8 @@ private fun TipRow(tip: AmapTipItem, onClick: () -> Unit) {
             if (detail.isNotBlank()) {
                 Text(
                     text = detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline,
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.outline,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

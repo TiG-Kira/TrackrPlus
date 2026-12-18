@@ -22,9 +22,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.busColors
 import com.trackr.core.model.BusStop
 import com.trackr.core.model.LiveBus
@@ -217,7 +216,7 @@ fun HorizontalRouteRail(
     val firstIndexByOrder = remember(stops) { firstStopIndexByOrder(stops) }
     val contentWidth = RailSidePadding * 2 + columnWidth * stops.size
     val selectedOrder = selectedStop?.order ?: 1
-    val busColors = MaterialTheme.busColors
+    val busColors = TrackrTheme.busColors
     val drawer = routeRailDrawerFor(TrackrTheme.specs.layout.routeRail)
     val placements = remember(firstIndexByOrder, buses, columnWidth) {
         placeBuses(firstIndexByOrder, buses, columnWidth.value)
@@ -383,11 +382,11 @@ private fun RailStopColumn(
     modifier: Modifier = Modifier
 ) {
     val onSelect = remember(stop, onSelectStop) { { onSelectStop(stop) } }
-    val busColors = MaterialTheme.busColors
+    val busColors = TrackrTheme.busColors
     val nameColor = when {
-        isSelected -> MaterialTheme.colorScheme.primary
+        isSelected -> TrackrTheme.colorScheme.primary
         isPassed -> busColors.busPassedGray
-        else -> MaterialTheme.colorScheme.onSurface
+        else -> TrackrTheme.colorScheme.onSurface
     }
     val isConditionStop = !stop.statusNote.isNullOrEmpty()
 
@@ -399,7 +398,7 @@ private fun RailStopColumn(
     ) {
         if (dotted) {
             InstrumentLabel(stop.order.toString(), Modifier.height(laneHeight).padding(top = (laneHeight - orderHeight).coerceAtLeast(0.dp)),
-                if (isSelected) MaterialTheme.colorScheme.secondary else nameColor)
+                if (isSelected) TrackrTheme.colorScheme.secondary else nameColor)
         } else Spacer(Modifier.height(laneHeight))
         Box(Modifier.height(RailTrackHeight), contentAlignment = Alignment.Center) {
             StationNode(
@@ -585,7 +584,7 @@ private fun RailBusChip(
 ) {
     val onClick = remember(bus, onSelectBus) { { onSelectBus(bus) } }
     val density = LocalDensity.current
-    val busColors = MaterialTheme.busColors
+    val busColors = TrackrTheme.busColors
     val motion = TrackrTheme.motion
     val animateBus = motion.transit.animateBusMovement && !motion.reducedMotion
     val animatedPositionState = animateFloatAsState(
@@ -595,14 +594,14 @@ private fun RailBusChip(
     )
     val arrived = bus.isArrived
     val containerColor = when {
-        (TrackrTheme.layout.routeRail == com.trackr.core.model.RouteRailStyle.DottedMatrix) -> MaterialTheme.colorScheme.inverseSurface
-        isSelected -> MaterialTheme.colorScheme.primaryContainer
+        (TrackrTheme.layout.routeRail == com.trackr.core.model.RouteRailStyle.DottedMatrix) -> TrackrTheme.colorScheme.inverseSurface
+        isSelected -> TrackrTheme.colorScheme.primaryContainer
         arrived -> busColors.busArrivingAmber
         else -> busColors.busChipContainer
     }
     val contentColor = when {
-        (TrackrTheme.layout.routeRail == com.trackr.core.model.RouteRailStyle.DottedMatrix) -> MaterialTheme.colorScheme.inverseOnSurface
-        isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+        (TrackrTheme.layout.routeRail == com.trackr.core.model.RouteRailStyle.DottedMatrix) -> TrackrTheme.colorScheme.inverseOnSurface
+        isSelected -> TrackrTheme.colorScheme.onPrimaryContainer
         arrived -> busColors.busArrivedContent
         else -> busColors.busChipContent
     }
@@ -616,7 +615,7 @@ private fun RailBusChip(
         shape = RoundedCornerShape(9.dp),
         color = containerColor,
         contentColor = contentColor,
-        border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+        border = if (isSelected) BorderStroke(1.5.dp, TrackrTheme.colorScheme.primary) else null,
         modifier = Modifier
             .offset {
                 val centerPx = with(density) {

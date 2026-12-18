@@ -15,12 +15,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.CircularProgressIndicator
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_retry
 import com.trackr.core.designsystem.resources.ic_chevron_right
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.feature.stop.resources.Res as StopRes
 import com.trackr.feature.stop.resources.stop_elder_pick_platform
 import com.trackr.feature.stop.resources.stop_loading
@@ -76,7 +75,7 @@ fun ElderStopDetailScreen(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = TrackrTheme.colorScheme.background,
         topBar = { ElderTopBar(title = state.stopName, onBack = { onEvent(StopDetailEvent.Back) }) },
         bottomBar = {
             // 「我的」里关掉「显示乘车码按钮」后，这里和标准版站点页一起不画
@@ -93,7 +92,7 @@ fun ElderStopDetailScreen(
             ) {
                 CircularProgressIndicator(strokeWidth = 4.dp)
                 Spacer(modifier = Modifier.heightIn(min = dimens.spaceL))
-                Text(text = stringResource(StopRes.string.stop_loading), style = MaterialTheme.typography.bodyLarge)
+                Text(text = stringResource(StopRes.string.stop_loading), style = TrackrTheme.typography.bodyLarge)
             }
 
             state.errorMessage != null && state.stops.isEmpty() -> Column(
@@ -117,8 +116,8 @@ fun ElderStopDetailScreen(
                     item(key = "subtitle", contentType = "subtitle") {
                         Text(
                             text = state.subtitle,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = TrackrTheme.typography.bodyLarge,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -135,7 +134,7 @@ fun ElderStopDetailScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(dimens.spaceS)) {
                             Text(
                                 text = stringResource(StopRes.string.stop_elder_pick_platform),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = TrackrTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             state.platformLabels.forEachIndexed { index, label ->
@@ -153,8 +152,8 @@ fun ElderStopDetailScreen(
                     item(key = "empty", contentType = "empty") {
                         Text(
                             text = stringResource(StopRes.string.stop_no_lines),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = TrackrTheme.typography.bodyLarge,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = dimens.spaceXl)
                         )
                     }
@@ -165,7 +164,7 @@ fun ElderStopDetailScreen(
                 }
                 state.transferText?.let { text ->
                     item(key = "transfer", contentType = "hint") {
-                        Text(text = text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(text = text, style = TrackrTheme.typography.bodyLarge, color = TrackrTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -184,7 +183,7 @@ fun ElderStopDetailScreen(
 
 @Composable
 private fun ElderErrorRetry(message: String, onRetry: () -> Unit) {
-    Text(text = message, style = MaterialTheme.typography.bodyLarge, color = TrackrTheme.colors.warn)
+    Text(text = message, style = TrackrTheme.typography.bodyLarge, color = TrackrTheme.colors.warn)
     ElderButton(text = stringResource(Res.string.action_retry), onClick = onRetry, modifier = Modifier.fillMaxWidth())
 }
 
@@ -206,14 +205,14 @@ private fun ElderStopLineCard(row: StopLineRowUi, onClick: () -> Unit) {
                     Spacer(modifier = Modifier.width(dimens.spaceM))
                     Text(
                         text = if (row.endStop.isNotBlank()) "→ ${row.endStop}" else row.lineName,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = TrackrTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
                 }
                 ElderArrival(arrival = ArrivalUi.of(row.arrival))
                 if (row.hours.isNotBlank()) {
-                    Text(text = row.hours, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = row.hours, style = TrackrTheme.typography.bodyLarge, color = TrackrTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (row.lineId.isNotBlank()) {
@@ -226,11 +225,11 @@ private fun ElderStopLineCard(row: StopLineRowUi, onClick: () -> Unit) {
     val cardModifier = Modifier.fillMaxWidth().testTag(ElderStopTags.line(row.key))
     // 能点开线路页只看 lineId：部分数据源的站点行不带站序，但线路页可以按站名找到候车站
     if (row.lineId.isNotBlank()) {
-        Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, modifier = cardModifier) {
+        Surface(onClick = onClick, shape = TrackrTheme.shapes.large, color = TrackrTheme.colorScheme.surface, modifier = cardModifier) {
             content()
         }
     } else {
-        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, modifier = cardModifier) {
+        Surface(shape = TrackrTheme.shapes.large, color = TrackrTheme.colorScheme.surface, modifier = cardModifier) {
             content()
         }
     }

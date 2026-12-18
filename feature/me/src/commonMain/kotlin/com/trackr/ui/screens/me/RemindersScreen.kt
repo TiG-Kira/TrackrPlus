@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.trackr.ui.screens.me
 
 import com.trackr.core.designsystem.component.dashboard.*
@@ -26,20 +24,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
+import com.trackr.core.designsystem.ui.ExtendedFloatingActionButton
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
 import com.trackr.ui.components.common.TrackrMiuixLargeTopBar as LargeTopAppBar
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberBottomSheetState
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.ModalBottomSheet
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.SheetValue
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
+import com.trackr.core.designsystem.ui.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,7 +60,6 @@ import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.core.designsystem.resources.ic_plus
 import com.trackr.core.designsystem.resources.ic_warning
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.eta
 import com.trackr.core.model.ScheduledReminder
 import com.trackr.feature.me.resources.Res as MeRes
@@ -158,9 +154,9 @@ fun RemindersScreen(
                                 Surface(
                                     shape = CircleShape,
                                     color = if (state.enabledCount > 0) {
-                                        MaterialTheme.colorScheme.primaryContainer
+                                        TrackrTheme.colorScheme.primaryContainer
                                     } else {
-                                        MaterialTheme.colorScheme.surfaceContainerHighest
+                                        TrackrTheme.colorScheme.surfaceContainerHighest
                                     }
                                 ) {
                                     Text(
@@ -169,11 +165,11 @@ fun RemindersScreen(
                                         } else {
                                             stringResource(MeRes.string.reminders_none_active)
                                         },
-                                        style = MaterialTheme.typography.labelMedium,
+                                        style = TrackrTheme.typography.labelMedium,
                                         color = if (state.enabledCount > 0) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                            TrackrTheme.colorScheme.onPrimaryContainer
                                         } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                            TrackrTheme.colorScheme.onSurfaceVariant
                                         },
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                     )
@@ -183,8 +179,8 @@ fun RemindersScreen(
                     },
                     scrollBehavior = scrollBehavior,
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                        containerColor = TrackrTheme.colorScheme.surface,
+                        scrolledContainerColor = TrackrTheme.colorScheme.surfaceContainer
                     )
                 )
             })
@@ -200,8 +196,8 @@ fun RemindersScreen(
                     )
                 },
                 text = { Text(stringResource(MeRes.string.reminders_fab_add)) },
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = TrackrTheme.colorScheme.primaryContainer,
+                contentColor = TrackrTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier
                     .padding(bottom = LocalBottomBarHeight.current)
                     .offset { IntOffset(0, bottomBarCollapseOffset().roundToInt()) }
@@ -259,8 +255,8 @@ fun RemindersScreen(
                     }, classic = {
                         Text(
                             text = stringResource(MeRes.string.reminders_section_all),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
+                            style = TrackrTheme.typography.labelLarge,
+                            color = TrackrTheme.colorScheme.primary,
                             modifier = Modifier.padding(start = 4.dp, top = 4.dp)
                         )
                     })
@@ -283,8 +279,8 @@ fun RemindersScreen(
                     item(key = "ios_hint", contentType = "hint") {
                         Text(
                             text = stringResource(MeRes.string.reminders_ios_notify_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = TrackrTheme.typography.bodySmall,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                         )
                     }
@@ -358,7 +354,7 @@ fun RemindersScreen(
 @Composable
 private fun ExactAlarmBanner(onOpenSettings: () -> Unit) {
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = TrackrTheme.shapes.large,
         color = TrackrTheme.colors.warnContainer,
         modifier = Modifier
             .fillMaxWidth()
@@ -380,14 +376,14 @@ private fun ExactAlarmBanner(onOpenSettings: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(MeRes.string.reminders_exact_alarm_title),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = TrackrTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = TrackrTheme.colorScheme.onSurface
                 )
                 Text(
                     text = stringResource(MeRes.string.reminders_exact_alarm_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
@@ -410,8 +406,8 @@ private fun NextTriggerHeroCard(
 ) {
     val reminder = info.reminder
     val inverted = TrackrTheme.specs.surface.useInvertedHeroSurface
-    val containerColor = if (inverted) MaterialTheme.colorScheme.inverseSurface else MaterialTheme.colorScheme.primaryContainer
-    val contentColor = if (inverted) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onPrimaryContainer
+    val containerColor = if (inverted) TrackrTheme.colorScheme.inverseSurface else TrackrTheme.colorScheme.primaryContainer
+    val contentColor = if (inverted) TrackrTheme.colorScheme.inverseOnSurface else TrackrTheme.colorScheme.onPrimaryContainer
 
     TrackrSurfaceCard(
         onClick = onClick,
@@ -442,7 +438,7 @@ private fun NextTriggerHeroCard(
                     )
                     Text(
                         text = stringResource(MeRes.string.reminders_next_label),
-                        style = MaterialTheme.typography.labelLarge,
+                        style = TrackrTheme.typography.labelLarge,
                         color = contentColor.copy(alpha = 0.85f)
                     )
                 }
@@ -452,7 +448,7 @@ private fun NextTriggerHeroCard(
                 ) {
                     Text(
                         text = formatCountdown(info.minutesUntil),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = TrackrTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = contentColor,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -462,14 +458,14 @@ private fun NextTriggerHeroCard(
 
             Text(
                 text = formatNextDayAndTime(info),
-                style = MaterialTheme.typography.headlineMedium,
+                style = TrackrTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = contentColor
             )
 
             Text(
                 text = buildReminderTargetSummary(reminder),
-                style = MaterialTheme.typography.bodyMedium,
+                style = TrackrTheme.typography.bodyMedium,
                 color = contentColor.copy(alpha = 0.85f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -491,7 +487,7 @@ private fun ReminderCard(
         val contentAlpha = if (reminder.enabled) 1f else 0.52f
         TrackrSurfaceCard(
             onClick = onClick,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = TrackrTheme.colorScheme.surfaceContainerLow,
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
             modifier = Modifier
                 .fillMaxWidth()
@@ -513,25 +509,25 @@ private fun ReminderCard(
                     ) {
                         Text(
                             text = reminder.formatTime(),
-                            style = MaterialTheme.typography.eta.copy(fontSize = 28.sp, lineHeight = 32.sp),
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = TrackrTheme.typography.eta.copy(fontSize = 28.sp, lineHeight = 32.sp),
+                            color = TrackrTheme.colorScheme.onSurface
                         )
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = if (reminder.enabled) {
-                                MaterialTheme.colorScheme.secondaryContainer
+                                TrackrTheme.colorScheme.secondaryContainer
                             } else {
-                                MaterialTheme.colorScheme.surfaceContainerHighest
+                                TrackrTheme.colorScheme.surfaceContainerHighest
                             }
                         ) {
                             Text(
                                 text = shortRepeatText(reminder.daysOfWeek),
-                                style = MaterialTheme.typography.labelSmall,
+                                style = TrackrTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Medium,
                                 color = if (reminder.enabled) {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                    TrackrTheme.colorScheme.onSecondaryContainer
                                 } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                    TrackrTheme.colorScheme.onSurfaceVariant
                                 },
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
@@ -540,9 +536,9 @@ private fun ReminderCard(
 
                     Text(
                         text = buildReminderLineTitle(reminder),
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = TrackrTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = TrackrTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -558,8 +554,8 @@ private fun ReminderCard(
                                 } else {
                                     "${reminder.targetStopName} 上车"
                                 },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = TrackrTheme.typography.bodySmall,
+                                color = TrackrTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -578,16 +574,16 @@ private fun ReminderCard(
                                 color = if (reminder.autoStartLiveTracking) {
                                     TrackrTheme.colors.goContainer
                                 } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                    TrackrTheme.colorScheme.surfaceContainerHigh
                                 }
                             ) {
                                 Text(
                                     text = chipText,
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = TrackrTheme.typography.labelSmall,
                                     color = if (reminder.autoStartLiveTracking) {
                                         TrackrTheme.colors.go
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                        TrackrTheme.colorScheme.onSurfaceVariant
                                     },
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
@@ -621,13 +617,13 @@ private fun EmptyRemindersContent(
     ) {
         Surface(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+            color = TrackrTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
             modifier = Modifier.size(64.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 TrackrTheme.icons.Timer(
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = TrackrTheme.colorScheme.primary,
                     size = 32.dp
                 )
             }
@@ -635,15 +631,15 @@ private fun EmptyRemindersContent(
 
         Text(
             text = stringResource(MeRes.string.reminders_empty_title),
-            style = MaterialTheme.typography.titleLarge,
+            style = TrackrTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
+            color = TrackrTheme.colorScheme.onSurface
         )
 
         Text(
             text = stringResource(MeRes.string.reminders_empty_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = TrackrTheme.typography.bodyMedium,
+            color = TrackrTheme.colorScheme.onSurfaceVariant
         )
 
         if (quickTargets.isNotEmpty()) {
@@ -654,12 +650,12 @@ private fun EmptyRemindersContent(
             ) {
                 Text(
                     text = stringResource(MeRes.string.reminders_empty_from_favorites),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = TrackrTheme.typography.labelLarge,
+                    color = TrackrTheme.colorScheme.primary,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
                 TrackrSurfaceCard(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    containerColor = TrackrTheme.colorScheme.surfaceContainerLow,
                     contentPadding = PaddingValues(0.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -667,7 +663,7 @@ private fun EmptyRemindersContent(
                         if (index > 0) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(horizontal = 16.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                color = TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                             )
                         }
                         QuickTargetRow(target = target, onClick = { onPickTarget(target) })
@@ -677,8 +673,8 @@ private fun EmptyRemindersContent(
         } else {
             Text(
                 text = stringResource(MeRes.string.reminders_picker_empty),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = TrackrTheme.typography.bodySmall,
+                color = TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp)
             )
         }
@@ -703,7 +699,7 @@ private fun PickFavoriteForReminderSheet(
         ) {
             Text(
                 text = stringResource(MeRes.string.reminders_picker_title),
-                style = MaterialTheme.typography.titleLarge,
+                style = TrackrTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.height(12.dp))
@@ -712,8 +708,8 @@ private fun PickFavoriteForReminderSheet(
         if (targets.isEmpty()) {
             Text(
                 text = stringResource(MeRes.string.reminders_picker_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = TrackrTheme.typography.bodyMedium,
+                color = TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp)
             )
         } else {
@@ -725,7 +721,7 @@ private fun PickFavoriteForReminderSheet(
                 items(items = targets, key = { it.key }) { target ->
                     TrackrSurfaceCard(
                         onClick = { onSelectTarget(target) },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        containerColor = TrackrTheme.colorScheme.surfaceContainerLow,
                         contentPadding = PaddingValues(0.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -752,17 +748,17 @@ private fun QuickTargetRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = target.title,
-                style = MaterialTheme.typography.bodyLarge,
+                style = TrackrTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = TrackrTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             if (target.subtitle.isNotBlank()) {
                 Text(
                     text = target.subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 2.dp)
@@ -773,7 +769,7 @@ private fun QuickTargetRow(
         Icon(
             imageVector = vectorResource(Res.drawable.ic_chevron_right),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = TrackrTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp)
         )
     }

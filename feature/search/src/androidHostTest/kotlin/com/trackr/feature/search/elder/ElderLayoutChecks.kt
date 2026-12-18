@@ -3,6 +3,7 @@ package com.trackr.feature.search.elder
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
@@ -27,7 +28,11 @@ internal object ElderLayoutChecks {
         nodes.forEach { node ->
             val width = with(rule.density) { node.size.width.toDp() }
             val height = with(rule.density) { node.size.height.toDp() }
-            assertTrue("可点元素 ${node.config} 只有 $width x $height", width >= 64.dp && height >= 64.dp)
+            val label = node.config.getOrNull(SemanticsProperties.Text)?.joinToString("|")
+                ?: node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString("|")
+                ?: node.config.getOrNull(SemanticsProperties.TestTag)
+                ?: "无文本"
+            assertTrue("可点元素「$label」只有 $width x $height", width >= 64.dp && height >= 64.dp)
         }
     }
 

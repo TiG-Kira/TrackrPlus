@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.trackr.ui.screens.me
 
 import androidx.compose.foundation.layout.Arrangement
@@ -17,18 +15,17 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.Card
+import com.trackr.core.designsystem.ui.CardDefaults
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.OutlinedTextField
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -50,7 +47,6 @@ import com.trackr.core.designsystem.resources.action_clear
 import com.trackr.core.designsystem.resources.action_copy
 import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_chevron_right
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.feature.me.resources.Res as MeRes
 import com.trackr.feature.me.resources.me_amap_android_key
 import com.trackr.feature.me.resources.me_amap_android_key_hint
@@ -114,7 +110,7 @@ fun AmapKeyScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface
+                        containerColor = TrackrTheme.colorScheme.surface
                     )
                 )
             })
@@ -139,8 +135,8 @@ fun AmapKeyScreen(
                 Text(
                     text = if (state.showAndroidSlot) stringResource(MeRes.string.me_amap_intro_1)
                     else stringResource(MeRes.string.me_amap_ios_intro),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -178,9 +174,9 @@ fun AmapKeyScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                 }
                 TrackrTheme.kit.hero.Render(classic = {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = TrackrTheme.colorScheme.surfaceContainerLow)) {
                         Column(Modifier.padding(12.dp)) {
-                            Text(title, style = MaterialTheme.typography.labelLarge)
+                            Text(title, style = TrackrTheme.typography.labelLarge)
                             Spacer(Modifier.height(8.dp))
                             bindingInfo()
                             FlowRow {
@@ -243,14 +239,14 @@ fun AmapKeyScreen(
                     Icon(
                         imageVector = vectorResource(Res.drawable.ic_chevron_right),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = TrackrTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = state.statusText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = TrackrTheme.typography.bodySmall,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -272,21 +268,21 @@ private fun IdentityRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.labelSmall,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = value,
-                style = MaterialTheme.typography.bodySmall,
+                style = TrackrTheme.typography.bodySmall,
                 fontFamily = FontFamily.Monospace,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurface
+                color = TrackrTheme.colorScheme.onSurface
             )
         }
         if (onCopy != null) {
             TextButton(onClick = onCopy) {
-                Text(stringResource(Res.string.action_copy), style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(Res.string.action_copy), style = TrackrTheme.typography.labelSmall)
             }
         }
     }
@@ -305,7 +301,7 @@ private fun KeyField(
     val clear: @Composable () -> Unit = {
         if (value.isNotEmpty()) {
             TextButton(onClick = { onChange("") }) {
-                Text(stringResource(Res.string.action_clear), style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(Res.string.action_clear), style = TrackrTheme.typography.labelSmall)
             }
         }
     }
@@ -329,8 +325,8 @@ private fun KeyField(
             }
             TonalInputField(value, onChange, placeholder, testTag = tag, label = label, errorMessage = hint?.takeUnless { valid })
             if (hint != null) {
-                Text(hint, style = MaterialTheme.typography.bodySmall,
-                    color = if (valid) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
+                Text(hint, style = TrackrTheme.typography.bodySmall,
+                    color = if (valid) TrackrTheme.colorScheme.onSurfaceVariant else TrackrTheme.colorScheme.error)
             }
         }
     })

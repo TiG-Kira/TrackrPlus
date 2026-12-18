@@ -1,7 +1,6 @@
 package com.trackr.ui.screens.search
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,71 +10,59 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.ZeroCornerSize
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.component.EmptyStateView
 import com.trackr.core.designsystem.resources.Res
-import com.trackr.core.designsystem.resources.action_back
 import com.trackr.core.designsystem.resources.action_cancel
 import com.trackr.core.designsystem.resources.action_clear
-import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.core.designsystem.resources.ic_close
 import com.trackr.core.designsystem.resources.ic_search
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.item
 import com.trackr.core.designsystem.theme.monoLabel
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.LinearProgressIndicator
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
+import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.BusLineDirection
 import com.trackr.core.model.NearbyStop
 import com.trackr.core.model.TransitSearchResult
@@ -88,13 +75,15 @@ import com.trackr.feature.search.resources.search_recent
 import com.trackr.ui.components.arrival.LineBadge
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import top.yukonga.miuix.kmp.glass.GlassSearchOverlay
+import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
 
 /** 搜索页发给 Route 的事件（重构计划阶段 D：无状态 `XxxScreen(state, onEvent)`） */
 sealed interface SearchEvent {
     data class QueryChanged(val query: String) : SearchEvent
-    /** 键盘上的「搜索」：把当前词记进最近搜过 */
+    /** 离开搜索页时词非空：把当前词记进最近搜过 */
     data object Submit : SearchEvent
-    /** 点了一个最近搜过的词：填进输入框并搜 */
+    /** 点了一个最近搜过的词：直接搜这个词 */
     data class HistoryClicked(val query: String) : SearchEvent
     data class RemoveHistory(val query: String) : SearchEvent
     data object ClearHistory : SearchEvent
@@ -103,40 +92,60 @@ sealed interface SearchEvent {
     data object Back : SearchEvent
 }
 
-internal const val SEARCH_FIELD_TAG = "search_field"
 internal const val SEARCH_RESULT_LIST_TAG = "search_result_list"
 
 /**
- * v3 搜索页（redesign_v3.html「搜索」）：
+ * 搜索页：整页用 miuix 玻璃搜索浮层 [GlassSearchOverlay] 承载。
+ * - 搜索框、取消按钮、顶部渐进模糊带都由浮层组件提供（进场展开动画、返回键关闭、键盘处理内置）。
  * - 没输入：只显示最近搜过的词（可单删、全清，全清要确认）。
  * - 有结果：「线路」段每个方向一行（「始发 → 终点」），点了直接进那个方向；「车站」段每站一行。
  * - 没结果：说清楚未找到什么，给一句怎么改。
+ *
+ * 浮层的输入框文字在组件内部维护，这里通过 [LaunchedEffect] 同步给 ViewModel；
+ * 页面渲染仍以 ViewModel 下发的 [queryText]（[SearchUiState.searchQuery]）为准，两处一致才不出鬼影。
  */
 @Composable
 fun SearchScreen(
     state: SearchUiState,
     /**
-     * 输入框现在显示的文字。必填，页面内部不再从 [SearchUiState.searchQuery] 取值——那是两份真值。
-     *
-     * 必须传 ViewModel 的 Compose 快照状态：`searchQuery` 是 StateFlow 的快照，中文输入法组字期间回写会晚一拍，
-     * 正在组的字会被覆盖掉（5dd5472）。
+     * ViewModel 当前生效的搜索词（Compose 快照状态）。渲染判定用它；
+     * 浮层输入框的实时文字由组件自己维护、经 [SearchEvent.QueryChanged] 回流到这里。
      */
     queryText: String,
     onEvent: (SearchEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(
+    val listState = rememberLazyListState()
+    // 搜索框胶囊底下与第一条结果之间留的缝：结果滚过这条缝时，搜索框从纯色切玻璃材质
+    val resultTopGap = 12.dp
+    val density = LocalDensity.current
+    // 搜索框胶囊的底边（状态栏 + 胶囊高度 + 上下留白）
+    val statusInsets = WindowInsets.statusBars
+    val pillBottomPadding = remember(density, statusInsets) {
+        with(density) { statusInsets.getTop(this).toDp() } +
+            GlassSearchOverlayDefaults.BarHeight +
+            GlassSearchOverlayDefaults.VerticalPadding * 2
+    }
+    val contentTopPadding = pillBottomPadding + resultTopGap
+
+    GlassSearchOverlay(
+        expanded = true,
+        onDismissRequest = {
+            // 带词离开时记进最近搜过
+            if (queryText.isNotBlank()) onEvent(SearchEvent.Submit)
+            onEvent(SearchEvent.Back)
+        },
+        label = stringResource(SearchRes.string.search_hint, state.currentCity.cityName),
+        scrollMaterialThreshold = resultTopGap,
+        scrollOffset = {
+            if (listState.firstVisibleItemIndex > 0) Float.MAX_VALUE
+            else listState.firstVisibleItemScrollOffset.toFloat()
+        },
         modifier = modifier,
-        contentWindowInsets = WindowInsets.safeDrawing,
-        topBar = {
-            SearchTopBar(
-                query = queryText,
-                cityName = state.currentCity.cityName,
-                isSearching = state.isSearching,
-                onEvent = onEvent
-            )
-        }
-    ) { innerPadding ->
+    ) { query ->
+        // 浮层输入框的实时文字 → ViewModel（组字期间 ViewModel 端不会回写覆盖）
+        LaunchedEffect(query) { onEvent(SearchEvent.QueryChanged(query)) }
+
         val result = state.searchResult
         when {
             queryText.isBlank() -> SearchHistoryView(
@@ -144,8 +153,8 @@ fun SearchScreen(
                 onEvent = onEvent,
                 modifier = Modifier
                     .fillMaxSize()
-                    .consumeWindowInsets(innerPadding)
-                    .padding(innerPadding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = contentTopPadding, start = 16.dp, end = 16.dp, bottom = 16.dp)
             )
 
             !state.isSearching && result != null && result.lines.isEmpty() && result.stops.isEmpty() -> EmptyStateView(
@@ -153,81 +162,25 @@ fun SearchScreen(
                 subMessage = stringResource(SearchRes.string.search_empty_hint),
                 icon = vectorResource(Res.drawable.ic_search),
                 modifier = Modifier
-                    .consumeWindowInsets(innerPadding)
-                    .padding(innerPadding)
+                    .fillMaxSize()
+                    .padding(top = contentTopPadding)
             )
 
-            else -> SearchResultList(
-                result = result,
-                innerPadding = innerPadding,
-                onEvent = onEvent
-            )
-        }
-    }
-}
-
-@Composable
-private fun SearchTopBar(
-    query: String,
-    cityName: String,
-    isSearching: Boolean,
-    onEvent: (SearchEvent) -> Unit
-) {
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
-    val dimens = TrackrTheme.dimens
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .statusBarsPadding()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = dimens.spaceXs, end = dimens.spaceL, top = dimens.spaceS, bottom = dimens.spaceS),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = { onEvent(SearchEvent.Back) }) {
-                Icon(imageVector = vectorResource(Res.drawable.ic_back), contentDescription = stringResource(Res.string.action_back))
-            }
-            OutlinedTextField(
-                value = query,
-                onValueChange = { onEvent(SearchEvent.QueryChanged(it)) },
-                modifier = Modifier
-                    .weight(1f)
-                    .focusRequester(focusRequester)
-                    .testTag(SEARCH_FIELD_TAG),
-                placeholder = {
-                    Text(
-                        text = stringResource(SearchRes.string.search_hint, cityName),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+            else -> Box(modifier = Modifier.fillMaxSize()) {
+                SearchResultList(
+                    result = result,
+                    contentTopPadding = contentTopPadding,
+                    listState = listState,
+                    onEvent = onEvent
+                )
+                if (state.isSearching) {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = pillBottomPadding)
                     )
-                },
-                singleLine = true,
-                shape = CircleShape,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onEvent(SearchEvent.Submit) }),
-                leadingIcon = {
-                    Icon(
-                        imageVector = vectorResource(Res.drawable.ic_search),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { onEvent(SearchEvent.QueryChanged("")) }) {
-                            Icon(imageVector = vectorResource(Res.drawable.ic_close), contentDescription = stringResource(Res.string.action_clear))
-                        }
-                    }
                 }
-            )
-        }
-        if (isSearching) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
         }
     }
 }
@@ -252,7 +205,7 @@ private fun SearchHistoryView(
                     showClearDialog = false
                     onEvent(SearchEvent.ClearHistory)
                 }) {
-                    Text(stringResource(Res.string.action_clear), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(Res.string.action_clear), color = TrackrTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -262,9 +215,7 @@ private fun SearchHistoryView(
     }
 
     Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = dimens.spaceL, vertical = dimens.spaceS)
+        modifier = modifier.padding(vertical = 8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -273,8 +224,8 @@ private fun SearchHistoryView(
         ) {
             Text(
                 text = stringResource(SearchRes.string.search_recent),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.titleSmall,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
             TextButton(onClick = { showClearDialog = true }) { Text(stringResource(Res.string.action_clear)) }
         }
@@ -301,12 +252,11 @@ private fun SearchHistoryView(
 @Composable
 private fun HistoryChip(word: String, onClick: () -> Unit, onRemove: () -> Unit) {
     val dimens = TrackrTheme.dimens
-    val shape = MaterialTheme.shapes.small
+    val shape = TrackrTheme.shapes.small
     Row(
         modifier = Modifier
             .height(32.dp)
-            .clip(shape)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
+            .clip(shape),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -318,8 +268,8 @@ private fun HistoryChip(word: String, onClick: () -> Unit, onRemove: () -> Unit)
         ) {
             Text(
                 text = word,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = TrackrTheme.typography.labelLarge,
+                color = TrackrTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -336,7 +286,7 @@ private fun HistoryChip(word: String, onClick: () -> Unit, onRemove: () -> Unit)
                 imageVector = vectorResource(Res.drawable.ic_close),
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = TrackrTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -345,21 +295,22 @@ private fun HistoryChip(word: String, onClick: () -> Unit, onRemove: () -> Unit)
 @Composable
 private fun SearchResultList(
     result: TransitSearchResult?,
-    innerPadding: PaddingValues,
+    contentTopPadding: Dp,
+    listState: LazyListState,
     onEvent: (SearchEvent) -> Unit
 ) {
     val rows = remember(result) { searchRows(result) }
     val dimens = TrackrTheme.dimens
     LazyColumn(
+        state = listState,
         modifier = Modifier
             .fillMaxSize()
-            .consumeWindowInsets(innerPadding)
             .testTag(SEARCH_RESULT_LIST_TAG),
         contentPadding = PaddingValues(
-            start = dimens.spaceL,
-            end = dimens.spaceL,
-            top = innerPadding.calculateTopPadding(),
-            bottom = innerPadding.calculateBottomPadding() + dimens.spaceXl
+            start = 16.dp,
+            end = 16.dp,
+            top = contentTopPadding,
+            bottom = 24.dp
         )
     ) {
         items(items = rows, key = { it.key }, contentType = { it.contentType }) { row ->
@@ -377,9 +328,9 @@ private fun SectionHeader(title: String) {
     val dimens = TrackrTheme.dimens
     Text(
         text = title,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = dimens.spaceXs, top = dimens.spaceL, bottom = dimens.spaceS)
+        style = TrackrTheme.typography.labelLarge,
+        color = TrackrTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = dimens.spaceXs, top = 16.dp, bottom = 8.dp)
     )
 }
 
@@ -399,8 +350,8 @@ private fun StopRow(row: SearchRow.Stop, onClick: () -> Unit) {
         if (row.distance.isNotEmpty()) {
             Text(
                 text = row.distance,
-                style = MaterialTheme.typography.monoLabel,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.monoLabel,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
         }
         Chevron()
@@ -420,12 +371,12 @@ private fun ResultRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainer, shape)
+            .background(TrackrTheme.colorScheme.surfaceContainer, shape)
     ) {
         if (position == RowPosition.Middle || position == RowPosition.Last) {
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = dimens.spaceL),
-                color = MaterialTheme.colorScheme.surfaceVariant
+                color = TrackrTheme.colorScheme.surfaceVariant
             )
         }
         Row(
@@ -453,16 +404,16 @@ private fun TwoLineText(title: String, subtitle: String, modifier: Modifier = Mo
     Column(modifier = modifier) {
         Text(
             text = title,
-            style = MaterialTheme.typography.item,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = TrackrTheme.typography.item,
+            color = TrackrTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         if (subtitle.isNotEmpty()) {
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = TrackrTheme.typography.bodySmall,
+                color = TrackrTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -475,6 +426,6 @@ private fun Chevron() {
     Icon(
         imageVector = vectorResource(Res.drawable.ic_chevron_right),
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant
+        tint = TrackrTheme.colorScheme.onSurfaceVariant
     )
 }

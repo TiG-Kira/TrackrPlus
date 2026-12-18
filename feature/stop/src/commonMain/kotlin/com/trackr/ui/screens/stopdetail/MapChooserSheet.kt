@@ -7,17 +7,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.component.TrackrBottomSheet
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.domain.platform.ExternalMapApp
 import com.trackr.feature.stop.resources.Res as StopRes
 import com.trackr.feature.stop.resources.stop_choose_map
@@ -28,7 +26,6 @@ import org.jetbrains.compose.resources.stringResource
  * 「导航到此站」装了两家以上地图时的选择弹层（只装一家直接跳，不弹）。
  * 样子和乘车码的选择弹层保持一致：一行一家，点哪家跳哪家。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapChooserSheet(
     apps: List<ExternalMapApp>,
@@ -45,8 +42,8 @@ fun MapChooserSheet(
         ) {
             Text(
                 text = stringResource(StopRes.string.stop_choose_map),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                style = TrackrTheme.typography.titleMedium,
+                color = TrackrTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(dimens.spaceL))
             apps.forEachIndexed { index, app ->
@@ -61,8 +58,8 @@ fun MapChooserSheet(
 private fun MapAppRow(app: ExternalMapApp, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = TrackrTheme.shapes.medium,
+        color = TrackrTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -72,19 +69,19 @@ private fun MapAppRow(app: ExternalMapApp, onClick: () -> Unit) {
             Icon(
                 TrackrIcons.Navigation,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
+                tint = TrackrTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.width(TrackrTheme.dimens.spaceM))
             Text(
                 app.displayName,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = TrackrTheme.typography.bodyLarge,
+                color = TrackrTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             Icon(
                 TrackrIcons.ChevronRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = TrackrTheme.colorScheme.onSurfaceVariant
             )
         }
     }

@@ -3,12 +3,12 @@ package com.trackr.ui.components.sort
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.DropdownMenu
+import com.trackr.core.designsystem.ui.DropdownMenuItem
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,13 +58,13 @@ fun LineSortToggle(
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.labelLarge,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_arrow_drop_down),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -87,7 +87,7 @@ private fun SortOption(label: String, selected: Boolean, tag: String, onClick: (
         text = { Text(label) },
         onClick = onClick,
         trailingIcon = if (selected) {
-            { Icon(TrackrIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
+            { Icon(TrackrIcons.Check, contentDescription = null, tint = TrackrTheme.colorScheme.primary) }
         } else {
             null
         },

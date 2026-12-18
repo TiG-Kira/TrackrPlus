@@ -15,6 +15,10 @@ kotlin {
             // 第 22 步：编辑收藏页进 commonMain，图标用 :core:designsystem 的 Compose 资源
             implementation(libs.compose.mp.components.resources)
         }
+        getByName("androidHostTest").dependencies {
+            // miuix OverlayDialog 测试：手动提供 NavigationEventDispatcherOwner
+            implementation(libs.androidx.navigationevent.compose)
+        }
     }
 }
 

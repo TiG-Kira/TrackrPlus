@@ -17,9 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -41,7 +41,6 @@ import com.trackr.core.designsystem.rail.RouteRailArrowSpread
 import com.trackr.core.designsystem.rail.RouteRailArrowStrokeWidth
 import com.trackr.core.designsystem.rail.RouteRailStrokeWidth
 import com.trackr.core.designsystem.theme.BusSemanticColors
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.busColors
 import com.trackr.core.designsystem.theme.monoLabel
 import com.trackr.core.model.BusStop
@@ -191,7 +190,7 @@ private fun RouteRailStopItem(
     onSelectBus: (LiveBus) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val busColors = MaterialTheme.busColors
+    val busColors = TrackrTheme.busColors
     val currentSelectedOrder = selectedOrder ?: 1
     val isSelected = stop.order == selectedOrder
     val isPassed = stop.order < currentSelectedOrder
@@ -317,14 +316,14 @@ private fun VerticalTimelineRow(
     onSelectStop: () -> Unit,
     onSelectBus: (LiveBus) -> Unit
 ) {
-    val busColors = MaterialTheme.busColors
+    val busColors = TrackrTheme.busColors
     val railStyle = TrackrTheme.specs.layout.routeRail
-    val rowBg = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else Color.Transparent
+    val rowBg = if (isSelected) TrackrTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else Color.Transparent
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(rowBg, shape = MaterialTheme.shapes.small)
+            .background(rowBg, shape = TrackrTheme.shapes.small)
             .clickable { onSelectStop() }
             .padding(horizontal = 8.dp)
             .drawVerticalTrackLine(
@@ -340,8 +339,8 @@ private fun VerticalTimelineRow(
         // 1. 站序号
         Text(
             text = stop.order.toString().padStart(2, '0'),
-            style = MaterialTheme.typography.monoLabel,
-            color = if (isSelected) MaterialTheme.colorScheme.primary else busColors.busPassedGray,
+            style = TrackrTheme.typography.monoLabel,
+            color = if (isSelected) TrackrTheme.colorScheme.primary else busColors.busPassedGray,
             modifier = Modifier.width(26.dp)
         )
 
@@ -374,22 +373,22 @@ private fun VerticalTimelineRow(
                     fontSize = if (isSelected) 15.sp else 14.sp,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                     color = when {
-                        isSelected -> MaterialTheme.colorScheme.primary
+                        isSelected -> TrackrTheme.colorScheme.primary
                         isPassed -> busColors.busPassedGray
-                        else -> MaterialTheme.colorScheme.onSurface
+                        else -> TrackrTheme.colorScheme.onSurface
                     }
                 )
                 if (isSelected) {
                     Spacer(modifier = Modifier.width(6.dp))
                     Surface(
-                        shape = MaterialTheme.shapes.extraSmall,
-                        color = MaterialTheme.colorScheme.primary
+                        shape = TrackrTheme.shapes.extraSmall,
+                        color = TrackrTheme.colorScheme.primary
                     ) {
                         Text(
                             text = stringResource(LineRes.string.line_rail_waiting),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            color = TrackrTheme.colorScheme.onPrimary,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                         )
                     }
@@ -413,12 +412,12 @@ private fun VerticalTimelineRow(
                     stop.metroTransfers.forEach { transfer ->
                         Surface(
                             shape = RoundedCornerShape(3.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant
+                            color = TrackrTheme.colorScheme.surfaceVariant
                         ) {
                             Text(
-                                text = transfer,
+                                text = transfer.shortName,
                                 fontSize = 10.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = TrackrTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 3.dp, vertical = 1.dp)
                             )
                         }
@@ -430,7 +429,7 @@ private fun VerticalTimelineRow(
         // 4. 到站车辆小标签
         stationBuses.forEach { bus ->
             Surface(
-                shape = MaterialTheme.shapes.small,
+                shape = TrackrTheme.shapes.small,
                 color = if (bus.isArrived) busColors.busArrivingAmber else busColors.busChipContainer,
                 onClick = { onSelectBus(bus) },
                 modifier = Modifier.padding(start = 4.dp)

@@ -13,12 +13,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.Card
+import com.trackr.core.designsystem.ui.CardDefaults
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.OutlinedTextField
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,7 +41,6 @@ import com.trackr.core.designsystem.component.TrackrBottomActionBar
 import com.trackr.core.designsystem.component.dashboard.DashButton
 import com.trackr.core.designsystem.component.dashboard.DashFooter
 import com.trackr.core.designsystem.component.dashboard.DashTile
-import com.trackr.core.designsystem.theme.TrackrTheme
 
 @Composable
 internal fun SettingsActionBar(
@@ -76,7 +75,7 @@ internal fun SettingsFormGroup(
     modifier: Modifier = Modifier,
     padding: Int = 18,
     gap: Int = 12,
-    color: Color = MaterialTheme.colorScheme.surfaceContainer,
+    color: Color = TrackrTheme.colorScheme.surfaceContainer,
     content: @Composable ColumnScope.() -> Unit
 ) {
     TrackrTheme.kit.settingsRows.Render(
@@ -107,7 +106,8 @@ internal fun SettingsInputField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = modifier.fillMaxWidth().then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
+            modifier = modifier.fillMaxWidth(),
+            testTag = testTag,
             placeholder = { Text(placeholder) },
             enabled = enabled,
             singleLine = singleLine,
@@ -140,7 +140,7 @@ internal fun TonalInputField(
     label: String? = null,
     errorMessage: String? = null
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     Box(
         modifier = modifier
             .fillMaxWidth()

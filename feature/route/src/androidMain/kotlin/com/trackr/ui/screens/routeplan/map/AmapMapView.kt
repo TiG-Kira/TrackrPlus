@@ -1,7 +1,7 @@
 package com.trackr.ui.screens.routeplan.map
 
 import android.view.ViewGroup
-import androidx.compose.material3.MaterialTheme
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -118,10 +118,10 @@ internal fun AmapRealVectorMapView(
     }
 
     // 折线颜色取自主题（高德 SDK 需要 ARGB Int）
-    val leg1ColorArgb = MaterialTheme.colorScheme.primary.toArgb()
-    val leg2ColorArgb = MaterialTheme.extendedColors.legSecondary.toArgb()
-    val walkColorArgb = MaterialTheme.extendedColors.walk.toArgb()
-    val otherSchemeColorArgb = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f).toArgb()
+    val leg1ColorArgb = TrackrTheme.colorScheme.primary.toArgb()
+    val leg2ColorArgb = TrackrTheme.extendedColors.legSecondary.toArgb()
+    val walkColorArgb = TrackrTheme.extendedColors.walk.toArgb()
+    val otherSchemeColorArgb = TrackrTheme.colorScheme.outline.copy(alpha = 0.55f).toArgb()
 
     // 绘制层：方案列表 / 选中方案 / 主题色变化时重绘。只画线，不动相机：切换方案不重新缩放，方便直接对比。
     LaunchedEffect(schemes, selectedIndex, aMap, isMapLoaded, leg1ColorArgb, leg2ColorArgb, walkColorArgb, otherSchemeColorArgb) {

@@ -6,7 +6,6 @@ import com.trackr.core.model.CustomSourceConfig
 import com.trackr.core.model.CustomSourceMode
 import com.trackr.core.model.EngineMode
 import com.trackr.core.model.RailMode
-import com.trackr.core.model.ThemeMode
 import com.trackr.core.model.ScheduledReminder
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.core.model.UiMode
@@ -148,20 +147,6 @@ class MeViewModelTest {
     }
 
     @Test
-    fun themeMode_readsSavedChoice_andFollowsChanges() = runTest(main.dispatcher) {
-        settings.setThemeMode(ThemeMode.Dark)
-        val viewModel = createViewModel()
-        assertEquals(ThemeMode.Dark, viewModel.uiState.value.themeMode)
-
-        for (mode in listOf(ThemeMode.Light, ThemeMode.System, ThemeMode.Dark)) {
-            viewModel.onEvent(MeEvent.SetThemeMode(mode))
-            testScheduler.advanceUntilIdle()
-            assertEquals(mode, settings.themeMode.value)
-            assertEquals(mode, viewModel.uiState.value.themeMode)
-        }
-    }
-
-    @Test
     fun elderMode_setElsewhere_showsOn() = runTest(main.dispatcher) {
         val viewModel = createViewModel()
         // 比如字号提示里点了「打开长辈版」
@@ -173,9 +158,11 @@ class MeViewModelTest {
     @Test
     fun dataSource_rowFollowsSettings() = runTest(main.dispatcher) {
         val viewModel = createViewModel()
-        // 不内置任何数据源：只有用户自行接入一种
-        assertEquals(listOf(EngineMode.CUSTOM), EngineMode.entries.toList())
+        // 内置车来了 / 掌公数据 / 灵致数据 + 用户自行接入
+        assertTrue(EngineMode.entries.containsAll(listOf(EngineMode.CHELAILE, EngineMode.MYGOLBS, EngineMode.LENZ, EngineMode.CUSTOM)))
         assertEquals("未接入", customSourceLabel(CustomSourceConfig()))
+        assertEquals("内置 · 车来了", activeSourceLabel(EngineMode.CHELAILE, CustomSourceConfig()))
+        assertEquals("内置 · 掌公数据", activeSourceLabel(EngineMode.MYGOLBS, CustomSourceConfig()))
 
         // 数据源在「数据源」子页改，「我的」那一行跟着设置走
         val config = CustomSourceConfig(baseUrl = "https://my-source.test/trackr", token = "t")

@@ -142,7 +142,7 @@ class RouteAlignmentService(
         fromCore: String,
         toCore: String
     ): SchemeLineMatch? = runCatching {
-        val searchRes = coord.search(city, lineName, EngineMode.CUSTOM)
+        val searchRes = coord.search(city, lineName, settings.engineMode.value)
         val matchedDirs = searchRes.lines.flatMap { it.directions }.filter { dir ->
             dir.name.contains(lineName) || lineName.contains(dir.name)
         }
@@ -223,7 +223,7 @@ class RouteAlignmentService(
         // 只走一条路径：有 coordinator 时直接搜索（不写搜索历史），否则走仓库；失败不再对同一上游重复请求
         val coord = coordinator
         val searchRes = if (coord != null) {
-            runCatching { coord.search(city, lineName, EngineMode.CUSTOM) }.getOrNull()
+            runCatching { coord.search(city, lineName, settings.engineMode.value) }.getOrNull()
         } else {
             runCatching { realtime.search(city, lineName).getOrNull() }.getOrNull()
         }

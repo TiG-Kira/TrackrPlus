@@ -43,10 +43,6 @@ class RoomDataStoreTransitStore(
             alertThresholdStops = prefs[SettingsKeys.ALERT_THRESHOLD_STOPS],
             uiMode = prefs[SettingsKeys.UI_MODE],
             railMode = prefs[SettingsKeys.RAIL_MODE],
-            themeMode = prefs[SettingsKeys.THEME_MODE],
-            themeColorsJson = prefs[SettingsKeys.THEME_COLORS],
-            customColorThemesJson = prefs[SettingsKeys.CUSTOM_COLOR_THEMES],
-            uxProfileJson = prefs[SettingsKeys.UX_PROFILE],
             fontScalePromptDismissed = prefs[SettingsKeys.FONT_SCALE_PROMPT_DISMISSED],
             searchHistory = historyTask.await()
         )
@@ -113,22 +109,6 @@ class RoomDataStoreTransitStore(
 
     override suspend fun saveRailMode(name: String) {
         settings.edit { it[SettingsKeys.RAIL_MODE] = name }
-    }
-
-    override suspend fun saveThemeColors(json: String) {
-        settings.edit { it[SettingsKeys.THEME_COLORS] = json }
-    }
-
-    override suspend fun saveCustomColorThemes(json: String) {
-        settings.edit { it[SettingsKeys.CUSTOM_COLOR_THEMES] = json }
-    }
-
-    override suspend fun saveUxProfile(json: String) {
-        settings.edit { it[SettingsKeys.UX_PROFILE] = json }
-    }
-
-    override suspend fun saveThemeMode(name: String) {
-        settings.edit { it[SettingsKeys.THEME_MODE] = name }
     }
 
     override suspend fun saveFontScalePromptDismissed(dismissed: Boolean) {

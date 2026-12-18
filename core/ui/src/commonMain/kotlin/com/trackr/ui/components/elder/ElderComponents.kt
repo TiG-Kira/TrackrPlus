@@ -17,15 +17,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.ButtonDefaults
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.OutlinedButton
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +40,6 @@ import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_back
 import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_qr_code
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.eta
 import com.trackr.core.ui.resources.Res as UiRes
 import com.trackr.core.ui.resources.ui_elder_got_it
@@ -98,13 +97,13 @@ fun ElderTopBar(
             ) {
                 Icon(imageVector = vectorResource(Res.drawable.ic_back), contentDescription = null, modifier = Modifier.size(28.dp))
                 Spacer(modifier = Modifier.width(dimens.spaceXs))
-                Text(text = stringResource(Res.string.action_back), style = MaterialTheme.typography.titleMedium)
+                Text(text = stringResource(Res.string.action_back), style = TrackrTheme.typography.titleMedium)
             }
         }
         if (title != null) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
+                style = TrackrTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .weight(1f)
@@ -131,7 +130,7 @@ fun ElderButton(
     color: Color = Color.Unspecified,
     contentColor: Color = Color.Unspecified
 ) {
-    val textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+    val textStyle = TrackrTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
     if (primary) {
         val colors = if (color == Color.Unspecified) {
             ButtonDefaults.buttonColors()
@@ -141,7 +140,7 @@ fun ElderButton(
         Button(
             onClick = onClick,
             enabled = enabled,
-            shape = MaterialTheme.shapes.medium,
+            shape = TrackrTheme.shapes.medium,
             colors = colors,
             modifier = modifier.heightIn(min = ElderPrimaryButtonHeight).widthIn(min = ElderButtonHeight)
         ) {
@@ -151,7 +150,7 @@ fun ElderButton(
         OutlinedButton(
             onClick = onClick,
             enabled = enabled,
-            shape = MaterialTheme.shapes.medium,
+            shape = TrackrTheme.shapes.medium,
             modifier = modifier.heightIn(min = ElderButtonHeight).widthIn(min = ElderButtonHeight)
         ) {
             Text(text = text, style = textStyle)
@@ -166,14 +165,14 @@ fun ElderButton(
 @Composable
 fun ShowTransitCodeButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = TrackrTheme.dimens
-    Surface(color = MaterialTheme.colorScheme.background, modifier = modifier) {
+    Surface(color = TrackrTheme.colorScheme.background, modifier = modifier) {
         Button(
             onClick = onClick,
-            shape = MaterialTheme.shapes.medium,
+            shape = TrackrTheme.shapes.medium,
             colors = ButtonDefaults.buttonColors(
                 containerColor = TrackrTheme.colors.go,
                 // 浅色主题 go 是深绿配白字，深色主题 go 是亮绿配深色字；surface 两边都对得上
-                contentColor = MaterialTheme.colorScheme.surface
+                contentColor = TrackrTheme.colorScheme.surface
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -186,7 +185,7 @@ fun ShowTransitCodeButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.width(dimens.spaceS))
             Text(
                 text = stringResource(UiRes.string.ui_elder_show_transit_code),
-                style = MaterialTheme.typography.titleLarge,
+                style = TrackrTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -198,14 +197,14 @@ fun ShowTransitCodeButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 fun ElderLineBadge(name: String, modifier: Modifier = Modifier) {
     if (name.isBlank()) return
     Surface(
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        shape = TrackrTheme.shapes.small,
+        color = TrackrTheme.colorScheme.primary,
+        contentColor = TrackrTheme.colorScheme.onPrimary,
         modifier = modifier
     ) {
         Text(
             text = name,
-            style = MaterialTheme.typography.titleLarge,
+            style = TrackrTheme.typography.titleLarge,
             fontWeight = FontWeight.Black,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
         )
@@ -219,7 +218,7 @@ fun ElderLineBadge(name: String, modifier: Modifier = Modifier) {
 @Composable
 fun ElderArrival(arrival: ArrivalUi, modifier: Modifier = Modifier, detail: String = arrival.small) {
     val color = arrivalToneColor(arrival.tone)
-    val style = MaterialTheme.typography.eta.copy(color = color)
+    val style = TrackrTheme.typography.eta.copy(color = color)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         BasicText(
             text = arrival.big,
@@ -231,8 +230,8 @@ fun ElderArrival(arrival: ArrivalUi, modifier: Modifier = Modifier, detail: Stri
         if (detail.isNotBlank()) {
             Text(
                 text = detail,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.bodyLarge,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -247,10 +246,10 @@ fun ElderNoticeDialog(text: String, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(dismissOnClickOutside = false),
-        text = { Text(text = text, style = MaterialTheme.typography.bodyLarge) },
+        text = { Text(text = text, style = TrackrTheme.typography.bodyLarge) },
         confirmButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = ElderButtonHeight).widthIn(min = ElderButtonHeight)) {
-                Text(text = stringResource(UiRes.string.ui_elder_got_it), style = MaterialTheme.typography.titleMedium)
+                Text(text = stringResource(UiRes.string.ui_elder_got_it), style = TrackrTheme.typography.titleMedium)
             }
         }
     )
@@ -269,15 +268,15 @@ fun ElderConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        text = { Text(text = text, style = MaterialTheme.typography.bodyLarge) },
+        text = { Text(text = text, style = TrackrTheme.typography.bodyLarge) },
         confirmButton = {
             TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = ElderButtonHeight).widthIn(min = ElderButtonHeight)) {
-                Text(text = confirmText, style = MaterialTheme.typography.titleMedium)
+                Text(text = confirmText, style = TrackrTheme.typography.titleMedium)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = ElderButtonHeight).widthIn(min = ElderButtonHeight)) {
-                Text(text = dismissText, style = MaterialTheme.typography.titleMedium)
+                Text(text = dismissText, style = TrackrTheme.typography.titleMedium)
             }
         }
     )

@@ -11,10 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,7 +32,6 @@ import com.trackr.core.designsystem.component.FullscreenErrorView
 import com.trackr.core.designsystem.component.FullscreenLoadingView
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_retry
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.domain.arrival.ArrivalState
 import com.trackr.core.domain.arrival.ArrivalText
 import com.trackr.core.model.diversionNote
@@ -123,7 +122,7 @@ fun ElderLineDetailScreen(
         Scaffold(
             modifier = modifier,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = TrackrTheme.colorScheme.background,
             topBar = { ElderTopBar(title = null, onBack = { onEvent(LineDetailEvent.Back) }) },
             bottomBar = {
                 // 「我的」里关掉「显示乘车码按钮」后，这里和标准版线路页一起不画
@@ -209,7 +208,7 @@ private fun ElderLineContent(
             Spacer(modifier = Modifier.width(dimens.spaceM))
             Text(
                 text = "${line.startStop} → ${line.endStop}",
-                style = MaterialTheme.typography.titleLarge,
+                style = TrackrTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
@@ -217,7 +216,7 @@ private fun ElderLineContent(
         line.diversionNote?.let { note ->
             Text(
                 text = stringResource(LineRes.string.line_detail_diversion_body, note),
-                style = MaterialTheme.typography.bodyLarge,
+                style = TrackrTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
                 color = TrackrTheme.colors.warn
             )
@@ -229,14 +228,14 @@ private fun ElderLineContent(
                     line.firstTime.ifBlank { "—" }.let(ArrivalText::clockText),
                     line.lastTime.ifBlank { "—" }.let(ArrivalText::clockText)
                 ),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.bodyLarge,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
         }
 
         // 刷新出错（已有旧数据）：一句话 +「重试」，不用标准版那条小字错误条
         state.errorMessage?.let { error ->
-            Text(text = error, style = MaterialTheme.typography.bodyLarge, color = TrackrTheme.colors.warn)
+            Text(text = error, style = TrackrTheme.typography.bodyLarge, color = TrackrTheme.colors.warn)
             ElderButton(
                 text = stringResource(Res.string.action_retry),
                 onClick = { onEvent(LineDetailEvent.Refresh(fromPull = false)) },
@@ -326,8 +325,8 @@ private fun ElderArrivalCard(state: LineDetailUiState, static: LineStatic, onPic
     }
 
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = if (state.isTrackingThisStop) TrackrTheme.colors.goContainer else MaterialTheme.colorScheme.surface,
+        shape = TrackrTheme.shapes.large,
+        color = if (state.isTrackingThisStop) TrackrTheme.colors.goContainer else TrackrTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -341,7 +340,7 @@ private fun ElderArrivalCard(state: LineDetailUiState, static: LineStatic, onPic
                     } else {
                         stringResource(LineRes.string.line_elder_no_stop)
                     },
-                    style = MaterialTheme.typography.titleMedium,
+                    style = TrackrTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
@@ -353,7 +352,7 @@ private fun ElderArrivalCard(state: LineDetailUiState, static: LineStatic, onPic
                 )
             }
             if (!stop?.statusNote.isNullOrBlank()) {
-                Text(text = stop.statusNote.orEmpty(), style = MaterialTheme.typography.bodyLarge, color = TrackrTheme.colors.warn)
+                Text(text = stop.statusNote.orEmpty(), style = TrackrTheme.typography.bodyLarge, color = TrackrTheme.colors.warn)
             }
             ElderArrival(
                 arrival = ArrivalUi.of(display),
@@ -362,7 +361,7 @@ private fun ElderArrivalCard(state: LineDetailUiState, static: LineStatic, onPic
             if (state.isTrackingThisStop) {
                 Text(
                     text = stringResource(LineRes.string.line_elder_alerting),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = TrackrTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
                     color = TrackrTheme.colors.go
                 )

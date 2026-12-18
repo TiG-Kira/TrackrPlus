@@ -13,7 +13,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.rail.drawHorizontalTrackSegment
 import com.trackr.core.designsystem.rail.drawVerticalTrackSegment
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.busColors
 import com.trackr.core.model.RouteRailStyle
 
@@ -186,7 +185,7 @@ internal object ContinuousLineRailDrawer : RouteRailDrawer {
         isConditionStop: Boolean,
         onClick: () -> Unit,
     ) {
-        val busColors = MaterialTheme.busColors
+        val busColors = TrackrTheme.busColors
         Box(
             modifier = Modifier
                 .size(24.dp)
@@ -202,14 +201,14 @@ internal object ContinuousLineRailDrawer : RouteRailDrawer {
                 Box(
                     modifier = Modifier
                         .size(14.dp)
-                        .background(MaterialTheme.colorScheme.primary, CircleShape)
+                        .background(TrackrTheme.colorScheme.primary, CircleShape)
                         .border(2.dp, Color.White, CircleShape),
                 )
             } else if (isConditionStop) {
                 Box(
                     modifier = Modifier
                         .size(12.dp)
-                        .background(MaterialTheme.colorScheme.surface, CircleShape)
+                        .background(TrackrTheme.colorScheme.surface, CircleShape)
                         .border(2.dp, busColors.conditionStopBorder, CircleShape),
                 )
             } else {
@@ -218,7 +217,7 @@ internal object ContinuousLineRailDrawer : RouteRailDrawer {
                     modifier = Modifier
                         .size(10.dp)
                         .background(dotColor, CircleShape)
-                        .border(1.5.dp, MaterialTheme.colorScheme.surface, CircleShape),
+                        .border(1.5.dp, TrackrTheme.colorScheme.surface, CircleShape),
                 )
             }
         }
@@ -330,7 +329,7 @@ internal object DottedMatrixRailDrawer : RouteRailDrawer {
         isConditionStop: Boolean,
         onClick: () -> Unit,
     ) {
-        val busColors = MaterialTheme.busColors
+        val busColors = TrackrTheme.busColors
         Box(
             modifier = Modifier
                 .size(24.dp)
@@ -346,14 +345,14 @@ internal object DottedMatrixRailDrawer : RouteRailDrawer {
                     Box(
                         modifier = Modifier
                             .size(18.dp)
-                            .background(MaterialTheme.colorScheme.surface, CircleShape)
-                            .border(1.5.dp, MaterialTheme.colorScheme.primary, CircleShape),
+                            .background(TrackrTheme.colorScheme.surface, CircleShape)
+                            .border(1.5.dp, TrackrTheme.colorScheme.primary, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         Box(
                             modifier = Modifier
                                 .size(8.dp)
-                                .background(MaterialTheme.colorScheme.secondary, CircleShape),
+                                .background(TrackrTheme.colorScheme.secondary, CircleShape),
                         )
                     }
                 }
@@ -361,7 +360,7 @@ internal object DottedMatrixRailDrawer : RouteRailDrawer {
                     Box(
                         modifier = Modifier
                             .size(12.dp)
-                            .background(MaterialTheme.colorScheme.surface, CircleShape)
+                            .background(TrackrTheme.colorScheme.surface, CircleShape)
                             .border(1.5.dp, busColors.conditionStopBorder, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -378,7 +377,7 @@ internal object DottedMatrixRailDrawer : RouteRailDrawer {
                         modifier = Modifier
                             .size(9.dp)
                             .background(dotColor, CircleShape)
-                            .border(1.5.dp, MaterialTheme.colorScheme.surface, CircleShape),
+                            .border(1.5.dp, TrackrTheme.colorScheme.surface, CircleShape),
                     )
                 }
             }
@@ -449,7 +448,7 @@ private fun SelectedStationPulseHalo() {
                 scaleY = scale
             }
             .background(
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+                color = TrackrTheme.colorScheme.primary.copy(alpha = 0.25f),
                 shape = CircleShape,
             ),
     )

@@ -1,6 +1,6 @@
 package com.trackr.ui.screens.favoritesgroup.components
 
-import androidx.compose.material3.MaterialTheme
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.trackr.core.designsystem.theme.extendedColors
@@ -10,4 +10,4 @@ import com.trackr.core.designsystem.theme.extendedColors
 /** 第 1 程用 primary，第 2 程及以后用 legSecondary */
 @Composable
 fun legLineColor(legIndex: Int): Color =
-    if (legIndex == 0) MaterialTheme.colorScheme.primary else MaterialTheme.extendedColors.legSecondary
+    if (legIndex == 0) TrackrTheme.colorScheme.primary else TrackrTheme.extendedColors.legSecondary

@@ -1,13 +1,9 @@
 package com.trackr.app
 
-import com.trackr.core.model.SavedColorTheme
-import com.trackr.core.model.ThemeColors
-import com.trackr.core.model.ThemeMode
-import com.trackr.core.model.UiMode
-import com.trackr.core.model.UxProfile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.trackr.core.data.repository.SettingsRepository
+import com.trackr.core.model.UiMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -22,10 +18,6 @@ import kotlinx.coroutines.flow.stateIn
 data class AppShellState(
     val uiMode: UiMode = UiMode.Standard,
     val fontScalePromptDismissed: Boolean = false,
-    val themeMode: ThemeMode = ThemeMode.System,
-    val themeColors: ThemeColors = ThemeColors(),
-    val activeCustomTheme: SavedColorTheme? = null,
-    val uxProfile: UxProfile = UxProfile.MaterialDefault,
 )
 
 /**
@@ -37,26 +29,14 @@ data class AppShellState(
 class AppShellViewModel(private val settings: SettingsRepository) : ViewModel() {
 
     val shell: StateFlow<AppShellState> = combine(
-        combine(
-            settings.uiMode,
-            settings.fontScalePromptDismissed,
-            settings.themeMode,
-        ) { mode, dismissed, theme -> Triple(mode, dismissed, theme) },
-        settings.themeColors,
-        settings.customColorThemes,
-        settings.uxProfile,
-    ) { (mode, dismissed, theme), colors, customThemes, uxProfile ->
-        AppShellState(mode, dismissed, theme, colors, customThemes.activeTheme, uxProfile)
-    }.stateIn(
+        settings.uiMode,
+        settings.fontScalePromptDismissed,
+    ) { mode, dismissed -> AppShellState(mode, dismissed) }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
         initialValue = AppShellState(
             uiMode = settings.uiMode.value,
             fontScalePromptDismissed = settings.fontScalePromptDismissed.value,
-            themeMode = settings.themeMode.value,
-            themeColors = settings.themeColors.value,
-            activeCustomTheme = settings.customColorThemes.value.activeTheme,
-            uxProfile = settings.uxProfile.value,
         )
     )
 

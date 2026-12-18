@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
+import com.trackr.core.designsystem.ui.LocalContentColor
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +29,7 @@ fun TrackrProximityDots(
     totalDots: Int = 5,
     dotSize: Dp = 7.dp,
     activeColor: Color = LocalContentColor.current,
-    accentColor: Color = MaterialTheme.colorScheme.secondary,
+    accentColor: Color = TrackrTheme.colorScheme.secondary,
     inactiveColor: Color = LocalContentColor.current.copy(alpha = 0.24f),
     highlightLastActive: Boolean = filledCount >= totalDots,
 ) {

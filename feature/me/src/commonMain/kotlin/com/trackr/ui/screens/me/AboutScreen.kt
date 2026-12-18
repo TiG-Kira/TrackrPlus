@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.trackr.ui.screens.me
 
 import androidx.compose.foundation.clickable
@@ -19,24 +17,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.Card
+import com.trackr.core.designsystem.ui.CardDefaults
+import com.trackr.core.designsystem.ui.CircularProgressIndicator
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.ui.LinearProgressIndicator
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Switch
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -122,7 +119,7 @@ fun AboutScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = TrackrTheme.colorScheme.surface
                 )
             )
         }
@@ -146,15 +143,15 @@ fun AboutScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Surface(
-                        shape = MaterialTheme.shapes.extraLarge,
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = TrackrTheme.shapes.extraLarge,
+                        color = TrackrTheme.colorScheme.primaryContainer,
                         modifier = Modifier.fillMaxSize()
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.ic_bus),
                                 contentDescription = stringResource(MeRes.string.me_app_name),
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                tint = TrackrTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(40.dp)
                             )
                         }
@@ -165,24 +162,24 @@ fun AboutScreen(
 
                 Text(
                     text = stringResource(MeRes.string.me_app_name),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = TrackrTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = TrackrTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
                     text = if (state.versionName.isBlank()) stringResource(MeRes.string.me_about_version_unknown) else stringResource(MeRes.string.me_about_version, state.versionName),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodyMedium,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                    containerColor = TrackrTheme.colorScheme.surfaceContainerLow
                 )
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -238,8 +235,8 @@ fun AboutScreen(
             ) {
                 Text(
                     text = "Copyright (c) 2026 极犽（TiG-Kira）",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    style = TrackrTheme.typography.labelSmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
             }
         }
@@ -273,8 +270,8 @@ private fun UpdateRow(state: AboutUiState, onClick: () -> Unit) {
     ) {
         Text(
             text = stringResource(MeRes.string.me_about_check_update),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = TrackrTheme.typography.bodyLarge,
+            color = TrackrTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         when (val update = state.update) {
@@ -282,37 +279,37 @@ private fun UpdateRow(state: AboutUiState, onClick: () -> Unit) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(16.dp),
                     strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.primary
+                    color = TrackrTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(MeRes.string.me_about_checking),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodyMedium,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             }
             is AboutUpdateUiState.HasUpdate -> {
                 Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.primaryContainer
+                    shape = TrackrTheme.shapes.small,
+                    color = TrackrTheme.colorScheme.primaryContainer
                 ) {
                     Text(
                         text = stringResource(MeRes.string.me_about_new_version),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = TrackrTheme.typography.labelSmall,
+                        color = TrackrTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }
             }
             is AboutUpdateUiState.UpToDate -> Text(
                 text = stringResource(MeRes.string.me_about_up_to_date),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary
+                style = TrackrTheme.typography.bodyMedium,
+                color = TrackrTheme.colorScheme.primary
             )
             is AboutUpdateUiState.Error -> Text(
                 text = stringResource(MeRes.string.me_about_check_failed_retry),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error
+                style = TrackrTheme.typography.bodyMedium,
+                color = TrackrTheme.colorScheme.error
             )
             AboutUpdateUiState.Idle -> Unit
         }
@@ -332,13 +329,13 @@ private fun BetaUpdatesRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(MeRes.string.me_about_beta_updates),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                style = TrackrTheme.typography.bodyLarge,
+                color = TrackrTheme.colorScheme.onSurface
             )
             Text(
                 text = stringResource(MeRes.string.me_about_beta_updates_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.bodySmall,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
@@ -357,14 +354,14 @@ private fun LinkRow(title: String, value: String, onClick: () -> Unit) {
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = TrackrTheme.typography.bodyLarge,
+            color = TrackrTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary
+            style = TrackrTheme.typography.bodyMedium,
+            color = TrackrTheme.colorScheme.primary
         )
     }
 }
@@ -379,14 +376,14 @@ private fun TextRow(title: String, value: String) {
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = TrackrTheme.typography.bodyLarge,
+            color = TrackrTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = TrackrTheme.typography.bodyMedium,
+            color = TrackrTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -396,14 +393,14 @@ private fun TextBlock(title: String, body: String) {
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
+            style = TrackrTheme.typography.bodyLarge,
+            color = TrackrTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = body,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = TrackrTheme.typography.bodySmall,
+            color = TrackrTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -412,7 +409,7 @@ private fun TextBlock(title: String, body: String) {
 private fun DottedDivider() {
     HorizontalDivider(
         modifier = Modifier.padding(vertical = 8.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+        color = TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
     )
 }
 
@@ -438,14 +435,14 @@ private fun UpdateDialogs(
                     Icon(
                         imageVector = vectorResource(Res.drawable.ic_bus),
                         contentDescription = stringResource(MeRes.string.me_about_new_version),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = TrackrTheme.colorScheme.primary,
                         modifier = Modifier.size(32.dp)
                     )
                 },
                 title = {
                     Text(
                         text = stringResource(MeRes.string.me_about_new_version_name, update.updateInfo.versionName),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = TrackrTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -459,25 +456,25 @@ private fun UpdateDialogs(
                         if (!update.updateInfo.publishTime.isNullOrBlank()) {
                             Text(
                                 text = stringResource(MeRes.string.me_about_publish_time, update.updateInfo.publishTime.toString()),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = TrackrTheme.typography.bodySmall,
+                                color = TrackrTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Text(
                             text = stringResource(MeRes.string.me_about_changelog),
-                            style = MaterialTheme.typography.labelLarge,
+                            style = TrackrTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = TrackrTheme.colorScheme.onSurface
                         )
                         Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            shape = TrackrTheme.shapes.small,
+                            color = TrackrTheme.colorScheme.surfaceContainerHigh,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
                                 text = update.updateInfo.changelog,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = TrackrTheme.typography.bodyMedium,
+                                color = TrackrTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(12.dp)
                             )
                         }
@@ -534,22 +531,22 @@ private fun UpdateDialogs(
                 Icon(
                     imageVector = vectorResource(Res.drawable.ic_check),
                     contentDescription = stringResource(MeRes.string.me_about_latest),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = TrackrTheme.colorScheme.primary,
                     modifier = Modifier.size(32.dp)
                 )
             },
             title = {
                 Text(
                     text = stringResource(MeRes.string.me_about_latest),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = TrackrTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
                     text = stringResource(MeRes.string.me_about_latest_body, update.currentVersionName),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodyMedium,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             },
             confirmButton = {
@@ -563,22 +560,22 @@ private fun UpdateDialogs(
                 Icon(
                     imageVector = vectorResource(Res.drawable.ic_warning),
                     contentDescription = stringResource(MeRes.string.me_about_check_failed),
-                    tint = MaterialTheme.colorScheme.error,
+                    tint = TrackrTheme.colorScheme.error,
                     modifier = Modifier.size(32.dp)
                 )
             },
             title = {
                 Text(
                     text = stringResource(MeRes.string.me_about_check_failed),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = TrackrTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
                     text = update.message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodyMedium,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             },
             confirmButton = {
@@ -610,8 +607,8 @@ private fun InstallStatus(install: AppUpdateInstallState) {
                         MeRes.string.me_about_downloading,
                         ((install.downloadedBytes * 100) / install.totalBytes).toInt()
                     ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             } else {
                 // 服务器没给总长度：转圈 + 已下载多少兆
@@ -621,28 +618,28 @@ private fun InstallStatus(install: AppUpdateInstallState) {
                         MeRes.string.me_about_downloading_bytes,
                         (install.downloadedBytes / (1024 * 1024)).toInt()
                     ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
         AppUpdateInstallState.AwaitingPermission -> Text(
             text = stringResource(MeRes.string.me_about_install_permission),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = TrackrTheme.typography.bodySmall,
+            color = TrackrTheme.colorScheme.onSurfaceVariant
         )
 
         AppUpdateInstallState.Launched -> Text(
             text = stringResource(MeRes.string.me_about_install_launched),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary
+            style = TrackrTheme.typography.bodySmall,
+            color = TrackrTheme.colorScheme.primary
         )
 
         is AppUpdateInstallState.Failed -> Text(
             text = install.message,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error
+            style = TrackrTheme.typography.bodySmall,
+            color = TrackrTheme.colorScheme.error
         )
 
         AppUpdateInstallState.Idle -> Unit

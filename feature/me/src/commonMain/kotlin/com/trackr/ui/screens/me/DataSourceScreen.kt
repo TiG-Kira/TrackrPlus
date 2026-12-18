@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.trackr.ui.screens.me
 
 import androidx.compose.foundation.background
@@ -22,24 +20,23 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.Card
+import com.trackr.core.designsystem.ui.CardDefaults
+import com.trackr.core.designsystem.ui.FilledTonalButton
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.ui.ListItem
+import com.trackr.core.designsystem.ui.ListItemDefaults
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.RadioButton
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import com.trackr.core.model.EngineMode
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,7 +66,6 @@ import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_check
 import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.core.designsystem.resources.ic_plus
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.feature.me.resources.Res as MeRes
 import com.trackr.feature.me.resources.me_data_source
 import org.jetbrains.compose.resources.stringResource
@@ -88,7 +84,7 @@ fun DataSourceScreen(
     onEvent: (DataSourceEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     var confirmDisconnect by rememberSaveable { mutableStateOf(false) }
 
     val totalCount = state.rules.size + if (state.protocolConfigured) 1 else 0
@@ -133,6 +129,7 @@ fun DataSourceScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .testTag("data_source_list")
                 .padding(bottom = innerPadding.calculateBottomPadding()),
             contentPadding = PaddingValues(
                 start = 16.dp,
@@ -171,7 +168,10 @@ fun DataSourceScreen(
                 }
             } else {
                 item(key = "active_builtin") {
-                    BuiltinSourceHeroTile()
+                    BuiltinSourceHeroTile(
+                        engineMode = state.engineMode,
+                        onSelect = { onEvent(DataSourceEvent.UseBuiltin(it)) }
+                    )
                 }
             }
 
@@ -182,7 +182,7 @@ fun DataSourceScreen(
                         Text(
                             "已添加 · 点圆点切换，点卡片看详情",
                             modifier = Modifier.padding(start = 4.dp, top = 8.dp),
-                            style = MaterialTheme.typography.labelLarge,
+                            style = TrackrTheme.typography.labelLarge,
                             color = colors.onSurfaceVariant
                         )
                     }, bento = {
@@ -230,8 +230,8 @@ fun DataSourceScreen(
             // 3. 合规说明
             item(key = "disclaimer") {
                 Text(
-                    text = "默认使用内置「车来了」数据源，无需配置即可查车。\n也可导入本地 JSON 规则或连接自建服务覆盖内置源；数据来源与合规性由你自行负责。",
-                    style = MaterialTheme.typography.bodySmall,
+                    text = "内置「车来了」「掌公数据」「灵致数据」三个数据源，无需配置即可查车，点选即可切换。\n也可导入本地 JSON 规则或连接自建服务覆盖内置源；数据来源与合规性由你自行负责。",
+                    style = TrackrTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
                 )
@@ -258,17 +258,24 @@ fun DataSourceScreen(
     }
 }
 
-/** 没有用户自定义数据源时，展示正在生效的内置「车来了」数据源 */
+/**
+ * 内置数据源选择卡：车来了 / 掌公数据 / 灵致数据。
+ * 当前生效的那一个高亮并带「使用中」标记，点另一个立即切换（走 [DataSourceEvent.UseBuiltin]）。
+ */
 @Composable
-private fun BuiltinSourceHeroTile() {
-    val colors = MaterialTheme.colorScheme
+private fun BuiltinSourceHeroTile(
+    engineMode: EngineMode,
+    onSelect: (EngineMode) -> Unit
+) {
+    val colors = TrackrTheme.colorScheme
+    val effective = if (engineMode == EngineMode.CUSTOM) EngineMode.CHELAILE else engineMode
     Card(
         modifier = Modifier.fillMaxWidth().testTag("builtin_chelaile_source"),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = TrackrTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer)
     ) {
         Column(
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 18.dp),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
@@ -280,18 +287,73 @@ private fun BuiltinSourceHeroTile() {
                 Icon(vectorResource(Res.drawable.ic_check), null, Modifier.size(16.dp), tint = colors.onPrimaryContainer)
                 Text(
                     "使用中 · 内置数据源",
-                    style = MaterialTheme.typography.labelMedium,
+                    style = TrackrTheme.typography.labelMedium,
                     color = colors.onPrimaryContainer
                 )
             }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("车来了", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Text(
-                    "全国 400+ 城市实时公交 · 自动按定位选城，无需配置",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
+            BUILTIN_SOURCES.forEach { source ->
+                val selected = source.first == effective
+                BuiltinSourceRow(
+                    title = source.second,
+                    subtitle = source.third,
+                    selected = selected,
+                    testTag = "builtin_source_${source.first.name.lowercase()}",
+                    modifier = Modifier.fillMaxWidth().clickable {
+                        if (source.first != effective) onSelect(source.first)
+                    }
                 )
             }
+        }
+    }
+}
+
+/** 内置源展示顺序与说明（车来了 / 掌公数据 / 灵致数据） */
+private val BUILTIN_SOURCES = listOf(
+    Triple(EngineMode.CHELAILE, "车来了", "全国 400+ 城市实时公交 · 自动按定位选城"),
+    Triple(EngineMode.MYGOLBS, "掌公数据", "掌上公交全国实时数据 · 县级城市覆盖广"),
+    Triple(EngineMode.LENZ, "灵致数据", "朗斯掌上出行 · 县级线路与掌上出行时刻表"),
+)
+
+@Composable
+private fun BuiltinSourceRow(
+    title: String,
+    subtitle: String,
+    selected: Boolean,
+    testTag: String,
+    modifier: Modifier = Modifier
+) {
+    val colors = TrackrTheme.colorScheme
+    Row(
+        modifier = modifier
+            .clip(TrackrTheme.shapes.large)
+            .background(if (selected) colors.primaryContainer.copy(alpha = 0.55f) else colors.surfaceContainerLow)
+            .testTag(testTag)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = title,
+                style = TrackrTheme.typography.titleMedium,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (selected) colors.onPrimaryContainer else colors.onSurface
+            )
+            Text(
+                text = subtitle,
+                style = TrackrTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (selected) {
+            Text(
+                text = "使用中",
+                style = TrackrTheme.typography.labelMedium,
+                color = colors.onPrimaryContainer
+            )
         }
     }
 }
@@ -306,11 +368,11 @@ private fun ActiveSourceHeroTile(
     onOpenDetail: () -> Unit
 ) {
     TrackrTheme.kit.hero.Render(classic = {
-        val colors = MaterialTheme.colorScheme
+        val colors = TrackrTheme.colorScheme
         Card(
             modifier = Modifier.fillMaxWidth().testTag(testTag)
                 .selectable(selected = true, role = Role.RadioButton, onClick = onOpenDetail),
-            shape = MaterialTheme.shapes.extraLarge,
+            shape = TrackrTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer)
         ) {
             Column(
@@ -326,13 +388,13 @@ private fun ActiveSourceHeroTile(
                     Icon(vectorResource(Res.drawable.ic_check), null, Modifier.size(16.dp), tint = colors.onPrimaryContainer)
                     Text(
                         "使用中 · $typeBadge",
-                        style = MaterialTheme.typography.labelMedium,
+                        style = TrackrTheme.typography.labelMedium,
                         color = colors.onPrimaryContainer
                     )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                    Text(title, style = TrackrTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(subtitle, style = TrackrTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                 }
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -350,7 +412,7 @@ private fun ActiveSourceHeroTile(
             }
         }
     }, bento = {
-        val ink = MaterialTheme.colorScheme.inverseOnSurface
+        val ink = TrackrTheme.colorScheme.inverseOnSurface
         val muted = ink.copy(alpha = 0.68f)
         val chipBg = ink.copy(alpha = 0.12f)
         val divider = ink.copy(alpha = 0.12f)
@@ -423,7 +485,6 @@ private fun ActiveSourceHeroTile(
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private fun InactiveSourceTile(
     title: String,
     subtitle: String,
@@ -433,11 +494,11 @@ private fun InactiveSourceTile(
     onSwitch: () -> Unit,
     onOpenDetail: () -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     TrackrTheme.kit.settingsRows.Render(classic = {
         ListItem(
             onClick = onOpenDetail,
-            modifier = Modifier.clip(MaterialTheme.shapes.large).testTag(rowTag),
+            modifier = Modifier.clip(TrackrTheme.shapes.large).testTag(rowTag),
             colors = ListItemDefaults.colors(containerColor = colors.surfaceContainer),
             supportingContent = { Text(subtitle) },
             overlineContent = { Text(typeBadge) },
@@ -539,7 +600,7 @@ internal fun ConfirmDialog(
             TextButton(onClick = onConfirm) {
                 Text(
                     confirmLabel,
-                    color = if (destructive) MaterialTheme.colorScheme.error else Color.Unspecified
+                    color = if (destructive) TrackrTheme.colorScheme.error else Color.Unspecified
                 )
             }
         },

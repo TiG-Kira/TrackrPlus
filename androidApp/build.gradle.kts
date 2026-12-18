@@ -38,8 +38,8 @@ android {
 
     defaultConfig {
         applicationId = "com.kira.trackrplus"
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
 
         buildConfigField("String", "AMAP_WEB_KEY", "\"$amapWebServiceKey\"")
         // 第 9 步存储开关 USE_NEW_STORE 的默认值（true = Room + DataStore）；运行时可用 files/store_switch 覆盖，见 StoreSwitch
@@ -147,7 +147,6 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
-    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.graphics.shapes)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -370,4 +369,11 @@ tasks.register<JacocoReport>("jacocoTestReport") {
     executionData.setFrom(fileTree(layout.buildDirectory.get()) {
         include("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")
     })
+}
+
+// 每个测试类单独 JVM：Robolectric + Koin + 各种单例的全局状态会跨类互相污染
+// （表现为后面类的 runTest 报 UncaughtExceptionsBeforeTest），按类隔离后即恢复稳定。
+tasks.withType<Test>().configureEach {
+    setForkEvery(1)
+    maxParallelForks = 1
 }

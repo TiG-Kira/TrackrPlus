@@ -1,6 +1,6 @@
-// 根 Composable（重构计划 §2.2、§3.3）：KMP + Compose Multiplatform（Android + iosArm64 + iosSimulatorArm64）。
+// 根 Composable（重构计划 §2.2、§3.3）：KMP + Compose Multiplatform（仅 Android）。
 // TrackrRoot()：主题、底栏（3 个页签）、NavDisplay，把各 feature 的 entry 和 Koin 模块组装起来。不依赖 :androidApp。
-// androidMain / iosMain 只放平台壳：底栏（Material / UIKit）、权限申请、平台 Koin 模块；iosMain 另有 iOS 宿主入口和平台能力实现。
+// androidMain 只放平台壳：权限申请、平台 Koin 模块；页面、导航与主题都在 commonMain。
 plugins {
     alias(libs.plugins.trackr.kmp.library)
     alias(libs.plugins.trackr.kmp.compose)
@@ -31,7 +31,6 @@ kotlin {
             implementation(libs.compose.mp.foundation)
             implementation(libs.compose.mp.ui)
             implementation(libs.compose.mp.animation)
-            implementation(libs.compose.mp.material3)
             implementation(libs.jetbrains.lifecycle.viewmodel)
             implementation(libs.jetbrains.lifecycle.runtime.compose)
             implementation(libs.jetbrains.lifecycle.viewmodel.compose)
@@ -46,20 +45,18 @@ kotlin {
             implementation(libs.miuix.ui)
             implementation(libs.miuix.material)
             implementation(libs.miuix.icons.symbol)
+            // 玻璃底栏的取景层 / 渐进模糊（KMP 公共 API，Android + iOS 均有产物）
+            implementation(libs.miuix.blur)
         }
         androidMain.dependencies {
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
             implementation(libs.androidx.compose.ui)
-            implementation(libs.androidx.compose.material3)
             implementation(libs.androidx.compose.material.icons.core)
             implementation(libs.androidx.compose.material.icons.extended)
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
-        }
-        iosMain.dependencies {
-            implementation(project(":core:network"))
-            implementation(project(":core:database"))
-            implementation(project(":core:datastore"))
+            // Android：真正的 miuix-glass 玻璃导航栏 / glassPanel
+            implementation(libs.miuix.glass)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -81,13 +78,4 @@ kotlin {
         }
     }
 
-    // iOS 侧：产出静态 framework 给 Xcode 宿主工程消费（build phase 调
-    // embedAndSignAppleFrameworkForXcode），由 iosApp/ 的 UIKit 宿主加载 TrackrRoot。
-    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
-        target.binaries.framework {
-            baseName = "ComposeApp"
-            isStatic = true
-            binaryOption("bundleId", "com.github.u5151561.trackr.compose")
-        }
-    }
 }

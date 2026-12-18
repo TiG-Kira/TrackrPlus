@@ -16,6 +16,8 @@ kotlin {
             implementation(libs.compose.mp.components.resources)
             // 本地 JSON 规则静态校验与域名隐私审计（RuleValidator）
             implementation(project(":core:network"))
+            // 设置页标准控件（ArrowPreference / SwitchPreference / Card）
+            implementation(libs.miuix.preference)
         }
     }
 }

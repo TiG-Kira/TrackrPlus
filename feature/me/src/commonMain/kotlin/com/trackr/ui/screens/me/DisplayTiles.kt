@@ -3,7 +3,7 @@ package com.trackr.ui.screens.me
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.LocalContentColor
+import com.trackr.core.designsystem.ui.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -20,25 +20,7 @@ import com.trackr.core.model.RailMode
 @Composable
 internal fun DisplayTiles(state: MeUiState, send: (MeEvent) -> Unit) {
     val vertical = state.railMode == RailMode.Vertical
-    val appearance = { send(MeEvent.OpenThemeSettings) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        DashTile(inverse = true, onClick = appearance) {
-            DashRow {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    DashRow {
-                        SignalDot()
-                        InstrumentLabel("THEME & UX", color = LocalContentColor.current.copy(alpha = .7f), size = 11)
-                    }
-                    DashRow {
-                        MatrixMetric(TrackrTheme.presetName, 20)
-                        val palette = if (TrackrTheme.isDark) "深色" else "浅色"
-                        InstrumentLabel("${palette} · ${if (vertical) "竖向" else "横向"}走向",
-                            color = LocalContentColor.current.copy(alpha = .7f), size = 11)
-                    }
-                }
-                DashIcon(Res.drawable.ic_back, "主题与颜色", Modifier.rotate(180f), size = 36, onClick = appearance)
-            }
-        }
         DashRow(gap = 12) {
             SwitchTile("VERTICAL RAIL", "竖向走向条", vertical, Modifier.weight(1f).testTag("me_rail_tile")) {
                 send(MeEvent.SetRailMode(if (it) RailMode.Vertical else RailMode.Horizontal))

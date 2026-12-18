@@ -2,10 +2,10 @@ package com.trackr.ui.screens.routeplan.map
 
 import android.os.Build
 import android.widget.Toast
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -69,11 +69,11 @@ internal fun MapDiagnosticsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(RouteRes.string.route_map_diag_title), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)) },
+        title = { Text(stringResource(RouteRes.string.route_map_diag_title), style = TrackrTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)) },
         text = {
             Text(
                 text = report,
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
+                style = TrackrTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
             )
         },
         confirmButton = {

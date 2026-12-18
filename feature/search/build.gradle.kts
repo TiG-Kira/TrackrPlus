@@ -16,6 +16,8 @@ kotlin {
             implementation(libs.jetbrains.lifecycle.viewmodel.savedstate)
             // 图标（ic_back / ic_search / ic_close / ic_chevron_right）
             implementation(libs.compose.mp.components.resources)
+            // 搜索页整页使用 miuix 玻璃搜索浮层 GlassSearchOverlay（渐进模糊 + 玻璃搜索胶囊 + 取消动画）
+            implementation(libs.miuix.glass)
         }
     }
 }

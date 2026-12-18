@@ -15,11 +15,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.sp
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_chevron_right
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.busColors
 import com.trackr.core.domain.math.RouteProjectionMath
 import com.trackr.core.model.BusLineDetail
@@ -78,7 +77,7 @@ fun BusListContent(
     useLazyList: Boolean = false,
     busSharedOrigin: BusSharedOriginState? = null,
 ) {
-    val busColors = MaterialTheme.busColors
+    val busColors = TrackrTheme.busColors
     val currentOrder = selectedStop?.order ?: 1
 
     Column(
@@ -102,13 +101,13 @@ fun BusListContent(
                 text = stringResource(LineRes.string.line_list_title, selectedStop?.name ?: stringResource(LineRes.string.line_list_current_stop)),
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = TrackrTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             Text(
                 text = stringResource(LineRes.string.line_list_count, lineDetail.buses.size),
                 fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
         }
 
@@ -123,7 +122,7 @@ fun BusListContent(
             ) {
                 Text(
                     text = stringResource(LineRes.string.line_list_empty),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp
                 )
             }
@@ -182,7 +181,7 @@ private fun BusListItemRow(
     busSharedOrigin: BusSharedOriginState?,
     onSelectBus: (LiveBus) -> Unit,
 ) {
-    val busColors = MaterialTheme.busColors
+    val busColors = TrackrTheme.busColors
     val isPassed = bus.order > currentOrder
     val isAtStop = bus.order == currentOrder && bus.isArrived
     val stopsLeft = currentOrder - bus.order
@@ -190,10 +189,10 @@ private fun BusListItemRow(
     Surface(
         onClick = { onSelectBus(bus) },
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
+        color = TrackrTheme.colorScheme.surface,
         border = BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
         )
     ) {
         Row(
@@ -234,7 +233,7 @@ private fun BusListItemRow(
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        color = if (isPassed) busColors.busPassedGray else MaterialTheme.colorScheme.onSurface,
+                        color = if (isPassed) busColors.busPassedGray else TrackrTheme.colorScheme.onSurface,
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .trackrBusOriginSharedBounds(
@@ -249,7 +248,7 @@ private fun BusListItemRow(
                         Text(
                             text = "${bus.speedKmh.toInt()} km/h",
                             fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1
                         )
                     }
@@ -263,7 +262,7 @@ private fun BusListItemRow(
                         else -> stringResource(LineRes.string.line_list_entering)
                     },
                     fontSize = 12.sp,
-                    color = if (isPassed) busColors.busPassedGray else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (isPassed) busColors.busPassedGray else TrackrTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -291,7 +290,7 @@ private fun BusListItemRow(
                     Text(
                         text = stringResource(LineRes.string.line_list_arrive_at, bus.expectedArrivalTimeText.toString()),
                         fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = TrackrTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -300,7 +299,7 @@ private fun BusListItemRow(
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_chevron_right),
                 contentDescription = stringResource(LineRes.string.line_list_follow),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp)
             )
         }

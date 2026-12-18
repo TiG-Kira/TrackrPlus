@@ -5,7 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import com.trackr.core.designsystem.ui.*
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,7 +26,7 @@ import com.trackr.core.designsystem.theme.groupAccentColor
 
 @Composable
 internal fun RouteDraft(state: RouteEditUiState, padding: PaddingValues, inlineAdd: Boolean, send: (RouteEditEvent) -> Unit) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -43,7 +44,7 @@ internal fun RouteDraft(state: RouteEditUiState, padding: PaddingValues, inlineA
                     .heightIn(min = 44.dp).padding(horizontal = 14.dp)) {
                     BasicTextField(state.routeName, { send(RouteEditEvent.UpdateName(it)) },
                         Modifier.weight(1f).testTag("input_route_name"), singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
+                        textStyle = TrackrTheme.typography.bodyMedium.copy(color = colors.onSurface),
                         cursorBrush = SolidColor(colors.onSurface)) { field ->
                         if (state.routeName.isEmpty()) InstrumentLabel("留空自动命名", size = 13)
                         field()
@@ -106,7 +107,7 @@ internal fun RouteDraft(state: RouteEditUiState, padding: PaddingValues, inlineA
 
 @Composable
 private fun DraftField(label: String, value: String, tag: String, enabled: Boolean = true, click: () -> Unit) {
-    DashRow(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.background)
+    DashRow(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(TrackrTheme.colorScheme.background)
         .clickable(enabled = enabled, onClick = click).testTag(tag).padding(horizontal = 14.dp, vertical = 10.dp)) {
         Column(Modifier.weight(1f)) {
             InstrumentLabel(label)
@@ -119,7 +120,7 @@ private fun DraftField(label: String, value: String, tag: String, enabled: Boole
 
 internal fun LazyListScope.addTransferLeg(send: (RouteEditEvent) -> Unit) {
     item("add_transfer") {
-        val colors = MaterialTheme.colorScheme
+        val colors = TrackrTheme.colorScheme
         Box(Modifier.fillMaxWidth().clip(CircleShape).background(colors.surfaceVariant)
             .clickable { send(RouteEditEvent.AddLeg) }.testTag("btn_add_leg").heightIn(min = 48.dp), Alignment.Center) {
             InstrumentLabel("+ ADD TRANSFER LEG · 添加换乘段", color = colors.onSurface, size = 12)

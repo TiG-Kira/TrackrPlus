@@ -4,7 +4,8 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.*
+import com.trackr.core.designsystem.ui.*
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,7 +22,7 @@ internal fun DashboardStation(
     stop: BusStop, selected: Boolean, buses: List<LiveBus>, last: Boolean,
     onSelectStop: (BusStop) -> Unit, onSelectBus: (LiveBus) -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val ink = if (selected || buses.isNotEmpty()) colors.onSurface else colors.onSurfaceVariant
     Column(Modifier.padding(horizontal = 18.dp)) {
         DashRow(Modifier.fillMaxWidth().clickable { onSelectStop(stop) }.heightIn(min = 34.dp), 12) {
@@ -33,7 +34,7 @@ internal fun DashboardStation(
             Column(Modifier.weight(1f)) {
                 Text(stop.name, color = ink, fontSize = if (selected) 16.sp else 14.sp,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
-                val info = (listOfNotNull(stop.statusNote) + stop.metroTransfers).joinToString(" · ")
+                val info = (listOfNotNull(stop.statusNote) + stop.metroTransfers.map { it.name }).joinToString(" · ")
                 if (info.isNotBlank()) InstrumentLabel(info)
             }
             if (selected) DashChip("候车站", size = 10)

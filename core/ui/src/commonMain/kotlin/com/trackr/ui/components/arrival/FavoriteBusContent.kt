@@ -3,8 +3,8 @@ package com.trackr.ui.components.arrival
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -14,7 +14,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.trackr.core.designsystem.component.dashboard.*
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.item
 
 /** 首页与设置预览共用内容。点击、共享元素的来源及集合跨度由宿主提供。 */
@@ -29,11 +28,11 @@ fun RowScope.FavoriteBusRowContent(
     LineBadge(name = lineName, modifier = badgeModifier)
     Spacer(modifier = Modifier.width(TrackrTheme.dimens.spaceM))
     Column(modifier = Modifier.weight(1f)) {
-        Text(text = boardText, style = MaterialTheme.typography.item, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text = boardText, style = TrackrTheme.typography.item, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             text = direction,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = TrackrTheme.typography.bodySmall,
+            color = TrackrTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -52,7 +51,7 @@ fun ColumnScope.FavoriteBusTileContent(
     accent: Color? = null,
     badgeModifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.weight(1f)) {
             TileBadge(
@@ -85,8 +84,8 @@ fun TileName(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun TileBadge(
     text: String,
-    background: Color = MaterialTheme.colorScheme.background,
-    ink: Color = MaterialTheme.colorScheme.onSurface,
+    background: Color = TrackrTheme.colorScheme.background,
+    ink: Color = TrackrTheme.colorScheme.onSurface,
     modifier: Modifier = Modifier,
 ) {
     InstrumentLabel(text, modifier.background(background, CircleShape).padding(horizontal = 10.dp, vertical = 2.dp),

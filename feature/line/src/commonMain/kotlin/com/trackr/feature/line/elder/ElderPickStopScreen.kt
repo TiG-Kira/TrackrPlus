@@ -14,10 +14,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.BusStop
 import com.trackr.core.model.LiveBus
 import com.trackr.feature.line.resources.Res as LineRes
@@ -75,7 +74,7 @@ fun ElderPickStopScreen(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = TrackrTheme.colorScheme.background,
         topBar = { ElderTopBar(title = stringResource(LineRes.string.line_elder_pick_stop_title), onBack = onBack) },
         bottomBar = { if (showTransitCode) ShowTransitCodeButton(onClick = onOpenTransitCode) }
     ) { innerPadding ->
@@ -102,7 +101,7 @@ fun ElderPickStopScreen(
                     mark = mark,
                     onClick = { onPick(stop) }
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = TrackrTheme.colorScheme.outlineVariant)
             }
         }
     }
@@ -115,7 +114,7 @@ private fun ElderStopRow(stop: BusStop, selected: Boolean, mark: String?, onClic
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = ElderButtonHeight)
-            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+            .background(if (selected) TrackrTheme.colorScheme.primaryContainer else Color.Transparent)
             .clickable(onClick = onClick)
             .semantics { this.selected = selected }
             .padding(horizontal = dimens.screenPadding, vertical = dimens.spaceS)
@@ -125,9 +124,9 @@ private fun ElderStopRow(stop: BusStop, selected: Boolean, mark: String?, onClic
     ) {
         Text(
             text = stop.name,
-            style = MaterialTheme.typography.titleMedium,
+            style = TrackrTheme.typography.titleMedium,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+            color = if (selected) TrackrTheme.colorScheme.onPrimaryContainer else TrackrTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         val tags = listOfNotNull(mark, if (selected) stringResource(LineRes.string.line_elder_picked) else null)
@@ -135,9 +134,9 @@ private fun ElderStopRow(stop: BusStop, selected: Boolean, mark: String?, onClic
             Spacer(modifier = Modifier.width(dimens.spaceS))
             Text(
                 text = tags.joinToString(" · "),
-                style = MaterialTheme.typography.bodyLarge,
+                style = TrackrTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
-                color = if (mark != null) TrackrTheme.colors.go else MaterialTheme.colorScheme.primary
+                color = if (mark != null) TrackrTheme.colors.go else TrackrTheme.colorScheme.primary
             )
         }
     }

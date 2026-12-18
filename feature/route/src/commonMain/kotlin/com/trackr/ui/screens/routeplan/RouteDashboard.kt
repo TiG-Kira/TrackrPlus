@@ -4,7 +4,8 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.*
+import com.trackr.core.designsystem.ui.*
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,7 +73,7 @@ internal fun RouteResultTiles(
                             val session = state.trackingSession?.takeIf { !it.isCompleted && it.groupId == scheme.group.id }
                             DashTile(gap = 14) {
                                 val legs = scheme.group.legs
-                                val colors = MaterialTheme.colorScheme
+                                val colors = TrackrTheme.colorScheme
                                 DashRow(if (legs.size > 3) Modifier.horizontalScroll(rememberScrollState()) else Modifier.fillMaxWidth()) {
                                     legs.forEachIndexed { i, leg ->
                                         if (i > 0) InstrumentLabel("••")
@@ -89,7 +90,7 @@ internal fun RouteResultTiles(
                                     DashRow(Modifier.fillMaxWidth().clickable(enabled = line != null) {
                                         if (line != null) send(RoutePlanEvent.OpenLine(line))
                                     }) {
-                                        SignalDot(if (i == 0) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
+                                        SignalDot(if (i == 0) TrackrTheme.colorScheme.secondary else TrackrTheme.colorScheme.onSurfaceVariant)
                                         Column(Modifier.weight(1f)) {
                                             DashTitle((if (i == 0) "乘 " else "换乘 ") + (line?.lineName ?: "第 ${i + 1} 程"), size = 14)
                                             InstrumentLabel("${leg.fromStopName} → ${leg.toStopName}", size = 11)
@@ -108,7 +109,7 @@ internal fun RouteResultTiles(
                                 if (session != null) TrackingStatusBar(session, { send(RoutePlanEvent.ConfirmBoarded) },
                                     { send(RoutePlanEvent.StopTracking) })
                                 DashRow {
-                                    Box(Modifier.weight(1f).clip(CircleShape).background(MaterialTheme.colorScheme.background)
+                                    Box(Modifier.weight(1f).clip(CircleShape).background(TrackrTheme.colorScheme.background)
                                         .testTag("btn_save_favorite").clickable { send(RoutePlanEvent.OpenSaveDialog) }
                                         .heightIn(min = 44.dp), Alignment.Center) {
                                         DashTitle("收藏路线", size = 13)

@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.trackr.ui.screens.favoritesedit
 
 import com.trackr.core.designsystem.component.dashboard.*
@@ -32,18 +30,17 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.OutlinedTextField
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -93,7 +90,6 @@ import com.trackr.core.designsystem.resources.ic_delete
 import com.trackr.core.designsystem.resources.ic_edit
 import com.trackr.core.designsystem.resources.ic_plus
 import com.trackr.core.designsystem.resources.ic_place
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.FavoriteGroup
 import com.trackr.core.model.FavoriteItem
 import com.trackr.core.model.GroupColor
@@ -209,7 +205,7 @@ fun FavoritesEditScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface
+                        containerColor = TrackrTheme.colorScheme.surface
                     )
                 )
             })
@@ -259,26 +255,26 @@ fun FavoritesEditScreen(
                             DashRow(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 12.dp)) {
                                 Box(handle.width(24.dp).height(44.dp).semantics { contentDescription = "拖动排序" },
                                     contentAlignment = Alignment.Center) {
-                                    SignalDot(group.color?.let { groupAccentColor(it) } ?: MaterialTheme.colorScheme.onSurface)
+                                    SignalDot(group.color?.let { groupAccentColor(it) } ?: TrackrTheme.colorScheme.onSurface)
                                 }
                                 DashRow(Modifier.weight(1f)) {
                                     DashTitle(group.name, Modifier.weight(1f, fill = false))
                                     InstrumentLabel("${itemCountByGroupId[id] ?: 0} ITEMS")
                                 }
                                 DashIcon(Res.drawable.ic_edit, "编辑分组", Modifier.testTag("btn_edit_group_$id"),
-                                    size = 34, color = MaterialTheme.colorScheme.background,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant) {
+                                    size = 34, color = TrackrTheme.colorScheme.background,
+                                    tint = TrackrTheme.colorScheme.onSurfaceVariant) {
                                     deleteGroup = false
                                     editingGroup = group
                                 }
                                 DashIcon(Res.drawable.ic_delete, "删除分组", Modifier.testTag("btn_delete_group_$id"), size = 34,
-                                    color = MaterialTheme.colorScheme.background, tint = MaterialTheme.colorScheme.onSurfaceVariant) {
+                                    color = TrackrTheme.colorScheme.background, tint = TrackrTheme.colorScheme.onSurfaceVariant) {
                                     deleteGroup = true
                                     editingGroup = group
                                 }
                             }
                             if (id != groupIds.last()) HorizontalDivider(Modifier.padding(horizontal = 16.dp),
-                                color = MaterialTheme.colorScheme.background)
+                                color = TrackrTheme.colorScheme.background)
                         }, classic = {
                             GroupRow(
                                 group = group,
@@ -292,7 +288,7 @@ fun FavoritesEditScreen(
                     if (!favoriteEditor.createInHeader && favoriteGroups.isNotEmpty()) {
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            color = TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                         )
                     }
 
@@ -308,14 +304,14 @@ fun FavoritesEditScreen(
                         Icon(
                             imageVector = vectorResource(Res.drawable.ic_plus),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = TrackrTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(FavoritesRes.string.fav_edit_new_group),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.primary
+                            style = TrackrTheme.typography.bodyLarge,
+                            color = TrackrTheme.colorScheme.primary
                         )
                     }
                 }
@@ -336,8 +332,8 @@ fun FavoritesEditScreen(
                 item(key = "empty") {
                     Text(
                         text = stringResource(FavoritesRes.string.fav_edit_empty),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = TrackrTheme.typography.bodySmall,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
                     )
                 }
@@ -434,7 +430,7 @@ fun FavoritesEditScreen(
                     deletingKey = null
                     onEvent(FavoritesEditEvent.DeleteItem(deletingItem.key))
                 }) {
-                    Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(Res.string.action_delete), color = TrackrTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -458,8 +454,8 @@ private fun TransitGroup.title(): String =
 private fun SectionTitle(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
+        style = TrackrTheme.typography.labelLarge,
+        color = TrackrTheme.colorScheme.primary,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(horizontal = 4.dp)
     )
@@ -488,23 +484,23 @@ private fun GroupRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = group.name,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = TrackrTheme.typography.bodyLarge,
+                color = TrackrTheme.colorScheme.onSurface,
                 // 名字长也不换行：拖动排序按「第一行高度」算，行高得一致
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = if (count == 0) stringResource(FavoritesRes.string.fav_edit_no_routes) else stringResource(FavoritesRes.string.fav_edit_route_count, count),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TrackrTheme.typography.bodySmall,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
         }
         IconButton(onClick = onEdit, modifier = Modifier.testTag("btn_edit_group_${group.id}")) {
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_edit),
                 contentDescription = stringResource(FavoritesRes.string.fav_edit_group_actions),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -536,7 +532,7 @@ private fun FavoriteRow(
             is FavoriteItem.Stop -> LineBadge(name = item.stop.displayLineName)
             is FavoriteItem.Route -> TrackrTheme.icons.Route(
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = TrackrTheme.colorScheme.primary,
                 size = 20.dp
             )
             // 收藏的站（issue #47）：绿色图钉，和首页一样
@@ -551,8 +547,8 @@ private fun FavoriteRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.title(),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = TrackrTheme.typography.bodyLarge,
+                color = TrackrTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -569,8 +565,8 @@ private fun FavoriteRow(
                     }
                     append(groupName ?: stringResource(Res.string.group_none))
                 },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = TrackrTheme.typography.bodySmall,
+                color = TrackrTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -579,7 +575,7 @@ private fun FavoriteRow(
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_delete),
                 contentDescription = stringResource(FavoritesRes.string.fav_edit_delete_favorite),
-                tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
+                tint = TrackrTheme.colorScheme.error.copy(alpha = 0.8f),
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -591,7 +587,7 @@ private fun DashboardFavoriteRow(
     item: FavoriteItem, group: FavoriteGroup?, handle: Modifier, lifted: Boolean,
     onClick: () -> Unit, onDelete: () -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val ink = if (lifted) colors.inverseOnSurface else colors.onSurface
     val (badge, title, detail) = when (item) {
         is FavoriteItem.Stop -> Triple(item.stop.displayLineName, item.stop.targetStopName, "→ ${item.stop.endStop}")
@@ -627,7 +623,7 @@ private fun DragHandle(modifier: Modifier) {
         TrackrTheme.icons.DragGrip(
             contentDescription = stringResource(FavoritesRes.string.fav_edit_drag),
             // 拖拽是这一页唯一的排序入口，别用 outlineVariant（浅到看不见）
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            tint = TrackrTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             modifier = Modifier.alpha(0.9f),
             size = 20.dp
         )
@@ -1078,8 +1074,8 @@ private fun GroupOption(
     ) {
         Text(
             text = name,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            style = TrackrTheme.typography.bodyLarge,
+            color = if (selected) TrackrTheme.colorScheme.primary else TrackrTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
@@ -1088,7 +1084,7 @@ private fun GroupOption(
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_check),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = TrackrTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -1159,7 +1155,7 @@ private fun EditGroupDialog(
             },
             confirmButton = {
                 TextButton(onClick = onDelete) {
-                    Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(Res.string.action_delete), color = TrackrTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -1182,7 +1178,7 @@ private fun EditGroupDialog(
                     GroupColorSection(selected = color, onSelect = { color = it })
                     Spacer(modifier = Modifier.height(8.dp))
                     TextButton(onClick = { confirmingDelete = true }) {
-                        Text(stringResource(FavoritesRes.string.fav_edit_delete_this_group), color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(FavoritesRes.string.fav_edit_delete_this_group), color = TrackrTheme.colorScheme.error)
                     }
                 }
             },
@@ -1204,8 +1200,8 @@ private fun GroupColorSection(selected: GroupColor?, onSelect: (GroupColor?) -> 
     Spacer(modifier = Modifier.height(16.dp))
     Text(
         text = stringResource(FavoritesRes.string.fav_edit_group_color),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        style = TrackrTheme.typography.labelLarge,
+        color = TrackrTheme.colorScheme.onSurfaceVariant
     )
     Spacer(modifier = Modifier.height(8.dp))
     GroupColorPicker(selected = selected, onSelect = onSelect)

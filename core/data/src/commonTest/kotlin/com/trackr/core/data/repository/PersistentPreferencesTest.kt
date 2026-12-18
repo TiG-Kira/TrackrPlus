@@ -16,48 +16,38 @@ class PersistentPreferencesTest {
         val first = DefaultSettingsRepository.create(store, writer)
         assertFalse(first.hasSavedCity.value)
         first.selectCity(TransitCity(cityId = "001", cityName = "北京"))
-        first.setThemeMode(ThemeMode.Dark)
-        first.setEngineMode(EngineMode.CUSTOM)
+        first.setUiMode(UiMode.Elder)
+        first.setRailMode(RailMode.Vertical)
+        first.setEngineMode(EngineMode.MYGOLBS)
         first.setNearbyStopsCount(100)
         first.setAlertThresholdStops(-5)
         first.setShowTransitCodeButton(false)
         first.setFavoritesCurrentCityOnly(true)
         first.dismissFontScalePrompt()
-        val customProfile = UxProfile(
-            baseStyle = VisualStyle.Nothing,
-            appearanceOverride = VisualStyle.Material,
-            paletteOverride = VisualStyle.Material,
-            components = mapOf(ComponentSlot.Favorites to ComponentStyle.Classic, ComponentSlot.Nearby to ComponentStyle.Bento),
-            tabBarOverride = TabBarStyle.ClassicDocked,
-            routeRailOverride = RouteRailStyle.ContinuousLine,
-        )
-        first.setUxProfile(customProfile)
         first.flushWrites()
         val reopened = DefaultSettingsRepository.create(store, writer)
         assertTrue(reopened.hasSavedCity.value)
         assertEquals("北京", reopened.selectedCity.value.cityName)
-        assertEquals(ThemeMode.Dark, reopened.themeMode.value)
-        assertEquals(EngineMode.CUSTOM, reopened.engineMode.value)
+        assertEquals(UiMode.Elder, reopened.uiMode.value)
+        assertEquals(RailMode.Vertical, reopened.railMode.value)
+        assertEquals(EngineMode.MYGOLBS, reopened.engineMode.value)
         assertEquals(16, reopened.nearbyStopsCount.value)
         assertEquals(AlertThreshold.MIN_STOPS, reopened.alertThresholdStops.value)
         assertFalse(reopened.showTransitCodeButton.value)
         assertTrue(reopened.favoritesCurrentCityOnly.value)
         assertTrue(reopened.fontScalePromptDismissed.value)
-        assertEquals(customProfile, reopened.uxProfile.value)
     }
 
     @Test
     fun malformedValuesFallBackToUsableDefaults() = runTest {
         val store = MemoryPreferencesStore(TransitLocalSnapshot(
-            selectedCityJson = "{broken", engineMode = "unknown", themeColorsJson = "not json",
-            uxProfileJson = "{broken_json",
-            nearbyStopsCount = -2, alertThresholdStops = 99, uiMode = "unknown", themeMode = "unknown"
+            selectedCityJson = "{broken", engineMode = "unknown",
+            nearbyStopsCount = -2, alertThresholdStops = 99, uiMode = "unknown", railMode = "unknown"
         ))
         val settings = DefaultSettingsRepository.create(store, SerialWriter(backgroundScope))
         assertEquals("上海", settings.selectedCity.value.cityName)
-        assertEquals(EngineMode.CUSTOM, settings.engineMode.value)
-        assertEquals(ThemeMode.System, settings.themeMode.value)
-        assertEquals(UxProfile.MaterialDefault, settings.uxProfile.value)
+        assertEquals(EngineMode.CHELAILE, settings.engineMode.value)
+        assertEquals(UiMode.Standard, settings.uiMode.value)
         assertEquals(1, settings.nearbyStopsCount.value)
         assertEquals(AlertThreshold.MAX_STOPS, settings.alertThresholdStops.value)
     }
@@ -101,9 +91,6 @@ private class MemoryPreferencesStore(var snapshot: TransitLocalSnapshot = Transi
     override suspend fun saveAlertThresholdStops(stops: Int) { snapshot = snapshot.copy(alertThresholdStops = stops) }
     override suspend fun saveUiMode(name: String) { snapshot = snapshot.copy(uiMode = name) }
     override suspend fun saveRailMode(name: String) { snapshot = snapshot.copy(railMode = name) }
-    override suspend fun saveThemeMode(name: String) { snapshot = snapshot.copy(themeMode = name) }
-    override suspend fun saveThemeColors(json: String) { snapshot = snapshot.copy(themeColorsJson = json) }
-    override suspend fun saveUxProfile(json: String) { snapshot = snapshot.copy(uxProfileJson = json) }
     override suspend fun saveFontScalePromptDismissed(dismissed: Boolean) { snapshot = snapshot.copy(fontScalePromptDismissed = dismissed) }
     override suspend fun saveSearchHistory(list: List<String>) { snapshot = snapshot.copy(searchHistory = list) }
     override suspend fun clearSearchHistory() { snapshot = snapshot.copy(searchHistory = emptyList()) }

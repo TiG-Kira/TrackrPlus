@@ -4,9 +4,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -23,7 +22,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.trackr.core.designsystem.icon.PixelIconPack
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.IconPackStyle
 
 val DashboardBarHeight = 54.dp
@@ -31,15 +29,14 @@ val DashboardBarHeight = 54.dp
 enum class DashboardTab { Bus, Route, Timer, Me }
 
 /** 底栏和外观预览共用图文与选中态。点击和导航语义由实际底栏提供。 */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DashboardTabContent(tab: DashboardTab, selected: Boolean, modifier: Modifier = Modifier, label: String? = null) {
-    val ink = MaterialTheme.colorScheme.inverseOnSurface
+    val ink = TrackrTheme.colorScheme.inverseOnSurface
     val motion = TrackrTheme.motion
     val animateTab = motion.microMotionEnabled && !motion.reducedMotion
     val tint by animateColorAsState(
         targetValue = if (selected) ink else ink.copy(alpha = .56f),
-        animationSpec = if (animateTab) MaterialTheme.motionScheme.fastEffectsSpec() else snap(),
+        animationSpec = if (animateTab) TrackrTheme.motionScheme.fastEffectsSpec() else snap(),
         label = "dashboard_tab_tint_${tab.name}",
     )
     val accent = TrackrTheme.colors.inverseAccent
@@ -73,7 +70,7 @@ fun DashboardTabContent(tab: DashboardTab, selected: Boolean, modifier: Modifier
         Text(
             tab.name.uppercase(),
             modifier = if (label == null) Modifier else Modifier.semantics { contentDescription = label },
-            style = MaterialTheme.typography.labelSmall.copy(
+            style = TrackrTheme.typography.labelSmall.copy(
                 fontSize = 9.sp, lineHeight = 10.sp, fontFamily = FontFamily.Monospace, letterSpacing = .9.sp
             ),
             color = tint,

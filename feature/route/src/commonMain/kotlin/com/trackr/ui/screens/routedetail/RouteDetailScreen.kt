@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.trackr.ui.screens.routedetail
 
 import androidx.compose.foundation.background
@@ -24,24 +22,23 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.trackr.core.designsystem.ui.AlertDialog
+import com.trackr.core.designsystem.ui.Button
+import com.trackr.core.designsystem.ui.Checkbox
+import com.trackr.core.designsystem.ui.CircularProgressIndicator
+import com.trackr.core.designsystem.ui.DropdownMenu
+import com.trackr.core.designsystem.ui.DropdownMenuItem
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.OutlinedTextField
+import com.trackr.core.designsystem.ui.Scaffold
+import com.trackr.core.designsystem.ui.Surface
+import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TextButton
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,7 +64,6 @@ import com.trackr.core.designsystem.component.dashboard.DashTop
 import com.trackr.core.designsystem.resources.Res
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.theme.monoLabel
 import com.trackr.ui.components.message.HostMessage
 import com.trackr.ui.components.message.UserMessageHost
@@ -237,7 +233,7 @@ fun RouteDetailScreen(
                             modifier = Modifier
                                 .size(44.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surface)
+                                .background(TrackrTheme.colorScheme.surface)
                                 .clickable(role = Role.Button) { showReminder = true }
                                 .testTag("btn_route_reminder"),
                             contentAlignment = Alignment.Center
@@ -273,7 +269,7 @@ fun RouteDetailScreen(
                                     )
                                 }
                                 DropdownMenuItem(
-                                    text = { Text(stringResource(RouteRes.string.route_detail_delete), color = MaterialTheme.colorScheme.error) },
+                                    text = { Text(stringResource(RouteRes.string.route_detail_delete), color = TrackrTheme.colorScheme.error) },
                                     onClick = { showMore = false; showDelete = true }
                                 )
                             }
@@ -336,7 +332,7 @@ fun RouteDetailScreen(
                                         )
                                     }
                                     DropdownMenuItem(
-                                        text = { Text(stringResource(RouteRes.string.route_detail_delete), color = MaterialTheme.colorScheme.error) },
+                                        text = { Text(stringResource(RouteRes.string.route_detail_delete), color = TrackrTheme.colorScheme.error) },
                                         onClick = { showMore = false; showDelete = true }
                                     )
                                 }
@@ -344,7 +340,7 @@ fun RouteDetailScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface
+                        containerColor = TrackrTheme.colorScheme.surface
                     )
                 )
             })
@@ -378,8 +374,8 @@ fun RouteDetailScreen(
             ) {
                 Text(
                     text = stringResource(RouteRes.string.route_detail_gone),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodyLarge,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
             }
             return@Scaffold
@@ -411,8 +407,8 @@ fun RouteDetailScreen(
                 item(key = "meta", contentType = "route_meta") {
                     Text(
                         text = metaText(group),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = TrackrTheme.typography.bodySmall,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp)
                     )
                 }
@@ -487,7 +483,7 @@ fun RouteDetailScreen(
                     showDelete = false
                     onEvent(RouteDetailEvent.Delete)
                 }) {
-                    Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(Res.string.action_delete), color = TrackrTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -695,7 +691,7 @@ private fun BottomBar(
                 onClick = { onEvent(RouteDetailEvent.StopTracking) },
                 modifier = Modifier.height(48.dp)
             ) {
-                Text(stringResource(Res.string.action_end), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(Res.string.action_end), color = TrackrTheme.colorScheme.error)
             }
         }
     }
@@ -709,9 +705,9 @@ private fun TrackingCard(
 ) {
     val surfaceSpec = TrackrTheme.specs.surface
     val inverted = surfaceSpec.useInvertedHeroSurface
-    val containerColor = if (inverted) MaterialTheme.colorScheme.inverseSurface else MaterialTheme.colorScheme.primaryContainer
-    val contentColor = if (inverted) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onPrimaryContainer
-    val dotColor = if (inverted) TrackrTheme.colors.inverseAccent else MaterialTheme.colorScheme.primary
+    val containerColor = if (inverted) TrackrTheme.colorScheme.inverseSurface else TrackrTheme.colorScheme.primaryContainer
+    val contentColor = if (inverted) TrackrTheme.colorScheme.inverseOnSurface else TrackrTheme.colorScheme.onPrimaryContainer
+    val dotColor = if (inverted) TrackrTheme.colors.inverseAccent else TrackrTheme.colorScheme.primary
 
     TrackrSurfaceCard(
         modifier = Modifier.fillMaxWidth(),
@@ -728,7 +724,7 @@ private fun TrackingCard(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = stringResource(RouteRes.string.route_detail_leg_tracking, session.activeLegIndex + 1),
-                style = if (inverted) MaterialTheme.typography.monoLabel else MaterialTheme.typography.labelLarge,
+                style = if (inverted) TrackrTheme.typography.monoLabel else TrackrTheme.typography.labelLarge,
                 color = contentColor
             )
         }
@@ -737,19 +733,19 @@ private fun TrackingCard(
         val etaMinutes = state?.etaSeconds?.takeIf { it > 0 }?.let { (it + 59) / 60 }
         Text(
             text = if (etaMinutes != null) stringResource(RouteRes.string.route_minutes, etaMinutes) else stringResource(RouteRes.string.route_detail_waiting),
-            style = MaterialTheme.typography.headlineMedium,
+            style = TrackrTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = contentColor
         )
         Text(
             text = state?.statusSummary ?: stringResource(RouteRes.string.route_detail_connecting),
-            style = MaterialTheme.typography.bodySmall,
+            style = TrackrTheme.typography.bodySmall,
             color = contentColor.copy(alpha = 0.8f)
         )
         if (state != null && state.stopsRemaining >= 0) {
             Text(
                 text = stringResource(RouteRes.string.route_detail_stops_to, state.stopsRemaining, state.boardStopName.ifBlank { state.targetStopName }),
-                style = MaterialTheme.typography.bodyMedium,
+                style = TrackrTheme.typography.bodyMedium,
                 color = contentColor
             )
         }
@@ -782,7 +778,7 @@ private fun LegBlock(
 ) {
     TrackrSurfaceCard(
         modifier = Modifier.fillMaxWidth(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = TrackrTheme.colorScheme.surfaceContainerLow,
         contentPadding = PaddingValues(14.dp)
     ) {
         Row {
@@ -791,17 +787,17 @@ private fun LegBlock(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(RouteRes.string.route_detail_board_at, leg.fromStopName),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = TrackrTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = TrackrTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
                 if (leg.candidateLines.isEmpty()) {
                     Text(
                         text = stringResource(RouteRes.string.route_detail_no_candidates),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = TrackrTheme.typography.bodySmall,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -832,14 +828,14 @@ private fun LegBlock(
                     Icon(
                         imageVector = vectorResource(Res.drawable.ic_plus),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = TrackrTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = stringResource(RouteRes.string.route_detail_more_lines),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        style = TrackrTheme.typography.labelMedium,
+                        color = TrackrTheme.colorScheme.primary
                     )
                 }
 
@@ -854,15 +850,15 @@ private fun LegBlock(
                         } else {
                             rideText(leg, selectedLineId)
                         },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = TrackrTheme.typography.bodySmall,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)
                     )
                     if (!isWatchLeg && leg.candidateLines.isNotEmpty()) {
                         Text(
                             text = stringResource(RouteRes.string.route_detail_change_alight_stop),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            style = TrackrTheme.typography.labelMedium,
+                            color = TrackrTheme.colorScheme.primary,
                             modifier = Modifier
                                 .clickable(onClick = onChangeAlightStop)
                                 .padding(start = 8.dp)
@@ -891,9 +887,9 @@ private fun CandidateRow(
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer
+            TrackrTheme.colorScheme.primaryContainer
         } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
+            TrackrTheme.colorScheme.surfaceContainerHigh
         },
         modifier = Modifier
             .fillMaxWidth()
@@ -907,38 +903,38 @@ private fun CandidateRow(
                 imageVector = vectorResource(Res.drawable.ic_check),
                 contentDescription = if (selected) stringResource(RouteRes.string.route_selected) else stringResource(RouteRes.string.route_unselected),
                 tint = if (selected) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
+                    TrackrTheme.colorScheme.onPrimaryContainer
                 } else {
-                    MaterialTheme.colorScheme.outlineVariant
+                    TrackrTheme.colorScheme.outlineVariant
                 },
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = candidate.lineName,
-                style = MaterialTheme.typography.titleSmall,
+                style = TrackrTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = if (selected) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
+                    TrackrTheme.colorScheme.onPrimaryContainer
                 } else {
-                    MaterialTheme.colorScheme.onSurface
+                    TrackrTheme.colorScheme.onSurface
                 }
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = eta,
-                style = MaterialTheme.typography.bodySmall,
+                style = TrackrTheme.typography.bodySmall,
                 color = if (selected) {
-                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                    TrackrTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    TrackrTheme.colorScheme.onSurfaceVariant
                 },
                 modifier = Modifier.weight(1f)
             )
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_chevron_right),
                 contentDescription = stringResource(RouteRes.string.route_detail_line_detail),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = TrackrTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .size(18.dp)
                     .clickable(onClick = onOpenLine)
@@ -953,21 +949,21 @@ private fun LegMarker(index: Int, last: Boolean) {
         Box(
             modifier = Modifier
                 .size(26.dp)
-                .background(MaterialTheme.colorScheme.primary, CircleShape),
+                .background(TrackrTheme.colorScheme.primary, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             if (index == 0) {
                 Icon(
                     imageVector = vectorResource(Res.drawable.ic_bus),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = TrackrTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(16.dp)
                 )
             } else {
                 Text(
                     text = "${index + 1}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    style = TrackrTheme.typography.labelMedium,
+                    color = TrackrTheme.colorScheme.onPrimary
                 )
             }
         }
@@ -976,7 +972,7 @@ private fun LegMarker(index: Int, last: Boolean) {
                 modifier = Modifier
                     .width(2.dp)
                     .height(28.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant)
+                    .background(TrackrTheme.colorScheme.outlineVariant)
             )
         }
     }
@@ -991,14 +987,14 @@ private fun WalkBlock(legs: List<TransitLeg>) {
         Icon(
             imageVector = vectorResource(Res.drawable.ic_walk),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = TrackrTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(14.dp)
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = stringResource(RouteRes.string.route_detail_walk_to, meters, to.fromStopName),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = TrackrTheme.typography.bodySmall,
+            color = TrackrTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -1054,8 +1050,8 @@ private fun AddLineDialog(
                     }
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = TrackrTheme.typography.bodySmall,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -1077,8 +1073,8 @@ private fun AddLineDialog(
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                             Text(
                                 text = stringResource(RouteRes.string.route_detail_add_line_detecting),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = TrackrTheme.typography.bodyMedium,
+                                color = TrackrTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -1089,8 +1085,8 @@ private fun AddLineDialog(
                             } else {
                                 stringResource(RouteRes.string.route_detail_add_line_watch_header)
                             },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = TrackrTheme.typography.labelMedium,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant
                         )
                         LazyColumn(
                             modifier = Modifier
@@ -1128,17 +1124,17 @@ private fun AddLineDialog(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = suggestion.candidate.lineName,
-                                            style = MaterialTheme.typography.titleSmall,
+                                            style = TrackrTheme.typography.titleSmall,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.onSurface,
+                                            color = TrackrTheme.colorScheme.onSurface,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         if (detailParts.isNotBlank()) {
                                             Text(
                                                 text = detailParts,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = TrackrTheme.typography.bodySmall,
+                                                color = TrackrTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
@@ -1155,14 +1151,14 @@ private fun AddLineDialog(
                             } else {
                                 stringResource(RouteRes.string.route_detail_add_line_watch_empty)
                             },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = TrackrTheme.typography.bodySmall,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.testTag("add_line_empty_hint")
                         )
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                HorizontalDivider(color = TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
                 OutlinedTextField(
                     value = manualName,
@@ -1231,15 +1227,15 @@ private fun PickerRow(label: String, selected: Boolean, onClick: () -> Unit) {
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = TrackrTheme.typography.bodyLarge,
+            color = TrackrTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         if (selected) {
             Icon(
                 imageVector = vectorResource(Res.drawable.ic_check),
                 contentDescription = stringResource(RouteRes.string.route_selected),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = TrackrTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -1271,8 +1267,8 @@ private fun SaveRouteDialog(
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(RouteRes.string.route_detail_pick_group),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Column {
@@ -1315,8 +1311,8 @@ private fun AlightStopPickerDialog(
                 if (state.lineName.isNotBlank()) {
                     Text(
                         text = state.lineName,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = TrackrTheme.typography.bodySmall,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -1334,16 +1330,16 @@ private fun AlightStopPickerDialog(
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                         Text(
                             text = stringResource(RouteRes.string.route_detail_pick_alight_loading),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = TrackrTheme.typography.bodyMedium,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
                 state.stops.isEmpty() -> {
                     Text(
                         text = state.error ?: stringResource(RouteRes.string.route_detail_pick_alight_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = TrackrTheme.typography.bodyMedium,
+                        color = TrackrTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 12.dp)
                     )
                 }
@@ -1372,22 +1368,22 @@ private fun AlightStopPickerDialog(
                             ) {
                                 Text(
                                     text = stringResource(RouteRes.string.route_detail_pick_alight_stop_order, stop.order),
-                                    style = MaterialTheme.typography.labelMedium,
+                                    style = TrackrTheme.typography.labelMedium,
                                     color = if (selected) {
-                                        MaterialTheme.colorScheme.primary
+                                        TrackrTheme.colorScheme.primary
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                        TrackrTheme.colorScheme.onSurfaceVariant
                                     }
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
                                     text = stop.name,
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = TrackrTheme.typography.bodyLarge,
                                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                                     color = if (selected) {
-                                        MaterialTheme.colorScheme.primary
+                                        TrackrTheme.colorScheme.primary
                                     } else {
-                                        MaterialTheme.colorScheme.onSurface
+                                        TrackrTheme.colorScheme.onSurface
                                     },
                                     modifier = Modifier.weight(1f)
                                 )
@@ -1395,7 +1391,7 @@ private fun AlightStopPickerDialog(
                                     Icon(
                                         imageVector = vectorResource(Res.drawable.ic_check),
                                         contentDescription = stringResource(RouteRes.string.route_selected),
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = TrackrTheme.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }

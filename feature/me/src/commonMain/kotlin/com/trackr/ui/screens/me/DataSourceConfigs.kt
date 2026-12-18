@@ -2,6 +2,7 @@ package com.trackr.ui.screens.me
 
 import com.trackr.core.model.CustomSourceConfig
 import com.trackr.core.model.CustomSourceMode
+import com.trackr.core.model.EngineMode
 import com.trackr.core.model.SavedRule
 import com.trackr.core.network.provider.rule.RuleInspection
 
@@ -9,6 +10,12 @@ import com.trackr.core.network.provider.rule.RuleInspection
  * 数据源配置的纯函数：「数据源」页和「导入规则」页的每个操作都是 `当前配置 -> 新配置`，再交给 [DataSourceSwitcher] 写入。
  * 规则：协议地址和已导入的规则列表互不影响；每份规则的令牌各存各的，切换规则不会把 A 的令牌发给 B 的域名。
  */
+
+/** 「我的 → 数据源」那一行右侧的状态：内置源显示「内置 · 车来了」等，自定义源显示主机名 / 规则名 */
+internal fun activeSourceLabel(mode: EngineMode, config: CustomSourceConfig): String = when (mode) {
+    EngineMode.CUSTOM -> if (config.isConfigured) customSourceLabel(config) else "内置 · 车来了"
+    else -> "内置 · ${mode.displayName}"
+}
 
 /** 「数据源」那一行右侧的状态文字：没接入写「未接入」，接入了显示服务主机名或规则名称 */
 internal fun customSourceLabel(config: CustomSourceConfig): String {

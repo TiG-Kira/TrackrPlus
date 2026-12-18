@@ -16,6 +16,13 @@ object TransitCodeHelper {
     const val PACKAGE_UNIONPAY = "com.unionpay"
     const val PACKAGE_DIDI = "com.sdu.didi.psnger"
 
+    // 滴滴出行乘客端可能的包名（国内版为主；其他渠道版本兼容）
+    private val DIDI_PACKAGES = listOf(
+        PACKAGE_DIDI,
+        "com.didi.passenger",
+        "com.didiglobal.passenger",
+    )
+
     // 支付宝乘车码通用 Scheme（系统级秒开）
     const val SCHEME_ALIPAY_TRANSIT = "alipays://platformapi/startapp?appId=200011235"
 
@@ -140,14 +147,15 @@ object TransitCodeHelper {
      * 全部不可用时打开滴滴出行主界面（乘车码入口在首页右上角）。
      */
     fun openDidiTransitCode(context: Context): Boolean {
-        if (!isDidiInstalled(context)) {
+        val installed = installedDidiPackage(context)
+        if (installed == null) {
             Toast.makeText(context, "未安装滴滴出行，无法打开乘车码", Toast.LENGTH_SHORT).show()
             return false
         }
         for (uri in DIDI_TRANSIT_CANDIDATES) {
             try {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri)).apply {
-                    setPackage(PACKAGE_DIDI)
+                    setPackage(installed)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 if (intent.resolveActivity(context.packageManager) != null) {
@@ -159,7 +167,7 @@ object TransitCodeHelper {
             }
         }
         return try {
-            val launchIntent = context.packageManager.getLaunchIntentForPackage(PACKAGE_DIDI)
+            val launchIntent = context.packageManager.getLaunchIntentForPackage(installed)
             if (launchIntent != null) {
                 launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(launchIntent)
@@ -176,14 +184,21 @@ object TransitCodeHelper {
     }
 
     /**
-     * 检查是否安装了滴滴出行
+     * 检查是否安装了滴滴出行（Android 11+ 需在 Manifest 的 queries 中声明包名才查得到）
      */
-    fun isDidiInstalled(context: Context): Boolean {
-        return try {
-            context.packageManager.getPackageInfo(PACKAGE_DIDI, 0)
-            true
-        } catch (_: PackageManager.NameNotFoundException) {
-            false
+    fun isDidiInstalled(context: Context): Boolean = installedDidiPackage(context) != null
+
+    /** 已安装的滴滴出行包名；没装返回 null */
+    private fun installedDidiPackage(context: Context): String? {
+        val pm = context.packageManager
+        for (pkg in DIDI_PACKAGES) {
+            try {
+                pm.getPackageInfo(pkg, 0)
+                return pkg
+            } catch (_: PackageManager.NameNotFoundException) {
+                // 尝试下一个包名
+            }
         }
+        return null
     }
 }

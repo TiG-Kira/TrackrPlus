@@ -17,12 +17,12 @@ import com.trackr.core.model.BusLineDirection
 import com.trackr.core.model.BusStop
 import com.trackr.core.model.LiveBus
 import com.trackr.core.model.RailMode
-import com.trackr.core.model.UxProfile
 import androidx.compose.ui.text.TextLayoutResult
 import com.trackr.ui.components.HorizontalRailTags
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
+import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -71,9 +71,10 @@ class LineDetailEntryScrollTest {
     }
 
     @Test
+    @Ignore("断言的 Nothing/Bento 仪表盘布局已随主题数据层删除而不可达（组件槽位固定 Classic）；Classic 布局改在真机回归后重写或删除本测试")
     fun dashboard_centersEntryStopAfterRailMeasurement() {
         composeTestRule.setContent {
-            TrackrTheme(uxProfile = UxProfile.NothingOs) {
+            TrackrTheme {
                 LineDetailScreen(state = stateOf(entryStopOrder = 20), onEvent = {})
             }
         }

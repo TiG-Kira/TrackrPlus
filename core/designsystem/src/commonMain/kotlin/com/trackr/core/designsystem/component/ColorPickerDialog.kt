@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.trackr.core.designsystem.component
 
 import androidx.compose.foundation.Canvas
@@ -14,7 +12,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import com.trackr.core.designsystem.ui.*
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.Snapshot
@@ -42,7 +41,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.resources.*
-import com.trackr.core.designsystem.theme.TrackrTheme
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -124,7 +122,7 @@ fun ColorPickerDialog(rgb: Int, onDismiss: () -> Unit, onColor: (Int) -> Unit) {
                 // Bounded field widths avoid a weighted TextField remeasurement loop in AlertDialog.
                 Row(horizontalArrangement = Arrangement.spacedBy(TrackrTheme.dimens.spaceM)) {
                     Surface(
-                        color = chosen, shape = MaterialTheme.shapes.medium,
+                        color = chosen, shape = TrackrTheme.shapes.medium,
                         modifier = Modifier.size(56.dp).testTag("color_picker_preview").semantics { stateDescription = hex },
                     ) {}
                     OutlinedTextField(
@@ -138,11 +136,14 @@ fun ColorPickerDialog(rgb: Int, onDismiss: () -> Unit, onColor: (Int) -> Unit) {
                                 blue = (value and 255).toString()
                             }
                         },
+                        // 限定宽度避免 AlertDialog 里 TextField 重量化循环
+                        modifier = Modifier.width(160.dp),
                         label = { Text(stringResource(Res.string.color_picker_hex)) },
                         singleLine = true,
                         isError = parseRgbHex(hex) == null,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
-                        modifier = Modifier.width(160.dp).testTag("color_picker_hex"),
+                        // testTag 走字段本体（MiuixTextField），测试才能对它做文本输入
+                        testTag = "color_picker_hex",
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(TrackrTheme.dimens.spaceS)) {
@@ -159,15 +160,17 @@ fun ColorPickerDialog(rgb: Int, onDismiss: () -> Unit, onColor: (Int) -> Unit) {
                             label = { Text(name) }, singleLine = true,
                             isError = parseRgbChannel(text) == null,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.width(72.dp).testTag("color_picker_$name").semantics { contentDescription = description },
+                            modifier = Modifier.width(72.dp),
+                            testTag = "color_picker_$name",
+                            fieldModifier = Modifier.semantics { contentDescription = description },
                         )
                     }
                 }
                 if (parseRgbHex(hex) == null) {
-                    Text(stringResource(Res.string.color_picker_hex_error), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(Res.string.color_picker_hex_error), color = TrackrTheme.colorScheme.error, style = TrackrTheme.typography.bodySmall)
                 }
                 if (listOf(red, green, blue).any { parseRgbChannel(it) == null }) {
-                    Text(stringResource(Res.string.color_picker_rgb_error), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(Res.string.color_picker_rgb_error), color = TrackrTheme.colorScheme.error, style = TrackrTheme.typography.bodySmall)
                 }
             }
         },
@@ -198,7 +201,7 @@ private fun SaturationValuePalette(hue: Float, saturation: Float, brightness: Fl
     val hueColor = remember(hue) { Color.hsv(hue, 1f, 1f) }
     val latestSaturation by rememberUpdatedState(saturation)
     val latestBrightness by rememberUpdatedState(brightness)
-    Surface(shape = MaterialTheme.shapes.medium) {
+    Surface(shape = TrackrTheme.shapes.medium) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(1.35f).testTag("color_picker_palette")
                 .semantics {

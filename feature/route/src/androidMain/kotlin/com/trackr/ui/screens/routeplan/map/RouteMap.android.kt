@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import com.trackr.core.designsystem.ui.FloatingActionButton
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.trackr.data.remote.amap.AmapSdkManager
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.feature.route.resources.Res as RouteRes
 import com.trackr.feature.route.resources.route_map_recenter
 import com.trackr.ui.screens.routeplan.LocalAmapMapSession
@@ -112,8 +111,8 @@ actual fun RouteMap(state: RouteMapState, modifier: Modifier, bottomInset: () ->
                     .size(42.dp)
                     .testTag("btn_recenter"),
                 shape = CircleShape,
-                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                contentColor = MaterialTheme.colorScheme.primary
+                containerColor = TrackrTheme.colorScheme.surface.copy(alpha = 0.92f),
+                contentColor = TrackrTheme.colorScheme.primary
             ) {
                 Icon(
                     imageVector = Icons.Default.MyLocation,

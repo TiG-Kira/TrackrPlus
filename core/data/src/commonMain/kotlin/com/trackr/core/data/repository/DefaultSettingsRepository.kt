@@ -3,8 +3,6 @@ package com.trackr.core.data.repository
 import com.trackr.core.data.local.SerialWriter
 import com.trackr.core.data.local.TransitLocalSnapshot
 import com.trackr.core.data.local.TransitLocalStore
-import com.trackr.core.data.local.UxProfileCodec
-import com.trackr.core.data.theme.CustomColorThemeCodec
 import com.trackr.core.model.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -80,20 +78,6 @@ class DefaultSettingsRepository private constructor(
     private val _railMode = MutableStateFlow(RailMode.entries.firstOrNull { it.name == initial.railMode } ?: RailMode.Horizontal)
     override val railMode: StateFlow<RailMode> = _railMode.asStateFlow()
 
-    private val _themeColors = MutableStateFlow(
-        initial.themeColorsJson?.let { runCatching { json.decodeFromString<ThemeColors>(it).normalized() }.getOrNull() } ?: ThemeColors()
-    )
-    override val themeColors: StateFlow<ThemeColors> = _themeColors.asStateFlow()
-
-    private val _customColorThemes = MutableStateFlow(CustomColorThemeCodec.decodeLibrary(initial.customColorThemesJson))
-    override val customColorThemes: StateFlow<CustomColorThemeLibrary> = _customColorThemes.asStateFlow()
-
-    private val _themeMode = MutableStateFlow(ThemeMode.entries.firstOrNull { it.name == initial.themeMode } ?: ThemeMode.System)
-    override val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
-
-    private val _uxProfile = MutableStateFlow(UxProfileCodec.decode(initial.uxProfileJson))
-    override val uxProfile: StateFlow<UxProfile> = _uxProfile.asStateFlow()
-
     private val _fontScalePromptDismissed = MutableStateFlow(initial.fontScalePromptDismissed ?: false)
     override val fontScalePromptDismissed: StateFlow<Boolean> = _fontScalePromptDismissed.asStateFlow()
 
@@ -106,7 +90,7 @@ class DefaultSettingsRepository private constructor(
                 return city.copy(province = prov)
             } catch (_: Exception) {}
         }
-        return TransitCity(cityId = "", cityName = "上海", pinyin = "ShangHai", supportSubway = true, isHot = true, mygolbsCityCode = "310100", province = "直辖市")
+        return TransitCity(cityId = "034", cityName = "上海", pinyin = "ShangHai", supportSubway = true, isHot = true, mygolbsCityCode = "310100", province = "直辖市")
     }
 
     override fun setNearbyStopsCount(count: Int) {
@@ -171,28 +155,6 @@ class DefaultSettingsRepository private constructor(
         writer.enqueue { store.saveRailMode(mode.name) }
     }
 
-    override fun setThemeColors(colors: ThemeColors) {
-        val normalized = colors.normalized()
-        _themeColors.value = normalized
-        writer.enqueue { store.saveThemeColors(json.encodeToString(normalized)) }
-    }
-
-    override fun setCustomColorThemes(library: CustomColorThemeLibrary) {
-        val normalized = library.normalized()
-        _customColorThemes.value = normalized
-        writer.enqueue { store.saveCustomColorThemes(CustomColorThemeCodec.encodeLibrary(normalized)) }
-    }
-
-    override fun setThemeMode(mode: ThemeMode) {
-        _themeMode.value = mode
-        writer.enqueue { store.saveThemeMode(mode.name) }
-    }
-
-    override fun setUxProfile(profile: UxProfile) {
-        _uxProfile.value = profile
-        writer.enqueue { store.saveUxProfile(UxProfileCodec.encode(profile)) }
-    }
-
     override fun dismissFontScalePrompt() {
         if (_fontScalePromptDismissed.value) return
         _fontScalePromptDismissed.value = true
@@ -200,7 +162,8 @@ class DefaultSettingsRepository private constructor(
     }
 
     private fun loadInitialEngineMode(): EngineMode {
-        return EngineMode.fromName(initial.engineMode)
+        // 新装 / 没存过：默认内置「车来了」；存过就按名字读（认不出的落回默认车来了）
+        return EngineMode.entries.firstOrNull { it.name == initial.engineMode } ?: EngineMode.CHELAILE
     }
 
     override fun setEngineMode(mode: EngineMode) {

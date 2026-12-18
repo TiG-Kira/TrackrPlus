@@ -4,9 +4,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.ic_star
 import com.trackr.core.designsystem.resources.ic_star_filled
-import com.trackr.core.designsystem.theme.TrackrTheme
 import org.jetbrains.compose.resources.vectorResource
 
 /**
@@ -29,20 +27,19 @@ import org.jetbrains.compose.resources.vectorResource
  * - 仅在用户主动切换收藏态时触发轻量弹簧缩放与颜色过渡，首次组合不播放动画；
  * - 弱动效或关闭微动效时退化为即时切换。
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FavoriteStarIcon(
     isFavorite: Boolean,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    activeTint: Color = MaterialTheme.colorScheme.primary,
-    inactiveTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    activeTint: Color = TrackrTheme.colorScheme.primary,
+    inactiveTint: Color = TrackrTheme.colorScheme.onSurfaceVariant,
     size: Dp = 24.dp,
 ) {
     val motion = TrackrTheme.motion
     val animateMicro = motion.microMotionEnabled && !motion.reducedMotion
-    val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val spatialSpec = TrackrTheme.motionScheme.fastSpatialSpec<Float>()
+    val effectsSpec = TrackrTheme.motionScheme.fastEffectsSpec<Color>()
 
     val scale = remember { Animatable(1f) }
     var previousFavorite by remember { mutableStateOf(isFavorite) }

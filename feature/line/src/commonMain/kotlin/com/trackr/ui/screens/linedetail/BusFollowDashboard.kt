@@ -18,10 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.trackr.core.designsystem.ui.HorizontalDivider
+import com.trackr.core.designsystem.ui.Icon
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -45,7 +45,6 @@ import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_back
 import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_chevron_right
-import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.domain.math.RouteProjectionMath
 import com.trackr.core.model.BusLineDetail
 import com.trackr.core.model.LiveBus
@@ -88,7 +87,7 @@ internal fun BusFollowDashboard(
     hasFollowUpRoutes: Boolean = false,
     onOpenFollowUpPicker: () -> Unit = {}
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = TrackrTheme.colorScheme
     val ink = colors.inverseOnSurface
     val muted = ink.copy(alpha = 0.68f)
 
@@ -453,7 +452,7 @@ internal fun BusFollowDashboard(
 
 @Composable
 private fun FollowBackPill(onBack: () -> Unit) {
-    val ink = MaterialTheme.colorScheme.inverseOnSurface
+    val ink = TrackrTheme.colorScheme.inverseOnSurface
     DashRow(
         modifier = Modifier
             .clip(CircleShape)

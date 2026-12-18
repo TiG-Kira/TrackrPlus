@@ -17,7 +17,9 @@ import kotlinx.serialization.encoding.Encoder
 @Serializable(with = DataSourceTypeSerializer::class)
 enum class DataSourceType(val displayName: String) {
     CUSTOM("自定义数据源"),
-    CHELAILE("车来了");
+    CHELAILE("车来了"),
+    MYGOLBS("掌公数据"),
+    LENZ("灵致数据");
 
     companion object {
         /** 按名字解析；认不出的（含旧版本的数据源名）都当 [CUSTOM] */
@@ -30,7 +32,10 @@ enum class DataSourceType(val displayName: String) {
  */
 @Serializable(with = EngineModeSerializer::class)
 enum class EngineMode(val displayName: String, val shortLabel: String) {
-    CUSTOM("自定义数据源", "自定义");
+    CUSTOM("自定义数据源", "自定义"),
+    CHELAILE("车来了", "车来了"),
+    MYGOLBS("掌公数据", "掌公"),
+    LENZ("灵致数据", "灵致");
 
     companion object {
         /** 按名字解析；认不出的（含旧版本的数据源名）都当 [CUSTOM] */
@@ -193,11 +198,17 @@ data class TransitCity(
     val isHot: Boolean = false,
     val mygolbsCityCode: String? = null,
     val province: String = "",
+    val lenzServerIp: String? = null,
+    val lenzServerPort: Int? = null,
+    val lenzAreaCode: String? = null,
+    /** 朗斯县级公交的上级地级市（如「范县」→「濮阳」），用于同城县级服务器联查 */
+    val lenzRegion: String? = null,
     val parentCity: String? = null
 ) {
-    /** 上级地级市 */
+    /** 上级地级市（优先通用字段，兼容旧数据的 [lenzRegion]） */
     val effectivePrefecture: String?
         get() = parentCity?.trim()?.takeIf { it.isNotBlank() }
+            ?: lenzRegion?.trim()?.takeIf { it.isNotBlank() }
 
     /** 是否为县级城市（有上级地级市且与自身不同名） */
     val isCountyLevel: Boolean
@@ -215,6 +226,7 @@ data class TransitCity(
         get() = when {
             cityId.isNotBlank() -> "id_${cityId}_$cityName"
             !mygolbsCityCode.isNullOrBlank() -> "code_${mygolbsCityCode}_$cityName"
+            !lenzServerIp.isNullOrBlank() -> "lz_${cityName}_$lenzServerIp"
             else -> "name_$cityName"
         }
 
@@ -238,14 +250,42 @@ data class TransitCity(
         }
 
         // 3. 名称一致且双方都有省份时，省份不能冲突（防止跨省同名县区误匹配）
-        val selfProv = province.ifBlank { ProvinceCityCatalog.inferProvince(cityName, mygolbsCityCode) }
-        val otherProv = other.province.ifBlank { ProvinceCityCatalog.inferProvince(other.cityName, other.mygolbsCityCode) }
+        val selfProv = province.ifBlank { ProvinceCityCatalog.inferProvince(cityName, mygolbsCityCode ?: lenzAreaCode) }
+        val otherProv = other.province.ifBlank { ProvinceCityCatalog.inferProvince(other.cityName, other.mygolbsCityCode ?: other.lenzAreaCode) }
         if (selfProv.isNotBlank() && otherProv.isNotBlank() && selfProv != "其他" && otherProv != "其他") {
             return selfProv == otherProv
         }
 
         return true
     }
+}
+
+/**
+ * 只由朗斯「掌上出行」支撑的县级城市（车来了与掌上公交都没有这个城市）
+ */
+val TransitCity.isLenzOnlyCity: Boolean
+    get() = cityId.isBlank() &&
+        mygolbsCityCode.isNullOrBlank() &&
+        !lenzServerIp.isNullOrBlank()
+
+/**
+ * 这个城市能被哪些数据源查到，顺序即优先顺位：车来了 > 掌公数据 > 灵致数据。
+ */
+fun TransitCity.supportedEngineModes(): List<EngineMode> = buildList {
+    if (cityId.isNotBlank()) add(EngineMode.CHELAILE)
+    if (!mygolbsCityCode.isNullOrBlank()) add(EngineMode.MYGOLBS)
+    if (!lenzServerIp.isNullOrBlank()) add(EngineMode.LENZ)
+}
+
+/**
+ * 这个城市**这一次**该用哪个数据源。
+ *
+ * [preferred] 是用户在「我的」里选的默认数据源，支持这个城市就用它；不支持就临时借这个城市
+ * 能用的第一顺位源，不回写设置。
+ */
+fun TransitCity.effectiveEngineMode(preferred: EngineMode): EngineMode {
+    val supported = supportedEngineModes()
+    return if (preferred in supported) preferred else supported.firstOrNull() ?: preferred
 }
 
 /**
@@ -295,6 +335,82 @@ data class BusLineSummary(
 }
 
 /**
+ * 公交站可换乘的一条地铁线路。
+ *
+ * 两个数据源给的字段名和颜色写法都不一样，解析时已经统一到这里：
+ * - 车来了 `metros[]`：`fullName`「地铁1号线」、`color`「230,0,42」(R,G,B)
+ * - 掌上公交 `StationRelatedRouteName[]`：`routename`「1号线」、`route_color`「cc0000」(hex)
+ */
+@Serializable
+data class MetroTransfer(
+    /** 上游原样给的名字，如「地铁1号线」「1号线」 */
+    val name: String,
+    /** 线路色，统一成 `RRGGBB`（不带 `#`）；上游没给就是空串 */
+    val colorHex: String = "",
+    /** 上游的地铁线路 id（只有车来了给） */
+    val lineId: String = "",
+    /** 换乘方向（只有车来了附近站给，如「富锦路」） */
+    val destName: String = "",
+    /** 换乘的地铁站名（只有掌上公交给，如「人民广场（地铁站）」） */
+    val stationName: String = "",
+) {
+    /**
+     * 界面用的短名：去掉「地铁」前缀和空格，「地铁1号线」→「1号线」。
+     */
+    val shortName: String
+        get() = name.replace("地铁", "").replace(" ", "").trim().ifBlank { name }
+}
+
+/**
+ * 把上游各种写法的线路色归一成 `RRGGBB`（不带 `#`）。解析不出来返回空串。
+ */
+fun normalizeMetroColor(raw: String): String {
+    val text = raw.trim().removePrefix("#")
+    if (text.isEmpty()) return ""
+    if (text.contains(',')) {
+        val parts = text.split(',').map { it.trim().toIntOrNull() }
+        if (parts.size < 3 || parts.any { it == null }) return ""
+        val (r, g, b) = parts
+        if (r == null || g == null || b == null) return ""
+        if (r !in 0..255 || g !in 0..255 || b !in 0..255) return ""
+        return hex2(r) + hex2(g) + hex2(b)
+    }
+    // 纯 hex：可能是 RRGGBB / AARRGGBB / RGB
+    return when (text.length) {
+        6 -> if (text.all { it.isHexDigit() }) text.uppercase() else ""
+        8 -> if (text.all { it.isHexDigit() }) text.takeLast(6).uppercase() else ""
+        3 -> if (text.all { it.isHexDigit() }) text.map { "$it$it" }.joinToString("").uppercase() else ""
+        else -> ""
+    }
+}
+
+private fun Char.isHexDigit(): Boolean = this in '0'..'9' || this in 'a'..'f' || this in 'A'..'F'
+
+private fun hex2(value: Int): String = value.toString(16).padStart(2, '0').uppercase()
+
+/**
+ * 判断线路名是否为纯地铁线路（仅用于剔除第三方数据源无法提供实时在途数据的地铁线）。
+ * 只认「地铁/轨道交通 + 编号 + 号线」或「编号 + 号线」，并排除接驳、专线等公交特征词。
+ */
+fun isSubwayLineName(name: String): Boolean {
+    val normalized = name
+        .replace(" ", "")
+        .replace("\u3000", "")
+        .substringBefore('(')
+        .substringBefore('（')
+        .trim()
+    if (normalized.isBlank()) return false
+    if (SUBWAY_EXCLUDE_KEYWORDS.any { normalized.contains(it) }) return false
+    return SUBWAY_LINE_NAME_REGEX.matches(normalized) || BARE_NUMBER_LINE_NAME_REGEX.matches(normalized)
+}
+
+private val SUBWAY_EXCLUDE_KEYWORDS = listOf("接驳", "专线", "公交", "巴士", "快线", "环线", "班车", "社区", "高峰")
+
+private val SUBWAY_LINE_NAME_REGEX = Regex("""^(?:地铁|轨道交通)[A-Za-z]?\d+号线$""")
+
+private val BARE_NUMBER_LINE_NAME_REGEX = Regex("""^[A-Za-z]?\d+号线$""")
+
+/**
  * 线路上的站点实体
  */
 @Serializable
@@ -306,9 +422,18 @@ data class BusStop(
     val wgsLng: Double = 0.0,
     val physicalStId: String? = null,
     val namesakeStId: String? = null,
-    val statusNote: String? = null, // 如“响应式停靠”、“临时不停靠”
-    val metroTransfers: List<String> = emptyList()
-)
+    val statusNote: String? = null, // 如掌上公交“响应式停靠”、“临时不停靠”
+    /**
+     * 该站本轮**暂时不停靠**（车来了「该站不停靠」、掌上公交 stationsStatus=0）。
+     */
+    val isSuspended: Boolean = false,
+    val metroTransfers: List<MetroTransfer> = emptyList()
+) {
+    companion object {
+        /** 「暂时不停靠」的说明文字 */
+        const val SUSPENDED_NOTE: String = "该站不停靠"
+    }
+}
 
 /**
  * 实时在途公交车实体
@@ -415,7 +540,13 @@ data class NearbyStop(
     val isSubway: Boolean = false,
     val lines: List<NearbyStopLineStatus> = emptyList(),
     val subwayLineNames: List<String> = emptyList(),
+    /** 这一站经过的地铁线（含线路标志色）。 */
+    val metroTransfers: List<MetroTransfer> = emptyList(),
     val source: DataSourceType = DataSourceType.CUSTOM,
+    /**
+     * 同名站台数：这个站名下一共有几个站台。
+     */
+    val platformCount: Int = 1,
     /** 混合站点按线路方向拆出的逻辑分组，实际站台留空。 */
     val directionGroup: Int? = null
 )
