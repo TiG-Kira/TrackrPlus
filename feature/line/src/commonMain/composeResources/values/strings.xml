@@ -3,7 +3,7 @@
 <resources>
     <string name="line_rail_waiting">候车中</string>
     <string name="line_rail_bus">车辆</string>
-    <string name="line_arrived">已到站</string>
+    <string name="line_arrived">已进站</string>
     <string name="line_reminder_title">新建定时提醒</string>
     <string name="line_reminder_subtitle">%1$s (开往 %2$s) · %3$s</string>
     <string name="line_reminder_repeat">重复周期</string>
@@ -65,7 +65,7 @@
     <string name="line_follow_eta">到终点预测</string>
     <string name="line_no_prediction">无预测</string>
     <string name="line_follow_stops_flow">全线途经站行程流：</string>
-    <string name="line_follow_at_stop">已到站停靠</string>
+    <string name="line_follow_at_stop">已进站停靠</string>
     <string name="line_follow_approaching">正在接近</string>
     <string name="line_follow_next">下一站</string>
     <string name="line_follow_passed">已过</string>

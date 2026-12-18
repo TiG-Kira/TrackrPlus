@@ -139,6 +139,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
+import androidx.compose.ui.graphics.graphicsLayer
+
+
+
+
 
 /** 线路详情页发出的事件（无状态页面只发事件，见 [LineDetailRoute]） */
 sealed interface LineDetailEvent {
@@ -286,8 +294,10 @@ fun LineDetailScreen(
         onBackCompleted = { onEvent(LineDetailEvent.BackFromPanel) }
     )
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = TrackrTheme.colorScheme.background,
         topBar = {
             TrackrTheme.kit.topBar.Render(bento = {
@@ -326,7 +336,8 @@ fun LineDetailScreen(
                     sharedLineKey = sharedLineKey,
                     onBack = onBackClick,
                     onReminder = onOpenReminder,
-                    onToggleFavorite = onToggleFavorite
+                    onToggleFavorite = onToggleFavorite,
+                    scrollBehavior = scrollBehavior,
                 )
             })
         },
@@ -818,9 +829,11 @@ private fun LineTopBar(
     sharedLineKey: TrackrSharedKey.LineBadge? = null,
     onBack: () -> Unit,
     onReminder: () -> Unit,
-    onToggleFavorite: () -> Unit
+    onToggleFavorite: () -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     TopAppBar(
+        largeTitle = title,
         title = {
             Text(
                 text = title,
@@ -832,24 +845,31 @@ private fun LineTopBar(
             )
         },
         navigationIcon = {
-            IconButton(onClick = onBack) {
+            GlassIconButton(onClick = onBack) {
                 Icon(imageVector = vectorResource(Res.drawable.ic_back), contentDescription = stringResource(Res.string.action_back))
             }
         },
         actions = {
-            IconButton(onClick = onReminder, enabled = actionsEnabled) {
-                TrackrTheme.icons.Timer(
-                    contentDescription = stringResource(LineRes.string.line_detail_reminder),
-                )
+            // GlassIconButton 无 enabled 参数：禁用时点击置空 + 图标降透明
+            val noop: () -> Unit = {}
+            val dim = if (actionsEnabled) 1f else 0.38f
+            GlassIconButton(onClick = if (actionsEnabled) onReminder else noop) {
+                Box(Modifier.graphicsLayer { this.alpha = dim }) {
+                    TrackrTheme.icons.Timer(
+                        contentDescription = stringResource(LineRes.string.line_detail_reminder),
+                    )
+                }
             }
-            IconButton(onClick = onToggleFavorite, enabled = actionsEnabled) {
-                FavoriteStarIcon(
-                    isFavorite = isFavorite,
-                    contentDescription = if (isFavorite) stringResource(Res.string.action_unfavorite) else stringResource(Res.string.action_favorite),
-                )
+            GlassIconButton(onClick = if (actionsEnabled) onToggleFavorite else noop) {
+                Box(Modifier.graphicsLayer { this.alpha = dim }) {
+                    FavoriteStarIcon(
+                        isFavorite = isFavorite,
+                        contentDescription = if (isFavorite) stringResource(Res.string.action_unfavorite) else stringResource(Res.string.action_favorite),
+                    )
+                }
             }
         },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = TrackrTheme.colorScheme.background)
+        scrollBehavior = scrollBehavior,
     )
 }
 

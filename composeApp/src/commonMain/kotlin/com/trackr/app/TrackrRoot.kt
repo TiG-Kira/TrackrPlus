@@ -467,12 +467,12 @@ private fun TrackrNavApp(
     }
 }
 
-/** 底栏文字：公交 / 路线 / 定时 / 我的（Key 名 Home / More 暂不改） */
+/** 底栏文字：公交 / 路线 / 定时 / 设置（Key 名 Home / More 暂不改） */
 internal fun bottomTabLabel(key: ScreenKey): String = when (key) {
     ScreenKey.Home -> "公交"
     ScreenKey.RoutePlan -> "路线"
     ScreenKey.Reminders -> "定时"
-    ScreenKey.More -> "我的"
+    ScreenKey.More -> "设置"
     else -> error("$key 不是顶层页签")
 }
 

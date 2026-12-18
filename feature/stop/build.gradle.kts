@@ -13,6 +13,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.compose.mp.components.resources)
+            // miuix 标准玻璃顶栏（GlassTopAppBar / GlassIconButton）
+            implementation(libs.miuix.glass)
         }
     }
 }

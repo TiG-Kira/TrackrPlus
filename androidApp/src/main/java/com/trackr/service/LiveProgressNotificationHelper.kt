@@ -357,15 +357,15 @@ class LiveProgressNotifier(
      * 状态栏胶囊短文本（Android 16 shortCriticalText，<= 7 字符）。
      * - 等车："B612 2站"，放不下时"等车2站"；车下一站就到上车站时"下一站到"
      * - 乘车："2站下车"；到换乘站"换乘"
-     * 「到站」只按 [ArrivalRules] 判（ETA 1..45 秒或已停靠），剩 0 站但没到不写「即将进站」
+     * 「已进站」只按 [ArrivalRules] 判（ETA 1..45 秒或已停靠）；剩 0 站但没到写「即将进站」（站态口径）
      */
     fun shortCriticalTextFor(state: TrackingSessionState): String {
         val isArrived = isArrivedState(state)
         return when (state.legPhase) {
             LegPhase.WAITING_BOARD -> when {
                 state.stopsRemaining < 0 -> "等车中"
-                isArrived -> "到站了"
-                state.stopsRemaining == 0 -> "下一站到"
+                isArrived -> "已进站"
+                state.stopsRemaining == 0 -> "即将进站"
                 else -> {
                     val withLine = "${state.lineName} ${state.stopsRemaining}站"
                     if (withLine.length <= MAX_SHORT_TEXT_LENGTH) withLine else "等车${state.stopsRemaining}站"
@@ -373,7 +373,7 @@ class LiveProgressNotifier(
             }
             LegPhase.ON_BOARD -> when {
                 isArrived && !isLastLeg(state) -> "换乘"
-                isArrived -> "已到站"
+                isArrived -> "已进站"
                 state.stopsRemaining == 0 -> "准备下车"
                 state.stopsRemaining > 0 -> "${state.stopsRemaining}站下车"
                 else -> "乘车中"
@@ -382,8 +382,8 @@ class LiveProgressNotifier(
                 val isMultiLeg = state.totalLegs > 1
                 when {
                     isArrived && isMultiLeg && !isLastLeg(state) -> "换乘中"
-                    isArrived -> "到站了"
-                    state.stopsRemaining == 0 -> "下一站到"
+                    isArrived -> "已进站"
+                    state.stopsRemaining == 0 -> "即将进站"
                     state.stopsRemaining > 0 -> "剩${state.stopsRemaining}站"
                     else -> "追踪中"
                 }
@@ -410,10 +410,10 @@ class LiveProgressNotifier(
                 val display = ArrivalText.format(arrival)
                 val title = when {
                     arrival is ArrivalState.Loading -> "${state.lineName} 等车 · $boardName"
-                    arrival is ArrivalState.Arriving -> "${state.lineName} 到站了 · $boardName"
+                    arrival is ArrivalState.Arriving -> "${state.lineName} 已进站 · $boardName"
                     arrival is ArrivalState.OnTheWay && arrival.minutes != null ->
                         "${state.lineName} ${display.headline}到 $boardName"
-                    state.stopsRemaining == 0 -> "${state.lineName} 下一站就到 $boardName"
+                    state.stopsRemaining == 0 -> "${state.lineName} 即将进站 $boardName"
                     else -> "${state.lineName} 还有 ${state.stopsRemaining} 站到 $boardName"
                 }
                 val content = when (arrival) {
@@ -471,11 +471,11 @@ class LiveProgressNotifier(
             isArrived && isMultiLeg && currentLegNum < state.totalLegs ->
                 "到达换乘站 ${state.targetStopName}，自动切换下一程"
             isArrived && state.isPinnedBus ->
-                "${state.targetStopName}：到站了，请下车"
+                "${state.targetStopName}：已进站，请下车"
             isArrived ->
-                "${state.targetStopName}：到站了，快去上车"
+                "${state.targetStopName}：已进站，快去上车"
             state.stopsRemaining == 0 && isMultiLeg ->
-                "下一站就到换乘站 ${state.targetStopName}$minutesPart"
+                "即将进站换乘站 ${state.targetStopName}$minutesPart"
             state.stopsRemaining > 0 && isMultiLeg ->
                 "[$currentLegNum/${state.totalLegs}程 换乘] 距换乘站 ${state.targetStopName} 还有 ${state.stopsRemaining} 站$minutesPart"
             state.stopsRemaining >= 0 ->
@@ -582,7 +582,7 @@ class LiveProgressNotifier(
         val minutes = ArrivalText.minutesOf(line.etaSeconds)
         return when {
             line.busId == null -> if (line.hasData) "$name 暂无来车" else "$name 暂无数据"
-            line.isArrived -> "$name 到站了"
+            line.isArrived -> "$name 已进站"
             minutes != null -> "$name $minutes 分钟"
             line.stopsRemaining >= 0 -> "$name ${line.stopsRemaining} 站"
             else -> name

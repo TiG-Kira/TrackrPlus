@@ -31,6 +31,9 @@ class TransitCodeBarState {
 
     var onClick: (() -> Unit)? by mutableStateOf(null)
 
+    /** 当前注册方令牌：页面切换动画期间旧页注销晚于新页注册，用令牌防止旧页 hide() 误清新页注册。 */
+    var owner: Any? by mutableStateOf(null)
+
     fun update(
         visible: Boolean,
         icon: ImageVector? = null,
@@ -38,6 +41,7 @@ class TransitCodeBarState {
         expanded: Boolean = true,
         testTag: String? = null,
         onClick: () -> Unit,
+        owner: Any? = null,
     ) {
         this.visible = visible
         this.icon = icon
@@ -45,9 +49,12 @@ class TransitCodeBarState {
         this.expanded = expanded
         this.testTag = testTag
         this.onClick = onClick
+        this.owner = owner
     }
 
-    fun hide() {
+    /** [owner] 非空时仅清除自己注册的尾巴（不匹配说明新页面已接管，不动）。 */
+    fun hide(owner: Any? = null) {
+        if (owner != null && owner != this.owner) return
         visible = false
         onClick = null
     }

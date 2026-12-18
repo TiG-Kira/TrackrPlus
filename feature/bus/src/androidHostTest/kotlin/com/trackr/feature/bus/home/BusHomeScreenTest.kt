@@ -53,6 +53,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import androidx.compose.ui.test.hasTestTag
 
 /** v3 公交首页（无状态 Screen）：标题是城市名、没有乘车码卡、悬浮按钮、收藏合一 + chips、一起等折叠、附近站 */
 @RunWith(RobolectricTestRunner::class)
@@ -209,7 +210,7 @@ class BusHomeScreenTest {
     fun titleIsCityName_noTransitCodeCard_fabOpensTransitCode() {
         setContent(stateOf())
 
-        composeTestRule.onNodeWithText("深圳").assertIsDisplayed()
+        composeTestRule.onNode(hasTestTag(BusHomeTags.CITY_TITLE)).assertIsDisplayed()
         composeTestRule.onNodeWithText("支付宝乘车码").assertDoesNotExist()
         composeTestRule.onNodeWithText("车在路上").assertDoesNotExist()
 
@@ -237,7 +238,7 @@ class BusHomeScreenTest {
 
         composeTestRule.runOnIdle { assertFalse(codeBar.visible) }
         // 其他内容照常：城市名、收藏都在
-        composeTestRule.onNodeWithText("深圳").assertIsDisplayed()
+        composeTestRule.onNode(hasTestTag(BusHomeTags.CITY_TITLE)).assertIsDisplayed()
         composeTestRule.onNodeWithText("科技园站上车").assertIsDisplayed()
     }
 

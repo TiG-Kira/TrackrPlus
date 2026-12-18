@@ -83,7 +83,7 @@ class ElderArrivalAlertTest {
         setContent()
         composeTestRule.onNodeWithText("325").assertIsDisplayed()
         composeTestRule.onNodeWithText("→ 科技园").assertIsDisplayed()
-        composeTestRule.onNodeWithText("车到站了！").assertIsDisplayed()
+        composeTestRule.onNodeWithText("已进站！").assertIsDisplayed()
         // 站名补「站」
         composeTestRule.onNodeWithText("快去科技园站上车").assertIsDisplayed()
     }

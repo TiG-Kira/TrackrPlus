@@ -185,7 +185,7 @@ internal object BusHomeMapper {
         val inChoice = session.boardChoice?.options?.any { it.lineId == line.line.lineId } == true
         val detail = when {
             inChoice -> joinDot("都在 ${watch.stopName}", "选一下上了哪辆")
-            line.isArrived -> "到站了，快去上车"
+            line.isArrived -> "已进站，快去上车"
             else -> display.detail
         }
         return TrackingCardUi(

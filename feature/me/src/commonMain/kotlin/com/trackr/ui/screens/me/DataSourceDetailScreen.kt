@@ -57,6 +57,9 @@ import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_delete
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+
 
 private val TonalFieldShape = RoundedCornerShape(16.dp)
 
@@ -97,8 +100,10 @@ fun DataSourceDetailScreen(
     }
     val canDelete = rule != null || (isProtocol && state.protocolConfigured)
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = colors.background,
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { MeMessageHost(state.userMessages) { onEvent(DataSourceEvent.MessageShown(it)) } },
@@ -124,16 +129,9 @@ fun DataSourceDetailScreen(
                 )
             }, classic = {
                 TopAppBar(
-                    title = {
-                        Text(
-                            text = pageTitle,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
+                    title = pageTitle,
                     navigationIcon = {
-                        IconButton(onClick = { onEvent(DataSourceEvent.Back) }) {
+                        GlassIconButton(onClick = { onEvent(DataSourceEvent.Back) }) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.ic_back),
                                 contentDescription = stringResource(Res.string.action_back)
@@ -142,7 +140,7 @@ fun DataSourceDetailScreen(
                     },
                     actions = {
                         if (canDelete) {
-                            IconButton(
+                            GlassIconButton(
                                 onClick = { confirmDelete = true },
                                 modifier = Modifier.testTag("btn_delete_source")
                             ) {
@@ -154,7 +152,7 @@ fun DataSourceDetailScreen(
                             }
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background)
+                    scrollBehavior = scrollBehavior,
                 )
             })
         }

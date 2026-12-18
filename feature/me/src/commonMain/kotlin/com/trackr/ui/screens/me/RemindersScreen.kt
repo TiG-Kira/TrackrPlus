@@ -127,6 +127,7 @@ fun RemindersScreen(
     // GlassNavigationBar 尾槽 GlassIconButton / 收窄态右端单格玻璃方）。
     val rootBarTrailing = LocalTransitCodeBarState.current
     val plusIcon = vectorResource(Res.drawable.ic_plus)
+    val trailingOwner = remember { Any() }
     SideEffect {
         rootBarTrailing?.update(
             visible = true,
@@ -134,10 +135,11 @@ fun RemindersScreen(
             label = null,
             testTag = RemindersTags.FAB_ADD,
             onClick = { showTargetPicker = true },
+            owner = trailingOwner,
         )
     }
     DisposableEffect(Unit) {
-        onDispose { rootBarTrailing?.hide() }
+        onDispose { rootBarTrailing?.hide(trailingOwner) }
     }
 
     val compactTitle = TrackrTheme.kit.topBar.fixed
@@ -156,6 +158,7 @@ fun RemindersScreen(
                 DashTop("定时", badge = "${state.enabledCount} ACTIVE")
             }, classic = {
                 LargeTopAppBar(
+                    largeTitle = stringResource(MeRes.string.reminders_title),
                     title = {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -193,10 +196,6 @@ fun RemindersScreen(
                         }
                     },
                     scrollBehavior = scrollBehavior,
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = TrackrTheme.colorScheme.surface,
-                        scrolledContainerColor = TrackrTheme.colorScheme.surfaceContainer
-                    )
                 )
             })
         },

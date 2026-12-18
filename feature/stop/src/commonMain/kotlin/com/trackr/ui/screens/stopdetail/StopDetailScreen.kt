@@ -93,6 +93,14 @@ import com.trackr.ui.motion.SharedOrigin
 import com.trackr.ui.motion.TrackrSharedKey
 import com.trackr.ui.motion.trackrLineOriginSharedBounds
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
+
+
+
+
 
 /**
  * 站点详情（第 21 步，v3）：无状态，只读 [state]、只发 [StopDetailEvent]。三种样子：
@@ -119,9 +127,11 @@ fun StopDetailScreen(
     )
 
     val stopBoard = TrackrTheme.kit.stopBoard
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
-        modifier = modifier,
-        topBar = { TrackrTheme.kit.topBar.Render(bento = { StopTop(state, onEvent) }, classic = { StopDetailTopBar(state, watch, onEvent) }) },
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = { TrackrTheme.kit.topBar.Render(bento = { StopTop(state, onEvent) }, classic = { StopDetailTopBar(state, watch, onEvent, scrollBehavior) }) },
         bottomBar = { TrackrTheme.kit.actionBar.Render(bento = { StopFooter(state, watch, onEvent) }, classic = { StopDetailBottomBar(state, watch, onEvent) }) },
         snackbarHost = messageHost
     ) { innerPadding ->
@@ -193,7 +203,12 @@ fun StopDetailScreen(
 // ------------------------------------------------------------------ 顶栏 / 底栏
 
 @Composable
-private fun StopDetailTopBar(state: StopDetailUiState, watch: WatchTogetherUi?, onEvent: (StopDetailEvent) -> Unit) {
+private fun StopDetailTopBar(
+    state: StopDetailUiState,
+    watch: WatchTogetherUi?,
+    onEvent: (StopDetailEvent) -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
+) {
     val (title, subtitle) = when {
         state.selecting -> stringResource(StopRes.string.stop_selected_count, state.selectedLineKeys.size) to
             listOf(state.stopName, state.selectedPlatformLabel).filter { it.isNotBlank() }.joinToString(" · ")
@@ -201,32 +216,15 @@ private fun StopDetailTopBar(state: StopDetailUiState, watch: WatchTogetherUi?, 
         else -> state.stopName to state.subtitle
     }
     TopAppBar(
-        title = {
-            Column {
-                Text(
-                    title,
-                    style = TrackrTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (subtitle.isNotBlank()) {
-                    Text(
-                        subtitle,
-                        style = TrackrTheme.typography.bodySmall,
-                        color = TrackrTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-        },
+        title = title,
+        subtitle = subtitle,
         navigationIcon = {
             if (state.selecting) {
-                IconButton(onClick = { onEvent(StopDetailEvent.CancelSelecting) }) {
+                GlassIconButton(onClick = { onEvent(StopDetailEvent.CancelSelecting) }) {
                     Icon(TrackrIcons.Close, contentDescription = stringResource(StopRes.string.stop_exit_select))
                 }
             } else {
-                IconButton(onClick = { onEvent(StopDetailEvent.Back) }) {
+                GlassIconButton(onClick = { onEvent(StopDetailEvent.Back) }) {
                     Icon(TrackrIcons.Back, contentDescription = stringResource(Res.string.action_back))
                 }
             }
@@ -238,21 +236,22 @@ private fun StopDetailTopBar(state: StopDetailUiState, watch: WatchTogetherUi?, 
             }
             // 「导航到此站」：跳外部地图 App；选线模式里不放（和收藏星标同一条规则）
             if (!state.selecting && state.stops.isNotEmpty()) {
-                IconButton(
+                GlassIconButton(
                     onClick = { onEvent(StopDetailEvent.OpenExternalMap) },
                     modifier = Modifier.testTag(StopDetailTags.NAVIGATE)
                 ) {
                     Icon(TrackrIcons.Navigation, contentDescription = stringResource(StopRes.string.stop_navigate_to_station))
                 }
             }
-        }
+        },
+        scrollBehavior = scrollBehavior,
     )
 }
 
 /** 顶栏 ☆：收藏 / 取消收藏整个站（长辈版站点页按它的设计不放收藏星标） */
 @Composable
 internal fun StationFavoriteButton(isFavorite: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    IconButton(onClick = onClick, modifier = modifier.testTag(StopDetailTags.STATION_FAVORITE)) {
+    GlassIconButton(onClick = onClick, modifier = modifier.testTag(StopDetailTags.STATION_FAVORITE)) {
         FavoriteStarIcon(
             isFavorite = isFavorite,
             contentDescription = stringResource(

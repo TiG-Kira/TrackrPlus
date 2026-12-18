@@ -157,8 +157,8 @@ class TransitUnitTest {
     @Test
     fun testFormatEtaText_variousConditions() {
         // 已到站
-        assertEquals("已到站", RouteProjectionMath.formatEtaText(0, isArrivedAtTarget = true))
-        assertEquals("已到站", RouteProjectionMath.formatEtaText(50, isArrivedAtTarget = true))
+        assertEquals("已进站", RouteProjectionMath.formatEtaText(0, isArrivedAtTarget = true))
+        assertEquals("已进站", RouteProjectionMath.formatEtaText(50, isArrivedAtTarget = true))
 
         // 暂无预测
         assertEquals("暂无预测", RouteProjectionMath.formatEtaText(-1, isArrivedAtTarget = false))
@@ -322,7 +322,7 @@ class TransitUnitTest {
             order = 5,
             isArrived = true
         )
-        assertEquals("已到站车辆", busArrived.friendlyPlate)
+        assertEquals("已进站车辆", busArrived.friendlyPlate)
 
         // 具有正常车牌时
         val normalBus = LiveBus(

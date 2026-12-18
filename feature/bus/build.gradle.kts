@@ -14,6 +14,8 @@ kotlin {
         commonMain.dependencies {
             // :core:designsystem 的图标（Res.drawable.*）
             implementation(libs.compose.mp.components.resources)
+            // miuix 标准玻璃顶栏（GlassTopAppBar / GlassIconButton）
+            implementation(libs.miuix.glass)
         }
     }
 }

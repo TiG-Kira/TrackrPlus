@@ -86,16 +86,16 @@ class ArrivalTextTest {
 
     @Test
     fun zeroStops_etaOutsideImminentRange_isNotArriving() {
-        // 剩 0 站但 ETA 90 秒，不在 1..45 秒：尚未到，写「下一站就到」，不写「到站了」
+        // 剩 0 站但 ETA 90 秒，不在 1..45 秒：尚未到，写「即将进站」，不写「已进站」
         val state = runningLine(target = 5, buses = listOf(bus(order = 5, etaSeconds = 90)))
         assertEquals(ArrivalState.OnTheWay(stopsAway = 0, minutes = 2), state)
         val d = ArrivalText.format(state)
-        assertEquals("2 分钟 · 下一站就到", d.short)
+        assertEquals("2 分钟 · 即将进站", d.short)
         assertEquals(ArrivalTone.Go, d.tone)
 
         val noEta = ArrivalText.format(runningLine(5, listOf(bus(order = 5, etaSeconds = -1))))
-        assertEquals("下一站", noEta.value)
-        assertEquals("下一站就到", noEta.short)
+        assertEquals("即将进站", noEta.value)
+        assertEquals("即将进站", noEta.short)
     }
 
     @Test
@@ -136,16 +136,16 @@ class ArrivalTextTest {
         assertEquals(ArrivalState.Arriving(nextBusMinutes = 9, nextBusStops = 3), state)
 
         val d = ArrivalText.format(state, lineName = "325路", stopName = "科技园")
-        assertEquals("到站了", d.headline)
+        assertEquals("已进站", d.headline)
         assertNull(d.unit)
         assertEquals("快去上车 · 下一辆 9 分钟", d.detail)
-        assertEquals("到站了 · 下一辆 9 分钟", d.short)
+        assertEquals("已进站 · 下一辆 9 分钟", d.short)
         assertEquals(ArrivalTone.Go, d.tone)
         assertEquals("325路，车到科技园站了，快去上车，下一辆 9 分钟", d.spoken)
 
         val noNext = ArrivalText.format(ArrivalState.Arriving())
         assertEquals("快去上车", noNext.detail)
-        assertEquals("到站了", noNext.short)
+        assertEquals("已进站", noNext.short)
 
         val nextByStops = ArrivalText.format(ArrivalState.Arriving(nextBusStops = 4))
         assertEquals("快去上车 · 下一辆还有 4 站", nextByStops.detail)
@@ -170,9 +170,9 @@ class ArrivalTextTest {
     fun allPassed_withoutNextDeparture_showsLastBus() {
         val state = runningLine(target = 5, buses = listOf(bus(order = 6)), now = LocalTime(21, 0))
         val d = ArrivalText.format(state)
-        assertEquals("车都过了", d.value)
+        assertEquals("车辆已过站", d.value)
         assertEquals("暂无下一班发车时间 · 末班 22:30", d.detail)
-        assertEquals("车都过了 · 末班 22:30", d.short)
+        assertEquals("车辆已过站 · 末班 22:30", d.short)
         assertEquals(ArrivalTone.Mute, d.tone)
     }
 
@@ -318,7 +318,7 @@ class ArrivalTextTest {
             assertTrue(d.value.isNotBlank(), "$state 缺大字")
             assertTrue(d.short.isNotBlank(), "$state 缺短文字")
         }
-        assertEquals("325路，车都过了，下一班 7点20分 从 白石洲 发车", ArrivalText.format(states[3], "325路").spoken)
+        assertEquals("325路，车辆已过站，下一班 7点20分 从 白石洲 发车", ArrivalText.format(states[3], "325路").spoken)
     }
 
     @Test
@@ -329,8 +329,8 @@ class ArrivalTextTest {
         assertEquals("${who}还有 2 站，大约 4 分钟到科技园站", say(ArrivalState.OnTheWay(2, 4)))
         assertEquals("${who}还有 3 站到科技园站", say(ArrivalState.OnTheWay(3, null)))
         assertEquals("${who}车到科技园站了，快去上车", say(ArrivalState.Arriving()))
-        assertEquals("${who}车都过了，下一班 7点20分 从 白石洲 发车", say(ArrivalState.AllPassed("07:20", "白石洲", "22:30")))
-        assertEquals("${who}车都过了，暂无下一班发车时间，末班 22点30分", say(ArrivalState.AllPassed(null, "白石洲", "22:30")))
+        assertEquals("${who}车辆已过站，下一班 7点20分 从 白石洲 发车", say(ArrivalState.AllPassed("07:20", "白石洲", "22:30")))
+        assertEquals("${who}车辆已过站，暂无下一班发车时间，末班 22点30分", say(ArrivalState.AllPassed(null, "白石洲", "22:30")))
         assertEquals("${who}尚未发车，首班 6点30分 从 白石洲 发车", say(ArrivalState.NotStarted("06:30", null, "白石洲")))
         assertEquals("${who}尚未发车，下一班 7点 从 白石洲 发车", say(ArrivalState.NotStarted("06:30", "7:00", "白石洲")))
         assertEquals("${who}今天没车了，明天首班 6点30分", say(ArrivalState.Ended("06:30", "22:30")))

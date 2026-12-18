@@ -145,6 +145,10 @@ import com.trackr.ui.components.ReminderDialogTarget
 import com.trackr.ui.components.ScheduledReminderDialog
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+
+
 
 /** 路线详情页的动作（页面无状态，Route 翻译成 ViewModel 调用与导航） */
 sealed interface RouteDetailEvent {
@@ -212,8 +216,10 @@ fun RouteDetailScreen(
     val isWatchRoute = group != null && WatchTogetherRoute.isWatchRoute(group)
     val session = activeSession?.takeIf { it.groupId == group?.id && !it.isCompleted }
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = {
             UserMessageHost(
@@ -280,15 +286,9 @@ fun RouteDetailScreen(
                 }
             }, classic = {
                 TopAppBar(
-                    title = {
-                        Text(
-                            text = group?.name ?: stringResource(RouteRes.string.route_detail_title),
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1
-                        )
-                    },
+                    title = group?.name ?: stringResource(RouteRes.string.route_detail_title),
                     navigationIcon = {
-                        IconButton(onClick = { onEvent(RouteDetailEvent.Back) }) {
+                        GlassIconButton(onClick = { onEvent(RouteDetailEvent.Back) }) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.ic_back),
                                 contentDescription = stringResource(Res.string.action_back)
@@ -297,7 +297,7 @@ fun RouteDetailScreen(
                     },
                     actions = {
                         if (group != null && !group.isTemporary) {
-                            IconButton(
+                            GlassIconButton(
                                 onClick = { showReminder = true },
                                 modifier = Modifier.testTag("btn_route_reminder")
                             ) {
@@ -306,7 +306,7 @@ fun RouteDetailScreen(
                                 )
                             }
                             Box {
-                                IconButton(onClick = { showMore = true }) {
+                                GlassIconButton(onClick = { showMore = true }) {
                                     Icon(
                                         imageVector = vectorResource(Res.drawable.ic_more),
                                         contentDescription = stringResource(Res.string.more_actions)
@@ -339,9 +339,7 @@ fun RouteDetailScreen(
                             }
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = TrackrTheme.colorScheme.surface
-                    )
+                    scrollBehavior = scrollBehavior,
                 )
             })
         },

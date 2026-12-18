@@ -152,8 +152,8 @@ class ExpressiveRouteRailUiTest {
 
         // 未到站的车辆只展示简短车牌号，不再包含“进站中”后缀
         composeTestRule.onNodeWithText("1234").assertIsDisplayed()
-        // 已到站的车辆保持展示“已到站”
-        composeTestRule.onNodeWithText("已到站").assertIsDisplayed()
+        // 已到站的车辆保持展示「已进站」
+        composeTestRule.onNodeWithText("已进站").assertIsDisplayed()
     }
 
     @Test

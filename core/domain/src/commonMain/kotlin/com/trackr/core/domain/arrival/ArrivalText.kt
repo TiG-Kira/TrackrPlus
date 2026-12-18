@@ -136,7 +136,7 @@ object ArrivalText {
     const val RANK_NO_BUS = Int.MAX_VALUE
 
     /**
-     * 站上几条线按到站先后排用的值（越小越先到）：到站了是 0，其次按分钟（换成秒），没有分钟按站数估，
+     * 站上几条线按到站先后排用的值（越小越先到）：已进站是 0，其次按分钟（换成秒），没有分钟按站数估，
      * 有车但都没有是 [RANK_UNKNOWN]。选车和到站文字一样用 [nearestBus]（issue #56）。
      *
      * 没车时看数据源的状态文字 [statusText]（部分数据源的站点接口只给文字，见 [statusTextRank]）；
@@ -164,7 +164,7 @@ object ArrivalText {
     fun statusTextRank(statusText: String): Int? {
         val text = statusText.trim()
         if (text.isEmpty()) return null
-        if (text.startsWith("已到站") || text == "到站") return 0
+        if (text.startsWith("已到站") || text.startsWith("已进站") || text == "到站") return 0
         if (text.startsWith("即将到站") || text.startsWith("即将进站")) return 1
         MINUTES_TEXT.find(text)?.let { return it.groupValues[1].toInt() * 60 }
         STOPS_TEXT.find(text)?.let { return it.groupValues[1].toInt() * STOP_SECONDS_ESTIMATE }
@@ -292,10 +292,10 @@ object ArrivalText {
                 val nextPart = state.nextBusMinutes?.let { "下一辆 $it 分钟" }
                     ?: state.nextBusStops?.let { "下一辆还有 $it 站" }
                 ArrivalDisplay(
-                    value = "到站了",
+                    value = "已进站",
                     unit = null,
                     detail = listOfNotNull("快去上车", nextPart).joinToString(" · "),
-                    short = listOfNotNull("到站了", nextPart).joinToString(" · "),
+                    short = listOfNotNull("已进站", nextPart).joinToString(" · "),
                     tone = ArrivalTone.Go,
                     spoken = "${who}车${toStop.ifEmpty { "到站" }}了，快去上车" +
                         (nextPart?.let { "，$it" } ?: "")
@@ -312,18 +312,18 @@ object ArrivalText {
                         detail = from,
                         short = "下一班 $next $from",
                         tone = ArrivalTone.Mute,
-                        spoken = "${who}车都过了，下一班 ${spokenClock(state.nextDeparture)} $from"
+                        spoken = "${who}车辆已过站，下一班 ${spokenClock(state.nextDeparture)} $from"
                     )
                 } else {
                     val last = state.lastTime.takeIf { it.isNotBlank() }?.let(::clockText)
                     val detail = listOfNotNull("暂无下一班发车时间", last?.let { "末班 $it" }).joinToString(" · ")
                     ArrivalDisplay(
-                        value = "车都过了",
+                        value = "车辆已过站",
                         unit = null,
                         detail = detail,
-                        short = listOfNotNull("车都过了", last?.let { "末班 $it" }).joinToString(" · "),
+                        short = listOfNotNull("车辆已过站", last?.let { "末班 $it" }).joinToString(" · "),
                         tone = ArrivalTone.Mute,
-                        spoken = "${who}车都过了，暂无下一班发车时间" +
+                        spoken = "${who}车辆已过站，暂无下一班发车时间" +
                             (state.lastTime.takeIf { it.isNotBlank() }?.let { "，末班 ${spokenClock(it)}" } ?: "")
                     )
                 }
@@ -406,7 +406,7 @@ object ArrivalText {
         val minutes = state.minutes
         val stopsText = when {
             stops == null -> null
-            stops <= 0 -> "下一站就到"
+            stops <= 0 -> "即将进站"
             else -> "还有 $stops 站"
         }
         val isGo = (stops != null && stops <= GO_STOPS) || (minutes != null && minutes <= GO_MINUTES)
@@ -430,10 +430,10 @@ object ArrivalText {
                 spoken = "${who}还有 $stops 站${toStop.ifEmpty { "到站" }}"
             )
             stops != null -> ArrivalDisplay(
-                value = "下一站",
+                value = "即将进站",
                 unit = null,
                 detail = "暂无到站时间",
-                short = "下一站就到",
+                short = "即将进站",
                 tone = tone,
                 spoken = "${who}下一站就${toStop.ifEmpty { "到" }}"
             )

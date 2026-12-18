@@ -15,6 +15,8 @@ kotlin {
             implementation(project(":core:network"))
             // 第 24 步：规划页进 commonMain，图标用 :core:designsystem 的 Compose 资源
             implementation(libs.compose.mp.components.resources)
+            // miuix 标准玻璃顶栏（GlassTopAppBar / GlassIconButton）
+            implementation(libs.miuix.glass)
         }
         androidMain.dependencies {
             // 高德 3D 地图 + 定位 + 搜索一体化 SDK

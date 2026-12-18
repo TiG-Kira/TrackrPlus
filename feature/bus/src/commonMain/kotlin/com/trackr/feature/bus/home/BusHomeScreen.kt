@@ -120,6 +120,7 @@ fun BusHomeScreen(
     // 玻璃胶囊 / GlassIconButton，收窄态右端单格玻璃方，与左端当前页单格同一底边线）。
     val transitCodeBar = LocalTransitCodeBarState.current
     val qrIcon = vectorResource(Res.drawable.ic_qr_code)
+    val trailingOwner = remember { Any() }
     SideEffect {
         if (transitCodeBar != null) {
             if (showFab && fabState != null) {
@@ -129,14 +130,15 @@ fun BusHomeScreen(
                     label = "乘车码",
                     expanded = fabState.expanded,
                     onClick = { onEvent(BusHomeEvent.TransitCodeClicked) },
+                    owner = trailingOwner,
                 )
             } else {
-                transitCodeBar.hide()
+                transitCodeBar.hide(trailingOwner)
             }
         }
     }
     DisposableEffect(Unit) {
-        onDispose { transitCodeBar?.hide() }
+        onDispose { transitCodeBar?.hide(trailingOwner) }
     }
     // 「本城线路」展开没有：纯界面状态，换城市后回到折叠
     var cityLinesExpanded by rememberSaveable(state.currentCity.cityId) { mutableStateOf(false) }
@@ -304,6 +306,7 @@ private fun BusHomeTopBar(
     scrollBehavior: TopAppBarScrollBehavior
 ) {
     LargeTopAppBar(
+        largeTitle = cityName,
         title = {
             Surface(
                 onClick = onCityClick,
@@ -325,10 +328,6 @@ private fun BusHomeTopBar(
             }
         },
         scrollBehavior = scrollBehavior,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = TrackrTheme.colorScheme.surface,
-            scrolledContainerColor = TrackrTheme.colorScheme.surfaceContainer
-        )
     )
 }
 

@@ -61,6 +61,9 @@ import com.trackr.core.designsystem.resources.ic_warning
 import com.trackr.core.model.CustomSourceConfig
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+
 
 private enum class AddSourceTab { RULE, PROTOCOL }
 private enum class RuleInputMethod { URL, FILE, PASTE }
@@ -92,8 +95,10 @@ fun RuleImportScreen(
         selectedMethod = availableMethods.first()
     }
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = colors.background,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
@@ -106,16 +111,16 @@ fun RuleImportScreen(
                 )
             }, classic = {
                 TopAppBar(
-                    title = { Text(text = "添加数据源", fontWeight = FontWeight.Bold) },
+                    title = "添加数据源",
                     navigationIcon = {
-                        IconButton(onClick = { onEvent(RuleImportEvent.Back) }) {
+                        GlassIconButton(onClick = { onEvent(RuleImportEvent.Back) }) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.ic_back),
                                 contentDescription = stringResource(Res.string.action_back)
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background)
+                    scrollBehavior = scrollBehavior,
                 )
             })
         },

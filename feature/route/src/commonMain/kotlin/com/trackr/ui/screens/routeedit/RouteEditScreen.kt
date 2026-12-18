@@ -81,6 +81,10 @@ import com.trackr.ui.components.message.HostMessage
 import com.trackr.ui.components.message.UserMessageHost
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+
+
 
 /** 自建 / 编辑多段路线入口 Route */
 @Composable
@@ -122,8 +126,10 @@ fun RouteEditScreen(
     modifier: Modifier = Modifier
 ) {
     val inlineAdd = TrackrTheme.kit.actionBar.addLegInForm
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = {
             UserMessageHost(
@@ -137,23 +143,16 @@ fun RouteEditScreen(
                     { onEvent(RouteEditEvent.Back) }) { Spacer(Modifier.width(44.dp)) }
             }, classic = {
                 TopAppBar(
-                    title = {
-                        Text(
-                            text = if (state.isEditing) "编辑路线" else "新建多段路线",
-                            fontWeight = FontWeight.Bold
-                        )
-                    },
+                    title = if (state.isEditing) "编辑路线" else "新建多段路线",
                     navigationIcon = {
-                        IconButton(onClick = { onEvent(RouteEditEvent.Back) }) {
+                        GlassIconButton(onClick = { onEvent(RouteEditEvent.Back) }) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.ic_back),
                                 contentDescription = stringResource(Res.string.action_back)
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = TrackrTheme.colorScheme.surface
-                    )
+                    scrollBehavior = scrollBehavior,
                 )
             })
         },

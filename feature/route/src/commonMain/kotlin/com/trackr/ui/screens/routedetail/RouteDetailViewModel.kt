@@ -1102,7 +1102,7 @@ class RouteDetailViewModel(
                                 val isArrived = arrivalState is ArrivalState.Arriving
                                 val etaMinutes = ArrivalText.minutesOf(nearest.etaSeconds) ?: (stopsLeft * 2).coerceAtLeast(1)
                                 val etaText = ArrivalText.format(arrivalState).short
-                                val shortChipEta = if (isArrived) "已到站" else "${stopsLeft}站"
+                                val shortChipEta = if (isArrived) "已进站" else "${stopsLeft}站"
 
                                 CandidateLineRealtimeInfo(
                                     lineId = candidate.lineId,

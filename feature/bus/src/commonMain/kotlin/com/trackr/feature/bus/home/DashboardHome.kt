@@ -67,7 +67,7 @@ import org.jetbrains.compose.resources.vectorResource
 internal fun ArrivalUi.readout(short: Boolean = false): String {
     val minutes = big.removeSuffix(" 分钟").toIntOrNull()
     return when {
-        big == "到站了" -> "NOW"
+        big == "已进站" || big == "即将进站" -> "NOW"
         big == "— 分钟" -> "正在查车…"
         minutes != null && big.endsWith(" 分钟") -> if (short) "${minutes}M" else "$minutes MIN"
         else -> big

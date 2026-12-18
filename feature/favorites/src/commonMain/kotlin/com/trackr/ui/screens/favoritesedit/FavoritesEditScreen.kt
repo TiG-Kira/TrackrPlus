@@ -124,6 +124,10 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import kotlin.math.roundToInt
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+
+
 
 /** 编辑收藏页的动作 */
 sealed interface FavoritesEditEvent {
@@ -180,8 +184,10 @@ fun FavoritesEditScreen(
     val viewportRef = remember { MutableRef(Rect.Zero) }
 
     val favoriteEditor = TrackrTheme.kit.favoriteEditor
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TrackrTheme.kit.topBar.Render(bento = {
@@ -190,9 +196,9 @@ fun FavoritesEditScreen(
                 }
             }, classic = {
                 TopAppBar(
-                    title = { Text(text = stringResource(FavoritesRes.string.fav_edit_title), fontWeight = FontWeight.Bold) },
+                    title = stringResource(FavoritesRes.string.fav_edit_title),
                     navigationIcon = {
-                        IconButton(onClick = { onEvent(FavoritesEditEvent.Back) }) {
+                        GlassIconButton(onClick = { onEvent(FavoritesEditEvent.Back) }) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.ic_back),
                                 contentDescription = stringResource(Res.string.action_back)
@@ -204,9 +210,7 @@ fun FavoritesEditScreen(
                             Text(stringResource(Res.string.action_done))
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = TrackrTheme.colorScheme.surface
-                    )
+                    scrollBehavior = scrollBehavior,
                 )
             })
         }

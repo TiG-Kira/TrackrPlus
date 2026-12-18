@@ -434,13 +434,15 @@ private fun VerticalTimelineRow(
                 onClick = { onSelectBus(bus) },
                 modifier = Modifier.padding(start = 4.dp)
             ) {
+                // 到站 tag 固定白字白图标（彩色底上黑字对比度差，用户口径）
+                val arrivedContent = Color.White
                 Row(
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TrackrTheme.icons.Bus(
                         contentDescription = stringResource(LineRes.string.line_rail_bus),
-                        tint = if (bus.isArrived) busColors.busArrivedContent else busColors.busChipContent,
+                        tint = if (bus.isArrived) arrivedContent else busColors.busChipContent,
                         size = 13.dp,
                     )
                     Spacer(modifier = Modifier.width(3.dp))
@@ -449,7 +451,7 @@ private fun VerticalTimelineRow(
                         text = if (bus.isArrived) stringResource(LineRes.string.line_arrived) else shortPlate,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (bus.isArrived) busColors.busArrivedContent else busColors.busChipContent
+                        color = if (bus.isArrived) arrivedContent else busColors.busChipContent
                     )
                 }
             }

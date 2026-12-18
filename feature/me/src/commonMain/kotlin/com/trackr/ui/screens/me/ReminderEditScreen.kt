@@ -83,6 +83,9 @@ import com.trackr.feature.me.resources.me_reminder_towards
 import com.trackr.feature.me.resources.me_reminder_watch_tag
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+
 
 /**
  * 定时提醒编辑页（第 25 步新增）：改时间、改重复日、开关「到点自动追踪」、删除。
@@ -100,8 +103,10 @@ fun ReminderEditScreen(
     var showEndTimePicker by rememberSaveable { mutableStateOf(false) }
     val draft = state.draft
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { MeMessageHost(state.userMessages) { onEvent(ReminderEditEvent.MessageShown(it)) } },
         topBar = {
@@ -112,9 +117,9 @@ fun ReminderEditScreen(
                 }
             }, classic = {
                 TopAppBar(
-                    title = { Text(text = stringResource(MeRes.string.me_reminder_edit_title), fontWeight = FontWeight.Bold) },
+                    title = stringResource(MeRes.string.me_reminder_edit_title),
                     navigationIcon = {
-                        IconButton(onClick = { onEvent(ReminderEditEvent.Back) }) {
+                        GlassIconButton(onClick = { onEvent(ReminderEditEvent.Back) }) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.ic_back),
                                 contentDescription = stringResource(Res.string.action_back)
@@ -123,7 +128,7 @@ fun ReminderEditScreen(
                     },
                     actions = {
                         if (draft != null) {
-                            IconButton(
+                            GlassIconButton(
                                 onClick = { onEvent(ReminderEditEvent.AskDelete) },
                                 modifier = Modifier.testTag("btn_delete_reminder")
                             ) {
@@ -135,9 +140,7 @@ fun ReminderEditScreen(
                             }
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = TrackrTheme.colorScheme.surface
-                    )
+                    scrollBehavior = scrollBehavior,
                 )
             })
         },

@@ -189,7 +189,7 @@ class TrackrAppNavigationTest {
         runCatching { GlobalContext.get().get<TrackingRepository>().stop() }
     }
 
-    /** 点底栏页签（第 25 步页签文字改成 公交 / 路线 / 我的；「我的」页标题也叫「我的」，所以只认带 Selected 语义的页签） */
+    /** 点底栏页签（页签文字：公交 / 路线 / 定时 / 设置；「设置」页标题也叫「设置」，所以只认带 Selected 语义的页签） */
     private fun clickTab(label: String) {
         composeTestRule.onNode(hasText(label) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)).performClick()
     }
@@ -208,9 +208,9 @@ class TrackrAppNavigationTest {
     @Test
     fun switchToMeTab_stopsHomePolling_andBackAfterOneInterval_catchesUpImmediately() {
         launch()
-        clickTab("我的")
+        clickTab("设置")
         composeTestRule.waitForIdle()
-        assertFalse("切到「我的」后首页停轮询", homeViewModel.isPollingActive)
+        assertFalse("切到「设置」后首页停轮询", homeViewModel.isPollingActive)
 
         val callsBefore = realtime.nearbyStopsCalls.size
         now += 16_000L
@@ -256,11 +256,11 @@ class TrackrAppNavigationTest {
 
     @Test
     fun restoredOntoAnotherTab_newHomeViewModelDoesNotPoll() {
-        // 进程被杀后恢复到「我的」：首页 ViewModel 是新建的（默认开着轮询），首页 Route 没组合，不能一直在后台轮询
+        // 进程被杀后恢复到「设置」：首页 ViewModel 是新建的（默认开着轮询），首页 Route 没组合，不能一直在后台轮询
         val restorationTester = StateRestorationTester(composeTestRule)
         restorationTester.setContent { Content() }
         composeTestRule.waitForIdle()
-        clickTab("我的")
+        clickTab("设置")
         composeTestRule.waitForIdle()
         val before = homeViewModel
 
@@ -296,12 +296,12 @@ class TrackrAppNavigationTest {
     private fun assertOnLineDetail() {
         assertEquals("打开的是链接里那条线", line49, openedLines.lastOrNull())
         composeTestRule.onNodeWithText("编辑").assertDoesNotExist()
-        composeTestRule.onNodeWithText("我的").assertDoesNotExist() // 子页不显示底栏
+        composeTestRule.onNodeWithText("设置").assertDoesNotExist() // 子页不显示底栏
     }
 
     private fun assertOnHomeRoot() {
         composeTestRule.onNodeWithText("编辑").assertExists()
-        composeTestRule.onNodeWithText("我的").assertExists()
+        composeTestRule.onNodeWithText("设置").assertExists()
     }
 
     @Test
@@ -321,7 +321,7 @@ class TrackrAppNavigationTest {
     @Test
     fun warmStart_onAnotherTab_switchesToHomeTabAndOpensLineDetail() {
         launch()
-        composeTestRule.onNodeWithText("我的").performClick()
+        composeTestRule.onNodeWithText("设置").performClick()
         composeTestRule.waitForIdle()
 
         composeTestRule.runOnIdle { deepLink = line49Link }

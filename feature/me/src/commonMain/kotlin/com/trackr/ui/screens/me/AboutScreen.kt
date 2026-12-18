@@ -86,6 +86,9 @@ import com.trackr.feature.me.resources.me_about_version_unknown
 import com.trackr.feature.me.resources.me_app_name
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+
 
 /**
  * 关于页（第 25 步从 `androidMain` 的旧页改成 commonMain）。
@@ -101,23 +104,23 @@ fun AboutScreen(
 ) {
     val uriHandler = LocalUriHandler.current
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
-                title = { Text(text = stringResource(MeRes.string.me_about_title), fontWeight = FontWeight.Bold) },
+                title = stringResource(MeRes.string.me_about_title),
                 navigationIcon = {
-                    IconButton(onClick = { onEvent(AboutEvent.Back) }) {
+                    GlassIconButton(onClick = { onEvent(AboutEvent.Back) }) {
                         Icon(
                             imageVector = vectorResource(Res.drawable.ic_back),
                             contentDescription = stringResource(Res.string.action_back)
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = TrackrTheme.colorScheme.surface
-                )
+                scrollBehavior = scrollBehavior,
             )
         }
     ) { paddingValues ->

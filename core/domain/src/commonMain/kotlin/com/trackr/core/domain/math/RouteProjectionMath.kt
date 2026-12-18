@@ -74,7 +74,7 @@ object RouteProjectionMath {
      * 格式化剩余秒数为可读中文文案
      */
     fun formatEtaText(etaSeconds: Int, isArrivedAtTarget: Boolean = false): String {
-        if (isArrivedAtTarget) return "已到站"
+        if (isArrivedAtTarget) return "已进站"
         if (etaSeconds <= 0) return "暂无预测"
         if (etaSeconds <= 60) return "即将到站"
         val mins = (etaSeconds / 60.0).roundToInt().coerceAtLeast(1)

@@ -242,7 +242,7 @@ class StationArrivalContentTest {
         )
         setContent(detail, stops[1])
 
-        composeTestRule.onNodeWithText("到站了").assertIsDisplayed()
+        composeTestRule.onNodeWithText("已进站").assertIsDisplayed()
         composeTestRule.onNodeWithText("快去上车 · 下一辆 9 分钟").assertIsDisplayed()
     }
 

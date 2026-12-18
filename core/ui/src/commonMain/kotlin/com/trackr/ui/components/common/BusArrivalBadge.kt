@@ -118,7 +118,7 @@ fun BusArrivalBadge(
 fun BusArrivalBadge(
     text: String,
     modifier: Modifier = Modifier,
-    isHighlighted: Boolean = text.contains("已到站") || text.contains("即将进站"),
+    isHighlighted: Boolean = text.contains("已进站") || text.contains("即将进站"),
     shape: Shape = TrackrTheme.shapes.small,
     containerColor: Color? = null,
     contentColor: Color? = null,

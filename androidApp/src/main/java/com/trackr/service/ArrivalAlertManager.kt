@@ -225,7 +225,7 @@ class ArrivalAlertNotifier(
 
         var posted = false
         if (forceStandalone || shouldPostStandaloneNotification(context, state)) {
-            val title = "【车辆已到站】${state.lineName}"
+            val title = "【车辆已进站】${state.lineName}"
             val content = if (state.isPinnedBus) {
                 "${state.pinnedPlate.ifBlank { state.lineName }} 已到达 ${state.targetStopName}！请下车，本次追踪结束。"
             } else {

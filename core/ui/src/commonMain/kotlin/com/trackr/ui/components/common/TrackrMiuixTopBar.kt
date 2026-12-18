@@ -5,83 +5,91 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import com.trackr.core.designsystem.ui.TopAppBarColors
-import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.trackr.ui.bottombar.LocalGlassBackdrop
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar as MiuixGlassTopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults as MiuixTopAppBarDefaults
 
 /**
- * 追客+ 顶栏：miuix 标准玻璃顶栏 [MiuixGlassTopAppBar]（`top.yukonga.miuix.kmp.glass.GlassTopAppBar`，
- * 玻璃底带 + GlassIconButton 圆形按钮体系），外层保留原 `TopAppBar` 参数形态以兼容既有页面调用。
+ * 追客+ 顶栏：miuix 标准玻璃顶栏 [MiuixGlassTopAppBar]（`top.yukonga.miuix.kmp.glass.GlassTopAppBar`），
+ * 与「设置」页同款：大标题随滚动收起 / 展开（`expandable = true`），玻璃底带随折叠渐显，
+ * 导航 / 操作按钮用 miuix 标准 [top.yukonga.miuix.kmp.glass.GlassIconButton]（44dp 玻璃胶囊、
+ * 12dp 栏内缩，间隔与 Kiba 一致的 miuix 默认值）。
  *
- * 页面标题是富文本 Composable（如首页的「城市选择胶囊」、定时的计数徽标），玻璃顶栏的标题
- * 是字符串参数，因此玻璃顶栏占位后由本组件在同一高度叠加标题内容，并按导航按钮 / 操作按钮
- * 的实测宽度避让。
+ * 折叠接线由页面负责：`Scaffold(modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection))`
+ * 或交给 miuix [com.trackr.ui.components.common.TrackrPullToRefreshBox] 的
+ * `topAppBarScrollBehavior` 统一委派（首页公交）。
  *
- * 滚动折叠：传入 [scrollBehavior] 时交给玻璃顶栏托管（`expandable = false` 会把折叠区间钉在
- * 0，滚动全部直达列表；玻璃底带随滚动渐显）。
+ * 标题是富文本 Composable 时（首页「城市胶囊」、定时计数徽标、共享元素标题），用第二个重载：
+ * [largeTitle] 文本驱动折叠区间，收起后在紧凑行（52dp）叠放 [title] 内容，透明度跟随
+ * `collapsedFraction`——展开态只见 miuix 大标题，收起态只见富文本标题。
  */
 @Composable
 fun TrackrMiuixTopBar(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String = "",
+    navigationIcon: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+    scrollBehavior: TopAppBarScrollBehavior? = null,
+) {
+    MiuixGlassTopAppBar(
+        title = title,
+        subtitle = subtitle,
+        expandable = true,
+        backdrop = LocalGlassBackdrop.current,
+        scrollBehavior = scrollBehavior?.miuixBehavior,
+        modifier = modifier.fillMaxWidth(),
+        navigationIcon = navigationIcon,
+        actions = actions,
+    )
+}
+
+/** 富文本标题变体（见主 KDoc）：[largeTitle] 驱动折叠区间，收起后叠放 [title]。 */
+@Composable
+fun TrackrMiuixTopBar(
     title: @Composable () -> Unit,
+    largeTitle: String,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
-    @Suppress("UNUSED_PARAMETER") expandedHeight: Dp = 64.dp,
-    @Suppress("UNUSED_PARAMETER") windowInsets: WindowInsets = TopAppBarDefaults.windowInsets(),
-    @Suppress("UNUSED_PARAMETER") colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
-    val density = LocalDensity.current
-    var navPx by remember { mutableStateOf(0) }
-    var actionsPx by remember { mutableStateOf(0) }
-    val navWidth: Dp = if (navPx > 0) with(density) { navPx.toDp() } else 0.dp
-    val actionsWidth: Dp = if (actionsPx > 0) with(density) { actionsPx.toDp() } else 0.dp
-    val startPadding = if (navWidth > 0.dp) navWidth + 4.dp else 16.dp
-    val endPadding = if (actionsWidth > 0.dp) actionsWidth + 8.dp else 16.dp
-
     Box(modifier = modifier.fillMaxWidth()) {
         MiuixGlassTopAppBar(
             title = "",
-            expandable = false,
+            largeTitle = largeTitle,
+            expandable = true,
             backdrop = LocalGlassBackdrop.current,
             scrollBehavior = scrollBehavior?.miuixBehavior,
             modifier = Modifier.fillMaxWidth(),
-            navigationIcon = {
-                Box(Modifier.onGloballyPositioned { navPx = it.size.width }) { navigationIcon() }
-            },
-            actions = {
-                Box(Modifier.onGloballyPositioned { actionsPx = it.size.width }) {
-                    Row(verticalAlignment = Alignment.CenterVertically, content = actions)
-                }
-            },
+            navigationIcon = navigationIcon,
+            actions = actions,
         )
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .windowInsetsPadding(WindowInsets.statusBars)
-        ) {
+        val collapsedAlpha = if (scrollBehavior != null) {
+            scrollBehavior.state.collapsedFraction.coerceIn(0f, 1f)
+        } else {
+            1f
+        }
+        Box(modifier = Modifier.matchParentSize()) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = startPadding, end = endPadding)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .height(MiuixTopAppBarDefaults.CollapsedHeight)
+                    .graphicsLayer { alpha = collapsedAlpha },
             ) {
-                title()
+                Box(modifier = Modifier.align(Alignment.CenterStart).padding(horizontal = 16.dp)) {
+                    title()
+                }
             }
         }
     }
@@ -91,22 +99,18 @@ fun TrackrMiuixTopBar(
 @Composable
 fun TrackrMiuixLargeTopBar(
     title: @Composable () -> Unit,
+    largeTitle: String,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
-    expandedHeight: Dp = 152.dp,
-    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets(),
-    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     TrackrMiuixTopBar(
         title = title,
+        largeTitle = largeTitle,
         modifier = modifier,
         navigationIcon = navigationIcon,
         actions = actions,
-        expandedHeight = expandedHeight,
-        windowInsets = windowInsets,
-        colors = colors,
         scrollBehavior = scrollBehavior,
     )
 }

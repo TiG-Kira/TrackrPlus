@@ -463,7 +463,7 @@ data class LiveBus(
      */
     val friendlyPlate: String
         get() = sanitizePlateOrFleetNo(plateOrFleetNo).ifBlank {
-            if (isArrived) "已到站车辆" else "在途车辆"
+            if (isArrived) "已进站车辆" else "在途车辆"
         }
 
     /**

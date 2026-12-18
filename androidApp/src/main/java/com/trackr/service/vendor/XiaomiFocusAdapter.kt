@@ -179,7 +179,7 @@ object XiaomiFocusAdapter {
         val subTitle: String
         if (state.legPhase == LegPhase.SINGLE) {
             capsuleText = when {
-                isArrived -> "已到站"
+                isArrived -> "已进站"
                 state.stopsRemaining == 0 -> "即将进站"
                 state.stopsRemaining > 0 -> "剩${state.stopsRemaining}站"
                 else -> "追踪中"

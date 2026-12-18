@@ -67,6 +67,9 @@ import com.trackr.ui.platform.plainTextClipEntry
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+
 
 /**
  * 高德 Key 子页（第 25 步把原来的对话框改成「我的」页签里的子页）。
@@ -89,8 +92,10 @@ fun AmapKeyScreen(
         onEvent(AmapKeyEvent.Copied(what))
     }
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { MeMessageHost(state.userMessages) { onEvent(AmapKeyEvent.MessageShown(it)) } },
         topBar = {
@@ -100,18 +105,16 @@ fun AmapKeyScreen(
                 DashTop(title, subtitle = "AMAP KEY", back = back) { Spacer(Modifier.size(44.dp)) }
             }, classic = {
                 TopAppBar(
-                    title = { Text(text = title, fontWeight = FontWeight.Bold) },
+                    title = title,
                     navigationIcon = {
-                        IconButton(onClick = back) {
+                        GlassIconButton(onClick = back) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.ic_back),
                                 contentDescription = stringResource(Res.string.action_back)
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = TrackrTheme.colorScheme.surface
-                    )
+                    scrollBehavior = scrollBehavior,
                 )
             })
         },

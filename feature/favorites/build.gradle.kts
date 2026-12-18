@@ -14,6 +14,8 @@ kotlin {
         commonMain.dependencies {
             // 第 22 步：编辑收藏页进 commonMain，图标用 :core:designsystem 的 Compose 资源
             implementation(libs.compose.mp.components.resources)
+            // miuix 标准玻璃顶栏（GlassTopAppBar / GlassIconButton）
+            implementation(libs.miuix.glass)
         }
         getByName("androidHostTest").dependencies {
             // miuix OverlayDialog 测试：手动提供 NavigationEventDispatcherOwner

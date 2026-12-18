@@ -87,7 +87,7 @@ class XiaomiFocusAdapterTest {
         val paramV2 = root.getJSONObject("param_v2")
         val capsule = paramV2.getJSONObject("capsule")
 
-        assertEquals("已到站", capsule.getString("text"))
+        assertEquals("已进站", capsule.getString("text"))
         assertEquals(1, capsule.getInt("status"))
 
         val progress = paramV2.getJSONObject("progress")

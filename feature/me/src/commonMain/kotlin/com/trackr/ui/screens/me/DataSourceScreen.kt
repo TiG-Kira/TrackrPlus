@@ -70,6 +70,9 @@ import com.trackr.feature.me.resources.Res as MeRes
 import com.trackr.feature.me.resources.me_data_source
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+
 
 /**
  * 「数据源」统一列表页（08C）：
@@ -92,8 +95,10 @@ fun DataSourceScreen(
     val inactiveRules = state.rules.filterNot { it.active }
     val showInactiveProtocol = state.protocolConfigured && !state.protocolInUse
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = colors.background,
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { MeMessageHost(state.userMessages) { onEvent(DataSourceEvent.MessageShown(it)) } },
@@ -107,16 +112,16 @@ fun DataSourceScreen(
                 )
             }, classic = {
                 TopAppBar(
-                    title = { Text(text = stringResource(MeRes.string.me_data_source), fontWeight = FontWeight.Bold) },
+                    title = stringResource(MeRes.string.me_data_source),
                     navigationIcon = {
-                        IconButton(onClick = { onEvent(DataSourceEvent.Back) }) {
+                        GlassIconButton(onClick = { onEvent(DataSourceEvent.Back) }) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.ic_back),
                                 contentDescription = stringResource(Res.string.action_back)
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background)
+                    scrollBehavior = scrollBehavior,
                 )
             })
         },
