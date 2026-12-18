@@ -1,12 +1,12 @@
 {
-  "versionCode": 13,
-  "versionName": "1.0.12",
+  "versionCode": 14,
+  "versionName": "1.0.13",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 底栏圆钮对齐顶栏渲染 + 发版 v1.0.12（versionCode 13）\n- 玻璃圆钮不再传页级 backdrop、移除垫板，与顶栏 GlassIconButton 走同一渲染路径\n- 亮色白底黑图标、暗色深灰底白图标，修复灰底板与底栏融成一片的问题\n- 移除无用的 plateColor 参数及两处传参",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.12",
+  "changelog": "fix: 底栏玻璃与圆钮对齐顶栏渲染 + 首页底栏去渐进模糊 + 发版 v1.0.13（versionCode 14）\n- 底栏圆钮恢复采样页级取景层，走 miuix 真玻璃分支（puredThinGlass + 描边 + 阴影），\n  修复不传 backdrop 落到 surfaceContainerHigh 深灰实心圆的渲染异常，对齐顶栏按钮\n- 底栏 GlassBar 补 puredThinGlass 材质 + 主题描边 + 实色 fallback，修复底栏透过去/不模糊\n- 首页三个页面底栏 scrim 去掉渐进纹理模糊，只保留 surface 四段渐隐",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.13",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.12/trackrplus-1.0.12-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.12/trackrplus-1.0.12-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.13/trackrplus-1.0.13-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.13/trackrplus-1.0.13-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-18",
   "forceUpdate": false
