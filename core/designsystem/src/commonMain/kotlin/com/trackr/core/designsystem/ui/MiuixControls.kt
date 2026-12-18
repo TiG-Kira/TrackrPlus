@@ -685,7 +685,11 @@ fun Scaffold(
     val glassBackdrop = rememberLayerBackdrop(backgroundColor = pageBaseColor)
     val backdropHolder = LocalPageGlassBackdropState.current
     val backdropOwner = remember { Any() }
-    DisposableEffect(backdropHolder) {
+    // key 必须包含 glassBackdrop：rememberLayerBackdrop 会随 rememberGraphicsResourceGeneration()
+    // 重建（图形资源重置时），旧 LayerBackdrop 的 layerCoordinates 会失效、采样到空内容，
+    // 导致底栏底板与圆钮「偶现消失」。仅监听 backdropHolder 时注册表会一直留着失效旧对象，
+    // 而顶栏走 LocalTopBarGlassBackdrop 拿到的是新对象——所以只有底栏消失、顶栏正常。
+    DisposableEffect(backdropHolder, glassBackdrop) {
         backdropHolder?.put(backdropOwner, glassBackdrop)
         onDispose { backdropHolder?.remove(backdropOwner) }
     }
