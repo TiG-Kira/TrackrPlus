@@ -30,7 +30,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.trackr.core.designsystem.resources.Res
-import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.core.designsystem.theme.busColors
 import com.trackr.core.domain.math.RouteProjectionMath
@@ -63,6 +62,9 @@ import com.trackr.ui.motion.trackrBusOriginSharedBounds
 import com.trackr.ui.screens.linedetail.busesForStop
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
+import top.yukonga.miuix.kmp.icon.glass.*
+import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 
 /**
  * 状态 2：车辆列表内容 (`BUS_LIST`)
@@ -91,7 +93,7 @@ fun BusListContent(
         ) {
             IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
                 Icon(
-                    imageVector = vectorResource(Res.drawable.ic_back),
+                    imageVector = TrackrSymbolIcons.Back,
                     contentDescription = stringResource(LineRes.string.line_list_back),
                     modifier = Modifier.size(18.dp)
                 )

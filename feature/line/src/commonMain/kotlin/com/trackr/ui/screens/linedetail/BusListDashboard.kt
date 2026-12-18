@@ -38,7 +38,6 @@ import com.trackr.core.designsystem.component.dashboard.InstrumentLabel
 import com.trackr.core.designsystem.component.dashboard.MatrixMetric
 import com.trackr.core.designsystem.component.dashboard.SignalDot
 import com.trackr.core.designsystem.resources.Res
-import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.core.domain.math.RouteProjectionMath
 import com.trackr.core.model.BusLineDetail
@@ -69,6 +68,9 @@ import com.trackr.ui.motion.trackrBusOriginSharedBounds
 import com.trackr.ui.perf.trackrLayoutTrace
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
+import top.yukonga.miuix.kmp.icon.glass.*
+import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 
 /**
  * Dashboard 风格全部车辆列表（`BUS_LIST`）：
@@ -125,7 +127,7 @@ internal fun BusListDashboard(
                 gap = 4
             ) {
                 Icon(
-                    imageVector = vectorResource(Res.drawable.ic_back),
+                    imageVector = TrackrSymbolIcons.Back,
                     contentDescription = stringResource(LineRes.string.line_list_back),
                     tint = colors.onSurface,
                     modifier = Modifier.size(13.dp)

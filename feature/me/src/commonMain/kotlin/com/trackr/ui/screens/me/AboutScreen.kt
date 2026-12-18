@@ -46,7 +46,6 @@ import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_back
 import com.trackr.core.designsystem.resources.action_close
 import com.trackr.core.designsystem.resources.action_retry
-import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_bus
 import com.trackr.core.designsystem.resources.ic_check
 import com.trackr.core.designsystem.resources.ic_warning
@@ -88,6 +87,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
+import top.yukonga.miuix.kmp.icon.glass.*
+import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 
 
 /**
@@ -115,7 +117,7 @@ fun AboutScreen(
                 navigationIcon = {
                     GlassIconButton(onClick = { onEvent(AboutEvent.Back) }) {
                         Icon(
-                            imageVector = vectorResource(Res.drawable.ic_back),
+                            imageVector = TrackrSymbolIcons.Back,
                             contentDescription = stringResource(Res.string.action_back)
                         )
                     }

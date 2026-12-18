@@ -55,7 +55,6 @@ import com.trackr.core.designsystem.component.dashboard.InstrumentLabel
 import com.trackr.core.designsystem.component.dashboard.SignalDot
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_back
-import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_place
 import com.trackr.core.designsystem.resources.ic_warning
 import com.trackr.core.model.CustomSourceConfig
@@ -63,6 +62,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
+import top.yukonga.miuix.kmp.icon.glass.*
+import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 
 
 private enum class AddSourceTab { RULE, PROTOCOL }
@@ -115,7 +117,7 @@ fun RuleImportScreen(
                     navigationIcon = {
                         GlassIconButton(onClick = { onEvent(RuleImportEvent.Back) }) {
                             Icon(
-                                imageVector = vectorResource(Res.drawable.ic_back),
+                                imageVector = TrackrSymbolIcons.Back,
                                 contentDescription = stringResource(Res.string.action_back)
                             )
                         }

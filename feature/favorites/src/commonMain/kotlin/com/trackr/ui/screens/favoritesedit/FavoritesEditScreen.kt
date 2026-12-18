@@ -84,7 +84,6 @@ import com.trackr.core.designsystem.resources.action_delete
 import com.trackr.core.designsystem.resources.action_done
 import com.trackr.core.designsystem.resources.action_save
 import com.trackr.core.designsystem.resources.group_none
-import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_check
 import com.trackr.core.designsystem.resources.ic_delete
 import com.trackr.core.designsystem.resources.ic_edit
@@ -126,6 +125,9 @@ import org.jetbrains.compose.resources.vectorResource
 import kotlin.math.roundToInt
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
+import top.yukonga.miuix.kmp.icon.glass.*
+import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 
 
 
@@ -200,7 +202,7 @@ fun FavoritesEditScreen(
                     navigationIcon = {
                         GlassIconButton(onClick = { onEvent(FavoritesEditEvent.Back) }) {
                             Icon(
-                                imageVector = vectorResource(Res.drawable.ic_back),
+                                imageVector = TrackrSymbolIcons.Back,
                                 contentDescription = stringResource(Res.string.action_back)
                             )
                         }

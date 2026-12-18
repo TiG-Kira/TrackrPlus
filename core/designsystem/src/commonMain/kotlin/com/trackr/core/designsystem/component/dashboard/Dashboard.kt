@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -28,6 +29,9 @@ import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.text.font.FontFamily
 import com.trackr.core.designsystem.theme.eta
 import org.jetbrains.compose.resources.DrawableResource
+import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
+import top.yukonga.miuix.kmp.icon.glass.*
+import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 
 @Composable
 fun SignalDot(color: Color = TrackrTheme.colorScheme.secondary, modifier: Modifier = Modifier) {
@@ -242,6 +246,25 @@ fun DashIcon(
     }
 }
 
+/**
+ * [DashIcon] 的矢量图标变体：直接用 ImageVector（miuix 玻璃图标集），
+ * 避免 composeResources 的 XML 矢量在 Android 上与 Compose ImageVector 的变换顺序差异
+ * （VectorDrawable 的 group 翻转语义不同，会渲染成细长残影而非 miuix 原样箭头）。
+ */
+@Composable
+fun DashIcon(
+    icon: ImageVector, label: String, modifier: Modifier = Modifier,
+    inverse: Boolean = false, size: Int = 44,
+    color: Color = if (inverse) TrackrTheme.colorScheme.inverseSurface else TrackrTheme.colorScheme.surface,
+    tint: Color = if (inverse) TrackrTheme.colorScheme.inverseOnSurface else TrackrTheme.colorScheme.onSurface,
+    onClick: () -> Unit
+) {
+    Box(modifier.size(size.dp).clip(CircleShape).background(color).clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center) {
+        Icon(icon, label, Modifier.size(if (size < 40) 16.dp else 20.dp), tint = tint)
+    }
+}
+
 @Composable
 fun DashTop(
     title: String, subtitle: String = "", back: (() -> Unit)? = null, matrix: Boolean = false,
@@ -256,7 +279,7 @@ fun DashTop(
             if (badge.isNotBlank()) DashChip(badge, selected = true)
             Spacer(Modifier.weight(1f))
         } else {
-            DashIcon(Res.drawable.ic_back, stringResource(Res.string.action_back), onClick = back)
+            DashIcon(TrackrSymbolIcons.Back, stringResource(Res.string.action_back), onClick = back)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (matrix) MatrixTitle(title, 24, titleModifier) else DashTitle(title, titleModifier, size = 18)
                 if (subtitle.isNotBlank()) InstrumentLabel(subtitle, Modifier.padding(top = 3.dp), size = 11)

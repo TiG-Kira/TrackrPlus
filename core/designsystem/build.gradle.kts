@@ -29,6 +29,8 @@ kotlin {
             implementation(libs.miuix.icons.symbol)
             // 玻璃取景层（GlassBackdrop / Scaffold 页级 layerBackdrop）
             implementation(libs.miuix.blur)
+            // 玻璃控件（GlassIconButton：Kiba 同款透白/透黑柔光圆钮）
+            implementation(libs.miuix.glass)
         }
 
         commonTest.dependencies {

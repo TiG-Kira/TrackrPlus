@@ -31,7 +31,8 @@ import com.trackr.core.designsystem.ui.AlertDialog
 import com.trackr.core.designsystem.ui.Button
 import com.trackr.core.designsystem.ui.ButtonDefaults
 import com.trackr.core.designsystem.ui.CircularProgressIndicator
-import com.trackr.core.designsystem.ui.FilledTonalIconButton
+import com.trackr.core.designsystem.ui.GlassBar
+import com.trackr.core.designsystem.ui.GlassCircleIconButton
 import com.trackr.core.designsystem.ui.Icon
 import com.trackr.core.designsystem.ui.IconButton
 import com.trackr.core.designsystem.theme.TrackrTheme
@@ -145,6 +146,7 @@ import top.yukonga.miuix.kmp.icon.glass.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
 import androidx.compose.ui.graphics.graphicsLayer
+import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 
 
 
@@ -855,7 +857,7 @@ private fun LineTopBar(
         navigationIcon = {
             GlassIconButton(onClick = onBack) {
                 Icon(
-                    MiuixGlassIcons.Regular.Back,
+                    TrackrSymbolIcons.Back,
                     contentDescription = stringResource(Res.string.action_back),
                     tint = MiuixTheme.colorScheme.onSurface,
                 )
@@ -1169,10 +1171,9 @@ private fun LineBottomBar(
     }, classic = {
         val switchDirectionLabel = stringResource(LineRes.string.line_detail_reverse)
         val switchingDirectionLabel = stringResource(LineRes.string.line_detail_switching)
-        Surface(
-            // 下栏底色 = 原页面底色（与页面底色对调，见 Scaffold containerColor）
-            color = TrackrTheme.colorScheme.background,
-            shadowElevation = 6.dp
+        GlassBar(
+            // 玻璃底栏：透出页面内容而不是盖一块实体底色；无取景层时退化为半透明实色
+            fallbackColor = TrackrTheme.colorScheme.background
         ) {
             Row(
                 modifier = Modifier
@@ -1225,10 +1226,9 @@ private fun LineBottomBar(
                     }
                 }
                 if (canSwitchDirection) {
-                    FilledTonalIconButton(
+                    GlassCircleIconButton(
                         onClick = onSwitchDirection,
                         enabled = !isSwitchingDirection,
-                        shape = CircleShape,
                         // 语义挂在按钮上：转圈时图标没了，读屏也还能读出「换向 · 换向中」
                         modifier = Modifier
                             .size(52.dp)
@@ -1241,7 +1241,7 @@ private fun LineBottomBar(
                             // 换向要重新拉反向线路：转圈 + 禁用，挡住连点（否则会连改两次线路）
                             CircularProgressIndicator(
                                 strokeWidth = 2.dp,
-                                color = TrackrTheme.colorScheme.onSecondaryContainer,
+                                color = TrackrTheme.colorScheme.onSurface,
                                 modifier = Modifier
                                     .size(18.dp)
                                     .clearAndSetSemantics { }
@@ -1256,9 +1256,8 @@ private fun LineBottomBar(
                     }
                 }
                 if (showTransitCode) {
-                    FilledTonalIconButton(
+                    GlassCircleIconButton(
                         onClick = onOpenTransitCode,
-                        shape = CircleShape,
                         modifier = Modifier.size(52.dp)
                     ) {
                         TrackrTheme.icons.Qr(

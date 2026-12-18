@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_back
-import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.core.designsystem.theme.busColors
 import com.trackr.core.designsystem.theme.monoLabel
@@ -76,6 +75,9 @@ import com.trackr.ui.motion.TrackrSharedKey
 import com.trackr.ui.motion.trackrSharedBounds
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
+import top.yukonga.miuix.kmp.icon.glass.*
+import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 
 /**
  * 单车跟随底部「追这辆车」（issue #52 下车提醒）的三种样子；[stopName] 是当前候车站（可以是下车站）。
@@ -123,7 +125,7 @@ fun BusFollowContent(
         ) {
             IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
                 Icon(
-                    imageVector = vectorResource(Res.drawable.ic_back),
+                    imageVector = TrackrSymbolIcons.Back,
                     contentDescription = stringResource(Res.string.action_back),
                     modifier = Modifier.size(18.dp)
                 )

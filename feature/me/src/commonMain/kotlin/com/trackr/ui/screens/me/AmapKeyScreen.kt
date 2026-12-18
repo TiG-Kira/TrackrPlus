@@ -45,7 +45,6 @@ import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_back
 import com.trackr.core.designsystem.resources.action_clear
 import com.trackr.core.designsystem.resources.action_copy
-import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.feature.me.resources.Res as MeRes
 import com.trackr.feature.me.resources.me_amap_android_key
@@ -69,6 +68,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
+import top.yukonga.miuix.kmp.icon.glass.*
+import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 
 
 /**
@@ -109,7 +111,7 @@ fun AmapKeyScreen(
                     navigationIcon = {
                         GlassIconButton(onClick = back) {
                             Icon(
-                                imageVector = vectorResource(Res.drawable.ic_back),
+                                imageVector = TrackrSymbolIcons.Back,
                                 contentDescription = stringResource(Res.string.action_back)
                             )
                         }

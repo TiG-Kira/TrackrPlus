@@ -80,7 +80,7 @@ import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold
+import com.trackr.core.designsystem.ui.Scaffold
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import com.trackr.core.designsystem.ui.LocalTopBarGlassBackdrop
 import top.yukonga.miuix.kmp.preference.ArrowPreference

@@ -30,7 +30,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.trackr.core.designsystem.ui.Button
 import com.trackr.core.designsystem.ui.Checkbox
 import com.trackr.core.designsystem.ui.CircularProgressIndicator
-import com.trackr.core.designsystem.ui.FilledTonalIconButton
+import com.trackr.core.designsystem.ui.GlassBar
+import com.trackr.core.designsystem.ui.GlassCircleIconButton
 import com.trackr.core.designsystem.ui.FilterChip
 import com.trackr.core.designsystem.ui.Icon
 import com.trackr.core.designsystem.ui.LocalContentColor
@@ -97,6 +98,9 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
 import com.trackr.core.designsystem.ui.TopAppBarDefaults
+import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
+import top.yukonga.miuix.kmp.icon.glass.*
+import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 
 
 
@@ -231,7 +235,7 @@ private fun StopDetailTopBar(
                 }
             } else {
                 GlassIconButton(onClick = { onEvent(StopDetailEvent.Back) }) {
-                    Icon(TrackrIcons.Back, contentDescription = stringResource(Res.string.action_back))
+                    Icon(TrackrSymbolIcons.Back, contentDescription = stringResource(Res.string.action_back))
                 }
             }
         },
@@ -278,7 +282,7 @@ object StopDetailTags {
 private fun StopDetailBottomBar(state: StopDetailUiState, watch: WatchTogetherUi?, onEvent: (StopDetailEvent) -> Unit) {
     // 没有站点数据时不放按钮（选线、一起等都没得选）
     if (state.stops.isEmpty() && watch == null) return
-    Surface(color = TrackrTheme.colorScheme.surface, tonalElevation = 3.dp) {
+    GlassBar(fallbackColor = TrackrTheme.colorScheme.surface) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -351,7 +355,7 @@ private fun StopDetailBottomBar(state: StopDetailUiState, watch: WatchTogetherUi
 /** 乘车码：一点就开（默认平台直接打开，「每次询问」才弹选择），不藏、不用长按 */
 @Composable
 private fun TransitCodeButton(onEvent: (StopDetailEvent) -> Unit) {
-    FilledTonalIconButton(
+    GlassCircleIconButton(
         onClick = { onEvent(StopDetailEvent.OpenTransitCode) },
         modifier = Modifier.size(48.dp)
     ) {

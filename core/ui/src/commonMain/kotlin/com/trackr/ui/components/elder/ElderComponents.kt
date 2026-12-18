@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_back
-import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_qr_code
 import com.trackr.core.designsystem.theme.eta
 import com.trackr.core.ui.resources.Res as UiRes
@@ -48,6 +47,9 @@ import com.trackr.ui.components.arrival.ArrivalUi
 import com.trackr.ui.components.arrival.arrivalToneColor
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
+import top.yukonga.miuix.kmp.icon.glass.*
+import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 
 /*
  * 长辈版尺寸的共用组件（重构计划 §8.5，设计稿 redesign_v3_elder.html）。
@@ -95,7 +97,7 @@ fun ElderTopBar(
                     .widthIn(min = ElderButtonHeight)
                     .testTag(ELDER_BACK_TAG)
             ) {
-                Icon(imageVector = vectorResource(Res.drawable.ic_back), contentDescription = null, modifier = Modifier.size(28.dp))
+                Icon(imageVector = TrackrSymbolIcons.Back, contentDescription = null, modifier = Modifier.size(28.dp))
                 Spacer(modifier = Modifier.width(dimens.spaceXs))
                 Text(text = stringResource(Res.string.action_back), style = TrackrTheme.typography.titleMedium)
             }

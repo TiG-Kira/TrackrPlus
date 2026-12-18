@@ -664,28 +664,34 @@ fun Scaffold(
         FabPosition.EndOverlay -> top.yukonga.miuix.kmp.basic.FabPosition.EndOverlay
         else -> top.yukonga.miuix.kmp.basic.FabPosition.End
     }
-    MiuixScaffold(
-        modifier = modifier,
-        topBar = topBar,
-        bottomBar = bottomBar,
-        snackbarHost = snackbarHost,
-        floatingActionButton = floatingActionButton,
-        floatingActionButtonPosition = miuixFabPosition,
-        containerColor = containerColor,
-        contentWindowInsets = contentWindowInsets,
-        content = { innerPadding ->
-            // 页级玻璃取景层（Kiba 同款结构）：内容槽挂 layerBackdrop 并登记给根底栏。
-            // topBar 在独立槽位、不在本层内——顶栏玻璃按钮采样即得真玻璃且无自采样环；
-            // 根底栏（页面组合外）从 LocalPageGlassBackdropState 读当前页层采样。
-            // 层自带 containerColor 底色：层里记录的是本节点绘制，透明区域采不到 Scaffold 底色。
-            val glassBackdrop = rememberLayerBackdrop()
-            val backdropHolder = LocalPageGlassBackdropState.current
-            val backdropOwner = remember { Any() }
-            DisposableEffect(backdropHolder) {
-                backdropHolder?.put(backdropOwner, glassBackdrop)
-                onDispose { backdropHolder?.remove(backdropOwner) }
-            }
-            CompositionLocalProvider(LocalTopBarGlassBackdrop provides glassBackdrop) {
+    // 页级玻璃取景层（Kiba 同款结构）：内容槽挂 layerBackdrop，顶栏槽采样同一层。
+    //
+    // 作用域要点：provider 必须包在 MiuixScaffold **外面**。topBar 与 content 是
+    // ScaffoldLayout 里的两个兄弟槽，CompositionLocal 不跨兄弟槽传播——provider 写在
+    // content 内部时顶栏只能读到 default(null)，玻璃按钮便回落到实色 fill、顶栏底带
+    // 也失去采样变成实色渐变带（用户反馈「按钮底板丢了，还是实体底栏」的根因）。
+    //
+    // 层只记录内容槽的绘制，顶栏在槽外 → 顶栏玻璃按钮采样时不会包含自身子树，
+    // 无自采样递归（HyperOS RenderThread 栈溢出）。
+    val glassBackdrop = rememberLayerBackdrop()
+    val backdropHolder = LocalPageGlassBackdropState.current
+    val backdropOwner = remember { Any() }
+    DisposableEffect(backdropHolder) {
+        backdropHolder?.put(backdropOwner, glassBackdrop)
+        onDispose { backdropHolder?.remove(backdropOwner) }
+    }
+    CompositionLocalProvider(LocalTopBarGlassBackdrop provides glassBackdrop) {
+        MiuixScaffold(
+            modifier = modifier,
+            topBar = topBar,
+            bottomBar = bottomBar,
+            snackbarHost = snackbarHost,
+            floatingActionButton = floatingActionButton,
+            floatingActionButtonPosition = miuixFabPosition,
+            containerColor = containerColor,
+            contentWindowInsets = contentWindowInsets,
+            content = { innerPadding ->
+                // 层自带 containerColor 底色：层里记录的是本节点绘制，透明区域采不到 Scaffold 底色。
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -694,9 +700,9 @@ fun Scaffold(
                 ) {
                     content(innerPadding)
                 }
-            }
-        },
-    )
+            },
+        )
+    }
 }
 
 // ============================== TopAppBar ==============================

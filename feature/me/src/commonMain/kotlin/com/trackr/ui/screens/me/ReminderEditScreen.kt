@@ -56,7 +56,6 @@ import com.trackr.core.designsystem.resources.action_cancel
 import com.trackr.core.designsystem.resources.action_confirm
 import com.trackr.core.designsystem.resources.action_delete
 import com.trackr.core.designsystem.resources.action_save
-import com.trackr.core.designsystem.resources.ic_back
 import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.core.designsystem.resources.ic_delete
 import com.trackr.core.designsystem.resources.ic_warning
@@ -85,6 +84,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
+import top.yukonga.miuix.kmp.icon.glass.*
+import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 
 
 /**
@@ -121,7 +123,7 @@ fun ReminderEditScreen(
                     navigationIcon = {
                         GlassIconButton(onClick = { onEvent(ReminderEditEvent.Back) }) {
                             Icon(
-                                imageVector = vectorResource(Res.drawable.ic_back),
+                                imageVector = TrackrSymbolIcons.Back,
                                 contentDescription = stringResource(Res.string.action_back)
                             )
                         }
