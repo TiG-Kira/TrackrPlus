@@ -1,12 +1,12 @@
 {
-  "versionCode": 4,
-  "versionName": "1.0.3",
+  "versionCode": 5,
+  "versionName": "1.0.4",
   "minSupportedVersionCode": 1,
-  "changelog": "release: v1.0.3（versionCode 4）\n- 全量 miuix 玻璃化：顶栏全部换 GlassTopAppBar，页面语义色 miuix 取色\n- 修复公交页无法滚动（ScrollBehavior 默认 limit=-MAX 吞上滑）\n- 修复乘车码按钮涟漪溢出圆角；收窄态用 GlassIconButton\n- 定时页新建按钮并入根底栏尾槽机制\n- 关于页删除 Telegram 入口；更新端点对齐本仓库 update-v2",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.3",
+  "changelog": "release: v1.0.4（versionCode 5）",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.4",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.3/trackrplus-1.0.3-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.3/trackrplus-1.0.3-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.4/trackrplus-1.0.4-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.4/trackrplus-1.0.4-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-18",
   "forceUpdate": false
