@@ -1,12 +1,12 @@
 {
-  "versionCode": 14,
-  "versionName": "1.0.13",
+  "versionCode": 15,
+  "versionName": "1.0.14",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 底栏玻璃与圆钮对齐顶栏渲染 + 首页底栏去渐进模糊 + 发版 v1.0.13（versionCode 14）\n- 底栏圆钮恢复采样页级取景层，走 miuix 真玻璃分支（puredThinGlass + 描边 + 阴影），\n  修复不传 backdrop 落到 surfaceContainerHigh 深灰实心圆的渲染异常，对齐顶栏按钮\n- 底栏 GlassBar 补 puredThinGlass 材质 + 主题描边 + 实色 fallback，修复底栏透过去/不模糊\n- 首页三个页面底栏 scrim 去掉渐进纹理模糊，只保留 surface 四段渐隐",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.13",
+  "changelog": "fix: 修复底栏玻璃底板/圆钮偶现消失 + 发版 v1.0.14（versionCode 15）\n- Scaffold 注册页级取景层的 DisposableEffect key 补上 glassBackdrop：图形资源重置\n  （切后台回前台/亮屏等）时 rememberGraphicsResourceGeneration 触发 backdrop 重建，\n  旧 LayerBackdrop 的 layerCoordinates 失效、采样到空内容，导致底栏底板与圆钮偶现消失；\n  仅监听 holder 时注册表留着失效旧对象，而顶栏走 LocalTopBarGlassBackdrop 拿到新对象，\n  故只有底栏消失、顶栏正常。\n- PageGlassBackdropState 改用有序列表 + 显式 mutableStateOf 暴露 current：\n  替换无序 mutableStateMapOf.values.lastOrNull()，避免转场多页并存取到正被 dispose 的旧页层；\n  层变更即时触发底栏/圆钮重组回落到有效层。",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.14",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.13/trackrplus-1.0.13-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.13/trackrplus-1.0.13-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.14/trackrplus-1.0.14-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.14/trackrplus-1.0.14-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-18",
   "forceUpdate": false
