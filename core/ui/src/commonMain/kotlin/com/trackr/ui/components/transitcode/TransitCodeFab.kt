@@ -33,6 +33,7 @@ import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.ui.bottombar.LocalBottomBarCollapseFraction
 import com.trackr.ui.bottombar.LocalGlassBackdrop
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -110,22 +111,37 @@ fun TransitCodeFab(
     )
     val tint = MiuixTheme.colorScheme.primary
 
-    TransitCodeGlassSurface(
-        backdrop = LocalGlassBackdrop.current,
-        onClick = onClick,
-        modifier = modifier
-            .height(48.dp)
-            .width(width)
-            .testTag(TRANSIT_CODE_FAB_TAG)
-            .semantics { contentDescription = TRANSIT_CODE_LABEL },
-    ) {
-        Row(
-            modifier = Modifier.fillMaxHeight().padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
+    if (!showLabel) {
+        // 收窄态 48dp 方形：miuix 标准 GlassIconButton（圆形玻璃按钮，玻璃材质 / 按压态
+        // 由 miuix 内部裁剪，不存在涟漪溢出圆角的问题）。
+        GlassIconButton(
+            onClick = onClick,
+            backdrop = LocalGlassBackdrop.current,
+            size = 48.dp,
+            modifier = modifier
+                .height(48.dp)
+                .width(48.dp)
+                .testTag(TRANSIT_CODE_FAB_TAG)
+                .semantics { contentDescription = TRANSIT_CODE_LABEL },
         ) {
             TrackrTheme.icons.Qr(contentDescription = null, tint = tint, size = 24.dp)
-            if (showLabel) {
+        }
+    } else {
+        TransitCodeGlassSurface(
+            backdrop = LocalGlassBackdrop.current,
+            onClick = onClick,
+            modifier = modifier
+                .height(48.dp)
+                .width(width)
+                .testTag(TRANSIT_CODE_FAB_TAG)
+                .semantics { contentDescription = TRANSIT_CODE_LABEL },
+        ) {
+            Row(
+                modifier = Modifier.fillMaxHeight().padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                TrackrTheme.icons.Qr(contentDescription = null, tint = tint, size = 24.dp)
                 Box(Modifier.width(6.dp))
                 Text(
                     text = TRANSIT_CODE_LABEL,

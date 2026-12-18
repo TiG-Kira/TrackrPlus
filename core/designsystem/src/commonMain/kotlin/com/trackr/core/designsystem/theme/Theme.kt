@@ -49,11 +49,8 @@ fun TrackrTheme(
         ThemeResolver.resolve(uiMode, reducedMotion)
     }
     val tokens = resolved.tokens
-    val colorScheme = tokens.colorScheme(darkTheme)
     val trackrColors = tokens.colors(darkTheme)
     val trackrTypography = tokens.trackrTypography
-    val busColors = remember(trackrColors, colorScheme) { legacyBusColors(trackrColors, colorScheme) }
-    val extendedColors = remember(trackrColors, colorScheme) { legacyExtendedColors(trackrColors, colorScheme) }
     val miuixMode = if (darkTheme) ColorSchemeMode.Dark else ColorSchemeMode.Light
 
     CompositionLocalProvider(
@@ -63,25 +60,53 @@ fun TrackrTheme(
         LocalTrackrColors provides trackrColors,
         LocalTrackrDimens provides tokens.dimens,
         LocalTrackrTypography provides trackrTypography,
-        LocalTrackrColorScheme provides colorScheme,
         LocalTrackrShapes provides tokens.shapes,
         LocalTrackrTypeScale provides tokens.typography,
         LocalTrackrMotionScheme provides tokens.motion,
         LocalMinimumInteractiveComponentSize provides tokens.dimens.minTouchTarget,
-        LocalBusSemanticColors provides busColors,
-        LocalExtendedColors provides extendedColors,
     ) {
         // 全局唯一视觉底座：miuix 主题（控件颜色 / 字体 / 深色模式均来自 miuix）。
-        MiuixTheme(
-            controller = remember(miuixMode) { ThemeController(colorSchemeMode = miuixMode) },
-        ) {
-            CompositionLocalProvider(
-                LocalContentColor provides colorScheme.onSurface,
-                LocalTextStyle provides tokens.typography.bodyLarge,
+        // 标准版：miuix 默认调色板（页面语义色由 toTrackrColorScheme 同源适配）；
+        // 长辈版：把高对比色板灌进 miuix（toMiuixColors），miuix 控件跟随黑/白高对比。
+        if (uiMode == UiMode.Elder) {
+            val elderScheme = if (darkTheme) ElderDarkColorScheme else ElderLightColorScheme
+            MiuixTheme(
+                colors = remember(darkTheme) { elderScheme.toMiuixColors() },
             ) {
-                content()
+                MiuixThemeContent(colorScheme = elderScheme) { content() }
+            }
+        } else {
+            MiuixTheme(
+                controller = remember(miuixMode) { ThemeController(colorSchemeMode = miuixMode) },
+            ) {
+                // 页面语义配色全部取自 miuix（MiuixTheme.colorScheme → TrackrColorScheme 适配），
+                // 不再使用旧的 Material3 静态色板；深浅色切换由 miuix 主题驱动。
+                val miuixColors = MiuixTheme.colorScheme
+                val colorScheme = remember(miuixColors) { miuixColors.toTrackrColorScheme() }
+                MiuixThemeContent(colorScheme = colorScheme) { content() }
             }
         }
+    }
+}
+
+/** miuix 主题内部：语义色、旧语义映射与内容默认色统一在这里提供。 */
+@Composable
+private fun MiuixThemeContent(
+    colorScheme: TrackrColorScheme,
+    content: @Composable () -> Unit,
+) {
+    val trackrColors = LocalTrackrColors.current
+    val busColors = remember(trackrColors, colorScheme) { legacyBusColors(trackrColors, colorScheme) }
+    val extendedColors = remember(trackrColors, colorScheme) { legacyExtendedColors(trackrColors, colorScheme) }
+    val tokens = LocalResolvedTheme.current.tokens
+    CompositionLocalProvider(
+        LocalTrackrColorScheme provides colorScheme,
+        LocalBusSemanticColors provides busColors,
+        LocalExtendedColors provides extendedColors,
+        LocalContentColor provides colorScheme.onSurface,
+        LocalTextStyle provides tokens.typography.bodyLarge,
+    ) {
+        content()
     }
 }
 

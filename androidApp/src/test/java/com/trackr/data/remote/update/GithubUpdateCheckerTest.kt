@@ -35,7 +35,7 @@ class GithubUpdateCheckerTest {
                 "versionName": "0.0.3",
                 "minSupportedVersionCode": 1,
                 "changelog": "新特性 1\n新特性 2",
-                "downloadUrl": "https://github.com/5151561/Trackr/releases/tag/v0.0.3",
+                "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v0.0.3",
                 "publishTime": "2026-10-30",
                 "forceUpdate": false
             }
@@ -51,7 +51,7 @@ class GithubUpdateCheckerTest {
         assertEquals(3, hasUpdate.updateInfo.versionCode)
         assertEquals("0.0.3", hasUpdate.updateInfo.versionName)
         assertEquals("新特性 1\n新特性 2", hasUpdate.updateInfo.changelog)
-        assertEquals("https://github.com/5151561/Trackr/releases/tag/v0.0.3", hasUpdate.updateInfo.downloadUrl)
+        assertEquals("https://github.com/TiG-Kira/TrackrPlus/releases/tag/v0.0.3", hasUpdate.updateInfo.downloadUrl)
         assertFalse(hasUpdate.isForceUpdate)
     }
 
@@ -63,7 +63,7 @@ class GithubUpdateCheckerTest {
                 "versionName": "0.0.2",
                 "minSupportedVersionCode": 1,
                 "changelog": "更新说明",
-                "downloadUrl": "https://github.com/5151561/Trackr/releases",
+                "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases",
                 "publishTime": "2026-10-30",
                 "forceUpdate": false
             }
@@ -86,7 +86,7 @@ class GithubUpdateCheckerTest {
                 "versionName": "1.0.0",
                 "minSupportedVersionCode": 5,
                 "changelog": "大版本升级",
-                "downloadUrl": "https://github.com/5151561/Trackr/releases",
+                "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases",
                 "forceUpdate": false
             }
         """.trimIndent()
@@ -107,7 +107,7 @@ class GithubUpdateCheckerTest {
                 "versionCode": 3,
                 "versionName": "0.0.3",
                 "changelog": "Fallback successful",
-                "downloadUrl": "https://github.com/5151561/Trackr/releases"
+                "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases"
             }
         """.trimIndent()
 
@@ -152,7 +152,7 @@ class GithubUpdateCheckerTest {
         assertEquals(12, result.updateInfo.versionCode)
         assertEquals("0.1.8", result.updateInfo.versionName)
         assertEquals("Release 12", result.updateInfo.changelog)
-        assertEquals("https://github.com/5151561/Trackr/releases/download/v0.1.8/arm64.apk", result.updateInfo.downloadUrl)
+        assertEquals("https://github.com/TiG-Kira/TrackrPlus/releases/download/v0.1.8/arm64.apk", result.updateInfo.downloadUrl)
         assertTrue(result.isForceUpdate)
     }
 
@@ -257,9 +257,9 @@ class GithubUpdateCheckerTest {
             "versionName": "0.1.${versionCode - 4}",
             "changelog": "Release $versionCode",
             "minSupportedVersionCode": ${if (versionCode == 12) 11 else 1},
-            "downloadUrl": "https://github.com/5151561/Trackr/releases/tag/v0.1.${versionCode - 4}",
+            "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v0.1.${versionCode - 4}",
             "downloadUrls": {
-                "arm64-v8a": "https://github.com/5151561/Trackr/releases/download/v0.1.${versionCode - 4}/arm64.apk"
+                "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v0.1.${versionCode - 4}/arm64.apk"
             }
         }
     """.trimIndent()
@@ -282,7 +282,7 @@ class GithubUpdateCheckerTest {
     @Test
     fun checkForUpdates_whenDownloadUrlIsHttp_returnsError() = runTest {
         val checker = GithubUpdateChecker(
-            httpClient = clientReturning(payloadWithDownloadUrl("http://github.com/5151561/Trackr/releases")),
+            httpClient = clientReturning(payloadWithDownloadUrl("http://github.com/TiG-Kira/TrackrPlus/releases")),
             endpointUrls = listOf("https://example.com/update.json")
         )
         val result = checker.checkForUpdates(currentVersionCode = 2, currentVersionName = "0.0.2")
@@ -342,7 +342,7 @@ class GithubUpdateCheckerTest {
             as UpdateCheckResult.HasUpdate
 
         assertEquals(
-            "https://github.com/5151561/Trackr/releases/download/v0.0.3/trackr-0.0.3-arm64-v8a.apk",
+            "https://github.com/TiG-Kira/TrackrPlus/releases/download/v0.0.3/trackr-0.0.3-arm64-v8a.apk",
             result.updateInfo.downloadUrl
         )
     }
@@ -359,7 +359,7 @@ class GithubUpdateCheckerTest {
             as UpdateCheckResult.HasUpdate
 
         assertEquals(
-            "https://github.com/5151561/Trackr/releases/download/v0.0.3/trackr-0.0.3-armeabi-v7a.apk",
+            "https://github.com/TiG-Kira/TrackrPlus/releases/download/v0.0.3/trackr-0.0.3-armeabi-v7a.apk",
             result.updateInfo.downloadUrl
         )
     }
@@ -376,7 +376,7 @@ class GithubUpdateCheckerTest {
             as UpdateCheckResult.HasUpdate
 
         assertEquals(
-            "https://github.com/5151561/Trackr/releases/tag/v0.0.3",
+            "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v0.0.3",
             result.updateInfo.downloadUrl
         )
     }
@@ -388,7 +388,7 @@ class GithubUpdateCheckerTest {
                 "versionCode": 3,
                 "versionName": "0.0.3",
                 "changelog": "更新说明",
-                "downloadUrl": "https://github.com/5151561/Trackr/releases/tag/v0.0.3",
+                "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v0.0.3",
                 "downloadUrls": {
                     "arm64-v8a": "https://evil.example.com/trackr.apk"
                 }
@@ -404,7 +404,7 @@ class GithubUpdateCheckerTest {
             as UpdateCheckResult.HasUpdate
 
         assertEquals(
-            "https://github.com/5151561/Trackr/releases/tag/v0.0.3",
+            "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v0.0.3",
             result.updateInfo.downloadUrl
         )
     }
@@ -414,24 +414,24 @@ class GithubUpdateCheckerTest {
             "versionCode": 3,
             "versionName": "0.0.3",
             "changelog": "更新说明",
-            "downloadUrl": "https://github.com/5151561/Trackr/releases/tag/v0.0.3",
+            "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v0.0.3",
             "downloadUrls": {
-                "arm64-v8a": "https://github.com/5151561/Trackr/releases/download/v0.0.3/trackr-0.0.3-arm64-v8a.apk",
-                "armeabi-v7a": "https://github.com/5151561/Trackr/releases/download/v0.0.3/trackr-0.0.3-armeabi-v7a.apk"
+                "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v0.0.3/trackr-0.0.3-arm64-v8a.apk",
+                "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v0.0.3/trackr-0.0.3-armeabi-v7a.apk"
             }
         }
     """.trimIndent()
 
     @Test
     fun isAllowedDownloadUrl_validatesSchemeAndHost() {
-        assertTrue(GithubUpdateChecker.isAllowedDownloadUrl("https://github.com/5151561/Trackr/releases"))
+        assertTrue(GithubUpdateChecker.isAllowedDownloadUrl("https://github.com/TiG-Kira/TrackrPlus/releases"))
         assertTrue(GithubUpdateChecker.isAllowedDownloadUrl("https://objects.githubusercontent.com/a/b.apk"))
         assertTrue(GithubUpdateChecker.isAllowedDownloadUrl("https://raw.githubusercontent.com/a/b.apk"))
         assertTrue(GithubUpdateChecker.isAllowedDownloadUrl("https://cdn.jsdelivr.net/gh/a/b.apk"))
         assertTrue(GithubUpdateChecker.isAllowedDownloadUrl("https://fastly.jsdelivr.net/gh/a/b.apk"))
-        assertTrue(GithubUpdateChecker.isAllowedDownloadUrl("https://GitHub.com/5151561/Trackr"))
+        assertTrue(GithubUpdateChecker.isAllowedDownloadUrl("https://GitHub.com/TiG-Kira/TrackrPlus"))
 
-        assertFalse(GithubUpdateChecker.isAllowedDownloadUrl("http://github.com/5151561/Trackr"))
+        assertFalse(GithubUpdateChecker.isAllowedDownloadUrl("http://github.com/TiG-Kira/TrackrPlus"))
         assertFalse(GithubUpdateChecker.isAllowedDownloadUrl("https://github.com.evil.com/a.apk"))
         assertFalse(GithubUpdateChecker.isAllowedDownloadUrl("https://evilgithub.com/a.apk"))
         assertFalse(GithubUpdateChecker.isAllowedDownloadUrl("https://user@evil.com/github.com"))

@@ -56,6 +56,7 @@ import com.trackr.ui.components.message.HostMessage
 import com.trackr.ui.components.message.UserMessageHost
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.ic_arrow_drop_down
+import com.trackr.core.designsystem.resources.ic_qr_code
 import com.trackr.core.designsystem.resources.ic_search
 import com.trackr.feature.bus.citypicker.CityPickerBottomSheet
 import com.trackr.feature.bus.resources.Res as BusRes
@@ -115,14 +116,17 @@ fun BusHomeScreen(
     val inlineCode = kit.inlineTransitCode
     val showFab = state.showTransitCodeButton && !inlineCode
     val fabState = if (showFab) rememberTransitCodeFabState() else null
-    // 追客+：乘车码按钮交由根底栏统一渲染（展开态 GlassNavigationBar trailingAction /
-    // 收窄态右端单格玻璃方，与左端当前页单格同一底边线，Kiba 同款几何）。
+    // 追客+：乘车码按钮交由根底栏统一渲染（展开态 GlassNavigationBar trailingAction 的
+    // 玻璃胶囊 / GlassIconButton，收窄态右端单格玻璃方，与左端当前页单格同一底边线）。
     val transitCodeBar = LocalTransitCodeBarState.current
+    val qrIcon = vectorResource(Res.drawable.ic_qr_code)
     SideEffect {
         if (transitCodeBar != null) {
             if (showFab && fabState != null) {
                 transitCodeBar.update(
                     visible = true,
+                    icon = qrIcon,
+                    label = "乘车码",
                     expanded = fabState.expanded,
                     onClick = { onEvent(BusHomeEvent.TransitCodeClicked) },
                 )
@@ -143,8 +147,7 @@ fun BusHomeScreen(
 
     Scaffold(
         modifier = modifier
-            .then(if (fabState != null) Modifier.nestedScroll(fabState.nestedScrollConnection) else Modifier)
-            .then(if (topBarScrollBehavior != null) Modifier.nestedScroll(topBarScrollBehavior.nestedScrollConnection) else Modifier),
+            .then(if (fabState != null) Modifier.nestedScroll(fabState.nestedScrollConnection) else Modifier),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             kit.homeHeader.Render(bento = {
@@ -183,6 +186,8 @@ fun BusHomeScreen(
             state = pullState,
             modifier = Modifier.fillMaxSize(),
             indicatorTopPadding = innerPadding.calculateTopPadding(),
+            // 顶栏滚动折叠交给 miuix PullToRefresh 统一委派（玻璃顶栏钉住折叠区间，滚动直达列表）
+            topAppBarScrollBehavior = topBarScrollBehavior,
         ) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(if (twoColumnTiles) 2 else 1),

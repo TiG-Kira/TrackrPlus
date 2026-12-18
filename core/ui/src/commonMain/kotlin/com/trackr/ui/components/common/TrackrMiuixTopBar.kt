@@ -22,15 +22,19 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import top.yukonga.miuix.kmp.basic.TopAppBar as MiuixTopAppBar
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import com.trackr.ui.bottombar.LocalGlassBackdrop
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar as MiuixGlassTopAppBar
 
 /**
- * 追客+ 顶栏：以 miuix 自己的 [MiuixTopAppBar] 作为顶栏骨架（底色、高度、状态栏安全区、
- * 导航按钮与操作按钮区域均来自 miuix），外层保留原 `TopAppBar` 参数形态以兼容既有页面调用。
+ * 追客+ 顶栏：miuix 标准玻璃顶栏 [MiuixGlassTopAppBar]（`top.yukonga.miuix.kmp.glass.GlassTopAppBar`，
+ * 玻璃底带 + GlassIconButton 圆形按钮体系），外层保留原 `TopAppBar` 参数形态以兼容既有页面调用。
  *
- * miuix 的标题是字符串参数，而既有页面的标题是富文本 Composable（如首页的「城市选择胶囊」），
- * 因此 miuix 顶栏占位后由本组件在同一高度叠加标题内容，并按导航按钮 / 操作按钮的实测宽度避让。
+ * 页面标题是富文本 Composable（如首页的「城市选择胶囊」、定时的计数徽标），玻璃顶栏的标题
+ * 是字符串参数，因此玻璃顶栏占位后由本组件在同一高度叠加标题内容，并按导航按钮 / 操作按钮
+ * 的实测宽度避让。
+ *
+ * 滚动折叠：传入 [scrollBehavior] 时交给玻璃顶栏托管（`expandable = false` 会把折叠区间钉在
+ * 0，滚动全部直达列表；玻璃底带随滚动渐显）。
  */
 @Composable
 fun TrackrMiuixTopBar(
@@ -41,7 +45,7 @@ fun TrackrMiuixTopBar(
     @Suppress("UNUSED_PARAMETER") expandedHeight: Dp = 64.dp,
     @Suppress("UNUSED_PARAMETER") windowInsets: WindowInsets = TopAppBarDefaults.windowInsets(),
     @Suppress("UNUSED_PARAMETER") colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
-    @Suppress("UNUSED_PARAMETER") scrollBehavior: TopAppBarScrollBehavior? = null,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     val density = LocalDensity.current
     var navPx by remember { mutableStateOf(0) }
@@ -52,11 +56,12 @@ fun TrackrMiuixTopBar(
     val endPadding = if (actionsWidth > 0.dp) actionsWidth + 8.dp else 16.dp
 
     Box(modifier = modifier.fillMaxWidth()) {
-        MiuixTopAppBar(
+        MiuixGlassTopAppBar(
             title = "",
-            modifier = Modifier.fillMaxWidth(),
             expandable = false,
-            color = MiuixTheme.colorScheme.surface,
+            backdrop = LocalGlassBackdrop.current,
+            scrollBehavior = scrollBehavior?.miuixBehavior,
+            modifier = Modifier.fillMaxWidth(),
             navigationIcon = {
                 Box(Modifier.onGloballyPositioned { navPx = it.size.width }) { navigationIcon() }
             },
@@ -82,17 +87,17 @@ fun TrackrMiuixTopBar(
     }
 }
 
-/** 大标题顶栏（原 `LargeTopAppBar` 的 miuix 实现，形态与 [TrackrMiuixTopBar] 一致）。 */
+/** 大标题顶栏（原 `LargeTopAppBar` 的 miuix 玻璃实现，形态与 [TrackrMiuixTopBar] 一致）。 */
 @Composable
 fun TrackrMiuixLargeTopBar(
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
-    @Suppress("UNUSED_PARAMETER") expandedHeight: Dp = 152.dp,
-    @Suppress("UNUSED_PARAMETER") windowInsets: WindowInsets = TopAppBarDefaults.windowInsets(),
-    @Suppress("UNUSED_PARAMETER") colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
-    @Suppress("UNUSED_PARAMETER") scrollBehavior: TopAppBarScrollBehavior? = null,
+    expandedHeight: Dp = 152.dp,
+    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets(),
+    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
+    scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     TrackrMiuixTopBar(
         title = title,

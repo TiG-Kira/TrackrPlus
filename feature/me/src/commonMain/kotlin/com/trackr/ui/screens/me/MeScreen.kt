@@ -81,7 +81,8 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
+import com.trackr.ui.bottombar.LocalGlassBackdrop
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -119,10 +120,12 @@ fun MeScreen(
             ) { onEvent(MeEvent.MessageShown(it)) }
         },
         topBar = {
-            TopAppBar(
+            // 追客+：顶栏统一用 miuix 标准玻璃顶栏（GlassTopAppBar），大标题随滚动收起/展开
+            GlassTopAppBar(
                 title = stringResource(MeRes.string.me_title),
                 largeTitle = stringResource(MeRes.string.me_title),
-                scrollBehavior = scrollBehavior
+                scrollBehavior = scrollBehavior,
+                backdrop = LocalGlassBackdrop.current,
             )
         }
     ) { innerPadding ->

@@ -38,6 +38,8 @@ import com.trackr.core.designsystem.ui.TextButton
 import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import com.trackr.core.designsystem.ui.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +65,7 @@ import com.trackr.core.designsystem.resources.ic_warning
 import com.trackr.core.designsystem.theme.eta
 import com.trackr.core.model.ScheduledReminder
 import com.trackr.feature.me.resources.Res as MeRes
+import com.trackr.ui.bottombar.LocalTransitCodeBarState
 import com.trackr.feature.me.resources.me_reminder_go_settings
 import com.trackr.feature.me.resources.reminders_active_count
 import com.trackr.feature.me.resources.reminders_auto_track_chip
@@ -118,8 +121,24 @@ fun RemindersScreen(
     var pendingTarget by remember { mutableStateOf<QuickReminderTarget?>(null) }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val bottomBarCollapseOffset = LocalBottomBarCollapseOffset.current
     val layoutDirection = LocalLayoutDirection.current
+
+    // 「新建定时」＋号按钮交由根底栏统一渲染（与首页乘车码按钮同一机制：展开态
+    // GlassNavigationBar 尾槽 GlassIconButton / 收窄态右端单格玻璃方）。
+    val rootBarTrailing = LocalTransitCodeBarState.current
+    val plusIcon = vectorResource(Res.drawable.ic_plus)
+    SideEffect {
+        rootBarTrailing?.update(
+            visible = true,
+            icon = plusIcon,
+            label = null,
+            testTag = RemindersTags.FAB_ADD,
+            onClick = { showTargetPicker = true },
+        )
+    }
+    DisposableEffect(Unit) {
+        onDispose { rootBarTrailing?.hide() }
+    }
 
     val compactTitle = TrackrTheme.kit.topBar.fixed
     val schedule = TrackrTheme.kit.schedule
@@ -134,11 +153,7 @@ fun RemindersScreen(
         },
         topBar = {
             TrackrTheme.kit.topBar.Render(bento = {
-                DashTop("定时", badge = "${state.enabledCount} ACTIVE") {
-                    DashIcon(Res.drawable.ic_plus, "新建定时", Modifier.testTag(RemindersTags.FAB_ADD), inverse = true) {
-                        showTargetPicker = true
-                    }
-                }
+                DashTop("定时", badge = "${state.enabledCount} ACTIVE")
             }, classic = {
                 LargeTopAppBar(
                     title = {
@@ -185,25 +200,6 @@ fun RemindersScreen(
                 )
             })
         },
-        floatingActionButton = {
-            if (!compactTitle) ExtendedFloatingActionButton(
-                onClick = { showTargetPicker = true },
-                icon = {
-                    Icon(
-                        imageVector = vectorResource(Res.drawable.ic_plus),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                },
-                text = { Text(stringResource(MeRes.string.reminders_fab_add)) },
-                containerColor = TrackrTheme.colorScheme.primaryContainer,
-                contentColor = TrackrTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier
-                    .padding(bottom = LocalBottomBarHeight.current)
-                    .offset { IntOffset(0, bottomBarCollapseOffset().roundToInt()) }
-                    .testTag(RemindersTags.FAB_ADD)
-            )
-        }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier

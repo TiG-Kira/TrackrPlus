@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -35,7 +36,10 @@ import com.trackr.core.navigation.ScreenKey
 import com.trackr.ui.bottombar.LocalTransitCodeBarState
 import org.jetbrains.compose.resources.vectorResource
 import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.foundation.layout.size
 import kotlin.math.roundToInt
 
 /** 底栏页签的展示数据（miuix 玻璃导航项需要 ImageVector 图标）。 */
@@ -230,10 +234,32 @@ internal class MiuixFloatingTabBar : AppTabBar {
                                     selectedColor = colors.primary,
                                     trailingAction = if (codeVisible && codeState != null) {
                                         {
-                                            TransitCodeTabAction(
-                                                expanded = codeState.expanded,
-                                                onClick = { codeState.onClick?.invoke() },
-                                            )
+                                            if (codeState.label != null) {
+                                                // 乘车码：图标 + 文字的玻璃胶囊（缩小态自动变纯图标）。
+                                                TransitCodeTabAction(
+                                                    expanded = codeState.expanded,
+                                                    onClick = { codeState.onClick?.invoke() },
+                                                    modifier = codeState.testTag?.let { Modifier.testTag(it) }
+                                                        ?: Modifier,
+                                                )
+                                            } else {
+                                                // 纯图标尾巴（如定时页「新建定时」＋号）：miuix 标准
+                                                // GlassIconButton 圆形玻璃按钮，与顶栏按钮同款。
+                                                GlassIconButton(
+                                                    onClick = { codeState.onClick?.invoke() },
+                                                    backdrop = backdrop,
+                                                    size = 48.dp,
+                                                    modifier = codeState.testTag?.let { Modifier.testTag(it) }
+                                                        ?: Modifier,
+                                                ) {
+                                                    Icon(
+                                                        imageVector = codeState.icon ?: qrIcon,
+                                                        contentDescription = null,
+                                                        tint = colors.primary,
+                                                        modifier = Modifier.size(24.dp),
+                                                    )
+                                                }
+                                            }
                                         }
                                     } else {
                                         null
@@ -285,8 +311,8 @@ internal class MiuixFloatingTabBar : AppTabBar {
                                     )
                                 }
                             }
-                            // 收窄态右端：乘车码单格玻璃方（Kiba 脱离控件同款几何：
-                            // 宽度从页签格收成 48dp 方形，与左胶囊同一底边线）。
+                            // 收窄态右端：页面注册的尾巴单格玻璃方（乘车码二维码 / 新建定时＋号；
+                            // Kiba 脱离控件同款几何：宽度从页签格收成 48dp 方形，与左胶囊同一底边线）。
                             if (codeVisible && codeState != null) {
                                 Box(
                                     modifier = Modifier
@@ -314,7 +340,7 @@ internal class MiuixFloatingTabBar : AppTabBar {
                                         },
                                 ) {
                                     PlatformCompactGlassCell(
-                                        icon = qrIcon,
+                                        icon = codeState.icon ?: qrIcon,
                                         tint = colors.primary,
                                         backdrop = backdrop,
                                         onClick = { codeState.onClick?.invoke() },
@@ -335,10 +361,12 @@ internal class MiuixFloatingTabBar : AppTabBar {
 private fun TransitCodeTabAction(
     expanded: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     com.trackr.ui.components.transitcode.TransitCodeFab(
         expanded = expanded,
         onClick = onClick,
+        modifier = modifier,
     )
 }
 

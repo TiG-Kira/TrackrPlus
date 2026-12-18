@@ -34,6 +34,8 @@ class TrackrThemeTest {
     private class Captured {
         var primary = Color.Unspecified
         var background = Color.Unspecified
+        var miuixPrimary = Color.Unspecified
+        var miuixBackground = Color.Unspecified
         var colors: TrackrColors? = null
         var bus: BusSemanticColors? = null
         var extended: ExtendedColors? = null
@@ -45,6 +47,8 @@ class TrackrThemeTest {
             TrackrTheme(darkTheme = darkTheme) {
                 c.primary = TrackrTheme.colorScheme.primary
                 c.background = TrackrTheme.colorScheme.background
+                c.miuixPrimary = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.primary
+                c.miuixBackground = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background
                 c.colors = TrackrTheme.colors
                 c.bus = TrackrTheme.busColors
                 c.extended = TrackrTheme.extendedColors
@@ -55,21 +59,24 @@ class TrackrThemeTest {
     }
 
     @Test
-    fun light_usesV3BlueAndSemanticColors() {
+    fun light_takesColorsFromMiuix() {
         val c = capture(darkTheme = false)
-        assertEquals(Color(0xFF1F5FD6), c.primary)
-        assertEquals(Color(0xFFF5F6F8), c.background)
+        // 页面语义色与 miuix 控件同源（MiuixTheme.colorScheme → TrackrColorScheme 适配）
+        assertEquals(c.miuixPrimary, c.primary)
+        assertEquals(c.miuixBackground, c.background)
         assertEquals(LightTrackrColors, c.colors)
         assertEquals(Color(0xFF12924F), c.colors!!.go)
         assertEquals(Color(0xFFB45F00), c.colors!!.warn)
     }
 
     @Test
-    fun dark_usesV3DarkPalette() {
+    fun dark_followsMiuixDarkPalette() {
         val c = capture(darkTheme = true)
-        assertEquals(Color(0xFF8AB0FF), c.primary)
-        assertEquals(Color(0xFF0F1115), c.background)
         assertEquals(DarkTrackrColors, c.colors)
+        // 深浅色由 miuix 主题驱动：背景与 miuix 同源且显著偏暗，主色不再是旧 v3 静态蓝
+        assertEquals(c.miuixBackground, c.background)
+        assertTrue(c.background.luminance() < 0.5f)
+        assertTrue(c.primary != Color(0xFF1F5FD6))
     }
 
     @Test

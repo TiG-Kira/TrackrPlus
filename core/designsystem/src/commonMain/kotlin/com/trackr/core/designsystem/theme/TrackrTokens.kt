@@ -14,6 +14,126 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
+ * miuix 取色适配：把 miuix 的 Colors 映射成 [TrackrColorScheme]，
+ * 页面语义色（`TrackrTheme.colorScheme`）与 miuix 控件同源、深浅色自动跟随 miuix 主题。
+ * miuix 没有的字段用最接近的语义槽位近似（fixed / inverse / bright / dim 家族）。
+ */
+fun top.yukonga.miuix.kmp.theme.Colors.toTrackrColorScheme(): TrackrColorScheme = TrackrColorScheme(
+    primary = primary,
+    onPrimary = onPrimary,
+    primaryContainer = primaryContainer,
+    onPrimaryContainer = onPrimaryContainer,
+    inversePrimary = primaryVariant,
+    secondary = secondary,
+    onSecondary = onSecondary,
+    secondaryContainer = secondaryContainer,
+    onSecondaryContainer = onSecondaryContainer,
+    tertiary = secondary,
+    onTertiary = onSecondary,
+    tertiaryContainer = tertiaryContainer,
+    onTertiaryContainer = onTertiaryContainer,
+    background = background,
+    onBackground = onBackground,
+    surface = surface,
+    onSurface = onSurface,
+    surfaceVariant = surfaceVariant,
+    onSurfaceVariant = onSurfaceSecondary,
+    surfaceTint = primary,
+    inverseSurface = onSurface,
+    inverseOnSurface = surface,
+    error = error,
+    onError = onError,
+    errorContainer = errorContainer,
+    onErrorContainer = onErrorContainer,
+    outline = outline,
+    outlineVariant = dividerLine,
+    scrim = windowDimming,
+    surfaceBright = surfaceContainerHigh,
+    surfaceDim = surfaceContainer,
+    surfaceContainerLowest = surface,
+    surfaceContainerLow = surfaceContainer,
+    surfaceContainer = surfaceContainer,
+    surfaceContainerHigh = surfaceContainerHigh,
+    surfaceContainerHighest = surfaceContainerHighest,
+    primaryFixed = primaryContainer,
+    primaryFixedDim = primaryVariant,
+    onPrimaryFixed = onPrimaryContainer,
+    onPrimaryFixedVariant = primary,
+    secondaryFixed = secondaryContainer,
+    secondaryFixedDim = secondaryVariant,
+    onSecondaryFixed = onSecondaryContainer,
+    onSecondaryFixedVariant = secondary,
+    tertiaryFixed = tertiaryContainer,
+    tertiaryFixedDim = tertiaryContainerVariant,
+    onTertiaryFixed = onTertiaryContainer,
+    onTertiaryFixedVariant = tertiaryContainer,
+)
+
+/**
+ * 反向适配：把 [TrackrColorScheme]（如长辈版高对比色板）灌进 miuix 的 Colors，
+ * 让 miuix 控件跟随长辈版色板。派生槽位（disabled / slider 等）按语义近似填充。
+ */
+fun TrackrColorScheme.toMiuixColors(): top.yukonga.miuix.kmp.theme.Colors {
+    val disabled = Color(0x61000000)
+    val disabledOn = Color(0x61000000)
+    return top.yukonga.miuix.kmp.theme.Colors(
+        primary = primary,
+        onPrimary = onPrimary,
+        primaryVariant = inversePrimary,
+        onPrimaryVariant = onPrimaryContainer,
+        error = error,
+        onError = onError,
+        errorContainer = errorContainer,
+        onErrorContainer = onErrorContainer,
+        disabledPrimary = primary.copy(alpha = 0.38f),
+        disabledOnPrimary = disabledOn,
+        disabledPrimaryButton = primary.copy(alpha = 0.12f),
+        disabledOnPrimaryButton = disabledOn,
+        disabledPrimarySlider = primary.copy(alpha = 0.30f),
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = onPrimaryContainer,
+        secondary = secondary,
+        onSecondary = onSecondary,
+        secondaryVariant = secondary,
+        onSecondaryVariant = onSecondaryContainer,
+        disabledSecondary = secondary.copy(alpha = 0.38f),
+        disabledOnSecondary = disabledOn,
+        disabledSecondaryVariant = secondary.copy(alpha = 0.24f),
+        disabledOnSecondaryVariant = disabledOn,
+        secondaryContainer = secondaryContainer,
+        onSecondaryContainer = onSecondaryContainer,
+        secondaryContainerVariant = tertiaryContainer,
+        onSecondaryContainerVariant = onTertiaryContainer,
+        tertiaryContainer = tertiaryContainer,
+        onTertiaryContainer = onTertiaryContainer,
+        tertiaryContainerVariant = tertiaryContainer,
+        background = background,
+        onBackground = onBackground,
+        onBackgroundVariant = onSurfaceVariant,
+        surface = surface,
+        onSurface = onSurface,
+        surfaceVariant = surfaceVariant,
+        onSurfaceSecondary = onSurfaceVariant,
+        onSurfaceVariantSummary = onSurfaceVariant,
+        onSurfaceVariantActions = onSurfaceVariant,
+        disabledOnSurface = disabled,
+        surfaceContainer = surfaceContainer,
+        onSurfaceContainer = onSurface,
+        onSurfaceContainerVariant = onSurfaceVariant,
+        surfaceContainerHigh = surfaceContainerHigh,
+        onSurfaceContainerHigh = onSurface,
+        surfaceContainerHighest = surfaceContainerHighest,
+        onSurfaceContainerHighest = onSurface,
+        outline = outline,
+        dividerLine = outlineVariant,
+        windowDimming = scrim,
+        sliderKeyPoint = primary,
+        sliderKeyPointForeground = onPrimary,
+        sliderBackground = surfaceVariant,
+    )
+}
+
+/**
  * 追客+ 自有语义配色 Token（替代 Material3 TrackrColorScheme）。
  * 字段命名沿用既有语义键，组件通过 `TrackrTheme.colorScheme` 读取。
  */

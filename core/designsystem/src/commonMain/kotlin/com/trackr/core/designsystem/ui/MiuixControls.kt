@@ -668,6 +668,9 @@ class TopAppBarScrollBehavior internal constructor(internal val miuix: MiuixScro
     val state: top.yukonga.miuix.kmp.basic.TopAppBarState get() = miuix.state
     val isPinned: Boolean get() = miuix.isPinned
     val nestedScrollConnection: NestedScrollConnection get() = miuix.nestedScrollConnection
+
+    /** miuix 原生 ScrollBehavior（玻璃顶栏 / miuix PullToRefresh 托管折叠用）。 */
+    val miuixBehavior: top.yukonga.miuix.kmp.basic.ScrollBehavior get() = miuix
 }
 
 object TopAppBarDefaults {

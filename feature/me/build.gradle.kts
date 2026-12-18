@@ -18,6 +18,8 @@ kotlin {
             implementation(project(":core:network"))
             // 设置页标准控件（ArrowPreference / SwitchPreference / Card）
             implementation(libs.miuix.preference)
+            // miuix 标准玻璃顶栏（GlassTopAppBar）与玻璃底栏尾巴的取景层
+            implementation(libs.miuix.glass)
         }
     }
 }

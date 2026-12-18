@@ -67,12 +67,6 @@ sealed interface AboutEvent {
 /** 项目主页 */
 const val PROJECT_URL: String = "https://github.com/TiG-Kira/TrackrPlus"
 
-/** Telegram 群组 */
-const val TELEGRAM_GROUP_URL: String = "https://t.me/+C81PUeiWxbo5Yzdl"
-
-/** Telegram 个人频道 */
-const val TELEGRAM_CHANNEL_URL: String = "https://t.me/w5151561"
-
 /**
  * @param updateChecker 应用内更新检查；平台没有（iOS）时为 null，页面不显示「检查更新」
  * @param updateInstaller 应用内下载安装；平台没有（iOS）时为 null，更新弹窗只给「下载」按钮

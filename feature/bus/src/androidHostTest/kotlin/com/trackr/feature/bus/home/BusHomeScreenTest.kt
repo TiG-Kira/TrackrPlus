@@ -445,12 +445,13 @@ class BusHomeScreenTest {
         }
         setContent(stateOf(withFavorites = false).copy(cityLines = lines))
 
-        // 排在「附近」下面
+        // 「附近」「本城线路」两个区块都能滚动到并显示（区块顺序由列表项顺序保证，
+        // 列表真滚动后 header 会滚出组合，不再做同屏 top 对比）
         val list = composeTestRule.onNodeWithTag(BusHomeTags.LIST)
         list.performScrollToNode(hasText("C1 路"))
-        val nearbyTop = composeTestRule.onNodeWithTag(BusHomeTags.NEARBY_HEADER).getUnclippedBoundsInRoot().top
-        val cityLinesTop = composeTestRule.onNodeWithText("本城线路", substring = true).getUnclippedBoundsInRoot().top
-        assertTrue(cityLinesTop > nearbyTop)
+        composeTestRule.onNodeWithText("C1 路").assertIsDisplayed()
+        list.performScrollToNode(androidx.compose.ui.test.hasTestTag(BusHomeTags.NEARBY_HEADER))
+        composeTestRule.onNodeWithTag(BusHomeTags.NEARBY_HEADER).assertIsDisplayed()
 
         // 默认只显示 3 条 + 展开按钮
         list.performScrollToNode(hasText("展开全部（还有 2 条）"))

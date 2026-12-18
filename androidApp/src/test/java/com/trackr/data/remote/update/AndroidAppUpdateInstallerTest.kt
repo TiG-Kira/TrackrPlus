@@ -50,7 +50,7 @@ class AndroidAppUpdateInstallerTest {
         )
 
         // update.json 没带 tag 时 downloadUrl 是发布页，不是 APK
-        val result = installer.downloadAndInstall(updateInfo("https://github.com/5151561/Trackr/releases"))
+        val result = installer.downloadAndInstall(updateInfo("https://github.com/TiG-Kira/TrackrPlus/releases"))
 
         assertTrue(result is AppUpdateInstallState.Failed)
         assertTrue((result as AppUpdateInstallState.Failed).message.contains("没有可直接安装的安装包"))
@@ -114,6 +114,6 @@ class AndroidAppUpdateInstallerTest {
     )
 
     private companion object {
-        const val APK_URL = "https://github.com/5151561/Trackr/releases/download/v0.1.2/trackr-0.1.2-arm64-v8a.apk"
+        const val APK_URL = "https://github.com/TiG-Kira/TrackrPlus/releases/download/v0.1.2/trackr-0.1.2-arm64-v8a.apk"
     }
 }

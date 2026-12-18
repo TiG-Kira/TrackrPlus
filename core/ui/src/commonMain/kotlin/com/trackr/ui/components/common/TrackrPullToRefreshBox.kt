@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import com.trackr.core.designsystem.ui.PullToRefreshState
+import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
 import com.trackr.core.designsystem.ui.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -33,6 +34,7 @@ fun TrackrPullToRefreshBox(
     modifier: Modifier = Modifier,
     state: PullToRefreshState = rememberPullToRefreshState(),
     indicatorTopPadding: Dp = 0.dp,
+    topAppBarScrollBehavior: TopAppBarScrollBehavior? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -51,6 +53,7 @@ fun TrackrPullToRefreshBox(
         modifier = modifier,
         pullToRefreshState = miuixState,
         contentPadding = PaddingValues(top = indicatorTopPadding),
+        topAppBarScrollBehavior = topAppBarScrollBehavior?.miuixBehavior,
         color = MiuixTheme.colorScheme.primary,
         refreshTexts = listOf("下拉刷新", "松开立即刷新", "正在刷新…", "刷新完成"),
     ) {
