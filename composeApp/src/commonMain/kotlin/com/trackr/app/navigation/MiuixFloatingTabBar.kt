@@ -97,7 +97,7 @@ internal expect fun PlatformGlassScrim(
  *
  * - 展开态：miuix [PlatformGlassNavigationBar]（GlassNavigationBar）+ 共享内容取景层
  *   `glassNavBackdrop`，玻璃胶囊直接采样页面内容折射；
- * - 底部渐隐：`PlatformGlassScrim`（surface 四段竖渐变镜像顶栏 + 渐进模糊），
+ * - 底部渐隐：`PlatformGlassScrim`（surface 四段竖渐变镜像顶栏），
  *   位于 bottomBar 槽内（取景层子树之外），高度随收窄同步收缩；
  * - 收窄态：整块展开栏交叉淡出，左端由 miuix `glassPanel` 自绘单格玻璃方接管
  *   （当前页图标高亮），几何与弹簧由 [BarCollapsePolicy] 驱动，底边钉在展开底栏底边；

@@ -12,16 +12,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.blur.BlendColorEntry
-import top.yukonga.miuix.kmp.blur.BlurDefaults
-import top.yukonga.miuix.kmp.blur.ProgressiveBlur
-import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
 import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationBarDefaults
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
@@ -120,47 +115,25 @@ internal actual fun PlatformCompactGlassCell(
     }
 }
 
-/** Android：底部渐隐 + 渐进纹理模糊（与 Kiba BottomBarEdgeMask 同参数）。 */
+/** Android：底部渐隐（surface 四段竖渐变镜像顶栏）。用户要求去掉渐进纹理模糊，只保留渐隐。 */
 @Composable
 internal actual fun PlatformGlassScrim(
     backdrop: Backdrop?,
     fadeColor: Color,
     modifier: Modifier,
 ) {
-    val blurActive = backdrop != null && isRuntimeShaderSupported()
-    val blurColors = if (blurActive) {
-        BlurDefaults.blurColors(
-            blendColors = listOf(BlendColorEntry(fadeColor.copy(alpha = 0.2f))),
-        )
-    } else {
-        null
-    }
     Box(
-        modifier = modifier
-            .then(
-                if (blurActive) {
-                    Modifier.progressiveTextureBlur(
-                        backdrop = backdrop!!,
-                        shape = RectangleShape,
-                        gradient = ProgressiveBlur.Bottom.copy(curve = 0.3f),
-                        blurRadius = 80f,
-                        colors = blurColors!!,
-                    )
-                } else {
-                    Modifier
-                }
-            )
-            .drawBehind {
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colorStops = arrayOf(
-                            0.00f to Color.Transparent,
-                            0.35f to fadeColor.copy(alpha = 0.30f),
-                            0.70f to fadeColor.copy(alpha = 0.62f),
-                            1.00f to fadeColor.copy(alpha = 0.92f),
-                        ),
+        modifier = modifier.drawBehind {
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0.00f to Color.Transparent,
+                        0.35f to fadeColor.copy(alpha = 0.30f),
+                        0.70f to fadeColor.copy(alpha = 0.62f),
+                        1.00f to fadeColor.copy(alpha = 0.92f),
                     ),
-                )
-            },
+                ),
+            )
+        },
     )
 }
