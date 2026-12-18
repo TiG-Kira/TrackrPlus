@@ -82,7 +82,7 @@ import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
-import com.trackr.ui.bottombar.LocalGlassBackdrop
+import com.trackr.core.designsystem.ui.LocalTopBarGlassBackdrop
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -125,7 +125,7 @@ fun MeScreen(
                 title = stringResource(MeRes.string.me_title),
                 largeTitle = stringResource(MeRes.string.me_title),
                 scrollBehavior = scrollBehavior,
-                backdrop = LocalGlassBackdrop.current,
+                backdrop = LocalTopBarGlassBackdrop.current,
             )
         }
     ) { innerPadding ->

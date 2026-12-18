@@ -1,9 +1,15 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FF000000"
-        android:pathData="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+    android:viewportWidth="1142.9"
+    android:viewportHeight="1142.9">
+    <!-- miuix 玻璃 Back（Regular 字重，MiuixGlassIcons.Regular.Back 同源路径，垂直翻转）。
+         全部页面顶栏返回按钮统一用本图标。 -->
+    <group
+        android:translateY="1142.9"
+        android:scaleY="-1">
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M161.7,528.2 L1093.7,528.2 Q1109.7,528.2 1117.7,536.2 Q1125.7,544.2 1125.7,559.2 L1125.7,586.2 Q1125.7,599.2 1117.2,606.7 Q1108.7,614.2 1093.7,614.2 L161.7,614.2 L445.7,898.2 Q455.7,908.2 455.7,918.2 Q455.7,928.2 443.7,940.2 L426.7,957.2 Q414.7,969.2 404.7,969.2 Q394.7,969.2 382.7,957.2 L35.7,609.2 Q17.7,591.2 17.2,571.7 Q16.7,552.2 36.7,532.2 L382.7,186.2 Q394.7,174.2 404.2,173.7 Q413.7,173.2 426.7,186.2 L445.7,205.2 Q456.7,216.2 456.7,224.7 Q456.7,233.2 444.7,245.2 Z" />
+    </group>
 </vector>

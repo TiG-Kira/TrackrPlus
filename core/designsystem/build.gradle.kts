@@ -27,6 +27,8 @@ kotlin {
             implementation(libs.miuix.ui)
             implementation(libs.miuix.material)
             implementation(libs.miuix.icons.symbol)
+            // 玻璃取景层（GlassBackdrop / Scaffold 页级 layerBackdrop）
+            implementation(libs.miuix.blur)
         }
 
         commonTest.dependencies {

@@ -65,7 +65,6 @@ import com.trackr.feature.bus.resources.bus_home_search_hint
 import com.trackr.feature.bus.resources.bus_home_switch_city
 import com.trackr.ui.components.transitcode.TransitCodeChooserSheet
 import com.trackr.ui.bottombar.LocalTransitCodeBarState
-import com.trackr.ui.components.transitcode.rememberTransitCodeFabState
 import com.trackr.ui.bottombar.LocalBottomBarCollapseOffset
 import kotlin.math.roundToInt
 import com.trackr.ui.layout.fullWidthItem
@@ -116,7 +115,6 @@ fun BusHomeScreen(
     val fixedHeader = kit.homeHeader.fixed
     val inlineCode = kit.inlineTransitCode
     val showFab = state.showTransitCodeButton && !inlineCode
-    val fabState = if (showFab) rememberTransitCodeFabState() else null
     // 追客+：乘车码按钮交由根底栏统一渲染（展开态 GlassNavigationBar trailingAction 的
     // 玻璃胶囊 / GlassIconButton，收窄态右端单格玻璃方，与左端当前页单格同一底边线）。
     val transitCodeBar = LocalTransitCodeBarState.current
@@ -124,12 +122,12 @@ fun BusHomeScreen(
     val trailingOwner = remember { Any() }
     SideEffect {
         if (transitCodeBar != null) {
-            if (showFab && fabState != null) {
+            if (showFab) {
+                // 统一圆钮（不显示文字），与定时页＋号同一形态：切页签尾槽几何不变
                 transitCodeBar.update(
                     visible = true,
                     icon = qrIcon,
-                    label = "乘车码",
-                    expanded = fabState.expanded,
+                    label = null,
                     onClick = { onEvent(BusHomeEvent.TransitCodeClicked) },
                     owner = trailingOwner,
                 )
@@ -149,8 +147,7 @@ fun BusHomeScreen(
     val originRegistry = LocalSharedOriginRegistry.current
 
     Scaffold(
-        modifier = modifier
-            .then(if (fabState != null) Modifier.nestedScroll(fabState.nestedScrollConnection) else Modifier),
+        modifier = modifier,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             kit.homeHeader.Render(bento = {

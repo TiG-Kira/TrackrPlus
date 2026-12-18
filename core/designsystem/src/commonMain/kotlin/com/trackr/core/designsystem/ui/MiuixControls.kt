@@ -35,6 +35,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -78,6 +79,8 @@ import top.yukonga.miuix.kmp.basic.LinearProgressIndicator as MiuixLinearProgres
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior as miuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.RadioButton as MiuixRadioButton
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.basic.ScrollBehavior as MiuixScrollBehaviorInterface
 import top.yukonga.miuix.kmp.basic.Surface as MiuixSurface
 import top.yukonga.miuix.kmp.basic.Switch as MiuixSwitch
@@ -670,7 +673,29 @@ fun Scaffold(
         floatingActionButtonPosition = miuixFabPosition,
         containerColor = containerColor,
         contentWindowInsets = contentWindowInsets,
-        content = content,
+        content = { innerPadding ->
+            // 页级玻璃取景层（Kiba 同款结构）：内容槽挂 layerBackdrop 并登记给根底栏。
+            // topBar 在独立槽位、不在本层内——顶栏玻璃按钮采样即得真玻璃且无自采样环；
+            // 根底栏（页面组合外）从 LocalPageGlassBackdropState 读当前页层采样。
+            // 层自带 containerColor 底色：层里记录的是本节点绘制，透明区域采不到 Scaffold 底色。
+            val glassBackdrop = rememberLayerBackdrop()
+            val backdropHolder = LocalPageGlassBackdropState.current
+            val backdropOwner = remember { Any() }
+            DisposableEffect(backdropHolder) {
+                backdropHolder?.put(backdropOwner, glassBackdrop)
+                onDispose { backdropHolder?.remove(backdropOwner) }
+            }
+            CompositionLocalProvider(LocalTopBarGlassBackdrop provides glassBackdrop) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(containerColor)
+                        .layerBackdrop(glassBackdrop)
+                ) {
+                    content(innerPadding)
+                }
+            }
+        },
     )
 }
 

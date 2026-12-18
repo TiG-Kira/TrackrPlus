@@ -13,8 +13,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -29,7 +29,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** 乘车码悬浮按钮（v3）：往下滑缩小、往上滑展开，点击就打开 */
+/** 乘车码悬浮按钮：统一圆钮（仅图标不显示文字），滚动状态仍由 TransitCodeFabState 维护 */
 @RunWith(RobolectricTestRunner::class)
 class TransitCodeFabTest {
 
@@ -58,31 +58,28 @@ class TransitCodeFabTest {
     }
 
     @Test
-    fun startsExpanded_withLabel_andOneTapOpens() {
+    fun iconOnly_roundButton_oneTapOpens() {
         setContent()
 
-        // Robolectric 里字宽近似为 0，只断言文字在、按钮可见
-        assertTrue(state.expanded)
-        composeTestRule.onNodeWithText("乘车码", useUnmergedTree = true).assertExists()
-        composeTestRule.onNodeWithTag(TRANSIT_CODE_FAB_TAG).assertIsDisplayed()
+        // 统一圆钮：不渲染文字（读屏仍读「乘车码」），按钮可见、一点就开
+        composeTestRule.onNodeWithText("乘车码", useUnmergedTree = true).assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription("乘车码").assertIsDisplayed()
         composeTestRule.onNodeWithTag(TRANSIT_CODE_FAB_TAG).performClick()
 
         assertEquals(1, clicks)
     }
 
     @Test
-    fun scrollDown_collapsesToIcon_scrollUp_expandsAgain() {
+    fun scroll_updatesState_buttonStillClickable() {
         setContent()
 
-        // 手指上推 = 内容往下翻：缩成图标
+        // 滚动状态照常更新（渲染统一为圆钮，不再切换形态）
         composeTestRule.onNodeWithTag("list").performTouchInput { swipeUp() }
         composeTestRule.waitForIdle()
         assertFalse(state.expanded)
-        // 缩小后读屏仍读「乘车码」，还能点
         composeTestRule.onNodeWithContentDescription("乘车码").performClick()
         assertEquals(1, clicks)
 
-        // 手指下拉 = 往回翻：展开
         composeTestRule.onNodeWithTag("list").performTouchInput { swipeDown() }
         composeTestRule.waitForIdle()
         assertTrue(state.expanded)

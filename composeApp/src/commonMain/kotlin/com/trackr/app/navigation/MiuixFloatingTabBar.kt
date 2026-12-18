@@ -33,6 +33,7 @@ import com.trackr.core.designsystem.resources.ic_person
 import com.trackr.core.designsystem.resources.ic_qr_code
 import com.trackr.core.designsystem.resources.ic_route
 import com.trackr.core.navigation.ScreenKey
+import com.trackr.core.designsystem.ui.LocalPageGlassBackdropState
 import com.trackr.ui.bottombar.LocalTransitCodeBarState
 import org.jetbrains.compose.resources.vectorResource
 import top.yukonga.miuix.kmp.blur.Backdrop
@@ -51,7 +52,6 @@ internal data class GlassTabItem(
 )
 
 /** 内容取景层（根内容挂 `.layerBackdrop`），底栏玻璃胶囊与收窄单格采样它。 */
-internal val LocalGlassTabBarBackdrop = androidx.compose.runtime.staticCompositionLocalOf<Backdrop?> { null }
 
 /** 收窄进度（读 [BarCollapseState.progress]，在绘制 / 布局相位读取，避免整树重组）。 */
 internal val LocalGlassTabBarProgress = androidx.compose.runtime.staticCompositionLocalOf<() -> Float> { { 0f } }
@@ -118,7 +118,7 @@ internal class MiuixFloatingTabBar : AppTabBar {
             GlassTabItem(key = key, icon = tabBarIcon(key), label = bottomTabLabel(key))
         }
         val selectedIndex = tabs.indexOf(selected).coerceAtLeast(0)
-        val backdrop = LocalGlassTabBarBackdrop.current
+        val backdrop = LocalPageGlassBackdropState.current?.current
         val progress = LocalGlassTabBarProgress.current
         val expand = LocalGlassTabBarExpand.current
         val codeState = LocalTransitCodeBarState.current
@@ -234,31 +234,21 @@ internal class MiuixFloatingTabBar : AppTabBar {
                                     selectedColor = colors.primary,
                                     trailingAction = if (codeVisible && codeState != null) {
                                         {
-                                            if (codeState.label != null) {
-                                                // 乘车码：图标 + 文字的玻璃胶囊（缩小态自动变纯图标）。
-                                                TransitCodeTabAction(
-                                                    expanded = codeState.expanded,
-                                                    onClick = { codeState.onClick?.invoke() },
-                                                    modifier = codeState.testTag?.let { Modifier.testTag(it) }
-                                                        ?: Modifier,
+                                            // 统一圆钮（不显示文字）：公交页二维码 / 定时页＋号同一形态，
+                                            // 切页签时尾槽几何不变（48dp ↔ 48dp），消除「底栏强制刷新」感。
+                                            GlassIconButton(
+                                                onClick = { codeState.onClick?.invoke() },
+                                                backdrop = backdrop,
+                                                size = 48.dp,
+                                                modifier = codeState.testTag?.let { Modifier.testTag(it) }
+                                                    ?: Modifier,
+                                            ) {
+                                                Icon(
+                                                    imageVector = codeState.icon ?: qrIcon,
+                                                    contentDescription = null,
+                                                    tint = colors.primary,
+                                                    modifier = Modifier.size(24.dp),
                                                 )
-                                            } else {
-                                                // 纯图标尾巴（如定时页「新建定时」＋号）：miuix 标准
-                                                // GlassIconButton 圆形玻璃按钮，与顶栏按钮同款。
-                                                GlassIconButton(
-                                                    onClick = { codeState.onClick?.invoke() },
-                                                    backdrop = backdrop,
-                                                    size = 48.dp,
-                                                    modifier = codeState.testTag?.let { Modifier.testTag(it) }
-                                                        ?: Modifier,
-                                                ) {
-                                                    Icon(
-                                                        imageVector = codeState.icon ?: qrIcon,
-                                                        contentDescription = null,
-                                                        tint = colors.primary,
-                                                        modifier = Modifier.size(24.dp),
-                                                    )
-                                                }
                                             }
                                         }
                                     } else {
@@ -354,20 +344,6 @@ internal class MiuixFloatingTabBar : AppTabBar {
             }
         }
     }
-}
-
-/** 底栏展开态的「乘车码」按钮（跟随底栏收窄进度缩小，保留原 FAB 动画与 miuix 控件）。 */
-@Composable
-private fun TransitCodeTabAction(
-    expanded: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    com.trackr.ui.components.transitcode.TransitCodeFab(
-        expanded = expanded,
-        onClick = onClick,
-        modifier = modifier,
-    )
 }
 
 /** 底栏页签图标：复用项目线性矢量图标资源，交给 miuix 玻璃导航栏着色。 */

@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.LocalTopBarGlassBackdrop
 import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
-import top.yukonga.miuix.kmp.blur.Backdrop
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -30,16 +30,8 @@ import top.yukonga.miuix.kmp.glass.GlassTopAppBar as MiuixGlassTopAppBar
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/**
- * 顶栏玻璃按钮专用取景层（页级）：只允许页面显式提供**不含顶栏自身**的层。
- *
- * 根级 [LocalGlassBackdrop] 记录的是 NavDisplay——顶栏在里面。玻璃按钮（projectBackwards
- * 节点）采样含自身子树的层时，hwui 的 prepareTree 投影会无限递归，在 HyperOS 实机上以
- * RenderThread 栈溢出（SIGSEGV）闪退（v1.0.4/v1.0.5 实测）。因此顶栏 backdrop 一律不读根级：
- * 页面要真玻璃（Kiba 同款柔光底板）就自己 `rememberLayerBackdrop()` 挂内容层并 provide 这里；
- * 未提供的页面回落 miuix 无 backdrop 分支（surfaceContainerHigh 柔光板 + 阴影），同样可见且无采样。
- */
-val LocalTopBarGlassBackdrop = staticCompositionLocalOf<Backdrop?> { null }
+
+
 
 /**
  * 追客+ 顶栏：miuix 标准玻璃顶栏 [MiuixGlassTopAppBar]（`top.yukonga.miuix.kmp.glass.GlassTopAppBar`），

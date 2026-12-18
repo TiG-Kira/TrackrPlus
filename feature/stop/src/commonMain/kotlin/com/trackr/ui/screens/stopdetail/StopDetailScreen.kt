@@ -165,6 +165,9 @@ fun StopDetailScreen(
                 // 委派顶栏折叠：收起后的顶栏要靠 miuix 链路把向下手势转回去，否则无法再展开
                 // （与线路详情页同款修复）
                 topAppBarScrollBehavior = scrollBehavior,
+                // miuix Scaffold 内容层从窗口顶铺起（顶栏是叠加层），刷新指示器要补顶栏高度，
+                // 否则画到状态栏一带（与公交首页同款处理）
+                indicatorTopPadding = innerPadding.calculateTopPadding(),
                 modifier = Modifier.fillMaxSize()
             ) {
                 LazyColumn(

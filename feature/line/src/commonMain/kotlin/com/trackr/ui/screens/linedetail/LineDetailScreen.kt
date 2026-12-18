@@ -44,7 +44,6 @@ import com.trackr.core.designsystem.ui.TextButton
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
 import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -140,13 +139,10 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.icon.glass.MiuixGlassIcons
 import top.yukonga.miuix.kmp.icon.glass.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import com.trackr.ui.components.common.LocalTopBarGlassBackdrop
 import com.trackr.core.designsystem.ui.TopAppBarScrollBehavior
 import androidx.compose.ui.graphics.graphicsLayer
 
@@ -302,12 +298,6 @@ fun LineDetailScreen(
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-    // 页级取景层：内容层挂 .layerBackdrop，顶栏玻璃按钮采样它（Kiba 同款结构）。
-    // 根级 backdrop 记录的是整个 NavDisplay（顶栏也在里面），玻璃按钮自采样会在 HyperOS
-    // 实机触发 RenderThread 栈溢出；页级层不含顶栏，既有真玻璃柔光底板又无采样环。
-    val pageGlassBackdrop = rememberLayerBackdrop()
-
-    CompositionLocalProvider(LocalTopBarGlassBackdrop provides pageGlassBackdrop) {
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         // 页面底色用 miuix 常规页面底色（surface），下栏底色改用原页面底色（background）——两者对调
@@ -386,14 +376,6 @@ fun LineDetailScreen(
             )
         }
     ) { innerPadding ->
-        // 内容层（含顶栏背后的区域）注册进页级取景层：玻璃按钮透过它折射页面底色与滚动内容。
-        // 必须自带不透明底色——层里记录的是本节点的绘制，透明区域采样不到 Scaffold 的 containerColor。
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(TrackrTheme.colorScheme.surface)
-                .layerBackdrop(pageGlassBackdrop)
-        ) {
         when {
             static == null && state.isLoading -> FullscreenLoadingView(
                 modifier = Modifier
@@ -697,8 +679,6 @@ fun LineDetailScreen(
                 }
             }
         }
-        }
-    }
     }
 
     // 时刻表

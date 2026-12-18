@@ -93,16 +93,14 @@ import com.trackr.ui.perf.trackrLayoutTrace
 import com.trackr.app.navigation.AppTabBar
 import com.trackr.app.navigation.BarCollapsePolicy
 import com.trackr.app.navigation.BarCollapseState
-import com.trackr.app.navigation.LocalGlassTabBarBackdrop
 import com.trackr.app.navigation.LocalGlassTabBarExpand
 import com.trackr.app.navigation.LocalGlassTabBarProgress
 import com.trackr.app.navigation.MiuixFloatingTabBar
 import com.trackr.ui.bottombar.LocalTransitCodeBarState
 import com.trackr.ui.bottombar.TransitCodeBarState
 import com.trackr.ui.bottombar.LocalBottomBarCollapseFraction
-import com.trackr.ui.bottombar.LocalGlassBackdrop
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import com.trackr.core.designsystem.ui.LocalPageGlassBackdropState
+import com.trackr.core.designsystem.ui.PageGlassBackdropState
 import com.trackr.feature.bus.home.BusHomeViewModel
 import com.trackr.ui.screens.routedetail.RouteDetailViewModel
 import com.trackr.ui.screens.routeplan.RoutePlanViewModel
@@ -247,8 +245,10 @@ private fun TrackrNavApp(
     val isTopLevel = navigationState.isAtTabRoot
     val collapseScope = rememberCoroutineScope()
     val barCollapse = remember(collapseScope) { BarCollapseState(collapseScope) }
-    // 内容取景层：页面内容挂 .layerBackdrop，底栏玻璃胶囊 / 收窄单格 / 渐隐蒙版都采样它。
-    val glassNavBackdrop = rememberLayerBackdrop()
+    // 页面玻璃取景层注册表：各页面通过 TopBarGlassBackdrop 把自己的内容层登记上来，
+    // 底栏玻璃导航栏 / 乘车码按钮采样当前页内容层（不含底栏自身——底栏在页面组合外，
+    // 采样根级 NavDisplay 层没有自采样环，但页级层更小更干净，与 Kiba 同构）。
+    val pageGlassBackdropState = remember { PageGlassBackdropState() }
     val transitCodeBarState = remember { TransitCodeBarState() }
     val density = LocalDensity.current
 
@@ -380,8 +380,7 @@ private fun TrackrNavApp(
         LocalBottomBarCollapseOffset provides bottomBarCollapseOffset,
         LocalBottomBarHeight provides tabBarContentHeight,
         LocalBottomBarCollapseFraction provides { BarCollapsePolicy.progress(barCollapse.progress) },
-        LocalGlassTabBarBackdrop provides glassNavBackdrop,
-        LocalGlassBackdrop provides glassNavBackdrop,
+        LocalPageGlassBackdropState provides pageGlassBackdropState,
         LocalGlassTabBarProgress provides { BarCollapsePolicy.progress(barCollapse.progress) },
         LocalGlassTabBarExpand provides { barCollapse.expand() },
         LocalTransitCodeBarState provides transitCodeBarState,
@@ -415,7 +414,7 @@ private fun TrackrNavApp(
                         extraDecorators = decorators,
                     ),
                     onBack = { navigator.back() },
-                    modifier = Modifier.fillMaxSize().layerBackdrop(glassNavBackdrop).trackrLayoutTrace("nav_display"),
+                    modifier = Modifier.fillMaxSize().trackrLayoutTrace("nav_display"),
                     // 弹层型目的地（§3.7）：entry 带 BottomSheetSceneStrategy.bottomSheet() 就叠在上一页上；其余照常单页
                     sceneStrategies = remember { listOf(BottomSheetSceneStrategy<NavKey>()) },
                     transitionSpec = navTransitions.push,
