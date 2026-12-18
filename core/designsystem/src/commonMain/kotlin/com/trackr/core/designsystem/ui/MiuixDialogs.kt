@@ -296,7 +296,9 @@ fun ModalBottomSheet(
     contentColor: Color = contentColorFor(containerColor).takeIf { it != Color.Unspecified } ?: TrackrTheme.colorScheme.onSurface,
     tonalElevation: Dp = 0.dp,
     scrimColor: Color = Color.Black.copy(alpha = 0.32f),
-    dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
+    // null = 用 miuix overlay 自带的居中手柄；自定义手柄会在 Column 里左对齐，
+    // 表现为弹窗左上角多出一条横线（与居中手柄重复）
+    dragHandle: (@Composable () -> Unit)? = null,
     contentWindowInsets: Any? = null,
     properties: ModalBottomSheetProperties = ModalBottomSheetProperties(),
     content: @Composable ColumnScope.() -> Unit,

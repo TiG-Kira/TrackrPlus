@@ -111,7 +111,8 @@ fun MeScreen(
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MiuixTheme.colorScheme.surface,
+        // 主题底色垫底：玻璃层需要有值的主题色，柔光渲染才正常
+        containerColor = TrackrTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = {
             MeMessageHost(

@@ -302,8 +302,9 @@ fun LineDetailScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-        // 页面底色用 miuix 常规页面底色（surface），下栏底色改用原页面底色（background）——两者对调
-        containerColor = TrackrTheme.colorScheme.surface,
+        // 页面底色统一用 miuix 主题底色（background）：玻璃取景层需要有值的主题色垫底，
+        // 否则柔光（shading）渲染拿不到不透明底，页面显示异常
+        containerColor = TrackrTheme.colorScheme.background,
         topBar = {
             TrackrTheme.kit.topBar.Render(bento = {
                 DashTop(

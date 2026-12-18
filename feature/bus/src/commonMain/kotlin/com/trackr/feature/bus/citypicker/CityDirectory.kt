@@ -70,9 +70,7 @@ internal fun CityDirectory(
             }
         }
     }
-    TrackrBottomSheet(onDismissRequest = dismiss, modifier = modifier, containerColor = colors.background,
-        dragHandle = { Box(Modifier.padding(vertical = 12.dp).size(40.dp, 4.dp)
-            .background(colors.onSurfaceVariant.copy(alpha = .3f), CircleShape)) }) {
+    TrackrBottomSheet(onDismissRequest = dismiss, modifier = modifier, containerColor = colors.background) {
         Column(Modifier.fillMaxHeight(.935f).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             DashRow {

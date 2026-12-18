@@ -44,7 +44,8 @@ fun TrackrBottomSheet(
     contentColor: Color = contentColorFor(containerColor),
     tonalElevation: Dp = BottomSheetDefaults.Elevation,
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
-    dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
+    // null = 用 miuix overlay 自带的居中手柄（自定义手柄会左对齐，多出一条横线）
+    dragHandle: @Composable (() -> Unit)? = null,
     applySystemPaddings: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {

@@ -653,7 +653,7 @@ fun Scaffold(
     snackbarHost: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     floatingActionButtonPosition: FabPosition = FabPosition.End,
-    containerColor: Color = TrackrTheme.colorScheme.surface,
+    containerColor: Color = TrackrTheme.colorScheme.background,
     contentColor: Color = contentColorFor(containerColor).takeIf { it != Color.Unspecified } ?: TrackrTheme.colorScheme.onSurface,
     contentWindowInsets: androidx.compose.foundation.layout.WindowInsets = androidx.compose.foundation.layout.WindowInsets.systemBars,
     content: @Composable (PaddingValues) -> Unit,
@@ -673,7 +673,13 @@ fun Scaffold(
     //
     // 层只记录内容槽的绘制，顶栏在槽外 → 顶栏玻璃按钮采样时不会包含自身子树，
     // 无自采样递归（HyperOS RenderThread 栈溢出）。
-    val glassBackdrop = rememberLayerBackdrop()
+    //
+    // 底色必须铺在**层内**：Modifier 链上 .background 写在 .layerBackdrop 左边时属于层外，
+    // 不会进入取景层，玻璃柔光就没有不透明底可采（用户反馈「页面需要铺一层底色才能正常
+    // 显示，否则有柔光渲染问题」）。这里用官方 rememberLayerBackdrop(backgroundColor)
+    // 直接把主题底色铺进取景层，再在层内补一层 containerColor，采样到的就是页面真实底色。
+    val pageBaseColor = if (containerColor.alpha > 0f) containerColor else TrackrTheme.colorScheme.background
+    val glassBackdrop = rememberLayerBackdrop(backgroundColor = pageBaseColor)
     val backdropHolder = LocalPageGlassBackdropState.current
     val backdropOwner = remember { Any() }
     DisposableEffect(backdropHolder) {
@@ -691,12 +697,13 @@ fun Scaffold(
             containerColor = containerColor,
             contentWindowInsets = contentWindowInsets,
             content = { innerPadding ->
-                // 层自带 containerColor 底色：层里记录的是本节点绘制，透明区域采不到 Scaffold 底色。
+                // 底色铺在层内（.layerBackdrop 在左、.background 在右）：底色进入取景层，
+                // 顶栏/底栏玻璃采样到的才是页面真实底色，柔光渲染才有不透明底可依。
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .background(containerColor)
                         .layerBackdrop(glassBackdrop)
+                        .background(containerColor)
                 ) {
                     content(innerPadding)
                 }
