@@ -82,7 +82,6 @@ class BusFollowContentTest {
         composeTestRule.onNodeWithText("汉口路").assertIsDisplayed()
         composeTestRule.onNodeWithText("人民广场").assertIsDisplayed()
         composeTestRule.onNodeWithText("上海体育馆").assertIsDisplayed()
-        composeTestRule.onNodeWithText("正在接近").assertIsDisplayed()
         composeTestRule.onNodeWithText("即将进站").assertIsDisplayed()
         composeTestRule.onNodeWithText("已过").assertIsDisplayed()
     }
@@ -170,7 +169,7 @@ class BusFollowContentTest {
         composeTestRule.onNodeWithText("BUS FOLLOW · 闽B03379D").assertIsDisplayed()
         composeTestRule.onNodeWithText("3 MIN").assertIsDisplayed()
         composeTestRule.onNodeWithText("已进站停靠").assertIsDisplayed()
-        composeTestRule.onNodeWithText("即将进站").assertIsDisplayed()
+        composeTestRule.onNodeWithText("下一站").assertIsDisplayed()
         composeTestRule.onNodeWithText("返回").performClick()
         org.junit.Assert.assertTrue(backClicked)
         composeTestRule.onNodeWithText("追这辆车 · 到「上海体育馆」提醒").performScrollTo().performClick()

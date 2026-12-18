@@ -422,15 +422,20 @@ private fun MiuixButtonFromColors(
         disabledColor = colors.disabledContainerColor,
         disabledContentColor = colors.disabledContentColor,
     )
-    MiuixButton(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        cornerRadius = cornerRadius,
-        colors = miuixColors,
-        insideMargin = contentPadding ?: MiuixButtonDefaults.InsideMargin,
-        content = content,
-    )
+    // miuix Button 只向 miuix 自己的 LocalContentColor 提供内容色，本包的 Icon/Text 读的是
+    // 上面的自定义 LocalContentColor —— 不补一层提供的话，按钮内 Icon 的 tint 会落到深色默认值
+    // （蓝底白字按钮里出现黑图标）。
+    CompositionLocalProvider(LocalContentColor provides if (enabled) colors.contentColor else colors.disabledContentColor) {
+        MiuixButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            cornerRadius = cornerRadius,
+            colors = miuixColors,
+            insideMargin = contentPadding ?: MiuixButtonDefaults.InsideMargin,
+            content = content,
+        )
+    }
 }
 
 @Composable
@@ -513,7 +518,14 @@ fun FilledTonalIconButton(
     enabled: Boolean = true,
     shape: Shape? = null,
     content: @Composable () -> Unit,
-) = MiuixIconButton(onClick = onClick, modifier = modifier, enabled = enabled, backgroundColor = TrackrTheme.colorScheme.secondaryContainer, content = content)
+) {
+    val container = TrackrTheme.colorScheme.secondaryContainer
+    val fg = contentColorFor(container).takeIf { it != Color.Unspecified } ?: TrackrTheme.colorScheme.onSecondaryContainer
+    // 同 Button：miuix IconButton 不提供本包 LocalContentColor，图标 tint 会落到深色默认值
+    CompositionLocalProvider(LocalContentColor provides fg) {
+        MiuixIconButton(onClick = onClick, modifier = modifier, enabled = enabled, backgroundColor = container, content = content)
+    }
+}
 
 // ============================== Divider / Progress ==============================
 

@@ -60,7 +60,8 @@ class LineDetailDiversionBannerTest {
     fun divertedLine_showsBannerAndPlainTitle() {
         show("153路（临时改道）")
 
-        composeTestRule.onNodeWithText("153路").assertIsDisplayed()
+        // miuix 可折叠顶栏同时渲染紧凑行与大标题，同名文本节点有两个，取任一可见即可
+        composeTestRule.onAllNodesWithText("153路")[0].assertIsDisplayed()
         composeTestRule.onNodeWithText("临时改道").assertIsDisplayed()
         composeTestRule.onNodeWithText("这条线正在临时改道，走向和站点可能和平时不同，以下面的站点为准").assertIsDisplayed()
         assertEquals(0, composeTestRule.onAllNodesWithText("153路（临时改道）").fetchSemanticsNodes().size)
@@ -70,7 +71,7 @@ class LineDetailDiversionBannerTest {
     fun normalLine_hasNoBanner() {
         show("153路")
 
-        composeTestRule.onNodeWithText("153路").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("153路")[0].assertIsDisplayed()
         assertEquals(0, composeTestRule.onAllNodesWithText("临时改道", substring = true).fetchSemanticsNodes().size)
     }
 }

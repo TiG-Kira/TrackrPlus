@@ -274,7 +274,7 @@ class LineDetailViewModelTest {
         viewModel.onReadAloud()
         testScheduler.runCurrent()
 
-        assertEquals(listOf("49路，开往上海体育馆，车都过了，下一班 7点20分 从 汉口路 发车"), announcer.spoken)
+        assertEquals(listOf("49路，开往上海体育馆，车辆已过站，下一班 7点20分 从 汉口路 发车"), announcer.spoken)
     }
 
     @Test

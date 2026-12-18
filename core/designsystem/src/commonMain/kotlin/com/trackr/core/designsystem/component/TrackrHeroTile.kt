@@ -1,5 +1,6 @@
 package com.trackr.core.designsystem.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.ui.Surface
 import androidx.compose.runtime.Composable
@@ -75,12 +78,22 @@ private fun StandardHeroTile(
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(
-                start = dimens.cardPadding,
-                end = dimens.spaceXs,
-                top = dimens.spaceM,
-                bottom = dimens.spaceM,
-            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                // 容器色之上叠一层极轻的纵向明暗（上亮下深），让强调卡有纵深而不是一块平涂色
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.White.copy(alpha = 0.10f),
+                        1f to Color.Black.copy(alpha = 0.10f),
+                    )
+                )
+                .padding(
+                    start = dimens.cardPadding,
+                    end = dimens.spaceXs,
+                    top = dimens.spaceM,
+                    bottom = dimens.spaceM,
+                ),
+            verticalArrangement = Arrangement.spacedBy(dimens.spaceXs),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { header() }

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
@@ -158,12 +159,13 @@ class StopDetailScreenTest {
                 StopDetailScreen(state.value, {})
             }
         }
-        val loadingLeft = composeTestRule.onNodeWithText("科技园站").fetchSemanticsNode().boundsInRoot.left
+        // miuix 可折叠顶栏同时渲染紧凑行与大标题，同名文本节点有两个，取第一个对比横向位置
+        val loadingLeft = composeTestRule.onAllNodesWithText("科技园站")[0].fetchSemanticsNode().boundsInRoot.left
         composeTestRule.runOnIdle {
             state.value = base
         }
         composeTestRule.waitForIdle()
-        val loadedLeft = composeTestRule.onNodeWithText("科技园站").fetchSemanticsNode().boundsInRoot.left
+        val loadedLeft = composeTestRule.onAllNodesWithText("科技园站")[0].fetchSemanticsNode().boundsInRoot.left
         assertEquals("加载完成后顶栏站点名不应横向跳动", loadingLeft, loadedLeft, 1f)
     }
 
@@ -172,7 +174,7 @@ class StopDetailScreenTest {
         setContent(base)
         composeTestRule.onNodeWithText("往 科技园").assertIsDisplayed()
         composeTestRule.onNodeWithText("往 蛇口港").assertIsDisplayed()
-        composeTestRule.onNodeWithText("120米 · 2 条线").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("120米 · 2 条线")[0].assertIsDisplayed()
         composeTestRule.onNodeWithText("→ 科技园").assertIsDisplayed()
         composeTestRule.onNodeWithText("06:30–22:30", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithText("可换乘：地铁 1 号线").assertIsDisplayed()
@@ -274,8 +276,8 @@ class StopDetailScreenTest {
     @Test
     fun selectingMode_countsAndActions() {
         setContent(base.copy(selecting = true, selectedLineKeys = setOf("r325", "r19")))
-        composeTestRule.onNodeWithText("已选 2 条").assertIsDisplayed()
-        composeTestRule.onNodeWithText("科技园站 · 往 科技园").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("已选 2 条")[0].assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("科技园站 · 往 科技园")[0].assertIsDisplayed()
         composeTestRule.onNodeWithText("一起等这 2 条").assertIsEnabled().performClick()
         composeTestRule.onNodeWithText("收藏").performClick()
         composeTestRule.onNodeWithText("→ 科技园").performClick()
@@ -302,7 +304,7 @@ class StopDetailScreenTest {
             )
         )
         setContent(base.copy(watch = watch))
-        composeTestRule.onNodeWithText("一起等 2 条").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("一起等 2 条")[0].assertIsDisplayed()
         composeTestRule.onNodeWithText("325 最先到达").assertIsDisplayed()
         composeTestRule.onNodeWithText("还有 1 站 · 粤B·58921").assertIsDisplayed()
         // 行可能被底栏盖住（列表留了底栏高度的 contentPadding，测试里不滑），直接走点击语义

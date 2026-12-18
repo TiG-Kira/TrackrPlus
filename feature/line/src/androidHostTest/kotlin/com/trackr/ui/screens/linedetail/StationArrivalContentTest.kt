@@ -116,7 +116,7 @@ class StationArrivalContentTest {
         )
         setContent(detail, stops[1])
 
-        composeTestRule.onNodeWithText("车都过了").assertIsDisplayed()
+        composeTestRule.onNodeWithText("车辆已过站").assertIsDisplayed()
         composeTestRule.onNodeWithText("暂无下一班发车时间 · 末班 23:30").assertIsDisplayed()
     }
 

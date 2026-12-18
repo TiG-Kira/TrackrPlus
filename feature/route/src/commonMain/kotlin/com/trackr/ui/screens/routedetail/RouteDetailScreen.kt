@@ -393,7 +393,9 @@ fun RouteDetailScreen(
             )
         }, classic = {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("list_route_detail"),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     top = innerPadding.calculateTopPadding() + 8.dp,

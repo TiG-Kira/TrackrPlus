@@ -1,11 +1,13 @@
 package com.trackr.ui.screens.routedetail
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.model.BusStop
@@ -94,10 +96,14 @@ class RouteDetailScreenTest {
     fun showsBothLegsAndCandidateLines() {
         setContent()
 
-        composeTestRule.onNodeWithText("家 → 公司").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("家 → 公司")[0].assertIsDisplayed()
         composeTestRule.onNodeWithText("深大北门 上车").assertIsDisplayed()
-        composeTestRule.onNodeWithText("高新园 上车").assertIsDisplayed()
         composeTestRule.onNodeWithText("325").assertIsDisplayed()
+        // 第二程在首屏外：先滚到它再断言（LazyColumn 未滚到的 item 不在语义树里）；
+        // 滚动后第一程会离开视口，所以「325」要在滚动前断言
+        composeTestRule.onNodeWithTag("list_route_detail")
+            .performScrollToNode(hasText("高新园 上车"))
+        composeTestRule.onNodeWithText("高新园 上车").assertIsDisplayed()
         composeTestRule.onNodeWithText("19").assertExists()
     }
 
