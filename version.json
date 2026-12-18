@@ -1,12 +1,12 @@
 {
-  "versionCode": 9,
-  "versionName": "1.0.8",
+  "versionCode": 10,
+  "versionName": "1.0.9",
   "minSupportedVersionCode": 1,
-  "changelog": "release: v1.0.8（versionCode 9）\n- 顶栏玻璃层作用域修正：顶栏按钮恢复真玻璃底板（此前退化为实色）\n- 返回箭头统一为 miuix 官方 Symbol 图形（17 处）\n- 线路详情 / 站台详情底栏改玻璃容器，按钮底板改玻璃圆钮",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.8",
+  "changelog": "release: v1.0.9（versionCode 10）\n- 玻璃取景层垫主题底色，柔光渲染恢复\n- 底部弹窗去掉左上角重复横线",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.9",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.8/trackrplus-1.0.8-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.8/trackrplus-1.0.8-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.9/trackrplus-1.0.9-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.9/trackrplus-1.0.9-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-18",
   "forceUpdate": false
