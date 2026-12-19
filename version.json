@@ -1,12 +1,12 @@
 {
-  "versionCode": 19,
-  "versionName": "1.1.1",
+  "versionCode": 20,
+  "versionName": "1.1.2",
   "minSupportedVersionCode": 1,
-  "changelog": "feat: 实时通知站名改用车辆实时下一站 + 胶囊动态化 + 发版 v1.1.1（versionCode 19）\n- 新增 TrackingSessionState.currentBusNextStopName / currentBusNextStopPhase，\n  从 LiveBus.nextStopName 一路传到通知层（SingleLeg/GroupLeg/WatchTogether 已上车路径）。\n- 正文追加行改用实时下一站站名（非下车站），按实时站三态判：下一站/即将到达/本站；\n  实时下一站就是下车站（stopsRemaining<=0）或没有站名时不写。车过站后站名自动推进。\n- 胶囊（含小米焦点通知药丸）已上车时动态显示「剩 x 站·下一站/即将到达/本站: <实时站名>」，\n  接近/到达目标站保留原短文案。\n- 三态判定 ArrivalRules.nextStopPhaseOf 按实时站状态（已停靠/ETA 进站区间/在途），补单测。\n- 版本号 1.1.0→1.1.1。",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.1.1",
+  "changelog": "feat: 实时通知胶囊两段轮换 + 发版 v1.1.2（versionCode 20）\n胶囊只有一个文字位，已上车且实时下一站未到目标站时，按 10 秒切片在两段之间轮换：\n- 一段显示实时站信息（下一站/即将到达/本站: <实时站名>）\n- 另一段显示「剩 x 站」\n到目标站（stopsRemaining<=0）或未锁定实时站名时回到原短文案，不再轮换。\n\n- LiveProgressNotifier 抽出 capsuleRotating 判定与可注入时钟，系统状态栏胶囊与小米焦点通知胶囊共用同一相位；\n- BusTrackingService 加 10 秒 ticker 强制重发轮换中的通知（否则乘车阶段 20 秒轮询与 10 秒切片共振会卡在同一段）；\n- 更新单元测试覆盖三态、两段交替、到站回退与等车不轮换；\n- 版本号 1.1.1→1.1.2。",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.1.2",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.1/trackrplus-1.1.1-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.1/trackrplus-1.1.1-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.2/trackrplus-1.1.2-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.2/trackrplus-1.1.2-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-19",
   "forceUpdate": false
