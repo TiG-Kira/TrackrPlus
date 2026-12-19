@@ -1,12 +1,12 @@
 {
-  "versionCode": 18,
-  "versionName": "1.1.0",
+  "versionCode": 19,
+  "versionName": "1.1.1",
   "minSupportedVersionCode": 1,
-  "changelog": "feat: 实时通知已上车文案追加当前站点名 + 发版 v1.1.0（versionCode 18）\n追踪车辆/行程追踪的「已上车」阶段，实时通知正文末尾单独一行追加当前站点名：\n- 未到站：下一站: <站名>\n- 即将到站（靠近但未实际停靠）：即将到达: <站名>\n- 到站（实际停靠）：本站: <站名>\n到站判定收紧口径，避免把「即将到站」写成「本站」。",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.1.0",
+  "changelog": "feat: 实时通知站名改用车辆实时下一站 + 胶囊动态化 + 发版 v1.1.1（versionCode 19）\n- 新增 TrackingSessionState.currentBusNextStopName / currentBusNextStopPhase，\n  从 LiveBus.nextStopName 一路传到通知层（SingleLeg/GroupLeg/WatchTogether 已上车路径）。\n- 正文追加行改用实时下一站站名（非下车站），按实时站三态判：下一站/即将到达/本站；\n  实时下一站就是下车站（stopsRemaining<=0）或没有站名时不写。车过站后站名自动推进。\n- 胶囊（含小米焦点通知药丸）已上车时动态显示「剩 x 站·下一站/即将到达/本站: <实时站名>」，\n  接近/到达目标站保留原短文案。\n- 三态判定 ArrivalRules.nextStopPhaseOf 按实时站状态（已停靠/ETA 进站区间/在途），补单测。\n- 版本号 1.1.0→1.1.1。",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.1.1",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.0/trackrplus-1.1.0-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.0/trackrplus-1.1.0-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.1/trackrplus-1.1.1-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.1/trackrplus-1.1.1-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-19",
   "forceUpdate": false
