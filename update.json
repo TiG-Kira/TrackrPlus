@@ -1,12 +1,12 @@
 {
-  "versionCode": 22,
-  "versionName": "1.1.4",
+  "versionCode": 23,
+  "versionName": "1.1.5",
   "minSupportedVersionCode": 1,
-  "changelog": "feat: 新增全国 43 城地铁线路静态展示 + 发版 v1.1.4（versionCode 22）\n- 高德地铁图接口（免 key）解析线路/站点/经纬度/换乘，内置 43 城码表\n- 公交页内「地铁线路」入口，线路列表 + 自绘线路走向图 + 站点序列（地铁 tag / 换乘 tag）\n- 新增 MetroLines / MetroLineDetail 导航 key 与 DI 注册\n- 修正 buildTexts 已进站测试：补到站标志，跟进 1.1.3 显示收紧语义",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.1.4",
+  "changelog": "fix: 地铁列表页与线路详情页顶栏支持滚动折叠 + 发版 v1.1.5（versionCode 23）\n- 两个新增地铁页面补齐 exitUntilCollapsedScrollBehavior + Scaffold nestedScroll + TopAppBar scrollBehavior\n- 与设置页/线路详情/站点详情等既有折叠页面保持同一套接线",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.1.5",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.4/trackrplus-1.1.4-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.4/trackrplus-1.1.4-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.5/trackrplus-1.1.5-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.5/trackrplus-1.1.5-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-19",
   "forceUpdate": false
