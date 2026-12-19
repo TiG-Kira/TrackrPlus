@@ -392,6 +392,31 @@ class LiveProgressNotifier(
     }
 
     /**
+     * 实时通知正文末尾单独一行写当前站点名（追踪车辆 / 行程追踪的「已上车」情况）：
+     * - 未到站：「下一站: <站名>」
+     * - 靠近站点但还没实际停靠（即将到站）：「即将到达: <站名>」
+     * - 到站（已停靠）：「本站: <站名>」
+     *
+     * 「到站」按显示口径收紧：只认真正停靠（[ArrivalState.Arriving]）。ETA 落在进站区间但还没停靠是
+     * 「即将到达」（[ArrivalState.Imminent]），站数归零但没停靠同样算「即将到达」，别把「即将到站」写成「本站」
+     * （口径见 [ArrivalRules]）。没数据（stopsRemaining < 0）或没有站名时不写这一行。
+     */
+    internal fun currentStopLine(state: TrackingSessionState): String? {
+        val name = state.targetStopName.takeIf { it.isNotBlank() } ?: return null
+        if (state.stopsRemaining < 0) return null
+        return when (val arrival = ArrivalText.stateForSession(state)) {
+            is ArrivalState.Arriving -> "本站: $name"
+            is ArrivalState.Imminent -> "即将到达: $name"
+            is ArrivalState.OnTheWay -> if (arrival.stopsAway == 0) "即将到达: $name" else "下一站: $name"
+            else -> "下一站: $name"
+        }
+    }
+
+    /** 正文后追加当前站点名这一行（有才加），保留原有正文不动 */
+    private fun contentWithCurrentStop(content: String, state: TrackingSessionState): String =
+        listOfNotNull(content, currentStopLine(state)).joinToString("\n")
+
+    /**
      * 按阶段生成通知文字。
      * @param nextLineName 下一程线路名（乘车阶段写"下车后换乘 X"；最后一程传 null）
      */
@@ -439,7 +464,7 @@ class LiveProgressNotifier(
                     // ProgressStyle 没有展开大文本，区间两头站名放在内容末尾
                     listOfNotNull(eta, transfer, range).joinToString(" · ").ifEmpty { "乘车中" }
                 }
-                NotificationTexts(title, content, "$legLabel · 乘车", shortText)
+                NotificationTexts(title, contentWithCurrentStop(content, state), "$legLabel · 乘车", shortText)
             }
 
             LegPhase.SINGLE -> buildSingleTexts(state, shortText, isArrived, nextLineName)
@@ -497,7 +522,9 @@ class LiveProgressNotifier(
             "候车追踪 · 第${state.targetOrder}站"
         }
 
-        return NotificationTexts(title, contentText, subText, shortText)
+        // 追踪车辆（只追这一辆）的已上车阶段也把当前站点名单独一行写进正文
+        val fullContent = if (state.isPinnedBus) contentWithCurrentStop(contentText, state) else contentText
+        return NotificationTexts(title, fullContent, subText, shortText)
     }
 
     /** 按阶段决定通知按钮（最多 3 个） */
@@ -553,7 +580,7 @@ class LiveProgressNotifier(
                     etaMinutesText(state.etaSeconds)
                 ).joinToString(" · ")
             }
-            return NotificationTexts(title, content, "一起等 · 乘车", shortText)
+            return NotificationTexts(title, contentWithCurrentStop(content, state), "一起等 · 乘车", shortText)
         }
         val subText = if (state.totalLegs > 1) {
             "第 ${state.currentLegIndex + 1}/${state.totalLegs} 程 · 一起等 ${watch.lines.size.coerceAtLeast(1)} 条"
