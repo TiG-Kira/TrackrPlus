@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.derivedStateOf
@@ -14,6 +15,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -29,9 +31,9 @@ import com.trackr.app.bottomTabLabel
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.ic_bus
 import com.trackr.core.designsystem.resources.ic_clock
-import com.trackr.core.designsystem.resources.ic_person
 import com.trackr.core.designsystem.resources.ic_qr_code
 import com.trackr.core.designsystem.resources.ic_route
+import com.trackr.core.designsystem.resources.ic_settings
 import com.trackr.core.navigation.ScreenKey
 import com.trackr.core.designsystem.ui.LocalPageGlassBackdropState
 import com.trackr.ui.bottombar.LocalTransitCodeBarState
@@ -232,25 +234,13 @@ internal class MiuixFloatingTabBar : AppTabBar {
                                     onSelect = { index -> items.getOrNull(index)?.let { onSelect(it.key) } },
                                     backdrop = backdrop,
                                     selectedColor = colors.primary,
+                                    // 右侧按钮不再作为 miuix 尾槽随展开栏整体淡出：改为在底栏行容器
+                                    // 内独立渲染同一个圆钮（见下），折叠时只做缩放 + 下沉移位，绝不再
+                                    // 「展开一个 + 收窄再画一个单格」导致图标重复显示。这里用等宽占位
+                                    // 保留 miuix 胶囊的尾槽留白几何（48dp 按钮 + 12dp ActionSpacing），
+                                    // 让页签胶囊宽度与有尾槽时一致，切页签不产生宽度跳变。
                                     trailingAction = if (codeVisible && codeState != null) {
-                                        {
-                                            // 统一圆钮（不显示文字）：公交页二维码 / 定时页＋号同一形态，
-                                            // 切页签时尾槽几何不变（48dp ↔ 48dp），消除「底栏强制刷新」感。
-                                            GlassIconButton(
-                                                onClick = { codeState.onClick?.invoke() },
-                                                backdrop = backdrop,
-                                                size = 48.dp,
-                                                modifier = codeState.testTag?.let { Modifier.testTag(it) }
-                                                    ?: Modifier,
-                                            ) {
-                                                Icon(
-                                                    imageVector = codeState.icon ?: qrIcon,
-                                                    contentDescription = null,
-                                                    tint = colors.primary,
-                                                    modifier = Modifier.size(24.dp),
-                                                )
-                                            }
-                                        }
+                                        { Spacer(Modifier.size(48.dp)) }
                                     } else {
                                         null
                                     },
@@ -301,42 +291,42 @@ internal class MiuixFloatingTabBar : AppTabBar {
                                     )
                                 }
                             }
-                            // 收窄态右端：页面注册的尾巴单格玻璃方（乘车码二维码 / 新建定时＋号；
-                            // Kiba 脱离控件同款几何：宽度从页签格收成 48dp 方形，与左胶囊同一底边线）。
-                            if (codeVisible && codeState != null) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .layout { measurable, constraints ->
-                                            val geom = compactGeom(constraints)
-                                            val w = geom.searchWidth.roundToInt().coerceAtLeast(1)
-                                            val placeable = measurable.measure(
-                                                Constraints(
-                                                    minWidth = w,
-                                                    maxWidth = w,
-                                                    minHeight = geom.controlHeight.roundToInt().coerceAtLeast(1),
-                                                    maxHeight = geom.controlHeight.roundToInt().coerceAtLeast(1),
-                                                ),
-                                            )
-                                            layout(constraints.maxWidth, navFullHeight()) {
-                                                placeable.place(
-                                                    constraints.maxWidth - w,
-                                                    geom.top.roundToInt(),
-                                                )
-                                            }
-                                        }
-                                        .graphicsLayer {
-                                            alpha = BarCollapsePolicy.searchAlpha(progress())
-                                        },
-                                ) {
-                                    PlatformCompactGlassCell(
-                                        icon = codeState.icon ?: qrIcon,
-                                        tint = colors.primary,
-                                        backdrop = backdrop,
-                                        onClick = { codeState.onClick?.invoke() },
-                                        modifier = Modifier.fillMaxSize(),
-                                    )
-                                }
+                        }
+                    }
+
+                    // 右侧尾巴按钮：整个底栏生命周期内只渲染这同一个圆钮——不再随展开栏 alpha 淡出，
+                    // 也不在收窄态另画一个单格，从根上消除「右侧图标消失后又出现一次」的混乱。
+                    // 展开 ↔ 收窄之间按折叠进度做缩放（变大变小）+ 下沉移位，来回折叠过渡自然。
+                    if (codeVisible && codeState != null) {
+                        val p = BarCollapsePolicy.progress(progress())
+                        val actionScale = BarCollapsePolicy.lerp(1f, 0.86f, p)
+                        val actionDropPx = BarCollapsePolicy.collapseDrop(
+                            expandedBoxHeightPx = navFullHeight().toFloat(),
+                            collapsedControlHeightPx = controlPx,
+                            p = p,
+                        )
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.CenterEnd)
+                                .graphicsLayer {
+                                    scaleX = actionScale
+                                    scaleY = actionScale
+                                    translationY = actionDropPx
+                                },
+                        ) {
+                            GlassIconButton(
+                                onClick = { codeState.onClick?.invoke() },
+                                backdrop = backdrop,
+                                size = 48.dp,
+                                modifier = codeState.testTag?.let { Modifier.testTag(it) }
+                                    ?: Modifier,
+                            ) {
+                                Icon(
+                                    imageVector = codeState.icon ?: qrIcon,
+                                    contentDescription = null,
+                                    tint = colors.primary,
+                                    modifier = Modifier.size(24.dp),
+                                )
                             }
                         }
                     }
@@ -352,6 +342,6 @@ private fun tabBarIcon(key: ScreenKey): ImageVector = when (key) {
     ScreenKey.Home -> vectorResource(Res.drawable.ic_bus)
     ScreenKey.RoutePlan -> vectorResource(Res.drawable.ic_route)
     ScreenKey.Reminders -> vectorResource(Res.drawable.ic_clock)
-    ScreenKey.More -> vectorResource(Res.drawable.ic_person)
+    ScreenKey.More -> vectorResource(Res.drawable.ic_settings)
     else -> error("$key 不是顶层页签")
 }

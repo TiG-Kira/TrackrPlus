@@ -20,9 +20,9 @@ import com.trackr.core.designsystem.resources.ic_bus
 import com.trackr.core.designsystem.resources.ic_clock
 import com.trackr.core.designsystem.resources.ic_drag
 import com.trackr.core.designsystem.resources.ic_my_location
-import com.trackr.core.designsystem.resources.ic_person
 import com.trackr.core.designsystem.resources.ic_qr_code
 import com.trackr.core.designsystem.resources.ic_route
+import com.trackr.core.designsystem.resources.ic_settings
 import com.trackr.core.model.IconPackStyle
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.vectorResource
@@ -56,7 +56,7 @@ object LineIconPack : TrackrIconPack {
         VectorIcon(Res.drawable.ic_clock, contentDescription, modifier, tint, size)
 
     @Composable override fun Me(contentDescription: String?, modifier: Modifier, tint: Color, size: Dp) =
-        VectorIcon(Res.drawable.ic_person, contentDescription, modifier, tint, size)
+        VectorIcon(Res.drawable.ic_settings, contentDescription, modifier, tint, size)
 
     @Composable override fun Qr(contentDescription: String?, modifier: Modifier, tint: Color, size: Dp) =
         VectorIcon(Res.drawable.ic_qr_code, contentDescription, modifier, tint, size)
@@ -144,16 +144,17 @@ object PixelIconPack : TrackrIconPack {
         ".#.....#.",
         "..#####..",
     )
+    // 设置齿轮：外圈齿 + 中心轴孔，替代原人形，与矢量图标 ic_settings 语义一致。
     val meGlyph = DotMatrixGlyph(
-        "...###...",
-        "..#...#..",
-        "..#*.*#..",
-        "...###...",
-        ".........",
         "..#####..",
-        ".#.....#.",
-        "#.......#",
-        "#.......#",
+        ".#######.",
+        "#########",
+        "##.....##",
+        "###.#.###",
+        "##.....##",
+        "#########",
+        ".#######.",
+        "..#####..",
     )
     private val qrGlyph = DotMatrixGlyph(
         "###.#.###",

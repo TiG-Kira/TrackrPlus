@@ -75,6 +75,7 @@ import org.jetbrains.compose.resources.vectorResource
 internal object BusHomeTags {
     const val LIST = "bus_home_list"
     const val CITY_TITLE = "bus_home_city"
+    const val CITY_TITLE_EXPANDED = "bus_home_city_expanded"
     const val LOCATE = "bus_home_locate"
     const val QUICK_PAY = "bus_home_quick_pay"
     const val NEAREST = "bus_home_nearest"
@@ -305,6 +306,36 @@ private fun BusHomeTopBar(
 ) {
     LargeTopAppBar(
         largeTitle = cityName,
+        // 展开态大标题也做成可点击换城市，并保留下箭头：与收缩态同一条点击语义，
+        // 用户无论顶栏展开还是收起都能点城市名进入切换页。title1(32sp) 与 miuix 展开态口径一致。
+        largeTitleContent = {
+            Surface(
+                onClick = onCityClick,
+                shape = RoundedCornerShape(8.dp),
+                color = Color.Transparent,
+                modifier = Modifier.testTag(BusHomeTags.CITY_TITLE_EXPANDED)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    // 城市名 3 字以上时，文字与下箭头之间留白，避免文字顶到点击涟漪边界；
+                    // 水平 padding 让点击热区在文字两侧都留出呼吸空间。
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = cityName,
+                        fontSize = MiuixTheme.textStyles.title1.fontSize,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Icon(
+                        imageVector = vectorResource(Res.drawable.ic_arrow_drop_down),
+                        contentDescription = stringResource(BusRes.string.bus_home_switch_city)
+                    )
+                }
+            }
+        },
         title = {
             Surface(
                 onClick = onCityClick,
@@ -315,14 +346,19 @@ private fun BusHomeTopBar(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(vertical = 4.dp)
+                    // 水平 padding：城市名 3 字以上时文字不再顶到点击涟漪 / 胶囊边界，
+                    // 文字与下箭头之间再用 Spacer 留白，长城市名也不会贴边。
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                 ) {
                     // 收缩态对齐 miuix 紧凑标题口径：title3(20sp) + Medium
                     Text(
                         text = cityName,
                         fontSize = MiuixTheme.textStyles.title3.fontSize,
                         fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
+                    Spacer(modifier = Modifier.width(4.dp))
                     Icon(
                         imageVector = vectorResource(Res.drawable.ic_arrow_drop_down),
                         contentDescription = stringResource(BusRes.string.bus_home_switch_city)
