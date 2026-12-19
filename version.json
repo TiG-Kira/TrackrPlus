@@ -1,12 +1,12 @@
 {
-  "versionCode": 17,
-  "versionName": "1.0.16",
+  "versionCode": 18,
+  "versionName": "1.1.0",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 恢复路线页签可进入——高德隐私弹窗移入 Scaffold 内 + 发版 v1.0.16（versionCode 17）\n- 根因：隐私说明 OverlayDialog 组合在 TrackrNavApp 的 Scaffold 之外，读到的是\n  staticCompositionLocalOf 的默认空 LocalDialogStates，dialog state 加进孤儿列表后无人渲染；\n  填入高德 Key 后点「路线」，onSelectTab 因 privacyConsent != true 只置 showAmapPrivacyDialog\n  不跳转，弹窗又不显示，表现为「有页签但点不进去」。\n- 将弹窗移入 Scaffold 的 content 内，进入 miuix Scaffold 提供的 dialog states 作用域，\n  由 MiuixPopupHost 正确渲染；同意后 setPrivacyConsent(true) + SDK 初始化 + selectTab(RoutePlan)\n  链路恢复，路线规划页（已 miuix 主题化、保留 animateContentSize/Pager 动画）正常进入。",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.16",
+  "changelog": "feat: 实时通知已上车文案追加当前站点名 + 发版 v1.1.0（versionCode 18）\n追踪车辆/行程追踪的「已上车」阶段，实时通知正文末尾单独一行追加当前站点名：\n- 未到站：下一站: <站名>\n- 即将到站（靠近但未实际停靠）：即将到达: <站名>\n- 到站（实际停靠）：本站: <站名>\n到站判定收紧口径，避免把「即将到站」写成「本站」。",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.1.0",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.16/trackrplus-1.0.16-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.16/trackrplus-1.0.16-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.0/trackrplus-1.1.0-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.0/trackrplus-1.1.0-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-19",
   "forceUpdate": false
