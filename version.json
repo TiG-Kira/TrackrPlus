@@ -1,13 +1,13 @@
 {
-  "versionCode": 15,
-  "versionName": "1.0.14",
+  "versionCode": 16,
+  "versionName": "1.0.15",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 修复底栏玻璃底板/圆钮偶现消失 + 发版 v1.0.14（versionCode 15）\n- Scaffold 注册页级取景层的 DisposableEffect key 补上 glassBackdrop：图形资源重置\n  （切后台回前台/亮屏等）时 rememberGraphicsResourceGeneration 触发 backdrop 重建，\n  旧 LayerBackdrop 的 layerCoordinates 失效、采样到空内容，导致底栏底板与圆钮偶现消失；\n  仅监听 holder 时注册表留着失效旧对象，而顶栏走 LocalTopBarGlassBackdrop 拿到新对象，\n  故只有底栏消失、顶栏正常。\n- PageGlassBackdropState 改用有序列表 + 显式 mutableStateOf 暴露 current：\n  替换无序 mutableStateMapOf.values.lastOrNull()，避免转场多页并存取到正被 dispose 的旧页层；\n  层变更即时触发底栏/圆钮重组回落到有效层。",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.14",
+  "changelog": "feat: 城市名点击边界+展开态换城市 / 底栏折叠右侧按钮动画 / 设置齿轮图标 + 发版 v1.0.15（versionCode 16）\n- 城市名长文字不再顶到点击涟漪边界：收缩态加水平 padding+文字箭头留白，展开态大标题\n  也做成可点击换城市并保留下箭头（title1 口径），两态用不同 testTag 避免测试冲突\n- 底栏右侧按钮（乘车码/定时＋）改为全程同一个圆钮独立渲染：不再随展开栏淡出、也不在\n  收窄态另画单格（消除图标消失又出现一次的混乱）；折叠时按进度做缩放(1→0.86)+下沉移位动画\n- 设置页签图标由人形改为齿轮：新增 ic_settings 矢量资源，LineIconPack 用它、PixelIconPack\n  换齿轮点阵，miuix 底栏 tabBarIcon 同步",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.15",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.14/trackrplus-1.0.14-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.14/trackrplus-1.0.14-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.15/trackrplus-1.0.15-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.15/trackrplus-1.0.15-armeabi-v7a.apk"
   },
-  "publishTime": "2026-12-18",
+  "publishTime": "2026-12-19",
   "forceUpdate": false
 }
