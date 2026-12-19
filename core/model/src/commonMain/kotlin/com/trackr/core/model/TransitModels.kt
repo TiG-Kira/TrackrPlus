@@ -664,6 +664,17 @@ data class TrackingSessionState(
     val currentBusId: String? = null,
     val currentBusOrder: Int = 0,
     val currentBusProgress: Float = 0f,
+    /**
+     * 锁定车辆实时正驶向/刚停靠的站名（来自 LiveBus.nextStopName）。
+     * AT THE REAL-TIME STOP：通知里「下一站/即将到达/本站: <站名>」用的就是这个，不是 targetStopName（下车站）。
+     * 空串表示数据源没给站名，此时通知不追加实时站那部分。
+     */
+    val currentBusNextStopName: String = "",
+    /**
+     * 锁定车辆相对 [currentBusNextStopName] 这一站的阶段（按实时站状态判，不是相对下车站）。
+     * 取值见 ArrivalRules：ON_WAY=在途（下一站）/ IMMINENT=逼近未停靠（即将到达）/ STOPPED=已停靠（本站）。
+     */
+    val currentBusNextStopPhase: Int = 0,
     val isBusArrivedAtStop: Boolean = false,
     val stopsRemaining: Int = -1,
     val etaSeconds: Int = -1,
@@ -747,4 +758,13 @@ data class TrackingSessionState(
     /** 车已到上车站，正在用定位确认用户是否上车 */
     val isAwaitingBoardingConfirmation: Boolean
         get() = (legPhase == LegPhase.WAITING_BOARD || legPhase == LegPhase.SINGLE) && boardingCandidateBusId != null
+
+    companion object {
+        /** [currentBusNextStopPhase] 在途：车还没贴近实时下一站，文案「下一站」 */
+        const val NEXT_STOP_ON_WAY = 0
+        /** [currentBusNextStopPhase] 逼近但未停靠：文案「即将到达」 */
+        const val NEXT_STOP_IMMINENT = 1
+        /** [currentBusNextStopPhase] 已停靠实时站：文案「本站」 */
+        const val NEXT_STOP_STOPPED = 2
+    }
 }

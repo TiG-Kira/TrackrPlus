@@ -3,6 +3,9 @@ package com.trackr.core.domain.arrival
 import com.trackr.core.model.BusStop
 import com.trackr.core.model.LiveBus
 import com.trackr.core.model.TrackingSessionState
+import com.trackr.core.model.TrackingSessionState.Companion.NEXT_STOP_IMMINENT
+import com.trackr.core.model.TrackingSessionState.Companion.NEXT_STOP_ON_WAY
+import com.trackr.core.model.TrackingSessionState.Companion.NEXT_STOP_STOPPED
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -83,6 +86,21 @@ object ArrivalRules {
     /** 会话层面的到站：剩 0 站且（已停靠 或 ETA 在进站区间） */
     fun isSessionArrived(state: TrackingSessionState): Boolean =
         state.stopsRemaining == 0 && (state.isBusArrivedAtStop || isEtaImminent(state.etaSeconds))
+
+    /**
+     * 车辆相对「它自己正在接近的那一站」（[LiveBus.order] / nextStopName）的阶段——注意不是相对用户下车站。
+     * 通知里「下一站/即将到达/本站: <实时站名>」与胶囊动态站名都用这一套（用户 1.1.1 口径）：
+     * - [NEXT_STOP_STOPPED]：车已停靠这一站（已越过站台，或上游到站标志 + 站间插值已满），写「本站」；
+     * - [NEXT_STOP_IMMINENT]：车已走到这一站这一格、还没停靠，且 ETA 落在进站区间，写「即将到达」；
+     * - [NEXT_STOP_ON_WAY]：还在两站之间行驶，写「下一站」。
+     *
+     * ETA 缺失（<=0）时不猜「即将到达」，按在途处理；这样车开过站后 order 前进一格、下一轮自然换站名。
+     */
+    fun nextStopPhaseOf(bus: LiveBus): Int = when {
+        isBusStopped(bus) -> NEXT_STOP_STOPPED
+        isEtaImminent(bus.etaSeconds) -> NEXT_STOP_IMMINENT
+        else -> NEXT_STOP_ON_WAY
+    }
 
     /**
      * 车辆**沿线路**还有多少米才越过站台（[stop]）：负数 = 还没到，约 0 = 正停在站台，正数 = 已经开过去。

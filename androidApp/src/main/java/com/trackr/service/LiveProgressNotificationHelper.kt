@@ -354,13 +354,44 @@ class LiveProgressNotifier(
         ArrivalText.minutesOf(etaSeconds)?.let { "约 $it 分钟" }
 
     /**
-     * 状态栏胶囊短文本（Android 16 shortCriticalText，<= 7 字符）。
-     * - 等车："B612 2站"，放不下时"等车2站"；车下一站就到上车站时"下一站到"
-     * - 乘车："2站下车"；到换乘站"换乘"
-     * 「已进站」只按 [ArrivalRules] 判（ETA 1..45 秒或已停靠）；剩 0 站但没到写「即将进站」（站态口径）
+     * 车辆相对实时下一站（[TrackingSessionState.currentBusNextStopName]）的阶段短词。
+     * - [TrackingSessionState.NEXT_STOP_ON_WAY] 在途 → 下一站
+     * - [TrackingSessionState.NEXT_STOP_IMMINENT] 逼近未停靠 → 即将到达
+     * - [TrackingSessionState.NEXT_STOP_STOPPED] 已停靠 → 本站
+     */
+    private fun nextStopPhaseWord(phase: Int): String = when (phase) {
+        TrackingSessionState.NEXT_STOP_STOPPED -> "本站"
+        TrackingSessionState.NEXT_STOP_IMMINENT -> "即将到达"
+        else -> "下一站"
+    }
+
+    /** 实时站的阶段短语（正文行与胶囊共用）：「下一站: 站点2」 */
+    private fun currentStopPhrase(state: TrackingSessionState, name: String): String =
+        "${nextStopPhaseWord(state.currentBusNextStopPhase)}: $name"
+
+    /**
+     * 状态栏胶囊短文本（Android 16 shortCriticalText）。
+     *
+     * 已上车（路线跟踪 ON_BOARD / 只追一辆车 pinnedBus）且实时下一站还没到下车站时，动态显示站点名：
+     * 「剩 x 站·下一站: <实时站名>」「剩 x 站·即将到达: <实时站名>」「剩 x 站·本站: <实时站名>」。
+     * 下一站/即将到达/已到达下车站（stopsRemaining <= 0）时按原有的短文案（准备下车 / 换乘 / 已进站）。
+     *
+     * 等车阶段保持原样：
+     * - "B612 2站"，放不下时"等车2站"；车下一站就到上车站时"下一站到"
+     * 「已进站」只按 [ArrivalRules] 判（ETA 1..45 秒或已停靠）；剩 0 站但没到写「即将进站」（站态口径）。
+     * 原有的短文案仍受 7 字符上限约束；动态胶囊要放站名，不截断。
      */
     fun shortCriticalTextFor(state: TrackingSessionState): String {
         val isArrived = isArrivedState(state)
+        // 已上车：路线跟踪 ON_BOARD、或只追一辆车（SINGLE + pinnedBus）
+        val riding = state.legPhase == LegPhase.ON_BOARD ||
+            (state.legPhase == LegPhase.SINGLE && state.isPinnedBus)
+        if (riding && state.stopsRemaining > 0) {
+            val name = state.currentBusNextStopName.takeIf { it.isNotBlank() }
+            if (name != null) {
+                return "剩${state.stopsRemaining}站·${currentStopPhrase(state, name)}"
+            }
+        }
         return when (state.legPhase) {
             LegPhase.WAITING_BOARD -> when {
                 state.stopsRemaining < 0 -> "等车中"
@@ -392,24 +423,23 @@ class LiveProgressNotifier(
     }
 
     /**
-     * 实时通知正文末尾单独一行写当前站点名（追踪车辆 / 行程追踪的「已上车」情况）：
-     * - 未到站：「下一站: <站名>」
-     * - 靠近站点但还没实际停靠（即将到站）：「即将到达: <站名>」
-     * - 到站（已停靠）：「本站: <站名>」
+     * 实时通知正文末尾单独一行写车辆**实时正驶向的那一站**（追踪车辆 / 行程追踪的「已上车」情况）：
+     * - 在途：「下一站: <实时站名>」
+     * - 逼近但没停靠（即将到站）：「即将到达: <实时站名>」
+     * - 已停靠这一站：「本站: <实时站名>」
      *
-     * 「到站」按显示口径收紧：只认真正停靠（[ArrivalState.Arriving]）。ETA 落在进站区间但还没停靠是
-     * 「即将到达」（[ArrivalState.Imminent]），站数归零但没停靠同样算「即将到达」，别把「即将到站」写成「本站」
-     * （口径见 [ArrivalRules]）。没数据（stopsRemaining < 0）或没有站名时不写这一行。
+     * 站名用 [TrackingSessionState.currentBusNextStopName]（来自 LiveBus.nextStopName，车自己正接近的站），
+     * 不是下车站 targetStopName；阶段用 [ArrivalRules.nextStopPhaseOf] 按实时站判。
+     * 车过了这一站，下一轮 order 前进、站名随之换成下一站。
+     *
+     * 两种例外不写这一行：
+     * - 实时下一站就是下车站（stopsRemaining <= 0）：标题已有「下一站 X 准备下车 / 到 X 了」，不重复；
+     * - 数据源没给站名或还没锁定车（currentBusNextStopName 为空）。
      */
     internal fun currentStopLine(state: TrackingSessionState): String? {
-        val name = state.targetStopName.takeIf { it.isNotBlank() } ?: return null
-        if (state.stopsRemaining < 0) return null
-        return when (val arrival = ArrivalText.stateForSession(state)) {
-            is ArrivalState.Arriving -> "本站: $name"
-            is ArrivalState.Imminent -> "即将到达: $name"
-            is ArrivalState.OnTheWay -> if (arrival.stopsAway == 0) "即将到达: $name" else "下一站: $name"
-            else -> "下一站: $name"
-        }
+        val name = state.currentBusNextStopName.takeIf { it.isNotBlank() } ?: return null
+        if (state.stopsRemaining <= 0) return null
+        return currentStopPhrase(state, name)
     }
 
     /** 正文后追加当前站点名这一行（有才加），保留原有正文不动 */

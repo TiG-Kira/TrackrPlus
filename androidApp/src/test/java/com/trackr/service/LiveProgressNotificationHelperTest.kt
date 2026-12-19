@@ -286,16 +286,18 @@ class LiveProgressNotificationHelperTest {
         )
         assertEquals("只追 闽A06303D · 第23站", liveNotifier.buildTexts(pinned).subText)
         val arrived = liveNotifier.buildTexts(pinned.copy(stopsRemaining = 0, isBusArrivedAtStop = true, etaSeconds = 0))
-        assertEquals("长乐职专站：已进站，请下车\n本站: 长乐职专站", arrived.content)
+        // 实时下一站就是下车站（stopsRemaining=0）→ 不追加实时站行，标题已经写了「请下车」
+        assertEquals("长乐职专站：已进站，请下车", arrived.content)
         // 不指定车时照旧
         assertEquals("候车追踪 · 第23站", liveNotifier.buildTexts(pinned.copy(pinnedBusId = null)).subText)
     }
 
     @Test
     fun buildTexts_onBoard_withTransferAndRange() {
+        // 没锁到实时站名（数据源没给）时不追加实时站行
         val texts = liveNotifier.buildTexts(onBoardState(), nextLineName = "M492")
         assertEquals("还有 2 站在 深大北门 下车", texts.title)
-        assertEquals("约 5 分钟 · 下车后换乘 M492 · 科技园 → 深大北门\n下一站: 深大北门", texts.content)
+        assertEquals("约 5 分钟 · 下车后换乘 M492 · 科技园 → 深大北门", texts.content)
         assertEquals("第 1/2 程 · 乘车", texts.subText)
 
         // 最后一程不写换乘
@@ -305,27 +307,83 @@ class LiveProgressNotificationHelperTest {
     }
 
     @Test
-    fun buildTexts_onBoard_appendsCurrentStopLineByArrivalState() {
-        // 未到站：下一站
-        assertEquals("下一站: 深大北门", liveNotifier.currentStopLine(onBoardState()))
-        assertTrue(liveNotifier.buildTexts(onBoardState()).content.endsWith("\n下一站: 深大北门"))
+    fun currentStopLine_usesRealtimeNextStopNameAndPhase() {
+        // 车在站点 1 刚出站、要在站点 3 下车：实时下一站是「站点2」（不是下车站「深大北门」）
+        val riding = onBoardState().copy(
+            currentBusOrder = 7,
+            stopsRemaining = 2,
+            currentBusNextStopName = "站点2",
+            currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY
+        )
+        assertEquals("下一站: 站点2", liveNotifier.currentStopLine(riding))
+        assertTrue(liveNotifier.buildTexts(riding).content.endsWith("\n下一站: 站点2"))
 
-        // 靠近站点但未实际停靠：站数归零（ETA 不在进站区间）也算即将到达
-        val approaching = onBoardState().copy(stopsRemaining = 0, etaSeconds = 90, isBusArrivedAtStop = false)
-        assertEquals("即将到达: 深大北门", liveNotifier.currentStopLine(approaching))
-        // ETA 落在进站区间但没停靠：同样是即将到达，不能写成「本站」
-        val imminent = onBoardState().copy(stopsRemaining = 0, etaSeconds = 30, isBusArrivedAtStop = false)
-        assertEquals("即将到达: 深大北门", liveNotifier.currentStopLine(imminent))
-        assertTrue(liveNotifier.buildTexts(imminent).content.endsWith("\n即将到达: 深大北门"))
+        // 逼近站点 2 但没停靠：即将到达（哪怕 ETA 不在进站区间，只要是实时站 IMMINENT）
+        val imminent = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT)
+        assertEquals("即将到达: 站点2", liveNotifier.currentStopLine(imminent))
+        assertTrue(liveNotifier.buildTexts(imminent).content.endsWith("\n即将到达: 站点2"))
 
-        // 真正停靠：本站
-        val arrived = onBoardState().copy(stopsRemaining = 0, etaSeconds = 0, isBusArrivedAtStop = true)
-        assertEquals("本站: 深大北门", liveNotifier.currentStopLine(arrived))
-        assertTrue(liveNotifier.buildTexts(arrived).content.endsWith("\n本站: 深大北门"))
+        // 已停靠站点 2：本站
+        val stopped = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_STOPPED)
+        assertEquals("本站: 站点2", liveNotifier.currentStopLine(stopped))
+        assertTrue(liveNotifier.buildTexts(stopped).content.endsWith("\n本站: 站点2"))
 
-        // 没数据 / 没站名不追加
-        assertNull(liveNotifier.currentStopLine(onBoardState().copy(stopsRemaining = -1)))
-        assertNull(liveNotifier.currentStopLine(onBoardState().copy(targetStopName = "")))
+        // 过了站点 2：实时下一站换成站点 3
+        val passed = riding.copy(currentBusNextStopName = "站点3")
+        assertEquals("下一站: 站点3", liveNotifier.currentStopLine(passed))
+    }
+
+    @Test
+    fun currentStopLine_hidesWhenNextStopIsDropStopOrNoName() {
+        // 实时下一站就是下车站（stopsRemaining<=0）：标题已写「下一站 X 准备下车」，隐藏这一行
+        val atDrop = onBoardState().copy(
+            stopsRemaining = 0,
+            etaSeconds = 90,
+            currentBusNextStopName = "深大北门",
+            currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT
+        )
+        assertNull(liveNotifier.currentStopLine(atDrop))
+        assertFalse(liveNotifier.buildTexts(atDrop).content.contains("即将到达: 深大北门"))
+
+        // 已到站停靠：同样隐藏
+        val arrived = atDrop.copy(stopsRemaining = 0, isBusArrivedAtStop = true, etaSeconds = 0,
+            currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_STOPPED)
+        assertNull(liveNotifier.currentStopLine(arrived))
+
+        // 没实时站名 / 没数据不追加
+        assertNull(liveNotifier.currentStopLine(onBoardState().copy(currentBusNextStopName = "", stopsRemaining = 2)))
+        assertNull(liveNotifier.currentStopLine(onBoardState().copy(stopsRemaining = -1, currentBusNextStopName = "站点2")))
+    }
+
+    @Test
+    fun shortCriticalText_dynamicRealtimeStopWhenRiding() {
+        // 已上车且实时下一站不是下车站：胶囊动态显示站名（不受 7 字符限制）
+        val riding = onBoardState().copy(
+            stopsRemaining = 2,
+            currentBusNextStopName = "站点2",
+            currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY
+        )
+        assertEquals("剩2站·下一站: 站点2", liveNotifier.shortCriticalTextFor(riding))
+        assertEquals("剩2站·即将到达: 站点2",
+            liveNotifier.shortCriticalTextFor(riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT)))
+        assertEquals("剩2站·本站: 站点2",
+            liveNotifier.shortCriticalTextFor(riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_STOPPED)))
+
+        // 下一站是下车站：保留原有短文案
+        val atDrop = riding.copy(stopsRemaining = 0, currentBusNextStopName = "深大北门")
+        assertEquals("准备下车", liveNotifier.shortCriticalTextFor(atDrop))
+
+        // 只追一辆车的已上车：同样动态
+        val pinned = TrackingSessionState(
+            isActive = true, legPhase = LegPhase.SINGLE, pinnedBusId = "b1",
+            stopsRemaining = 3, currentBusNextStopName = "站点5",
+            currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY
+        )
+        assertEquals("剩3站·下一站: 站点5", liveNotifier.shortCriticalTextFor(pinned))
+
+        // 等车阶段不使用实时站名，保持原有短文案
+        val waiting = waitingState().copy(currentBusNextStopName = "站点2")
+        assertEquals("B612 2站", liveNotifier.shortCriticalTextFor(waiting))
     }
 
     @Test
@@ -460,7 +518,8 @@ class LiveProgressNotificationHelperTest {
         )
         val riding = liveNotifier.buildWatchTexts(onBoard, LiveProgressNotifier.WatchNotice(emptyList(), null))
         assertEquals("已上 325", riding.title)
-        assertEquals("还有 6 站到终点 白石洲\n下一站: 白石洲", riding.content)
+        // 没有实时下一站名时不追加实时站行
+        assertEquals("还有 6 站到终点 白石洲", riding.content)
     }
 
     @Test

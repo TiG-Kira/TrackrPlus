@@ -439,4 +439,37 @@ class ArrivalTextTest {
         // 有车时以车为准
         assertEquals(4 * 60, ArrivalText.arrivalRank(5, listOf(bus(order = 4, etaSeconds = 240)), "7站"))
     }
+
+    @Test
+    fun nextStopPhaseOf_byRealtimeStopState() {
+        // 在途：车还在两站之间行驶、ETA 缺失或较大 → 下一站
+        assertEquals(
+            TrackingSessionState.NEXT_STOP_ON_WAY,
+            ArrivalRules.nextStopPhaseOf(bus(order = 2, etaSeconds = -1, progress = 0.2f))
+        )
+        assertEquals(
+            TrackingSessionState.NEXT_STOP_ON_WAY,
+            ArrivalRules.nextStopPhaseOf(bus(order = 2, etaSeconds = 300, progress = 0.5f))
+        )
+
+        // 逼近但未停靠：ETA 落在进站区间 → 即将到达
+        assertEquals(
+            TrackingSessionState.NEXT_STOP_IMMINENT,
+            ArrivalRules.nextStopPhaseOf(bus(order = 2, etaSeconds = 30, progress = 0.7f))
+        )
+        assertEquals(
+            TrackingSessionState.NEXT_STOP_IMMINENT,
+            ArrivalRules.nextStopPhaseOf(bus(order = 2, etaSeconds = ArrivalRules.IMMINENT_ETA_RANGE.first))
+        )
+
+        // 已停靠：上游到站标志，或站间插值已满 → 本站
+        assertEquals(
+            TrackingSessionState.NEXT_STOP_STOPPED,
+            ArrivalRules.nextStopPhaseOf(bus(order = 2, isArrived = true, progress = 1f, etaSeconds = 0))
+        )
+        assertEquals(
+            TrackingSessionState.NEXT_STOP_STOPPED,
+            ArrivalRules.nextStopPhaseOf(bus(order = 2, progress = 1f, etaSeconds = 0))
+        )
+    }
 }

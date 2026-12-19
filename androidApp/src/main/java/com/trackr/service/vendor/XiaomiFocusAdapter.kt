@@ -178,12 +178,10 @@ object XiaomiFocusAdapter {
         val content: String
         val subTitle: String
         if (state.legPhase == LegPhase.SINGLE) {
-            capsuleText = when {
-                isArrived -> "已进站"
-                state.stopsRemaining == 0 -> "即将进站"
-                state.stopsRemaining > 0 -> "剩${state.stopsRemaining}站"
-                else -> "追踪中"
-            }
+            // 胶囊（药丸）与系统通知共用一套文案：已上车（仅追一辆车）时显示
+            // 「剩 x 站·下一站/即将到达/本站: <实时站名>」，站名来自 LiveBus.nextStopName；
+            // 等车 / 接近目标站时仍按 ArrivalRules 走原有短文案。
+            capsuleText = notifierTexts.shortCriticalTextFor(state)
 
             title = if (state.endStopName.isNotEmpty()) {
                 "${state.lineName} 开往 ${state.endStopName}"
