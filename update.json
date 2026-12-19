@@ -1,12 +1,12 @@
 {
-  "versionCode": 16,
-  "versionName": "1.0.15",
+  "versionCode": 17,
+  "versionName": "1.0.16",
   "minSupportedVersionCode": 1,
-  "changelog": "feat: 城市名点击边界+展开态换城市 / 底栏折叠右侧按钮动画 / 设置齿轮图标 + 发版 v1.0.15（versionCode 16）\n- 城市名长文字不再顶到点击涟漪边界：收缩态加水平 padding+文字箭头留白，展开态大标题\n  也做成可点击换城市并保留下箭头（title1 口径），两态用不同 testTag 避免测试冲突\n- 底栏右侧按钮（乘车码/定时＋）改为全程同一个圆钮独立渲染：不再随展开栏淡出、也不在\n  收窄态另画单格（消除图标消失又出现一次的混乱）；折叠时按进度做缩放(1→0.86)+下沉移位动画\n- 设置页签图标由人形改为齿轮：新增 ic_settings 矢量资源，LineIconPack 用它、PixelIconPack\n  换齿轮点阵，miuix 底栏 tabBarIcon 同步",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.15",
+  "changelog": "fix: 恢复路线页签可进入——高德隐私弹窗移入 Scaffold 内 + 发版 v1.0.16（versionCode 17）\n- 根因：隐私说明 OverlayDialog 组合在 TrackrNavApp 的 Scaffold 之外，读到的是\n  staticCompositionLocalOf 的默认空 LocalDialogStates，dialog state 加进孤儿列表后无人渲染；\n  填入高德 Key 后点「路线」，onSelectTab 因 privacyConsent != true 只置 showAmapPrivacyDialog\n  不跳转，弹窗又不显示，表现为「有页签但点不进去」。\n- 将弹窗移入 Scaffold 的 content 内，进入 miuix Scaffold 提供的 dialog states 作用域，\n  由 MiuixPopupHost 正确渲染；同意后 setPrivacyConsent(true) + SDK 初始化 + selectTab(RoutePlan)\n  链路恢复，路线规划页（已 miuix 主题化、保留 animateContentSize/Pager 动画）正常进入。",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.0.16",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.15/trackrplus-1.0.15-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.15/trackrplus-1.0.15-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.16/trackrplus-1.0.16-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.0.16/trackrplus-1.0.16-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-19",
   "forceUpdate": false
