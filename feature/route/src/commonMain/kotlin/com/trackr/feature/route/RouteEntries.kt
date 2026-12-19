@@ -6,6 +6,7 @@ import com.trackr.core.navigation.TrackrNavigator
 import com.trackr.ui.screens.routedetail.RouteDetailViewModel
 import com.trackr.ui.screens.routeedit.RouteEditViewModel
 import com.trackr.ui.screens.routeplan.RoutePlanViewModel
+import com.trackr.ui.screens.metro.MetroViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -55,4 +56,6 @@ val routeModule = module {
             userLocationStore = get()
         )
     }
+    // 地铁静态线路（列表页与详情页共用一个实例，缓存按城市共享）
+    viewModel { MetroViewModel(metroApi = get()) }
 }

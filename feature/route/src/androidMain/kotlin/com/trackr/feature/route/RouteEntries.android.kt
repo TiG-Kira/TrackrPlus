@@ -21,6 +21,8 @@ import com.trackr.ui.screens.routeedit.RouteEditRoute
 import com.trackr.ui.screens.routeedit.RouteEditViewModel
 import com.trackr.ui.screens.routeplan.RoutePlanRoute
 import com.trackr.ui.screens.routeplan.RoutePlanViewModel
+import com.trackr.ui.screens.metro.MetroListRoute
+import com.trackr.ui.screens.metro.MetroLineDetailRoute
 import org.koin.android.ext.koin.androidContext
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -64,6 +66,19 @@ actual fun EntryProviderScope<NavKey>.routeEntries(navigator: TrackrNavigator) {
             parameters = { parametersOf(key.groupId.orEmpty()) }
         )
         RouteEditRoute(viewModel = editViewModel, navigator = navigator)
+    }
+
+    // 地铁静态线路（公交页「地铁」入口进入；列表页与详情页共用 Activity 级 ViewModel 缓存）
+    entry<ScreenKey.MetroLines> { key ->
+        MetroListRoute(cityName = key.cityName, navigator = navigator)
+    }
+    entry<ScreenKey.MetroLineDetail> { key ->
+        MetroLineDetailRoute(
+            cityName = key.cityName,
+            lineId = key.lineId,
+            lineName = key.lineName,
+            navigator = navigator
+        )
     }
 }
 

@@ -103,6 +103,18 @@ sealed interface ScreenKey : NavKey {
      */
     @Serializable
     data class ChooseBoardedBus(val sessionId: String) : ScreenKey, OverlayKey
+
+    /** 城市地铁线路列表（公交页「地铁」入口进入，静态高德地铁图数据） */
+    @Serializable
+    data class MetroLines(val cityName: String = "") : ScreenKey
+
+    /** 单条地铁线路详情：走向图 + 站点序列（静态数据） */
+    @Serializable
+    data class MetroLineDetail(
+        val cityName: String,
+        val lineId: String,
+        val lineName: String = ""
+    ) : ScreenKey
 }
 
 /** 叠在页面上的弹层 Key：在栈里，但不算「离开了页签根页」（底栏照常显示）。 */

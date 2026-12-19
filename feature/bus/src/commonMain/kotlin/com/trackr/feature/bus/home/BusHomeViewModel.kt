@@ -317,6 +317,7 @@ class BusHomeViewModel(
             BusHomeEvent.OpenLocationSettings -> systemSettings.openLocationSettings()
             BusHomeEvent.OpenAppSettings -> systemSettings.openAppSettings()
             BusHomeEvent.OpenSearch,
+            is BusHomeEvent.OpenMetro,
             is BusHomeEvent.OpenLine,
             is BusHomeEvent.OpenStop,
             is BusHomeEvent.OpenRoute,

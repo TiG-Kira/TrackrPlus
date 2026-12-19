@@ -32,6 +32,7 @@ import com.trackr.core.network.provider.rule.DelegatingCustomTransitProvider
 import com.trackr.core.network.provider.rule.HttpRuleUrlFetcher
 import com.trackr.core.network.provider.rule.RuleBasedTransitProvider
 import com.trackr.core.network.provider.rule.RuleUrlFetcher
+import com.trackr.core.network.remote.amap.AmapMetroApiClient
 import com.trackr.core.network.remote.amap.AmapTransitApiClient
 import com.trackr.core.network.remote.chelaile.ChelaileApiClient
 import com.trackr.core.network.remote.common.NearbyLocationGate
@@ -129,6 +130,8 @@ val appModule: Module = module {
         )
     }
     single { AmapTransitApiClient(get()) }
+    // 地铁静态数据（高德地铁图，免 key）
+    single { AmapMetroApiClient(get()) }
 
     // 本地存储（第 9 步）：按 USE_NEW_STORE 选新（Room + DataStore，打开时先导入旧数据）或旧（SharedPreferences）
     single { StorageBackend.open(androidContext(), get(AppScopeQualifier)) } onClose { it?.close() }

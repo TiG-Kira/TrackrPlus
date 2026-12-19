@@ -9,6 +9,8 @@ sealed interface BusHomeEvent {
 
     // ---- 导航（Route 处理）----
     data object OpenSearch : BusHomeEvent
+    /** 地铁线路入口（公交页进入，静态高德地铁数据） */
+    data class OpenMetro(val cityName: String) : BusHomeEvent
     data class OpenLine(
         val target: LineTarget,
         val sharedKey: TrackrSharedKey.LineBadge? = null,

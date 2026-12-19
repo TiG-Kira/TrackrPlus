@@ -50,6 +50,10 @@ fun BusHomeRoute(
                     launchShared.cancelPending()
                     navigator.open(ScreenKey.Search)
                 }
+                is BusHomeEvent.OpenMetro -> if (canNavigate()) {
+                    launchShared.cancelPending()
+                    navigator.open(ScreenKey.MetroLines(cityName = event.cityName))
+                }
                 is BusHomeEvent.OpenLine -> {
                     val sharedKey = event.sharedKey
                     launchShared(

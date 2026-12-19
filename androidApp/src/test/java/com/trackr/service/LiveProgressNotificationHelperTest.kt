@@ -264,7 +264,8 @@ class LiveProgressNotificationHelperTest {
         assertEquals("即将进站", nextStop.content)
         assertEquals("即将进站", liveNotifier.shortCriticalTextFor(waitingState().copy(stopsRemaining = 0, etaSeconds = 90)))
 
-        val arrived = waitingState().copy(stopsRemaining = 0, etaSeconds = 30)
+        // 真正停靠才算「已进站」；只有 ETA 进站但未停靠是「即将进站」（见 ArrivalText.stateForSession）
+        val arrived = waitingState().copy(stopsRemaining = 0, etaSeconds = 30, isBusArrivedAtStop = true)
         val arrivedTexts = liveNotifier.buildTexts(arrived)
         assertEquals("B612 已进站 · 科技园", arrivedTexts.title)
         assertEquals("快去上车，上车后点「我已上车」", arrivedTexts.content)

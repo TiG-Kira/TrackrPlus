@@ -3,6 +3,7 @@ package com.trackr.feature.bus.home
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -58,6 +59,7 @@ import com.trackr.ui.components.message.UserMessageHost
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.ic_arrow_drop_down
 import com.trackr.core.designsystem.resources.ic_qr_code
+import com.trackr.core.designsystem.resources.ic_route
 import com.trackr.core.designsystem.resources.ic_search
 import com.trackr.feature.bus.citypicker.CityPickerBottomSheet
 import com.trackr.feature.bus.resources.Res as BusRes
@@ -80,6 +82,7 @@ internal object BusHomeTags {
     const val QUICK_PAY = "bus_home_quick_pay"
     const val NEAREST = "bus_home_nearest"
     const val SEARCH = "bus_home_search"
+    const val METRO = "bus_home_metro"
     const val TRACKING_CARD = "bus_home_tracking"
     const val STOP_TRACKING = "bus_home_stop_tracking"
     const val EDIT_FAVORITES = "bus_home_edit_favorites"
@@ -226,6 +229,10 @@ fun BusHomeScreen(
                     fullWidthItem(key = "search", contentType = "search") {
                         SearchEntry(onClick = { onEvent(BusHomeEvent.OpenSearch) })
                     }
+                }
+                // 地铁入口：静态高德地铁线路（43 城），与搜索并列常驻
+                fullWidthItem(key = "metro_entry", contentType = "metro") {
+                    MetroEntry(onClick = { onEvent(BusHomeEvent.OpenMetro(state.currentCity.cityName)) })
                 }
                 val showQuickPay = inlineCode && state.showTransitCodeButton
                 val showNearest = kit.showNearestShortcut && state.nearbyCards.isNotEmpty()
@@ -398,6 +405,46 @@ private fun SearchEntry(onClick: () -> Unit) {
                 style = TrackrTheme.typography.bodyLarge,
                 color = TrackrTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
+
+/** 地铁入口：静态高德地铁线路，全国 43 城 */
+@Composable
+private fun MetroEntry(onClick: () -> Unit) {
+    val dimens = TrackrTheme.dimens
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = TrackrTheme.colorScheme.surfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = dimens.screenPadding)
+            .testTag(BusHomeTags.METRO)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = dimens.spaceL, vertical = dimens.spaceM),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = vectorResource(Res.drawable.ic_route),
+                contentDescription = null,
+                tint = TrackrTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(dimens.spaceS))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "地铁线路",
+                    style = TrackrTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = "全国 43 城 · 线路图与站点（静态数据）",
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
