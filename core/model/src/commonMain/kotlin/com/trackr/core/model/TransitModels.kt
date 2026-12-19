@@ -749,11 +749,19 @@ data class TrackingSessionState(
     /** 单线路「追这辆车」（issue #52）：只追这一辆，不换车；null = 不指定 */
     val pinnedBusId: String? = null,
     /** [pinnedBusId] 的车牌 */
-    val pinnedPlate: String = ""
+    val pinnedPlate: String = "",
+    /**
+     * 途经点暂停（途经点功能）：非空 = 已到达这个途经点、追踪暂停（轮询停止，但追踪卡片与常驻通知都保留），
+     * 等用户点通知上的「继续」再走下一程；空 = 正常追踪。值是途经点站名，通知/卡片据此写「已到途经点 X」。
+     */
+    val pausedAtWaypoint: String = ""
 ) {
     /** 单线路只追指定的一辆车（issue #52） */
     val isPinnedBus: Boolean
         get() = legPhase == LegPhase.SINGLE && pinnedBusId != null
+
+    /** 是否停在途经点等待用户继续 */
+    val isPausedAtWaypoint: Boolean get() = pausedAtWaypoint.isNotBlank()
 
     /** 车已到上车站，正在用定位确认用户是否上车 */
     val isAwaitingBoardingConfirmation: Boolean

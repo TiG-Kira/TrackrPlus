@@ -128,6 +128,7 @@ data class GeoPoint(
  *
  * @param ridePath 主线路（第一条候选线路）的实际乘车行驶轨迹点序列（GCJ-02）
  * @param walkPathBefore 上车前（上一段下车点/起点 POI -> 本段上车站）的步行轨迹点序列（GCJ-02）
+ * @param isWaypointStop 本程下车站是不是用户设的途经点：到站后追踪暂停，等用户点「继续」再走下一程（途经点功能）
  */
 @Serializable
 data class TransitLeg(
@@ -143,10 +144,26 @@ data class TransitLeg(
     val candidateLines: List<CandidateLine> = emptyList(),
     val walkingDistanceMeters: Int = 0,
     val ridePath: List<GeoPoint> = emptyList(),
-    val walkPathBefore: List<GeoPoint> = emptyList()
+    val walkPathBefore: List<GeoPoint> = emptyList(),
+    val isWaypointStop: Boolean = false
 ) {
     val primaryLine: CandidateLine?
         get() = candidateLines.firstOrNull()
+}
+
+/**
+ * 途经点：路线规划时用户在起点和终点之间插入的停留点。
+ * [location] 是选提示时记住的 GCJ-02 "lng,lat"，分段算路时作前一段终点 / 后一段起点，保证坐标衔接。
+ */
+@Serializable
+data class Waypoint(
+    val name: String,
+    val location: String = "",
+    val address: String = "",
+    val district: String = ""
+) {
+    /** 是否拿到了可用于分段衔接的坐标 */
+    val hasLocation: Boolean get() = location.contains(",")
 }
 
 /**
@@ -161,6 +178,8 @@ data class TransitGroup(
     val isTemporary: Boolean = false,
     val sortOrder: Int = 0,
     val customGroupId: String? = null,
+    /** 用户设的途经点（按顺序），用于分段衔接与展示；普通路线为空 */
+    val waypoints: List<Waypoint> = emptyList(),
     val createdAt: Long = defaultNowMillis(),
     val updatedAt: Long = defaultNowMillis()
 ) {

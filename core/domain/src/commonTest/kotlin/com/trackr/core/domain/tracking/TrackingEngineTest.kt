@@ -2367,6 +2367,48 @@ class TrackingEngineTest {
     }
 
     @Test
+    fun engine_reducePollRoute_waypointStop_pausesWithoutSwitchingOrFinishing() {
+        // 第一程的下车站是途经点（isWaypointStop），车到站后应暂停而不是自动切下一程
+        val waypointLeg = leg0.copy(isWaypointStop = true, toStopName = "途经点B")
+        val target = routeTarget(legs = listOf(waypointLeg, leg1))
+        val session = assertNotNull(TrackingEngine.begin("s1", 3, target, NOW_MILLIS)).onBoard("busX")
+
+        val result = poll(session, detail(listOf(groupBus("busX", order = 8, arrived = true, progress = 1f))))
+
+        val arrived = assertIs<TrackingEngine.Effect.WaypointArrived>(result.effects.single())
+        assertEquals("途经点B", arrived.waypointName)
+        assertTrue(result.session.state.isPausedAtWaypoint)
+        assertEquals("途经点B", result.session.state.pausedAtWaypoint)
+        // 不切程、不结束、代际号不变
+        assertEquals(0, result.session.state.currentLegIndex)
+        assertEquals(3, result.session.generation)
+        assertTrue(result.effects.none { it is TrackingEngine.Effect.Finished })
+        assertTrue(result.effects.none { it is TrackingEngine.Effect.TransferAlert })
+    }
+
+    @Test
+    fun engine_resumeFromWaypoint_advancesToNextLegAndClearsPause() {
+        val waypointLeg = leg0.copy(isWaypointStop = true, toStopName = "途经点B")
+        val target = routeTarget(legs = listOf(waypointLeg, leg1))
+        val base = assertNotNull(TrackingEngine.begin("s1", 3, target, NOW_MILLIS))
+        val paused = base.copy(state = base.state.copy(
+            legPhase = LegPhase.ON_BOARD,
+            lockedBusId = "busX",
+            pausedAtWaypoint = "途经点B"
+        ))
+
+        val next = assertNotNull(TrackingEngine.resumeFromWaypoint(paused, NOW_MILLIS))
+        assertEquals(4, next.generation)
+        assertEquals(1, next.state.currentLegIndex)
+        assertEquals(false, next.state.isPausedAtWaypoint)
+        assertEquals(LegPhase.WAITING_BOARD, next.state.legPhase)
+        assertEquals("换乘站B", next.state.boardStopName)
+
+        // 不在暂停态时返回 null
+        assertNull(TrackingEngine.resumeFromWaypoint(next, NOW_MILLIS))
+    }
+
+    @Test
     fun engine_reducePollRoute_transferUsesSelectedLineOfNextLeg() {
         val session = beginRoute(selected = mapOf(1 to "L2b")).onBoard("busX")
         val result = poll(session, detail(listOf(groupBus("busX", order = 8, arrived = true, progress = 1f))))

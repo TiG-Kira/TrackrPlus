@@ -105,6 +105,10 @@ class AndroidTrackingController(
         repository.switchToNextLeg(sessionId)
     }
 
+    override fun resumeFromWaypoint(sessionId: String?) {
+        repository.resumeFromWaypoint(sessionId)
+    }
+
     override fun cycleThreshold(sessionId: String?) {
         repository.cycleThreshold(sessionId)
     }

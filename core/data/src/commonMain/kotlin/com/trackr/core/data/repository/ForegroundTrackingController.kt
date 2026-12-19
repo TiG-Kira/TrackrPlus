@@ -105,6 +105,7 @@ class ForegroundTrackingController(
     override fun chooseBoardedBus(busId: String?, sessionId: String?) = repository.chooseBoardedBus(busId, sessionId)
     override fun removeWatchLine(sessionId: String, lineId: String) = repository.removeWatchLine(sessionId, lineId)
     override fun switchToNextLeg(sessionId: String?) = repository.switchToNextLeg(sessionId)
+    override fun resumeFromWaypoint(sessionId: String?) = repository.resumeFromWaypoint(sessionId)
     override fun cycleThreshold(sessionId: String?) = repository.cycleThreshold(sessionId)
     override fun updateUserFix(fix: UserFix) { if (active) repository.updateUserFix(fix) }
     fun close() = setActive(false)

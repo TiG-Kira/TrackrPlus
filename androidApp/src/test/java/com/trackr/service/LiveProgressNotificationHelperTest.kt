@@ -438,6 +438,20 @@ class LiveProgressNotificationHelperTest {
     }
 
     @Test
+    fun waypointPaused_notificationShowsContinueAndTitle() {
+        val paused = onBoardState().copy(pausedAtWaypoint = "科技园")
+        val actions = liveNotifier.notificationActions(paused)
+        assertEquals(listOf("继续", "结束"), actions.map { it.label })
+        assertEquals(TrackingActionReceiver.ACTION_CONTINUE_VIA, actions.first().intentAction)
+
+        val texts = liveNotifier.buildTexts(paused)
+        assertEquals("已到途经点 科技园", texts.title)
+        assertTrue(texts.content.contains("继续"))
+        assertEquals("途经点", texts.shortCriticalText)
+        assertEquals("途经点", liveNotifier.shortCriticalTextFor(paused))
+    }
+
+    @Test
     fun progressRange_followsPhase() {
         // 等车：选中车辆时所在站(2) → 上车站(5)，共 3 个站间；车停在第 3 站、剩 2 站 → 1/3
         assertEquals(2 to 5, liveNotifier.progressRangeOf(waitingState()))

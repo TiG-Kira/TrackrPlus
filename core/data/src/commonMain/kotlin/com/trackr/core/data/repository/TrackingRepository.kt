@@ -110,6 +110,9 @@ interface TrackingRepository {
     /** 手动切到下一程；不是路线或已是最后一程时什么都不做 */
     fun switchToNextLeg(sessionId: String? = null)
 
+    /** 途经点暂停后点「继续」：清暂停、切下一程；不在暂停态或没有下一程时什么都不做 */
+    fun resumeFromWaypoint(sessionId: String? = null)
+
     /** 切换提前几站提醒（1 -> 2 -> 3 -> 1） */
     fun cycleThreshold(sessionId: String? = null)
 
@@ -397,6 +400,19 @@ class DefaultTrackingRepository @OptIn(ExperimentalUuidApi::class) constructor(
             val current = targetOf(sessionId) ?: return
             if (current.interrupted) return
             val next = TrackingEngine.nextLeg(current, nowMillis()) ?: return
+            lastGeneration = maxOf(lastGeneration, next.generation)
+            lastBuses.remove(current.sessionId)
+            lastLineBuses.remove(current.sessionId)
+            userFix = null
+            publish(_sessions.value.map { if (it.sessionId == current.sessionId) next else it })
+        }
+    }
+
+    override fun resumeFromWaypoint(sessionId: String?) {
+        synchronized(lock) {
+            val current = targetOf(sessionId) ?: return
+            if (current.interrupted || !current.state.isPausedAtWaypoint) return
+            val next = TrackingEngine.resumeFromWaypoint(current, nowMillis()) ?: return
             lastGeneration = maxOf(lastGeneration, next.generation)
             lastBuses.remove(current.sessionId)
             lastLineBuses.remove(current.sessionId)

@@ -74,6 +74,7 @@ class TrackingActionReceiver : BroadcastReceiver(), KoinComponent {
             ACTION_CYCLE_THRESHOLD -> trackingRepository.cycleThreshold(sessionId ?: primaryId())
             ACTION_CONFIRM_BOARDED -> trackingRepository.confirmBoarded(sessionId ?: primaryId())
             ACTION_NEXT_LEG -> trackingRepository.switchToNextLeg(sessionId ?: primaryId())
+            ACTION_CONTINUE_VIA -> trackingRepository.resumeFromWaypoint(sessionId ?: primaryId())
         }
     }
 
@@ -90,6 +91,8 @@ class TrackingActionReceiver : BroadcastReceiver(), KoinComponent {
         const val ACTION_CYCLE_THRESHOLD = "com.trackr.action.CYCLE_THRESHOLD"
         const val ACTION_CONFIRM_BOARDED = "com.trackr.action.CONFIRM_BOARDED"
         const val ACTION_NEXT_LEG = "com.trackr.action.NEXT_LEG"
+        /** 途经点暂停后点「继续」：清暂停并切下一程 */
+        const val ACTION_CONTINUE_VIA = "com.trackr.action.CONTINUE_VIA"
 
         /** 通知按钮属于哪一份追踪会话（没有 = 旧通知，作用于主会话） */
         const val EXTRA_SESSION_ID = "extra_session_id"

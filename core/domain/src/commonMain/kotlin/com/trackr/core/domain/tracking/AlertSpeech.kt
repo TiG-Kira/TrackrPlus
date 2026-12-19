@@ -14,6 +14,8 @@ object AlertSpeech {
         is TrackingEngine.Effect.Alert -> alertSentence(effect.kind, effect.state)
         is TrackingEngine.Effect.TransferAlert ->
             "已到换乘站${effect.stationName}，请下车换乘${effect.nextLineName}"
+        is TrackingEngine.Effect.WaypointArrived ->
+            "已到达途经点${effect.waypointName}，追踪已暂停，请打开通知点继续"
         is TrackingEngine.Effect.Finished -> null
     }
 

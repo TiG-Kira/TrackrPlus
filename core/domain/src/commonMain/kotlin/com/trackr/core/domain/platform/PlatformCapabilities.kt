@@ -78,6 +78,9 @@ interface TrackingController {
     /** 手动切到下一程（只在路线追踪时有效） */
     fun switchToNextLeg(sessionId: String? = null)
 
+    /** 途经点暂停后点「继续」：清暂停、切下一程（只在途经点暂停时有效） */
+    fun resumeFromWaypoint(sessionId: String? = null)
+
     /** 切换提前几站提醒（1 -> 2 -> 3 -> 1） */
     fun cycleThreshold(sessionId: String? = null)
 

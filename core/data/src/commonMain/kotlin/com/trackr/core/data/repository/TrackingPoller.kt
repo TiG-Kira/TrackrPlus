@@ -61,7 +61,9 @@ class TrackingPoller(
         /** 站点坐标只在这次追踪的第一行记录里带一次 */
         var tracedStops = false
         fun current() = tracking.sessionById(sessionId)?.takeIf {
-            it.generation == generation && !it.interrupted && it.state.isActive
+            it.generation == generation && !it.interrupted && it.state.isActive &&
+                // 途经点暂停：停轮询（会话仍是 active，追踪卡片和常驻通知照常显示），点「继续」换代后重新起轮询
+                !it.state.isPausedAtWaypoint
         }
         while (currentCoroutineContext().isActive) {
             val session = current() ?: return

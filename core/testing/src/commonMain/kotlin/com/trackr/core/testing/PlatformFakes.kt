@@ -95,6 +95,10 @@ class FakeTrackingController(
         repository?.switchToNextLeg(sessionId)
     }
 
+    override fun resumeFromWaypoint(sessionId: String?) {
+        repository?.resumeFromWaypoint(sessionId)
+    }
+
     override fun cycleThreshold(sessionId: String?) {
         cycleThresholdCount++
         repository?.cycleThreshold(sessionId)

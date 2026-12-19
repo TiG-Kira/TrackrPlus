@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.ic_bus
 import com.trackr.core.designsystem.resources.ic_close
+import com.trackr.core.designsystem.resources.ic_delete
 import com.trackr.core.designsystem.resources.ic_my_location
 import com.trackr.core.designsystem.resources.ic_search
 import com.trackr.core.designsystem.resources.ic_swap_vertical
@@ -80,7 +81,10 @@ internal fun SearchConsole(
     tipsField: TipsField?,
     tips: List<AmapTipItem>,
     onEvent: (RoutePlanEvent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    waypoints: List<WaypointInput> = emptyList(),
+    waypointTipsIndex: Int? = null,
+    waypointTips: List<AmapTipItem> = emptyList()
 ) {
     // 光标落在哪个框。空着的时候弹一条「我的位置」选项，两个框一样
     var originFocused by remember { mutableStateOf(false) }
@@ -237,6 +241,108 @@ internal fun SearchConsole(
                 tips = visibleTips,
                 onPickMyLocation = { field -> onEvent(RoutePlanEvent.PickMyLocation(field)) },
                 onPick = { tip -> tipsField?.let { onEvent(RoutePlanEvent.PickTip(it, tip)) } }
+            )
+        }
+
+        // 途经点：起点和终点之间最多插 4 个停留点，分段算路、到站暂停等继续
+        WaypointSection(
+            waypoints = waypoints,
+            tipsIndex = waypointTipsIndex,
+            tips = waypointTips,
+            onEvent = onEvent
+        )
+    }
+}
+
+/** 途经点输入区：一行一个途经点 + 删除按钮 + 「添加途经点」；正在编辑的那行下面挂输入提示 */
+@Composable
+private fun WaypointSection(
+    waypoints: List<WaypointInput>,
+    tipsIndex: Int?,
+    tips: List<AmapTipItem>,
+    onEvent: (RoutePlanEvent) -> Unit
+) {
+    val labelColor = TrackrTheme.colorScheme.onSurfaceVariant
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        waypoints.forEachIndexed { index, wp ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = TrackrTheme.colorScheme.surface)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "途经${index + 1}",
+                        color = labelColor,
+                        style = TrackrTheme.typography.bodySmall,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                    Box(modifier = Modifier.weight(1f)) {
+                        BasicTextField(
+                            value = wp.text,
+                            onValueChange = { onEvent(RoutePlanEvent.WaypointChanged(index, it)) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("input_waypoint_$index")
+                                .onFocusChanged { if (it.isFocused) onEvent(RoutePlanEvent.WaypointFocused(index)) },
+                            textStyle = TextStyle(
+                                color = TrackrTheme.colorScheme.onSurface,
+                                fontSize = 15.sp
+                            ),
+                            singleLine = true,
+                            cursorBrush = SolidColor(TrackrTheme.colorScheme.primary),
+                            decorationBox = { inner ->
+                                if (wp.text.isEmpty()) {
+                                    Text("输入途经点站名", color = labelColor, style = TrackrTheme.typography.bodyMedium)
+                                }
+                                inner()
+                            }
+                        )
+                    }
+                    IconButton(onClick = { onEvent(RoutePlanEvent.RemoveWaypoint(index)) }) {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.ic_delete),
+                            contentDescription = "删除途经点",
+                            tint = labelColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                AnimatedVisibility(visible = tipsIndex == index && tips.isNotEmpty()) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(vertical = 4.dp)
+                    ) {
+                        itemsIndexed(
+                            items = tips,
+                            key = { i, tip -> "$i|${tip.name}|${tip.location}" }
+                        ) { _, tip ->
+                            TipRow(tip = tip, onClick = { onEvent(RoutePlanEvent.PickWaypointTip(index, tip)) })
+                        }
+                    }
+                }
+            }
+        }
+        if (waypoints.size < MAX_WAYPOINTS) {
+            Text(
+                text = "＋ 添加途经点（${waypoints.size}/$MAX_WAYPOINTS）",
+                color = TrackrTheme.colorScheme.primary,
+                style = TrackrTheme.typography.bodyMedium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("btn_add_waypoint")
+                    .clickable { onEvent(RoutePlanEvent.AddWaypoint) }
+                    .padding(vertical = 6.dp)
             )
         }
     }

@@ -150,6 +150,27 @@ class RoutePlanViewModel(
     private val selectedTab = MutableStateFlow(0)
     private val showSaveDialog = MutableStateFlow(false)
 
+    // ---- 途经点（起点 → 途经1..N → 终点 分段算路）----
+    /** 途经点输入行（最多 [MAX_WAYPOINTS] 个） */
+    private val _waypoints = MutableStateFlow<List<WaypointInput>>(emptyList())
+    /** 途经点各自的输入提示；只对正在编辑的那一行显示 */
+    private val _waypointTips = MutableStateFlow<List<AmapTipItem>>(emptyList())
+    private val _waypointTipsIndex = MutableStateFlow<Int?>(null)
+    /** 正在编辑的途经点行的防抖查询词 */
+    private val waypointTipsQuery = MutableStateFlow("")
+    private var waypointJob: Job? = null
+
+    private data class WaypointPart(
+        val waypoints: List<WaypointInput> = emptyList(),
+        val tipsIndex: Int? = null,
+        val tips: List<AmapTipItem> = emptyList()
+    )
+
+    private val waypointPart: StateFlow<WaypointPart> = combine(
+        _waypoints, _waypointTipsIndex, _waypointTips
+    ) { wps, idx, tips -> WaypointPart(wps, idx, tips) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, WaypointPart())
+
     /** 方案标签和它们的方案（地图画这几个）；一次算好，列表实例只在方案变了时换 */
     private data class TabsPart(
         val tabs: List<SchemeTabUi> = emptyList(),
@@ -216,11 +237,15 @@ class RoutePlanViewModel(
         tipsPart,
         planPart,
         mapPart,
-        favoriteGroups
-    ) { (inputState, tipsField, tips), plan, mapState, groups ->
+        favoriteGroups,
+        waypointPart
+    ) { (inputState, tipsField, tips), plan, mapState, groups, wp ->
         RoutePlanUiState(
             tipsField = tipsField,
             tips = tips,
+            waypoints = wp.waypoints,
+            waypointTipsIndex = wp.tipsIndex,
+            waypointTips = wp.tips,
             isPlanning = plan.isPlanning,
             planError = plan.planError,
             schemeTabs = plan.tabs.tabs,
@@ -251,6 +276,23 @@ class RoutePlanViewModel(
             _amapDestTips.collect { tips ->
                 if (tips.isNotEmpty()) input.update { it.copy(dismissDestTips = false) }
             }
+        }
+        // 途经点输入提示：防抖 + 新词取消旧词（和起终点同一套口径）
+        viewModelScope.launch {
+            waypointTipsQuery
+                .debounce(TIPS_DEBOUNCE_MS)
+                .distinctUntilChanged { old, new -> old == new && _waypointTips.value.isNotEmpty() }
+                .collectLatest { keyword ->
+                    val index = _waypointTipsIndex.value
+                    if (index == null || !isTipsKeywordEligible(keyword)) {
+                        _waypointTips.value = emptyList()
+                        return@collectLatest
+                    }
+                    val tips = routePlan.searchTips(keyword, settings.selectedCity.value, currentGcjLngLat())
+                    if (waypointTipsQuery.value == keyword && _waypointTipsIndex.value == index) {
+                        _waypointTips.value = tips
+                    }
+                }
         }
     }
 
@@ -286,6 +328,12 @@ class RoutePlanViewModel(
                 input.update { it.copy(selectedOrigin = it.selectedDest, selectedDest = it.selectedOrigin) }
                 submitPlan()
             }
+            RoutePlanEvent.AddWaypoint -> addWaypoint()
+            is RoutePlanEvent.RemoveWaypoint -> removeWaypoint(event.index)
+            is RoutePlanEvent.WaypointChanged -> onWaypointChanged(event.index, event.text)
+            is RoutePlanEvent.WaypointFocused -> onWaypointFocused(event.index)
+            is RoutePlanEvent.PickWaypointTip -> pickWaypointTip(event.index, event.tip)
+            is RoutePlanEvent.ClearWaypoint -> clearWaypoint(event.index)
             RoutePlanEvent.Submit, RoutePlanEvent.Retry -> submitPlan()
             is RoutePlanEvent.PickTip -> pickTip(event.field, event.tip)
             is RoutePlanEvent.PickMyLocation -> pickTip(event.field, myLocationTip())
@@ -314,6 +362,11 @@ class RoutePlanViewModel(
     /** 键盘「搜索」/ 规划按钮 / 互换后：终点填了才算；起点空着就从「我的位置」出发 */
     private fun submitPlan() {
         if (destText.isBlank()) return
+        val wps = _waypoints.value
+        if (wps.isNotEmpty() && !waypointsReady()) {
+            _planErrorMessage.value = "请把每个途经点都填好（或删掉空的那一行）再规划"
+            return
+        }
         val state = input.value
         val origin = if (originText.isBlank()) {
             myLocationTip()
@@ -375,6 +428,82 @@ class RoutePlanViewModel(
             }
             null -> Unit
         }
+    }
+
+    // ---------------- 途经点 ----------------
+
+    private fun addWaypoint() {
+        if (_waypoints.value.size >= MAX_WAYPOINTS) return
+        _waypoints.value = _waypoints.value + WaypointInput()
+        clearPlanError()
+    }
+
+    private fun removeWaypoint(index: Int) {
+        val list = _waypoints.value
+        if (index !in list.indices) return
+        _waypoints.value = list.filterIndexed { i, _ -> i != index }
+        if (_waypointTipsIndex.value == index) {
+            _waypointTipsIndex.value = null
+            _waypointTips.value = emptyList()
+            waypointTipsQuery.value = ""
+        } else if ((_waypointTipsIndex.value ?: -1) > index) {
+            _waypointTipsIndex.value = _waypointTipsIndex.value!! - 1
+        }
+        clearPlanError()
+    }
+
+    private fun onWaypointChanged(index: Int, text: String) {
+        val list = _waypoints.value
+        if (index !in list.indices) return
+        _waypoints.value = list.mapIndexed { i, wp ->
+            if (i == index) WaypointInput(text = text, tip = null) else wp
+        }
+        _waypointTipsIndex.value = index
+        _waypointTips.value = emptyList()
+        waypointTipsQuery.value = text.trim()
+        clearPlanError()
+    }
+
+    private fun onWaypointFocused(index: Int) {
+        val list = _waypoints.value
+        if (index !in list.indices) return
+        _waypointTipsIndex.value = index
+        // 已选了提示（有坐标）时不再弹提示，避免误触把记住的坐标清掉
+        if (list[index].tip != null) {
+            _waypointTips.value = emptyList()
+            waypointTipsQuery.value = ""
+            return
+        }
+        _waypointTips.value = emptyList()
+        waypointTipsQuery.value = list[index].text.trim()
+    }
+
+    private fun pickWaypointTip(index: Int, tip: AmapTipItem) {
+        val list = _waypoints.value
+        if (index !in list.indices) return
+        _waypoints.value = list.mapIndexed { i, wp ->
+            if (i == index) WaypointInput(text = tip.name, tip = tip) else wp
+        }
+        _waypointTipsIndex.value = null
+        _waypointTips.value = emptyList()
+        waypointTipsQuery.value = ""
+    }
+
+    private fun clearWaypoint(index: Int) {
+        val list = _waypoints.value
+        if (index !in list.indices) return
+        _waypoints.value = list.mapIndexed { i, wp -> if (i == index) WaypointInput() else wp }
+        if (_waypointTipsIndex.value == index) {
+            _waypointTipsIndex.value = null
+            _waypointTips.value = emptyList()
+            waypointTipsQuery.value = ""
+        }
+    }
+
+    /** 途经点是否都填了；有空的就把提示焦点落到第一行空的那行 */
+    private fun waypointsReady(): Boolean {
+        val list = _waypoints.value
+        return list.all { it.text.isNotBlank() }
     }
 
     /** 存进收藏后留在本页，提示「已收藏 · 去查看」（v3：不再自动跳收藏页） */
@@ -475,6 +604,13 @@ class RoutePlanViewModel(
             val city = settings.selectedCity.value
             val hasAmap = routePlan.isConfigured()
 
+            // 途经点：起点 → 途经1..N → 终点，每段独立算路再拼成一条完整路线
+            if (_waypoints.value.isNotEmpty()) {
+                planWithWaypoints(origin, destination, city, hasAmap, onComplete)
+                _isPlanningRoute.value = false
+                return@launch
+            }
+
             var effectiveOrigin = origin
             var effectiveDest = destination
 
@@ -521,6 +657,97 @@ class RoutePlanViewModel(
 
             _isPlanningRoute.value = false
         }
+    }
+
+    /**
+     * 途经点分段算路：[origin] → 各途经点 → [destination]。
+     * 每段用 [routePlan.planTransit] 算（含缓存 / 对齐 / 兜底），取每段第一个方案，
+     * 途经点的坐标（选提示时记住的）作前一段终点和后一段起点，保证坐标衔接。
+     * 任一段无方案就报错，不拼出半截路线。
+     */
+    private suspend fun planWithWaypoints(
+        origin: AmapTipItem,
+        destination: AmapTipItem,
+        city: TransitCity,
+        hasAmap: Boolean,
+        onComplete: ((Boolean) -> Unit)?
+    ) {
+        val waypointInputs = _waypoints.value
+        val waypoints = waypointInputs.map { it.toWaypoint() }
+
+        // 解析"我的位置"（只可能是起点或终点；途经点不会是"我的位置"）
+        var start = origin
+        var end = destination
+        val originIsMyLocation = isMyLocationTip(start)
+        val destIsMyLocation = isMyLocationTip(end)
+        if (originIsMyLocation || destIsMyLocation) {
+            val resolved = resolveMyLocationTip(city)
+            if (resolved == null) {
+                val role = if (originIsMyLocation) "出发地" else "目的地"
+                _planErrorMessage.value = "定位不可用，无法以【$MY_LOCATION_NAME】作为$role。请开启定位后重试，或手动输入$role。"
+                onComplete?.invoke(false)
+                return
+            }
+            if (originIsMyLocation) start = resolved
+            if (destIsMyLocation) end = resolved
+        }
+
+        var signatureMismatch = false
+        val markMismatch = { signatureMismatch = true }
+
+        // 所有途经点坐标补全（记住的坐标优先，没有就按名字 search 一次）
+        val resolvedWaypoints = waypoints.map { wp ->
+            if (wp.hasLocation) wp
+            else {
+                val tip = routePlan.resolveLocation(
+                    AmapTipItem(name = wp.name, address = wp.address, district = wp.district),
+                    city, currentGcjLngLat(), hasAmap, markMismatch
+                )
+                wp.copy(location = tip.location)
+            }
+        }
+
+        // 相邻两点连成段：[start, w1, w2, ..., end]
+        val points = listOf(start) + resolvedWaypoints.map { AmapTipItem(name = it.name, location = it.location, address = it.address, district = it.district) } + listOf(end)
+        val segmentResults = mutableListOf<List<AmapTransitSchemeResult>>()
+        var failedSegmentName = ""
+        for (i in 0 until points.size - 1) {
+            val from = points[i]
+            val to = points[i + 1]
+            val effFrom = routePlan.resolveLocation(from, city, currentGcjLngLat(), hasAmap, markMismatch)
+            val effTo = routePlan.resolveLocation(to, city, currentGcjLngLat(), hasAmap, markMismatch)
+            val schemes = routePlan.planTransit(effFrom, effTo, city, hasAmap, markMismatch)
+            if (schemes.isEmpty()) {
+                failedSegmentName = "${from.name} → ${to.name}"
+                break
+            }
+            segmentResults += schemes
+        }
+
+        if (failedSegmentName.isNotBlank() || segmentResults.size != points.size - 1) {
+            _planErrorMessage.value = if (signatureMismatch) {
+                "高德 Android Key 鉴权失败（1008）。请在「我的 → 高德 Key」核对包名和 SHA-1 的绑定后重试。"
+            } else {
+                "途经点路线中有一段没查到公交方案（$failedSegmentName）。请换一个更准确的站名或地名再试。"
+            }
+            onComplete?.invoke(false)
+            return
+        }
+
+        val combined = ViaRoutePlanning.combine(
+            segmentSchemes = ViaRoutePlanning.bestOfEach(segmentResults),
+            waypoints = resolvedWaypoints,
+            originName = start.name,
+            destName = end.name
+        )
+        if (combined.scheme == null) {
+            _planErrorMessage.value = "途经点路线拼接失败，请重试。"
+            onComplete?.invoke(false)
+            return
+        }
+        selectedTab.value = 0
+        _plannedSchemes.value = listOf(combined.scheme)
+        onComplete?.invoke(true)
     }
 
     private fun isMyLocationTip(tip: AmapTipItem): Boolean =
@@ -596,6 +823,10 @@ class RoutePlanViewModel(
         originText = ""
         destText = ""
         input.value = InputState()
+        _waypoints.value = emptyList()
+        _waypointTips.value = emptyList()
+        _waypointTipsIndex.value = null
+        waypointTipsQuery.value = ""
         selectedTab.value = 0
         showSaveDialog.value = false
     }

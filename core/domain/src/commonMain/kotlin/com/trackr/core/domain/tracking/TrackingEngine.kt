@@ -98,6 +98,12 @@ object TrackingEngine {
         /** 到换乘站：发换乘提醒（会话已切到下一程，代际号已 +1） */
         data class TransferAlert(val stationName: String, val nextLineName: String) : Effect
 
+        /**
+         * 到达用户设的途经点：追踪暂停（state.pausedAtWaypoint 已写入），常驻通知改显「已到途经点 X」+「继续」按钮。
+         * 不切程、不结束；用户点继续后由 [TrackingRepository.resumeFromWaypoint] 切下一程。
+         */
+        data class WaypointArrived(val waypointName: String, val state: TrackingSessionState) : Effect
+
         /** 追踪结束：调用方随后把会话清掉。两种原因的区别只在于收尾怎么跟用户交代 */
         sealed interface Finished : Effect {
             /** 整条路线走完 / 到了终点站 */
@@ -286,6 +292,22 @@ object TrackingEngine {
             else routeLegSession(session.sessionId, session.generation + 1, target, nextIndex, nowMillis)
         }
         is TrackingTarget.WatchTogether -> null
+    }
+
+    /**
+     * 途经点暂停后点「继续」：清掉暂停标记并切到下一程重新起步（代际号 +1）。
+     * 会话不在途经点暂停、或没有下一程时返回 null（什么都不做）。
+     */
+    fun resumeFromWaypoint(session: TrackingSession, nowMillis: Long): TrackingSession? {
+        if (!session.state.isPausedAtWaypoint) return null
+        return when (val target = session.target) {
+            is TrackingTarget.Route -> {
+                val nextIndex = session.state.currentLegIndex + 1
+                if (nextIndex > target.group.legs.lastIndex) null
+                else routeLegSession(session.sessionId, session.generation + 1, target, nextIndex, nowMillis)
+            }
+            else -> null
+        }
     }
 
     /** 第 [legIndex] 程之后那一程要坐的线路/收藏名（通知「下车后换乘 X」）；没有下一程时为 null */
@@ -499,6 +521,24 @@ object TrackingEngine {
                 forceStandalone = true
             )
         }
+
+        // 途经点边界：这一程的下车站是用户设的途经点 → 追踪暂停，不切下一程，等用户点「继续」。
+        // 暂停写在 state.pausedAtWaypoint 上；会话仍是 isActive，追踪卡片和常驻通知都保留，
+        // poller 见到该标记就停止轮询（见 TrackingPoller.current）。继续后 generation+1 重新从下一程等车起步。
+        if (currentLeg?.isWaypointStop == true && !state.isPausedAtWaypoint) {
+            val waypointName = currentLeg.toStopName.ifBlank { "途经点" }
+            val paused = updated.copy(
+                state = state.copy(
+                    pausedAtWaypoint = waypointName,
+                    isBusArrivedAtStop = true,
+                    stopsRemaining = 0,
+                    statusSummary = "已到途经点 $waypointName，点击通知「继续」前往下一程"
+                )
+            )
+            return Result(paused, effects + Effect.WaypointArrived(waypointName, paused.state))
+        }
+        // 已在途经点暂停（兜底：暂停期间又被轮询到，不再重复产出暂停效果）
+        if (state.isPausedAtWaypoint) return Result(updated, effects)
 
         val nextIndex = legIndex + 1
         val nextLeg = target.group.legs.getOrNull(nextIndex)

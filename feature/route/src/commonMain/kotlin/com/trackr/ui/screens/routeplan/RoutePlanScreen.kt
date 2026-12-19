@@ -134,7 +134,10 @@ fun RoutePlanScreen(
             SearchConsole(
                 state.originText, state.destText, state.tipsField, state.tips, onEvent,
                 modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(padding)
-                    .padding(top = 10.dp, start = 16.dp, end = 16.dp)
+                    .padding(top = 10.dp, start = 16.dp, end = 16.dp),
+                waypoints = state.waypoints,
+                waypointTipsIndex = state.waypointTipsIndex,
+                waypointTips = state.waypointTips
             )
         }
     }

@@ -299,6 +299,42 @@ class ArrivalAlertNotifier(
     }
 
     /**
+     * 到达用户设的途经点：追踪暂停，常驻通知已改显「已到途经点 X」+「继续」按钮；
+     * 这里再弹一条独立强提醒，免得用户没注意到常驻通知变了、不知道要手动继续。
+     */
+    fun triggerWaypointArrived(
+        context: Context,
+        waypointName: String,
+        sessionId: String = ""
+    ) {
+        ensureNotificationChannel(context)
+        val notificationId = alertNotificationId(NOTIFICATION_ID_WAYPOINT, sessionId)
+        // 途经点即本程下车站：清掉同一站的到站 / 临近提醒，避免连发
+        cancelNotification(context, alertNotificationId(NOTIFICATION_ID_ARRIVED, sessionId))
+        cancelNotification(context, alertNotificationId(NOTIFICATION_ID_APPROACHING, sessionId))
+
+        val notification = alertNotification(
+            context = context,
+            title = "【途经点】已到达 $waypointName",
+            content = "追踪已暂停，打开通知点「继续」前往下一程",
+            category = NotificationCompat.CATEGORY_REMINDER,
+            requestCode = notificationId,
+            timeoutMillis = TIMEOUT_TRANSFER_MILLIS
+        )
+
+        var posted = false
+        try {
+            NotificationManagerCompat.from(context).notify(notificationId, notification)
+            posted = areNotificationsEnabled(context)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Cannot post waypoint alert: missing POST_NOTIFICATIONS permission", e)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to post waypoint alert notification", e)
+        }
+        if (!posted) performWaveformVibration(context, TRANSFER_VIBRATION_PATTERN)
+    }
+
+    /**
      * 没赶上这班车：车已经开走，人还在原地等。
      *
      * 不提醒的话，只在后台把追踪悄悄换成下一班，用户会以为自己还在等原来那班，等到发现时已经晚了。
@@ -455,6 +491,9 @@ class ArrivalAlertNotifier(
 
         /** 定位判断已上车、追踪自动结束（issue #32） */
         const val NOTIFICATION_ID_BOARDED = 10008
+
+        /** 到达途经点、追踪暂停（途经点功能） */
+        const val NOTIFICATION_ID_WAYPOINT = 10009
 
         private val APPROACHING_VIBRATION_PATTERN = longArrayOf(0, 280, 120, 280, 120, 400)
         private val TRANSFER_VIBRATION_PATTERN = longArrayOf(0, 300, 100, 300, 100, 300)

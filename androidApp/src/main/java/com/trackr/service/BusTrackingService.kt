@@ -618,6 +618,10 @@ class BusTrackingService : LifecycleService() {
                 Log.d(TAG, "到换乘站 ${effect.stationName}，自动切换到下一程: ${effect.nextLineName}")
                 arrivalAlerts.triggerTransferAlert(this, effect.stationName, effect.nextLineName, sessionId)
             }
+            is TrackingEngine.Effect.WaypointArrived -> {
+                Log.d(TAG, "到达途经点 ${effect.waypointName}，追踪暂停等待用户继续")
+                arrivalAlerts.triggerWaypointArrived(this, effect.waypointName, sessionId)
+            }
             TrackingEngine.Effect.Finished.Completed -> Log.d(TAG, "全部换乘程段已完成到达终点！")
             // 定位判出已上车：会话马上就被清掉，先跟用户交代一句，免得「追踪中」自己消失了（issue #32）
             is TrackingEngine.Effect.Finished.Boarded -> {
