@@ -252,12 +252,12 @@ class BusTrackingService : LifecycleService() {
         lifecycleScope.launch(Dispatchers.Main) {
             settings.autoStopAfterBoarding.collect { upgradeLocationTypeIfNeeded(force = true) }
         }
-        // 胶囊两段轮换：乘车途中实时站信息与「剩 x 站」每 10 秒切换一次（状态栏 + 小米焦点通知共用同一套文案）。
-        // 轮询在乘车阶段可能 20 秒才来一次（正好两个切片），光靠轮询会卡在同一段，所以另起一个 10 秒 ticker
-        // 强制重发轮换中的通知；相位由 notifier 的时钟切片决定，这里只负责在切片边界把通知刷新出去。
+        // 胶囊实时站信息是事件驱动 + 15 秒窗口：首次显示 / 下一站变化 / 即将到达 / 已到站时点亮，到点回归正常文案。
+        // 乘车阶段轮询最长 20 秒才来一次，光靠轮询没法在 15 秒到点时及时回归，所以起一个 5 秒 ticker；
+        // 它只在胶囊文案类别「点亮 / 到期」翻转的那一刻重发一次通知（见 capsuleNeedsRerender），平时不动，避免抖动。
         lifecycleScope.launch(Dispatchers.Main) {
             while (true) {
-                delay(LiveProgressNotifier.CAPSULE_ROTATE_INTERVAL_MILLIS)
+                delay(LiveProgressNotifier.CAPSULE_TICK_INTERVAL_MILLIS)
                 renderCapsuleRotation()
             }
         }
@@ -652,18 +652,20 @@ class BusTrackingService : LifecycleService() {
     }
 
     /**
-     * 每 10 秒把胶囊正在轮换的通知强制重发一次（状态栏 + 小米焦点通知共用文案）。
-     * 只处理「已上车且实时下一站未到目标站」的会话，且只在已渲染过的通知上刷新，不新增通知、不碰还没画出来的项。
-     * render 内部按 RenderedNotification 去重，force=true 才会在数据没变时重新 notify——这里正是要这种重发。
+     * 每 5 秒检查一次胶囊文案类别是否需要翻转重发（状态栏 + 小米焦点通知共用文案）。
+     * 只处理「已上车且实时下一站未到目标站」的通知，且只在已渲染过的通知上刷新，不新增通知、不碰还没画出来的项。
+     * 类别（信息段 / 正常段）由 notifier 的 15 秒窗口决定；只有刚好翻转的那一刻才 force render，
+     * 其余时刻连数据都没变的重发毫无意义还会抖动通知，所以跳过。
      */
     private fun renderCapsuleRotation() {
         trackingRepository.sessions.value
             .filter { !it.interrupted && it.state.isActive }
             .forEach { session ->
-                val rotating = notificationsOf(session).any { spec ->
-                    liveProgressNotifier.capsuleRotating(spec.state) && spec.key in workers[session.sessionId]?.rendered.orEmpty()
+                val needRerender = notificationsOf(session).any { spec ->
+                    liveProgressNotifier.capsuleNeedsRerender(spec.state) &&
+                        spec.key in workers[session.sessionId]?.rendered.orEmpty()
                 }
-                if (rotating) render(session, force = true)
+                if (needRerender) render(session, force = true)
             }
     }
 

@@ -78,13 +78,50 @@ class LiveProgressNotifier(
     }
 
     /**
-     * 胶囊轮换的时钟（返回毫秒），默认设备启动至今的毫秒数。
-     * 注入是为了测试能稳定控制相位；真机上由 [CAPSULE_ROTATE_INTERVAL_MILLIS] 切片决定显示哪一段。
+     * 胶囊展示窗口的时钟（返回毫秒），默认设备启动至今的单调毫秒数。
+     * 注入是为了测试能稳定控制 15 秒窗口；真机上用来给「实时站信息」计时。
      */
     internal var capsuleClock: () -> Long = { SystemClock.elapsedRealtime() }
 
     internal fun resetCapsuleClock() {
         capsuleClock = { SystemClock.elapsedRealtime() }
+        capsuleInfoWindows.clear()
+    }
+
+    /**
+     * 每条通知实时站信息的展示窗口：
+     * - [signature] 上次点亮的「站名|阶段」，用来识别新事件（下一站变化 / 即将到站 / 已到站）；
+     * - [showUntilMs] 信息展示到期的单调时刻；
+     * - [lastShownWasInfo] 最近一次 [shortCriticalTextFor] 返回的是不是信息段，供 ticker 判断是否需要重发以回归正常文案。
+     */
+    private data class CapsuleInfoWindow(
+        val signature: String,
+        val showUntilMs: Long,
+        var lastShownWasInfo: Boolean
+    )
+
+    /** 按通知身份索引的展示窗口；key 见 [capsuleKeyOf] */
+    private val capsuleInfoWindows = mutableMapOf<String, CapsuleInfoWindow>()
+
+    /** 用状态里的稳定字段区分不同线路 / 程 / 阶段 / 锁定车辆的通知，避免多会话串味 */
+    private fun capsuleKeyOf(state: TrackingSessionState): String =
+        "${state.lineId}|${state.currentLegIndex}|${state.legPhase}|${state.currentBusId ?: state.pinnedBusId ?: ""}"
+
+    /** 测试用：清空所有展示窗口，保证用例之间互不串扰 */
+    internal fun resetCapsuleInfoWindows() {
+        capsuleInfoWindows.clear()
+    }
+
+    /**
+     * 服务里的 5 秒 ticker 用：当前时刻该通知应显示的文案类别，与上次渲染出去的类别是否不同。
+     * 只在「窗口刚点亮 / 刚到期」这类类别翻转时返回 true，让 ticker 只重发一次，避免每 5 秒抖动通知。
+     * 只读、不改窗口；窗口的推进只发生在 [shortCriticalTextFor] 真正渲染时。
+     */
+    internal fun capsuleNeedsRerender(state: TrackingSessionState): Boolean {
+        if (!capsuleRotating(state)) return false
+        val window = capsuleInfoWindows[capsuleKeyOf(state)] ?: return false
+        val shouldBeInfo = capsuleClock() < window.showUntilMs
+        return shouldBeInfo != window.lastShownWasInfo
     }
 
     /**
@@ -380,7 +417,7 @@ class LiveProgressNotifier(
     private fun currentStopPhrase(state: TrackingSessionState, name: String): String =
         "${nextStopPhaseWord(state.currentBusNextStopPhase)}: $name"
 
-    /** 胶囊是否处于「两段轮换」：已上车且实时下一站还没到下车站、且拿到了实时站名 */
+    /** 胶囊是否可显示实时站信息：已上车且实时下一站还没到下车站、且拿到了实时站名 */
     internal fun capsuleRotating(state: TrackingSessionState): Boolean {
         val riding = state.legPhase == LegPhase.ON_BOARD ||
             (state.legPhase == LegPhase.SINGLE && state.isPinnedBus)
@@ -392,14 +429,16 @@ class LiveProgressNotifier(
      * 状态栏胶囊短文本（Android 16 shortCriticalText），小米焦点通知胶囊也复用本方法。
      *
      * 已上车（路线跟踪 ON_BOARD / 只追一辆车 pinnedBus）且实时下一站还没到下车站时，胶囊只有一个文字位，
-     * 放不下「剩 x 站 + 实时站信息」两段，于是按 [CAPSULE_ROTATE_INTERVAL_MILLIS] 切片**轮换**：
-     * - 一段显示实时站信息：「下一站: <站名>」/「即将到达: <站名>」/「本站: <站名>」（阶段见 [nextStopPhaseWord]）；
-     * - 另一段显示「剩 x 站」。
-     * 相位由 [capsuleClock] 决定，同一时刻两处（系统 / 小米）算出的段一致；服务里另有 10 秒 ticker
-     * 强制刷新乘车中的通知，保证相位切换能及时落到状态栏（否则乘车阶段 20 秒轮询会与 10 秒切片共振、卡在同一段）。
+     * 采用**事件驱动的 15 秒展示窗口**（不是固定周期轮换）：
+     * - 刚显示实时通知（该通知首次拿到实时站名）、车辆下一站变化、进入「即将到达」、进入「本站」——这四类事件
+     *   发生时点亮信息段「下一站 / 即将到达 / 本站: <站名>」（阶段见 [nextStopPhaseWord]），并保留
+     *   [CAPSULE_INFO_HOLD_MILLIS]；
+     * - 窗口内重复渲染不会续期，15 秒一过就回归正常文案「剩 x 站」/「x 站下车」。
+     * 事件以 (站名, 阶段) 签名为准：只要签名不变就不重新点亮，避免同一站反复弹出。
+     * 服务里的 5 秒 ticker 只在「点亮 / 到期」翻转时重发一次，让回归及时落到状态栏和小米胶囊。
      *
      * 下一站就是下车站（stopsRemaining <= 0）/ 没实时站名：按原有短文案（准备下车 / 换乘 / 已进站）。
-     * 「到目标站回到原行为」也走这里——一旦 stopsRemaining <= 0 就不再轮换。
+     * 到目标站即停止显示实时信息，回归原行为。
      *
      * 等车阶段保持原样：
      * - "B612 2站"，放不下时"等车2站"；车下一站就到上车站时"下一站到"
@@ -410,9 +449,23 @@ class LiveProgressNotifier(
         val isArrived = isArrivedState(state)
         if (capsuleRotating(state)) {
             val name = state.currentBusNextStopName
-            // 每 10 秒切片轮换：偶数片显示实时站信息，奇数片显示剩余站数
-            val showStopInfo = (capsuleClock() / CAPSULE_ROTATE_INTERVAL_MILLIS) % 2L == 0L
-            return if (showStopInfo) currentStopPhrase(state, name) else "剩${state.stopsRemaining}站"
+            val key = capsuleKeyOf(state)
+            val signature = "$name|${state.currentBusNextStopPhase}"
+            val now = capsuleClock()
+            val window = capsuleInfoWindows[key]
+            // 首次点亮、或站名/阶段变化（下一站推进 / 即将到达 / 已到站）→ 重新点亮 15 秒
+            val newEvent = window == null || window.signature != signature
+            if (newEvent) {
+                capsuleInfoWindows[key] = CapsuleInfoWindow(signature, now + CAPSULE_INFO_HOLD_MILLIS, true)
+            }
+            val showStopInfo = capsuleInfoWindows[key]!!.let { now < it.showUntilMs }
+            // 记录本次渲染的类别，供 ticker 判断是否需要在类别翻转时重发
+            capsuleInfoWindows[key]!!.lastShownWasInfo = showStopInfo
+            if (showStopInfo) return currentStopPhrase(state, name)
+            // 窗口到期：回归下面的正常文案
+        } else {
+            // 不再满足实时站信息条件（到站 / 没站名 / 非乘车）：清掉窗口，避免残留签名影响下次
+            capsuleInfoWindows.remove(capsuleKeyOf(state))
         }
         return when (state.legPhase) {
             LegPhase.WAITING_BOARD -> when {
@@ -910,10 +963,16 @@ class LiveProgressNotifier(
         private const val MAX_SHORT_TEXT_LENGTH = 7
 
         /**
-         * 胶囊两段轮换周期（毫秒）：已上车且未到下车站时，每 10 秒在「实时站信息」和「剩 x 站」之间切换。
-         * 服务里的刷新 ticker 也用这个值，保证相位切换能及时刷新到状态栏。
+         * 实时站信息的展示时长（毫秒）：点亮后保留这么久回归正常胶囊文案。
+         * 由事件（首次显示 / 下一站变化 / 即将到达 / 已到站）触发，不是固定周期轮换。
          */
-        const val CAPSULE_ROTATE_INTERVAL_MILLIS = 10_000L
+        const val CAPSULE_INFO_HOLD_MILLIS = 15_000L
+
+        /**
+         * 胶囊刷新 ticker 周期（毫秒）：仅在信息段「点亮 / 到期」翻转时重发一次通知，
+         * 让 15 秒到点后的回归能及时落到状态栏。取值远小于展示时长，保证回归延迟可接受。
+         */
+        const val CAPSULE_TICK_INTERVAL_MILLIS = 5_000L
 
         /** 默认预设的品牌蓝，保留为锁屏回归测试基准。 */
         internal val COLOR_ACCENT = 0xFF1F5FD6.toInt()

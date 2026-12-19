@@ -41,6 +41,7 @@ class LiveProgressNotificationHelperTest {
     fun tearDown() {
         liveNotifier.resetLiveNotificationEnabledProvider()
         liveNotifier.resetCapsuleClock()
+        liveNotifier.resetCapsuleInfoWindows()
     }
 
     @Test
@@ -357,48 +358,59 @@ class LiveProgressNotificationHelperTest {
     }
 
     @Test
-    fun shortCriticalText_rotatesRealtimeStopAndRemainingStops() {
-        // 已上车且实时下一站不是下车站：胶囊只有一个文字位，按 10 秒切片在两段之间轮换
+    fun shortCriticalText_realtimeInfoWindow_eventDrivenAndRevertsAfter15s() {
+        val hold = LiveProgressNotifier.CAPSULE_INFO_HOLD_MILLIS
         val riding = onBoardState().copy(
             stopsRemaining = 2,
             currentBusNextStopName = "站点2",
             currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY
         )
-        val step = LiveProgressNotifier.CAPSULE_ROTATE_INTERVAL_MILLIS
-        // 偶数片：实时站信息（三态）
-        liveNotifier.capsuleClock = { 0L }
-        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding))
-        assertEquals("即将到达: 站点2",
-            liveNotifier.shortCriticalTextFor(riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT)))
-        assertEquals("本站: 站点2",
-            liveNotifier.shortCriticalTextFor(riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_STOPPED)))
-        // 奇数片：剩余站数
-        liveNotifier.capsuleClock = { step }
-        assertEquals("剩2站", liveNotifier.shortCriticalTextFor(riding))
-        assertEquals("剩2站",
-            liveNotifier.shortCriticalTextFor(riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT)))
-        // 再下一片又回到实时站信息
-        liveNotifier.capsuleClock = { 2 * step }
-        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding))
 
-        // 下一站是下车站：回到原行为（保留原有短文案），不再轮换
+        // ① 刚显示实时通知（首次）→ 点亮信息段，保留 15 秒
+        liveNotifier.capsuleClock = { 1_000L }
+        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding))
+        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding)) // 窗口内重复渲染不续期
+        liveNotifier.capsuleClock = { 1_000L + hold - 1 }
+        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding)) // 到点前仍是信息
+
+        // 到点那一刻、渲染之前：ticker 应判定需要重发一次（类别即将翻转）
+        liveNotifier.capsuleClock = { 1_000L + hold }
+        assertTrue(liveNotifier.capsuleNeedsRerender(riding))
+        // ② 15 秒到点（签名不变）→ 回归正常文案「x 站下车」，之后不再重发
+        assertEquals("2站下车", liveNotifier.shortCriticalTextFor(riding))
+        assertFalse(liveNotifier.capsuleNeedsRerender(riding))
+
+        // ③ 下一站变化（站名变）→ 重新点亮 15 秒
+        liveNotifier.capsuleClock = { 50_000L }
+        val moved = riding.copy(currentBusNextStopName = "站点3")
+        assertEquals("下一站: 站点3", liveNotifier.shortCriticalTextFor(moved))
+        // ④ 即将到站（阶段变）→ 重新点亮并显示「即将到达」
+        val imminent = moved.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT)
+        assertEquals("即将到达: 站点3", liveNotifier.shortCriticalTextFor(imminent))
+        // ⑤ 已到站（阶段变）→ 重新点亮并显示「本站」
+        val stopped = moved.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_STOPPED)
+        assertEquals("本站: 站点3", liveNotifier.shortCriticalTextFor(stopped))
+        // 到点后再次回归
+        liveNotifier.capsuleClock = { 50_000L + hold }
+        assertTrue(liveNotifier.capsuleNeedsRerender(stopped))
+        assertEquals("2站下车", liveNotifier.shortCriticalTextFor(stopped))
+
+        // ⑥ 下一站就是下车站 → 回原行为，不再显示实时信息
         val atDrop = riding.copy(stopsRemaining = 0, currentBusNextStopName = "深大北门")
-        liveNotifier.capsuleClock = { 0L }
-        assertEquals("准备下车", liveNotifier.shortCriticalTextFor(atDrop))
-        liveNotifier.capsuleClock = { step }
-        assertEquals("准备下车", liveNotifier.shortCriticalTextFor(atDrop))
         assertFalse(liveNotifier.capsuleRotating(atDrop))
+        assertEquals("准备下车", liveNotifier.shortCriticalTextFor(atDrop))
 
-        // 只追一辆车的已上车：同样轮换
+        // 只追一辆车（SINGLE + pinnedBus）：首次点亮 → 到点回归「剩 x 站」
+        liveNotifier.resetCapsuleInfoWindows()
         val pinned = TrackingSessionState(
             isActive = true, legPhase = LegPhase.SINGLE, pinnedBusId = "b1",
             stopsRemaining = 3, currentBusNextStopName = "站点5",
             currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY
         )
         assertTrue(liveNotifier.capsuleRotating(pinned))
-        liveNotifier.capsuleClock = { 0L }
+        liveNotifier.capsuleClock = { 10_000L }
         assertEquals("下一站: 站点5", liveNotifier.shortCriticalTextFor(pinned))
-        liveNotifier.capsuleClock = { step }
+        liveNotifier.capsuleClock = { 10_000L + hold }
         assertEquals("剩3站", liveNotifier.shortCriticalTextFor(pinned))
 
         // 等车阶段不使用实时站名，保持原有短文案

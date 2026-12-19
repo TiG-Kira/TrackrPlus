@@ -179,8 +179,8 @@ object XiaomiFocusAdapter {
         val subTitle: String
         if (state.legPhase == LegPhase.SINGLE) {
             // 胶囊（药丸）与系统通知共用一套文案：已上车（仅追一辆车）且未到下车站时，
-            // 按 10 秒切片在「下一站/即将到达/本站: <实时站名>」与「剩 x 站」之间轮换
-            //（站名来自 LiveBus.nextStopName，相位与系统状态栏胶囊一致）；等车 / 接近目标站走原有短文案。
+            // 事件驱动地显示「下一站/即将到达/本站: <实时站名>」15 秒后回归「剩 x 站」
+            //（站名来自 LiveBus.nextStopName，窗口与系统状态栏胶囊一致）；等车 / 接近目标站走原有短文案。
             capsuleText = notifierTexts.shortCriticalTextFor(state)
 
             title = if (state.endStopName.isNotEmpty()) {
