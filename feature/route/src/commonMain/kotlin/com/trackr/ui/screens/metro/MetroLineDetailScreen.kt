@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.resources.Res
@@ -35,6 +36,7 @@ import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 import com.trackr.core.designsystem.ui.Scaffold
 import com.trackr.core.designsystem.ui.Surface
 import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
 import com.trackr.core.model.MetroLine
 import com.trackr.core.model.MetroStation
@@ -61,9 +63,10 @@ fun MetroLineDetailScreen(
         else -> null
         // 缓存兜底：从列表页点进来时列表状态就是 Success；这里再取一次缓存防状态重建丢失
     } ?: viewModel.cachedLine(cityName, lineId)
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
@@ -75,7 +78,8 @@ fun MetroLineDetailScreen(
                             contentDescription = stringResource(Res.string.action_back)
                         )
                     }
-                }
+                },
+                scrollBehavior = scrollBehavior
             )
         }
     ) { innerPadding ->

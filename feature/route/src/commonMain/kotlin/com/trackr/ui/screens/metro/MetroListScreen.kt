@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -34,6 +35,7 @@ import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 import com.trackr.core.designsystem.ui.Scaffold
 import com.trackr.core.designsystem.ui.Surface
 import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
 import com.trackr.core.model.MetroLine
 import com.trackr.core.network.remote.amap.AmapMetroCityCatalog
@@ -63,9 +65,10 @@ fun MetroListScreen(
 
     LaunchedEffect(city) { viewModel.load(city) }
     val state by viewModel.lines.collectAsState()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
@@ -77,7 +80,8 @@ fun MetroListScreen(
                             contentDescription = stringResource(Res.string.action_back)
                         )
                     }
-                }
+                },
+                scrollBehavior = scrollBehavior
             )
         }
     ) { innerPadding ->
