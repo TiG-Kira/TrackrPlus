@@ -41,12 +41,17 @@ import com.trackr.core.model.CandidateLine
 import com.trackr.core.model.GroupTrackingSessionState
 import com.trackr.feature.route.resources.Res as RouteRes
 import com.trackr.feature.route.resources.route_leg_n
+import com.trackr.feature.route.resources.route_metro_only_untrackable
+import com.trackr.feature.route.resources.route_metro_track_hint
 import com.trackr.feature.route.resources.route_minutes
 import com.trackr.feature.route.resources.route_scheme_or
+import com.trackr.feature.route.resources.route_track_bus_only
 import com.trackr.ui.screens.favoritesgroup.components.legLineColor
 import com.trackr.ui.screens.routeplan.SchemeTabUi
+import com.trackr.ui.screens.routeplan.busOnlyLegs
 import com.trackr.ui.screens.routeplan.departArriveText
 import com.trackr.ui.screens.routeplan.planSegments
+import com.trackr.ui.screens.routeplan.schemeHasMetro
 import com.trackr.ui.screens.routeplan.schemeSummaryText
 import com.trackr.ui.screens.routeplan.schemeTransferText
 import kotlin.time.Clock
@@ -123,6 +128,19 @@ internal fun SchemePanel(
                 onStopTracking = onStopTracking
             )
         } else {
+            // 1.1.7：含地铁段的方案默认只追踪公交部分；纯地铁方案无法追踪
+            val hasMetro = current?.let { schemeHasMetro(it) } == true
+            val hasBus = current?.let { busOnlyLegs(it) != null } == true
+            if (hasMetro) {
+                Text(
+                    text = if (hasBus) stringResource(RouteRes.string.route_metro_track_hint)
+                    else stringResource(RouteRes.string.route_metro_only_untrackable),
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.error,
+                    modifier = Modifier.testTag("route_metro_track_hint")
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -141,7 +159,7 @@ internal fun SchemePanel(
                 // 只追踪这一次，不收藏（规划出来的多半是临时走一趟）
                 Button(
                     onClick = { current?.let(onStartTracking) },
-                    enabled = current != null,
+                    enabled = current != null && (!hasMetro || hasBus),
                     modifier = Modifier
                         .weight(2f)
                         .height(48.dp)
@@ -149,7 +167,11 @@ internal fun SchemePanel(
                 ) {
                     Icon(vectorResource(Res.drawable.ic_play), contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(Res.string.action_start_tracking), fontWeight = FontWeight.Bold)
+                    Text(
+                        text = if (hasMetro) stringResource(RouteRes.string.route_track_bus_only)
+                        else stringResource(Res.string.action_start_tracking),
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }

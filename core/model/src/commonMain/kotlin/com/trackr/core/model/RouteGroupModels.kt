@@ -149,6 +149,13 @@ data class TransitLeg(
 ) {
     val primaryLine: CandidateLine?
         get() = candidateLines.firstOrNull()
+
+    /**
+     * 这一程是否地铁段（1.1.7）：地铁线路无法提供实时车辆追踪，需跳过或暂停等待用户继续。
+     * 按主线路名识别（如「地铁1号线」「1号线」），见 [isSubwayLineName]。
+     */
+    val isMetro: Boolean
+        get() = primaryLine?.lineName?.let { isSubwayLineName(it) } == true
 }
 
 /**

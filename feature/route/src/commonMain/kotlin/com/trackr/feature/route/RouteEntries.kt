@@ -56,6 +56,6 @@ val routeModule = module {
             userLocationStore = get()
         )
     }
-    // 地铁静态线路（列表页与详情页共用一个实例，缓存按城市共享）
-    viewModel { MetroViewModel(metroApi = get()) }
+    // 地铁线路（列表页与详情页共用一个实例，缓存按城市共享）；运营时刻表动态优先（1.1.7）
+    viewModel { MetroViewModel(metroApi = get(), openMetroApi = get()) }
 }

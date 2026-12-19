@@ -69,4 +69,17 @@
     <string name="route_leg_n">第 %1$s 程</string>
     <string name="route_scheme_or">或 %1$s</string>
     <string name="route_status_boarded">我已上车</string>
+    <!-- 1.1.7：含地铁段的方案，默认只追踪其中的公交部分 -->
+    <string name="route_metro_track_hint">地铁段暂无法实时追踪，将只追踪其中的公交部分</string>
+    <string name="route_track_bus_only">追踪公交部分</string>
+    <string name="route_metro_only_untrackable">该方案全部为地铁段，无法追踪</string>
+    <!-- 1.1.7：地铁线路详情（公交式站点序列 + 时刻表预测） -->
+    <string name="metro_prediction_title">运营时刻预测</string>
+    <string name="metro_prediction_tag">预测</string>
+    <string name="metro_untrackable">暂无法追踪：该线路无可用运营时刻表</string>
+    <string name="metro_static_hint">静态时刻表，运营可能有变化</string>
+    <string name="metro_dynamic_hint">时刻表来自开放数据（每周同步）</string>
+    <string name="metro_in_service">当前运营时段内</string>
+    <string name="metro_out_of_service">当前非运营时段</string>
+    <string name="metro_schedule_loading">正在获取运营时刻表…</string>
 </resources>

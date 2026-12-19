@@ -16,6 +16,8 @@ object AlertSpeech {
             "已到换乘站${effect.stationName}，请下车换乘${effect.nextLineName}"
         is TrackingEngine.Effect.WaypointArrived ->
             "已到达途经点${effect.waypointName}，追踪已暂停，请打开通知点继续"
+        is TrackingEngine.Effect.MetroSegmentPaused ->
+            "前方${effect.metroLineName}地铁段无法追踪，请乘坐地铁后打开通知点继续，追踪下一程公交"
         is TrackingEngine.Effect.Finished -> null
     }
 

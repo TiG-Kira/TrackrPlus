@@ -132,6 +132,8 @@ val appModule: Module = module {
     single { AmapTransitApiClient(get()) }
     // 地铁静态数据（高德地铁图，免 key）
     single { AmapMetroApiClient(get()) }
+    // 地铁运营时刻表（Open Metro 开放数据，免鉴权，可刷新；1.1.7）
+    single { com.trackr.core.network.remote.openmetro.OpenMetroApiClient(get()) }
 
     // 本地存储（第 9 步）：按 USE_NEW_STORE 选新（Room + DataStore，打开时先导入旧数据）或旧（SharedPreferences）
     single { StorageBackend.open(androidContext(), get(AppScopeQualifier)) } onClose { it?.close() }

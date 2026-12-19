@@ -177,10 +177,16 @@ class RoutePlanViewModel(
         val schemes: List<AmapTransitSchemeResult> = emptyList()
     )
 
-    /** 方案标签：前 [MAX_VISIBLE_SCHEMES] 个方案（和对齐范围一致）里选最多 3 个 */
+    /**
+     * 方案标签：普通规划取前 [MAX_VISIBLE_SCHEMES] 个选最多 3 个；途经点组合（group.waypoints 非空）
+     * 展示最多 [MAX_VIA_SCHEME_TABS] 个。两者都默认排除地铁方案、地铁仅作备选（见 [pickSchemeTabs]）。
+     */
     private val tabsPart: StateFlow<TabsPart> = _plannedSchemes
         .map { schemes ->
-            val tabs = pickSchemeTabs(schemes.take(MAX_VISIBLE_SCHEMES))
+            val isVia = schemes.firstOrNull()?.group?.waypoints?.isNotEmpty() == true
+            val maxTabs = if (isVia) MAX_VIA_SCHEME_TABS else MAX_SCHEME_TABS
+            val visible = if (isVia) schemes.take(MAX_VIA_SCHEME_TABS) else schemes.take(MAX_VISIBLE_SCHEMES)
+            val tabs = pickSchemeTabs(visible, maxTabs)
             TabsPart(tabs, tabs.map { it.scheme })
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, TabsPart())
@@ -411,9 +417,14 @@ class RoutePlanViewModel(
         }
     }
 
-    /** 选中的方案（同步算） */
-    private fun currentScheme(): AmapTransitSchemeResult? =
-        pickSchemeTabs(_plannedSchemes.value.take(MAX_VISIBLE_SCHEMES)).getOrNull(selectedTab.value)?.scheme
+    /** 选中的方案（同步算，和 [tabsPart] 用同一套可见范围 / 标签数，避免下标错位） */
+    private fun currentScheme(): AmapTransitSchemeResult? {
+        val schemes = _plannedSchemes.value
+        val isVia = schemes.firstOrNull()?.group?.waypoints?.isNotEmpty() == true
+        val maxTabs = if (isVia) MAX_VIA_SCHEME_TABS else MAX_SCHEME_TABS
+        val visible = if (isVia) schemes.take(MAX_VIA_SCHEME_TABS) else schemes.take(MAX_VISIBLE_SCHEMES)
+        return pickSchemeTabs(visible, maxTabs).getOrNull(selectedTab.value)?.scheme
+    }
 
     /** 返回键：先收起终点提示，再收起起点提示 */
     private fun dismissTips() {
@@ -734,19 +745,20 @@ class RoutePlanViewModel(
             return
         }
 
-        val combined = ViaRoutePlanning.combine(
-            segmentSchemes = ViaRoutePlanning.bestOfEach(segmentResults),
+        // 1.1.7：各段方案做笛卡尔积，展示最多 MAX_VIA_SCHEME_TABS 个组合（不再只有一个「唯一方案」）
+        val combinations = ViaRoutePlanning.combineAll(
+            segmentResults = segmentResults,
             waypoints = resolvedWaypoints,
             originName = start.name,
             destName = end.name
         )
-        if (combined.scheme == null) {
+        if (combinations.isEmpty()) {
             _planErrorMessage.value = "途经点路线拼接失败，请重试。"
             onComplete?.invoke(false)
             return
         }
         selectedTab.value = 0
-        _plannedSchemes.value = listOf(combined.scheme)
+        _plannedSchemes.value = preferBusSchemes(combinations)
         onComplete?.invoke(true)
     }
 

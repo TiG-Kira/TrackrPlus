@@ -104,6 +104,12 @@ object TrackingEngine {
          */
         data class WaypointArrived(val waypointName: String, val state: TrackingSessionState) : Effect
 
+        /**
+         * 切到下一程时发现是地铁段（1.1.7）：追踪暂停（state.pausedAtMetro 已写入），常驻通知改显
+         * 「地铁段 X · 暂无法追踪」+「继续」按钮，用户坐完地铁点继续后跳过地铁程、从下一公交程重新起步。
+         */
+        data class MetroSegmentPaused(val metroLineName: String, val state: TrackingSessionState) : Effect
+
         /** 追踪结束：调用方随后把会话清掉。两种原因的区别只在于收尾怎么跟用户交代 */
         sealed interface Finished : Effect {
             /** 整条路线走完 / 到了终点站 */
@@ -183,8 +189,11 @@ object TrackingEngine {
                 } else if (group.legs.isEmpty()) {
                     null
                 } else {
-                    val legIndex = target.startLeg.coerceIn(0, group.legs.lastIndex)
-                    routeLegSession(sessionId, generation, target, legIndex, nowMillis)
+                    // 1.1.7：开头的地铁段跳过，从第一个可追踪的公交程起步；startLeg 越界先收敛到合法范围
+                    val start = target.startLeg.coerceIn(0, group.legs.lastIndex)
+                    firstTrackableLegIndex(group.legs, start)?.let { legIndex ->
+                        routeLegSession(sessionId, generation, target, legIndex, nowMillis)
+                    }
                 }
             }
 
@@ -277,6 +286,18 @@ object TrackingEngine {
     }
 
     /**
+     * 地铁段（1.1.7）：从 [fromIndex] 起找第一个「可追踪的公交程」的下标，跳过连续的地铁程。
+     * 地铁线路没有实时车辆数据，不能追踪；开头的地铁段直接跳过，中间的地铁段暂停等待用户继续。
+     * 返回 null 表示后面没有可追踪的公交程（剩余全是地铁）。
+     */
+    fun firstTrackableLegIndex(groupLegs: List<TransitLeg>, fromIndex: Int): Int? {
+        for (i in fromIndex.coerceAtLeast(0)..groupLegs.lastIndex) {
+            if (!groupLegs[i].isMetro) return i
+        }
+        return null
+    }
+
+    /**
      * 手动切到下一程（通知「下一程」按钮）：代际号 +1，下一程从等车开始，不发换乘提醒。
      * 支持多程路线（含下一程单线 / 多线一起等 / 无下车站）以及带下车后衔接目标（[TrackingTarget.SingleLine.nextTarget]）的单车追踪；
      * 没有下一程时返回 null（什么都不做）。
@@ -287,24 +308,26 @@ object TrackingEngine {
             begin(session.sessionId, session.generation + 1, followUp, nowMillis)
         }
         is TrackingTarget.Route -> {
-            val nextIndex = session.state.currentLegIndex + 1
-            if (nextIndex > target.group.legs.lastIndex) null
-            else routeLegSession(session.sessionId, session.generation + 1, target, nextIndex, nowMillis)
+            // 1.1.7：手动切程也跳过地铁段
+            firstTrackableLegIndex(target.group.legs, session.state.currentLegIndex + 1)?.let { nextIndex ->
+                routeLegSession(session.sessionId, session.generation + 1, target, nextIndex, nowMillis)
+            }
         }
         is TrackingTarget.WatchTogether -> null
     }
 
     /**
-     * 途经点暂停后点「继续」：清掉暂停标记并切到下一程重新起步（代际号 +1）。
-     * 会话不在途经点暂停、或没有下一程时返回 null（什么都不做）。
+     * 暂停后点「继续」：清掉暂停标记并切到下一程重新起步（代际号 +1）。
+     * 支持途经点暂停和地铁段暂停两种；跳过中间所有地铁段，从下一个可追踪的公交程起步。
+     * 会话不在暂停态、或后面没有公交程时返回 null（什么都不做）。
      */
     fun resumeFromWaypoint(session: TrackingSession, nowMillis: Long): TrackingSession? {
-        if (!session.state.isPausedAtWaypoint) return null
+        if (!session.state.isPaused) return null
         return when (val target = session.target) {
             is TrackingTarget.Route -> {
-                val nextIndex = session.state.currentLegIndex + 1
-                if (nextIndex > target.group.legs.lastIndex) null
-                else routeLegSession(session.sessionId, session.generation + 1, target, nextIndex, nowMillis)
+                firstTrackableLegIndex(target.group.legs, session.state.currentLegIndex + 1)?.let { nextIndex ->
+                    routeLegSession(session.sessionId, session.generation + 1, target, nextIndex, nowMillis)
+                }
             }
             else -> null
         }
@@ -537,11 +560,35 @@ object TrackingEngine {
             )
             return Result(paused, effects + Effect.WaypointArrived(waypointName, paused.state))
         }
-        // 已在途经点暂停（兜底：暂停期间又被轮询到，不再重复产出暂停效果）
-        if (state.isPausedAtWaypoint) return Result(updated, effects)
+        // 已在暂停态（途经点 / 地铁段；兜底：暂停期间又被轮询到，不再重复产出暂停效果）
+        if (state.isPaused) return Result(updated, effects)
 
         val nextIndex = legIndex + 1
         val nextLeg = target.group.legs.getOrNull(nextIndex)
+
+        // 1.1.7：下一程是地铁段 → 看地铁之后还有没有可追踪的公交程。
+        // 有（地铁居中）→ 暂停等待用户坐完地铁点「继续」，不切程、不结束，卡片与常驻通知保留；
+        // 没有（地铁在末尾）→ 公交部分已走完，直接结束追踪。
+        if (nextLeg?.isMetro == true) {
+            val busAfterMetro = firstTrackableLegIndex(target.group.legs, nextIndex + 1)
+            if (busAfterMetro != null) {
+                val metroName = nextLeg.primaryLine?.lineName?.ifBlank { "地铁" } ?: "地铁"
+                val paused = updated.copy(
+                    state = state.copy(
+                        pausedAtMetro = metroName,
+                        isBusArrivedAtStop = true,
+                        stopsRemaining = 0,
+                        statusSummary = "地铁段 $metroName 暂无法追踪，请乘坐地铁后点通知「继续」追踪下一程"
+                    )
+                )
+                return Result(paused, effects + Effect.MetroSegmentPaused(metroName, paused.state))
+            }
+            val finished = updated.copy(
+                state = state.copy(statusSummary = "公交部分已走完，后续地铁段无法追踪，本次追踪结束")
+            )
+            return Result(finished, effects + Effect.Finished.Completed)
+        }
+
         val nextLines = nextLeg?.let { resolveLinesForLeg(it, nextIndex, target) }.orEmpty()
         if (nextLeg == null || nextLines.isEmpty()) {
             // 最后一程到了（或下一程没有可坐的线）：结束

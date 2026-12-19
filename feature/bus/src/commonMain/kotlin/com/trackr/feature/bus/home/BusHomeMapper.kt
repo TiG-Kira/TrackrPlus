@@ -107,6 +107,7 @@ internal object BusHomeMapper {
                     "一起等 ${watched.size} 条"
                 } else ""
                 val phaseText = when {
+                    state.isPausedAtMetro -> "${state.pausedAtMetro} 地铁段 · 暂无法追踪，点通知「继续」追踪下一程公交"
                     state.isPausedAtWaypoint -> "已到途经点 ${state.pausedAtWaypoint} · 点通知「继续」前往下一程"
                     state.legPhase == LegPhase.ON_BOARD -> "已上 ${state.lineName} · 到 ${state.targetStopName}下车"
                     session.isMultiLineWaiting -> {

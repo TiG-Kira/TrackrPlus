@@ -2387,6 +2387,71 @@ class TrackingEngineTest {
     }
 
     @Test
+    fun engine_reducePollRoute_metroLegInMiddle_pausesWithoutFinishing() {
+        // 第 1 程公交 → 第 2 程地铁 → 第 3 程公交：第一程到站后应因前方地铁段暂停，不切程不结束
+        val metroLine = CandidateLine(
+            cityId = "hz", lineId = "M1", lineName = "地铁1号线",
+            fromStopOrder = 1, toStopOrder = 5, endStopName = "地铁站"
+        )
+        val metroLeg = TransitLeg(
+            legIndex = 1, fromStopName = "换乘站B", toStopName = "地铁站",
+            toStopId = "M", candidateLines = listOf(metroLine)
+        )
+        val lastBusLeg = TransitLeg(
+            legIndex = 2, fromStopName = "地铁站", toStopName = "终点站D",
+            toStopId = "D", candidateLines = listOf(line2.copy(lineId = "L3"))
+        )
+        val legs = listOf(leg0, metroLeg, lastBusLeg)
+        val target = TrackingTarget.Route(
+            group = group.copy(legs = legs),
+            startLeg = 0,
+            selectedLineIds = mapOf(0 to "L1", 1 to "M1", 2 to "L3")
+        )
+        val session = assertNotNull(TrackingEngine.begin("s1", 3, target, NOW_MILLIS)).onBoard("busX")
+
+        val result = poll(session, detail(listOf(groupBus("busX", order = 8, arrived = true, progress = 1f))))
+
+        val paused = assertIs<TrackingEngine.Effect.MetroSegmentPaused>(result.effects.single())
+        assertEquals("地铁1号线", paused.metroLineName)
+        assertTrue(result.session.state.isPausedAtMetro)
+        assertEquals("地铁1号线", result.session.state.pausedAtMetro)
+        // 不切程、不结束、代际号不变
+        assertEquals(0, result.session.state.currentLegIndex)
+        assertEquals(3, result.session.generation)
+        assertTrue(result.effects.none { it is TrackingEngine.Effect.Finished })
+        assertTrue(result.effects.none { it is TrackingEngine.Effect.TransferAlert })
+
+        // 点继续：跳过地铁程，从第 3 程公交重新起步
+        val resumed = assertNotNull(TrackingEngine.resumeFromWaypoint(result.session, NOW_MILLIS))
+        assertEquals(4, resumed.generation)
+        assertEquals(2, resumed.state.currentLegIndex)
+        assertEquals(false, resumed.state.isPausedAtMetro)
+        assertEquals(LegPhase.WAITING_BOARD, resumed.state.legPhase)
+        assertEquals("地铁站", resumed.state.boardStopName)
+    }
+
+    @Test
+    fun engine_beginRoute_startsAtBusAfterLeadingMetro() {
+        // 开头是地铁段 → 直接跳过，从第一个公交程起步
+        val metroLine = CandidateLine(
+            cityId = "hz", lineId = "M1", lineName = "地铁1号线",
+            fromStopOrder = 1, toStopOrder = 5, endStopName = "地铁站"
+        )
+        val metroLeg = TransitLeg(
+            legIndex = 0, fromStopName = "起点", toStopName = "地铁站",
+            candidateLines = listOf(metroLine)
+        )
+        val target = TrackingTarget.Route(
+            group = group.copy(legs = listOf(metroLeg, leg0, leg1)),
+            startLeg = 0,
+            selectedLineIds = mapOf(0 to "M1", 1 to "L1", 2 to "L2")
+        )
+        val session = assertNotNull(TrackingEngine.begin("s1", 1, target, NOW_MILLIS))
+        assertEquals(1, session.state.currentLegIndex)
+        assertEquals("156路", session.state.lineName)
+    }
+
+    @Test
     fun engine_resumeFromWaypoint_advancesToNextLegAndClearsPause() {
         val waypointLeg = leg0.copy(isWaypointStop = true, toStopName = "途经点B")
         val target = routeTarget(legs = listOf(waypointLeg, leg1))

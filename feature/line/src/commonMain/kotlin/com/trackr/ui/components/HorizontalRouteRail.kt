@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -56,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import com.trackr.core.designsystem.theme.busColors
 import com.trackr.core.model.BusStop
 import com.trackr.core.model.LiveBus
+import com.trackr.core.model.MetroTransfer
 import com.trackr.ui.perf.trackrLayoutTrace
 import com.trackr.feature.line.resources.Res as LineRes
 import com.trackr.feature.line.resources.line_rail_arrived
@@ -341,6 +344,7 @@ fun HorizontalRouteRail(
                             isPassed = stop.order < selectedOrder,
                             dotted = dotted,
                             orderHeight = orderHeight,
+                            metroTransfers = stop.metroTransfers,
                             onSelectStop = onSelectStop,
                             modifier = Modifier
                                 .offset(x = RailSidePadding + columnWidth * index)
@@ -368,6 +372,16 @@ fun HorizontalRouteRail(
     }
 }
 
+/** 地铁换乘线路色：RRGGBB → Color，空/非法回落主题主色（与可换线路色号一致） */
+@Composable
+private fun metroTransferColor(colorHex: String): Color {
+    val hex = colorHex.trim().removePrefix("#")
+    if (hex.length == 6 && hex.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }) {
+        return Color(0xFF000000L or hex.toLong(16))
+    }
+    return TrackrTheme.colorScheme.primary
+}
+
 /** 每列：车标层留白 + 轨道节点 + 竖排站名 + 条件站的「响应」 */
 @Composable
 private fun RailStopColumn(
@@ -378,6 +392,7 @@ private fun RailStopColumn(
     isPassed: Boolean,
     dotted: Boolean,
     orderHeight: Dp,
+    metroTransfers: List<MetroTransfer> = emptyList(),
     onSelectStop: (BusStop) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -407,6 +422,23 @@ private fun RailStopColumn(
                 isConditionStop = isConditionStop,
                 onClick = onSelect
             )
+            // 1.1.7：地铁换乘站用该站可换地铁线路的颜色小 tag 标出（颜色与线路一致）
+            if (metroTransfers.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.align(Alignment.TopCenter).offset(y = (-2).dp),
+                    horizontalArrangement = Arrangement.spacedBy(1.dp)
+                ) {
+                    metroTransfers.take(3).forEach { transfer ->
+                        val metroColor = metroTransferColor(transfer.colorHex)
+                        Box(
+                            Modifier.size(width = 10.dp, height = 4.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(metroColor)
+                                .testTag("metro_transfer_${transfer.shortName}")
+                        )
+                    }
+                }
+            }
         }
         RailStopName(
             name = stop.name,

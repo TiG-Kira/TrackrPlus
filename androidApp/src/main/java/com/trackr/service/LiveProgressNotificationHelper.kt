@@ -446,7 +446,8 @@ class LiveProgressNotifier(
      * 原有短文案仍受 7 字符上限约束；动态胶囊要放站名，不截断。
      */
     fun shortCriticalTextFor(state: TrackingSessionState): String {
-        // 途经点暂停：胶囊固定显示「途经点」，不再显示实时站轮换
+        // 暂停态：胶囊固定显示「途经点」/「地铁段」，不再显示实时站轮换
+        if (state.isPausedAtMetro) return "地铁段"
         if (state.isPausedAtWaypoint) return "途经点"
         val isArrived = isArrivedState(state)
         if (capsuleRotating(state)) {
@@ -528,6 +529,17 @@ class LiveProgressNotifier(
      * @param nextLineName 下一程线路名（乘车阶段写"下车后换乘 X"；最后一程传 null）
      */
     fun buildTexts(state: TrackingSessionState, nextLineName: String? = null): NotificationTexts {
+        // 地铁段暂停：追踪没结束（卡片与常驻通知保留），前方是地铁段、无法追踪，等用户坐完地铁点「继续」
+        if (state.isPausedAtMetro) {
+            val name = state.pausedAtMetro
+            val legLabel = "第 ${state.currentLegIndex + 1}/${state.totalLegs.coerceAtLeast(1)} 程"
+            return NotificationTexts(
+                "$name 地铁段 · 暂无法追踪",
+                "请乘坐地铁，到站后点「继续」追踪下一程公交 · 点「结束」停止",
+                "$legLabel · 地铁段暂停",
+                "地铁段"
+            )
+        }
         // 途经点暂停：追踪没结束（卡片与常驻通知都保留），但车已停在途经点等用户点「继续」
         if (state.isPausedAtWaypoint) {
             val name = state.pausedAtWaypoint
@@ -647,8 +659,8 @@ class LiveProgressNotifier(
 
     /** 按阶段决定通知按钮（最多 3 个） */
     fun notificationActions(state: TrackingSessionState, nextLineName: String? = null): List<NotificationAction> {
-        // 途经点暂停：「继续」（清暂停、切下一程）+ 结束；不再显示跳程 / 提醒站数
-        if (state.isPausedAtWaypoint) {
+        // 暂停态（途经点 / 地铁段）：「继续」（清暂停、切下一程）+ 结束；不再显示跳程 / 提醒站数
+        if (state.isPaused) {
             return listOf(
                 NotificationAction("继续", TrackingActionReceiver.ACTION_CONTINUE_VIA, 206),
                 NotificationAction("结束", TrackingActionReceiver.ACTION_STOP_TRACKING, 202)

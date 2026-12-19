@@ -754,7 +754,13 @@ data class TrackingSessionState(
      * 途经点暂停（途经点功能）：非空 = 已到达这个途经点、追踪暂停（轮询停止，但追踪卡片与常驻通知都保留），
      * 等用户点通知上的「继续」再走下一程；空 = 正常追踪。值是途经点站名，通知/卡片据此写「已到途经点 X」。
      */
-    val pausedAtWaypoint: String = ""
+    val pausedAtWaypoint: String = "",
+    /**
+     * 地铁段暂停（1.1.7）：非空 = 前方/当前处于地铁段、追踪暂停等待用户坐完地铁点「继续」。
+     * 与 [pausedAtWaypoint] 一样：会话仍 isActive，追踪卡片与常驻通知都保留，poller 停止轮询。
+     * 值是地铁线路名，通知/卡片据此写「地铁段 X · 暂无法追踪」。
+     */
+    val pausedAtMetro: String = ""
 ) {
     /** 单线路只追指定的一辆车（issue #52） */
     val isPinnedBus: Boolean
@@ -762,6 +768,12 @@ data class TrackingSessionState(
 
     /** 是否停在途经点等待用户继续 */
     val isPausedAtWaypoint: Boolean get() = pausedAtWaypoint.isNotBlank()
+
+    /** 是否停在地铁段等待用户继续（1.1.7） */
+    val isPausedAtMetro: Boolean get() = pausedAtMetro.isNotBlank()
+
+    /** 是否处于任何暂停态（途经点 / 地铁段）——poller 停轮询、通知保留「继续」按钮 */
+    val isPaused: Boolean get() = isPausedAtWaypoint || isPausedAtMetro
 
     /** 车已到上车站，正在用定位确认用户是否上车 */
     val isAwaitingBoardingConfirmation: Boolean

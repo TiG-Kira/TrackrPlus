@@ -335,6 +335,43 @@ class ArrivalAlertNotifier(
     }
 
     /**
+     * 前方进入地铁段（1.1.7）：地铁无实时车辆数据、追踪暂停，常驻通知已改显「地铁段 · 暂无法追踪」+「继续」；
+     * 这里再弹一条独立强提醒，提示用户坐完地铁后点「继续」追踪下一程公交。
+     */
+    fun triggerMetroSegment(
+        context: Context,
+        metroLineName: String,
+        sessionId: String = ""
+    ) {
+        ensureNotificationChannel(context)
+        val notificationId = alertNotificationId(NOTIFICATION_ID_METRO, sessionId)
+        // 地铁段即本程下车站前后：清掉同一站的到站 / 临近提醒，避免连发
+        cancelNotification(context, alertNotificationId(NOTIFICATION_ID_ARRIVED, sessionId))
+        cancelNotification(context, alertNotificationId(NOTIFICATION_ID_APPROACHING, sessionId))
+
+        val line = metroLineName.ifBlank { "地铁" }
+        val notification = alertNotification(
+            context = context,
+            title = "【地铁段】$line 暂无法追踪",
+            content = "请乘坐地铁，到站后打开通知点「继续」追踪下一程公交",
+            category = NotificationCompat.CATEGORY_REMINDER,
+            requestCode = notificationId,
+            timeoutMillis = TIMEOUT_TRANSFER_MILLIS
+        )
+
+        var posted = false
+        try {
+            NotificationManagerCompat.from(context).notify(notificationId, notification)
+            posted = areNotificationsEnabled(context)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Cannot post metro segment alert: missing POST_NOTIFICATIONS permission", e)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to post metro segment alert notification", e)
+        }
+        if (!posted) performWaveformVibration(context, TRANSFER_VIBRATION_PATTERN)
+    }
+
+    /**
      * 没赶上这班车：车已经开走，人还在原地等。
      *
      * 不提醒的话，只在后台把追踪悄悄换成下一班，用户会以为自己还在等原来那班，等到发现时已经晚了。
@@ -494,6 +531,9 @@ class ArrivalAlertNotifier(
 
         /** 到达途经点、追踪暂停（途经点功能） */
         const val NOTIFICATION_ID_WAYPOINT = 10009
+
+        /** 前方地铁段、追踪暂停（1.1.7） */
+        const val NOTIFICATION_ID_METRO = 10010
 
         private val APPROACHING_VIBRATION_PATTERN = longArrayOf(0, 280, 120, 280, 120, 400)
         private val TRANSFER_VIBRATION_PATTERN = longArrayOf(0, 300, 100, 300, 100, 300)

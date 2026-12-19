@@ -106,6 +106,14 @@ internal fun RouteResultTiles(
                                         }
                                     }
                                 }
+                                // 1.1.7：含地铁段的方案默认只追踪公交部分；纯地铁方案无法追踪
+                                val hasMetro = schemeHasMetro(scheme)
+                                val hasBus = busOnlyLegs(scheme) != null
+                                if (hasMetro) InstrumentLabel(
+                                    if (hasBus) "地铁段暂无法实时追踪，将只追踪公交部分" else "该方案全部为地铁段，无法追踪",
+                                    color = colors.error, size = 11,
+                                    modifier = Modifier.testTag("route_metro_track_hint")
+                                )
                                 if (session != null) TrackingStatusBar(session, { send(RoutePlanEvent.ConfirmBoarded) },
                                     { send(RoutePlanEvent.StopTracking) })
                                 DashRow {
@@ -114,8 +122,11 @@ internal fun RouteResultTiles(
                                         .heightIn(min = 44.dp), Alignment.Center) {
                                         DashTitle("收藏路线", size = 13)
                                     }
-                                    if (session == null) DashButton("开始追踪", Modifier.weight(1f).testTag("btn_start_tracking"),
-                                        height = 44, dot = false) { send(RoutePlanEvent.StartTracking(scheme)) }
+                                    if (session == null) DashButton(
+                                        if (hasMetro) "追踪公交部分" else "开始追踪",
+                                        Modifier.weight(1f).testTag("btn_start_tracking"),
+                                        height = 44, dot = false, enabled = !hasMetro || hasBus
+                                    ) { send(RoutePlanEvent.StartTracking(scheme)) }
                                 }
                             }
                         }

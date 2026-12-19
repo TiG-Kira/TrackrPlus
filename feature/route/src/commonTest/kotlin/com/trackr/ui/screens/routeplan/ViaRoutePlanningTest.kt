@@ -131,4 +131,59 @@ class ViaRoutePlanningTest {
         assertEquals(a, best[0])
         assertEquals(b, best[1])
     }
+
+    private fun schemeWithLine(title: String, from: String, to: String, lineName: String): AmapTransitSchemeResult =
+        scheme(title, listOf(from to to)).let { base ->
+            base.copy(group = base.group.copy(
+                legs = base.group.legs.map { leg ->
+                    leg.copy(candidateLines = listOf(CandidateLine(cityId = "4403", lineId = title, lineName = lineName)))
+                }
+            ))
+        }
+
+    @Test
+    fun combineAll_cartesianProductMultipleCombinations() {
+        // 两段各有 2 个方案 → 最多 4 个组合；都成功拼接
+        val seg1 = listOf(
+            schemeWithLine("s1a", "起点", "途经一", "1路"),
+            schemeWithLine("s1b", "起点", "途经一", "2路")
+        )
+        val seg2 = listOf(
+            schemeWithLine("s2a", "途经一", "终点", "3路"),
+            schemeWithLine("s2b", "途经一", "终点", "4路")
+        )
+        val combos = ViaRoutePlanning.combineAll(
+            listOf(seg1, seg2), listOf(Waypoint("途经一", "113.1,22.5")), "起点", "终点"
+        )
+        assertEquals(4, combos.size)
+        // 每个组合都是完整路线：2 程、第一段末程打途经点标记
+        combos.forEach {
+            assertEquals(2, it.group.legs.size)
+            assertTrue(it.group.legs[0].isWaypointStop)
+        }
+        // 时长按时长升序排（这里都一样，稳定）
+        assertTrue(combos.all { it.durationMinutes == 20 })
+    }
+
+    @Test
+    fun combineAll_oneSegmentSingleScheme_notForcedUniqueViolation() {
+        // 某段真的只有一个方案 → 组合数就是 1（唯一是合理的）
+        val combos = ViaRoutePlanning.combineAll(
+            listOf(
+                listOf(schemeWithLine("only1", "起点", "途经一", "1路")),
+                listOf(schemeWithLine("a", "途经一", "终点", "2路"), schemeWithLine("b", "途经一", "终点", "3路"))
+            ),
+            listOf(Waypoint("途经一")), "起点", "终点"
+        )
+        assertEquals(2, combos.size)
+    }
+
+    @Test
+    fun combineAll_missingSegment_returnsOnlyCompleteCombos() {
+        val combos = ViaRoutePlanning.combineAll(
+            listOf(emptyList(), listOf(scheme("s2", listOf("途经一" to "终点")))),
+            listOf(Waypoint("途经一")), "起点", "终点"
+        )
+        assertTrue(combos.isEmpty())
+    }
 }

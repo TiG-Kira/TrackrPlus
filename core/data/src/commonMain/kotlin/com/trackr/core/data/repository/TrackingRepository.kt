@@ -411,7 +411,7 @@ class DefaultTrackingRepository @OptIn(ExperimentalUuidApi::class) constructor(
     override fun resumeFromWaypoint(sessionId: String?) {
         synchronized(lock) {
             val current = targetOf(sessionId) ?: return
-            if (current.interrupted || !current.state.isPausedAtWaypoint) return
+            if (current.interrupted || !current.state.isPaused) return
             val next = TrackingEngine.resumeFromWaypoint(current, nowMillis()) ?: return
             lastGeneration = maxOf(lastGeneration, next.generation)
             lastBuses.remove(current.sessionId)

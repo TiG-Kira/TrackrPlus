@@ -12,6 +12,9 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 /** 规划页纯函数：方案标签选法、文案、分段条、追踪状态条（原 RoutePlanScreenTest 里的纯函数用例搬来） */
 class SchemeTextsTest {
@@ -88,6 +91,34 @@ class SchemeTextsTest {
     fun pickSchemeTabs_oneOrNone() {
         assertEquals(emptyList(), pickSchemeTabs(emptyList()))
         assertEquals(listOf("唯一方案"), pickSchemeTabs(listOf(scheme("a", 30, 1, 300))).map { it.label })
+    }
+
+    @Test
+    fun metroSchemes_defaultExcludedAsAlternatives() {
+        val bus = scheme("bus", 30, 1, 500)
+        val metro = scheme("metro", 25, 0, 300, listOf("地铁1号线"))
+        // 地铁方案排到后面、打「地铁备选」标签，公交方案拿「最快」
+        val tabs = pickSchemeTabs(listOf(metro, bus))
+        assertEquals(2, tabs.size)
+        assertTrue(tabs[0].label.contains("最快"))
+        assertEquals("bus", tabs[0].scheme.group.id)
+        assertEquals(TAG_METRO, tabs[1].label)
+        assertEquals("metro", tabs[1].scheme.group.id)
+        assertTrue(schemeHasMetro(metro))
+        assertFalse(schemeHasMetro(bus))
+    }
+
+    @Test
+    fun busOnlyLegs_stripsMetroAndReindexes() {
+        val mixed = scheme("mixed", 40, 2, 600, listOf("B612", "地铁1号线", "M492"))
+        val busLegs = busOnlyLegs(mixed)
+        assertNotNull(busLegs)
+        assertEquals(2, busLegs.size)
+        assertEquals(listOf(0, 1), busLegs.map { it.legIndex })
+        assertEquals(listOf("B612", "M492"), busLegs.map { it.primaryLine!!.lineName })
+        // 纯地铁方案没有可追踪公交程
+        val pureMetro = scheme("pure", 20, 0, 200, listOf("地铁2号线"))
+        assertEquals(null, busOnlyLegs(pureMetro))
     }
 
     @Test
