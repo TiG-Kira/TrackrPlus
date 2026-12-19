@@ -1,12 +1,12 @@
 {
-  "versionCode": 23,
-  "versionName": "1.1.5",
+  "versionCode": 24,
+  "versionName": "1.1.6",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 地铁列表页与线路详情页顶栏支持滚动折叠 + 发版 v1.1.5（versionCode 23）\n- 两个新增地铁页面补齐 exitUntilCollapsedScrollBehavior + Scaffold nestedScroll + TopAppBar scrollBehavior\n- 与设置页/线路详情/站点详情等既有折叠页面保持同一套接线",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.1.5",
+  "changelog": "feat: 途经点功能（最多4个，分段算路+到站暂停等继续）+ 发版 v1.1.6（versionCode 24）\n- 路线页新增途经点输入（最多4个），起点→途经1..N→终点每段独立算路再拼接，记住途经点坐标做分段衔接\n- TransitLeg.isWaypointStop 标记途经点边界；TrackingSessionState.pausedAtWaypoint 记录暂停态\n- 到途经点：停轮询但保留追踪卡片/常驻通知，发独立强提醒，通知文案显示已到途经点\n- 通知新增「继续」按钮 ACTION_CONTINUE_VIA → resumeFromWaypoint 清暂停并切下一程\n- 补充拼接、引擎暂停/继续、通知按钮单测",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.1.6",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.5/trackrplus-1.1.5-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.5/trackrplus-1.1.5-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.6/trackrplus-1.1.6-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.6/trackrplus-1.1.6-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-19",
   "forceUpdate": false
