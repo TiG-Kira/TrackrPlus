@@ -38,6 +38,7 @@ import com.trackr.di.AppScopeQualifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -250,6 +251,15 @@ class BusTrackingService : LifecycleService() {
         // 追踪中途才打开「上车后自动结束追踪」：前台服务当初没带 location 类型，要补上，否则这次追踪判不了上车（issue #41）
         lifecycleScope.launch(Dispatchers.Main) {
             settings.autoStopAfterBoarding.collect { upgradeLocationTypeIfNeeded(force = true) }
+        }
+        // 胶囊两段轮换：乘车途中实时站信息与「剩 x 站」每 10 秒切换一次（状态栏 + 小米焦点通知共用同一套文案）。
+        // 轮询在乘车阶段可能 20 秒才来一次（正好两个切片），光靠轮询会卡在同一段，所以另起一个 10 秒 ticker
+        // 强制重发轮换中的通知；相位由 notifier 的时钟切片决定，这里只负责在切片边界把通知刷新出去。
+        lifecycleScope.launch(Dispatchers.Main) {
+            while (true) {
+                delay(LiveProgressNotifier.CAPSULE_ROTATE_INTERVAL_MILLIS)
+                renderCapsuleRotation()
+            }
         }
         runCatching { ProcessLifecycleOwner.get().lifecycle.addObserver(appForegroundObserver) }
     }
@@ -639,6 +649,22 @@ class BusTrackingService : LifecycleService() {
             now.generation != worker.generation -> attach(now)
             else -> render(now)
         }
+    }
+
+    /**
+     * 每 10 秒把胶囊正在轮换的通知强制重发一次（状态栏 + 小米焦点通知共用文案）。
+     * 只处理「已上车且实时下一站未到目标站」的会话，且只在已渲染过的通知上刷新，不新增通知、不碰还没画出来的项。
+     * render 内部按 RenderedNotification 去重，force=true 才会在数据没变时重新 notify——这里正是要这种重发。
+     */
+    private fun renderCapsuleRotation() {
+        trackingRepository.sessions.value
+            .filter { !it.interrupted && it.state.isActive }
+            .forEach { session ->
+                val rotating = notificationsOf(session).any { spec ->
+                    liveProgressNotifier.capsuleRotating(spec.state) && spec.key in workers[session.sessionId]?.rendered.orEmpty()
+                }
+                if (rotating) render(session, force = true)
+            }
     }
 
     /**

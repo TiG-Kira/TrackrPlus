@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -74,6 +75,16 @@ class LiveProgressNotifier(
 
     internal fun resetLiveNotificationEnabledProvider() {
         liveNotificationEnabledProvider = { readLiveNotificationEnabled() }
+    }
+
+    /**
+     * 胶囊轮换的时钟（返回毫秒），默认设备启动至今的毫秒数。
+     * 注入是为了测试能稳定控制相位；真机上由 [CAPSULE_ROTATE_INTERVAL_MILLIS] 切片决定显示哪一段。
+     */
+    internal var capsuleClock: () -> Long = { SystemClock.elapsedRealtime() }
+
+    internal fun resetCapsuleClock() {
+        capsuleClock = { SystemClock.elapsedRealtime() }
     }
 
     /**
@@ -369,28 +380,39 @@ class LiveProgressNotifier(
     private fun currentStopPhrase(state: TrackingSessionState, name: String): String =
         "${nextStopPhaseWord(state.currentBusNextStopPhase)}: $name"
 
+    /** 胶囊是否处于「两段轮换」：已上车且实时下一站还没到下车站、且拿到了实时站名 */
+    internal fun capsuleRotating(state: TrackingSessionState): Boolean {
+        val riding = state.legPhase == LegPhase.ON_BOARD ||
+            (state.legPhase == LegPhase.SINGLE && state.isPinnedBus)
+        return riding && state.stopsRemaining > 0 &&
+            state.currentBusNextStopName.takeIf { it.isNotBlank() } != null
+    }
+
     /**
-     * 状态栏胶囊短文本（Android 16 shortCriticalText）。
+     * 状态栏胶囊短文本（Android 16 shortCriticalText），小米焦点通知胶囊也复用本方法。
      *
-     * 已上车（路线跟踪 ON_BOARD / 只追一辆车 pinnedBus）且实时下一站还没到下车站时，动态显示站点名：
-     * 「剩 x 站·下一站: <实时站名>」「剩 x 站·即将到达: <实时站名>」「剩 x 站·本站: <实时站名>」。
-     * 下一站/即将到达/已到达下车站（stopsRemaining <= 0）时按原有的短文案（准备下车 / 换乘 / 已进站）。
+     * 已上车（路线跟踪 ON_BOARD / 只追一辆车 pinnedBus）且实时下一站还没到下车站时，胶囊只有一个文字位，
+     * 放不下「剩 x 站 + 实时站信息」两段，于是按 [CAPSULE_ROTATE_INTERVAL_MILLIS] 切片**轮换**：
+     * - 一段显示实时站信息：「下一站: <站名>」/「即将到达: <站名>」/「本站: <站名>」（阶段见 [nextStopPhaseWord]）；
+     * - 另一段显示「剩 x 站」。
+     * 相位由 [capsuleClock] 决定，同一时刻两处（系统 / 小米）算出的段一致；服务里另有 10 秒 ticker
+     * 强制刷新乘车中的通知，保证相位切换能及时落到状态栏（否则乘车阶段 20 秒轮询会与 10 秒切片共振、卡在同一段）。
+     *
+     * 下一站就是下车站（stopsRemaining <= 0）/ 没实时站名：按原有短文案（准备下车 / 换乘 / 已进站）。
+     * 「到目标站回到原行为」也走这里——一旦 stopsRemaining <= 0 就不再轮换。
      *
      * 等车阶段保持原样：
      * - "B612 2站"，放不下时"等车2站"；车下一站就到上车站时"下一站到"
      * 「已进站」只按 [ArrivalRules] 判（ETA 1..45 秒或已停靠）；剩 0 站但没到写「即将进站」（站态口径）。
-     * 原有的短文案仍受 7 字符上限约束；动态胶囊要放站名，不截断。
+     * 原有短文案仍受 7 字符上限约束；动态胶囊要放站名，不截断。
      */
     fun shortCriticalTextFor(state: TrackingSessionState): String {
         val isArrived = isArrivedState(state)
-        // 已上车：路线跟踪 ON_BOARD、或只追一辆车（SINGLE + pinnedBus）
-        val riding = state.legPhase == LegPhase.ON_BOARD ||
-            (state.legPhase == LegPhase.SINGLE && state.isPinnedBus)
-        if (riding && state.stopsRemaining > 0) {
-            val name = state.currentBusNextStopName.takeIf { it.isNotBlank() }
-            if (name != null) {
-                return "剩${state.stopsRemaining}站·${currentStopPhrase(state, name)}"
-            }
+        if (capsuleRotating(state)) {
+            val name = state.currentBusNextStopName
+            // 每 10 秒切片轮换：偶数片显示实时站信息，奇数片显示剩余站数
+            val showStopInfo = (capsuleClock() / CAPSULE_ROTATE_INTERVAL_MILLIS) % 2L == 0L
+            return if (showStopInfo) currentStopPhrase(state, name) else "剩${state.stopsRemaining}站"
         }
         return when (state.legPhase) {
             LegPhase.WAITING_BOARD -> when {
@@ -886,6 +908,12 @@ class LiveProgressNotifier(
 
         /** Android 16 胶囊短文本的建议长度上限 */
         private const val MAX_SHORT_TEXT_LENGTH = 7
+
+        /**
+         * 胶囊两段轮换周期（毫秒）：已上车且未到下车站时，每 10 秒在「实时站信息」和「剩 x 站」之间切换。
+         * 服务里的刷新 ticker 也用这个值，保证相位切换能及时刷新到状态栏。
+         */
+        const val CAPSULE_ROTATE_INTERVAL_MILLIS = 10_000L
 
         /** 默认预设的品牌蓝，保留为锁屏回归测试基准。 */
         internal val COLOR_ACCENT = 0xFF1F5FD6.toInt()

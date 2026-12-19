@@ -40,6 +40,7 @@ class LiveProgressNotificationHelperTest {
     @After
     fun tearDown() {
         liveNotifier.resetLiveNotificationEnabledProvider()
+        liveNotifier.resetCapsuleClock()
     }
 
     @Test
@@ -356,33 +357,53 @@ class LiveProgressNotificationHelperTest {
     }
 
     @Test
-    fun shortCriticalText_dynamicRealtimeStopWhenRiding() {
-        // 已上车且实时下一站不是下车站：胶囊动态显示站名（不受 7 字符限制）
+    fun shortCriticalText_rotatesRealtimeStopAndRemainingStops() {
+        // 已上车且实时下一站不是下车站：胶囊只有一个文字位，按 10 秒切片在两段之间轮换
         val riding = onBoardState().copy(
             stopsRemaining = 2,
             currentBusNextStopName = "站点2",
             currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY
         )
-        assertEquals("剩2站·下一站: 站点2", liveNotifier.shortCriticalTextFor(riding))
-        assertEquals("剩2站·即将到达: 站点2",
+        val step = LiveProgressNotifier.CAPSULE_ROTATE_INTERVAL_MILLIS
+        // 偶数片：实时站信息（三态）
+        liveNotifier.capsuleClock = { 0L }
+        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding))
+        assertEquals("即将到达: 站点2",
             liveNotifier.shortCriticalTextFor(riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT)))
-        assertEquals("剩2站·本站: 站点2",
+        assertEquals("本站: 站点2",
             liveNotifier.shortCriticalTextFor(riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_STOPPED)))
+        // 奇数片：剩余站数
+        liveNotifier.capsuleClock = { step }
+        assertEquals("剩2站", liveNotifier.shortCriticalTextFor(riding))
+        assertEquals("剩2站",
+            liveNotifier.shortCriticalTextFor(riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT)))
+        // 再下一片又回到实时站信息
+        liveNotifier.capsuleClock = { 2 * step }
+        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding))
 
-        // 下一站是下车站：保留原有短文案
+        // 下一站是下车站：回到原行为（保留原有短文案），不再轮换
         val atDrop = riding.copy(stopsRemaining = 0, currentBusNextStopName = "深大北门")
+        liveNotifier.capsuleClock = { 0L }
         assertEquals("准备下车", liveNotifier.shortCriticalTextFor(atDrop))
+        liveNotifier.capsuleClock = { step }
+        assertEquals("准备下车", liveNotifier.shortCriticalTextFor(atDrop))
+        assertFalse(liveNotifier.capsuleRotating(atDrop))
 
-        // 只追一辆车的已上车：同样动态
+        // 只追一辆车的已上车：同样轮换
         val pinned = TrackingSessionState(
             isActive = true, legPhase = LegPhase.SINGLE, pinnedBusId = "b1",
             stopsRemaining = 3, currentBusNextStopName = "站点5",
             currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY
         )
-        assertEquals("剩3站·下一站: 站点5", liveNotifier.shortCriticalTextFor(pinned))
+        assertTrue(liveNotifier.capsuleRotating(pinned))
+        liveNotifier.capsuleClock = { 0L }
+        assertEquals("下一站: 站点5", liveNotifier.shortCriticalTextFor(pinned))
+        liveNotifier.capsuleClock = { step }
+        assertEquals("剩3站", liveNotifier.shortCriticalTextFor(pinned))
 
         // 等车阶段不使用实时站名，保持原有短文案
         val waiting = waitingState().copy(currentBusNextStopName = "站点2")
+        assertFalse(liveNotifier.capsuleRotating(waiting))
         assertEquals("B612 2站", liveNotifier.shortCriticalTextFor(waiting))
     }
 
