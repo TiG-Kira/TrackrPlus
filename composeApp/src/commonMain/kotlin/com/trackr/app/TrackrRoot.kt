@@ -433,34 +433,38 @@ private fun TrackrNavApp(
             } else {
                 display()
             }
-        }
-    }
 
-    if (showAmapPrivacyDialog && hasMapKey && privacyConsent != true) {
-        // 追客+：隐私说明弹窗改用 miuix OverlayDialog（标题 / 正文 / 按钮全部走 miuix 组件）
-        OverlayDialog(
-            show = true,
-            title = "高德地图隐私说明",
-            summary = "路线规划会使用高德地图与公交服务获取地图、地点提示和公交路线。相关请求会包含你输入的地点及必要的位置信息，请阅读并同意高德隐私政策后继续。",
-            onDismissRequest = { showAmapPrivacyDialog = false },
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(
-                    text = "暂不使用",
-                    onClick = { showAmapPrivacyDialog = false },
-                )
-                TextButton(
-                    text = "同意并继续",
-                    onClick = {
-                        amapKeys.setPrivacyConsent(true)
-                        showAmapPrivacyDialog = false
-                        onAmapPrivacyAccepted()
-                        navigator.selectTab(ScreenKey.RoutePlan)
-                    },
-                )
+            // 追客+：隐私说明弹窗必须组合在 miuix Scaffold 的 content 内——OverlayDialog 默认
+            // renderInRootScaffold=true，依赖 Scaffold 提供的 LocalDialogStates / LocalRootDialogStates，
+            // 由 Scaffold 内的 MiuixPopupHost 渲染。放在 Scaffold 外时它读到的是 staticCompositionLocalOf
+            // 的默认空列表，dialog state 加进去后无人渲染 → 点「路线」只置 showAmapPrivacyDialog 不跳转、
+            // 弹窗又不显示，表现为「有页签但点不进去」。
+            if (showAmapPrivacyDialog && hasMapKey && privacyConsent != true) {
+                OverlayDialog(
+                    show = true,
+                    title = "高德地图隐私说明",
+                    summary = "路线规划会使用高德地图与公交服务获取地图、地点提示和公交路线。相关请求会包含你输入的地点及必要的位置信息，请阅读并同意高德隐私政策后继续。",
+                    onDismissRequest = { showAmapPrivacyDialog = false },
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        TextButton(
+                            text = "暂不使用",
+                            onClick = { showAmapPrivacyDialog = false },
+                        )
+                        TextButton(
+                            text = "同意并继续",
+                            onClick = {
+                                amapKeys.setPrivacyConsent(true)
+                                showAmapPrivacyDialog = false
+                                onAmapPrivacyAccepted()
+                                navigator.selectTab(ScreenKey.RoutePlan)
+                            },
+                        )
+                    }
+                }
             }
         }
     }
