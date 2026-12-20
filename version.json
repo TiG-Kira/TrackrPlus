@@ -1,13 +1,13 @@
 {
-  "versionCode": 25,
-  "versionName": "1.1.7",
+  "versionCode": 26,
+  "versionName": "1.1.8",
   "minSupportedVersionCode": 1,
-  "changelog": "feat: 地铁方案备选与地铁段暂停追踪 + 途经点多方案组合 + 地铁运营时刻预测 + 公交地铁换乘tag（v1.1.7, versionCode 25）",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.1.7",
+  "changelog": "chore: 发版 v1.1.8（versionCode 26）",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.1.8",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.7/trackrplus-1.1.7-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.7/trackrplus-1.1.7-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.8/trackrplus-1.1.8-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.8/trackrplus-1.1.8-armeabi-v7a.apk"
   },
-  "publishTime": "2026-12-19",
+  "publishTime": "2026-12-20",
   "forceUpdate": false
 }
