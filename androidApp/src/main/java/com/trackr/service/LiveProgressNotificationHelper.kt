@@ -415,19 +415,24 @@ class LiveProgressNotifier(
     }
 
     /**
-     * 实时站的阶段短语（正文行与胶囊共用）：「下一站: 站点2 · 320米」。
+     * 实时站的阶段短语：「下一站: 站点2」（胶囊）/「下一站: 站点2 · 320米」（通知正文）。
      *
-     * 「下一站 / 即将到达」阶段在站名后用 [RouteProjectionMath.formatDistanceText] 带出到站剩余距离，
-     * 与站名之间用「 · 」分隔；数据源没给距离（null / <=0）时只显示站名。
-     * 「本站」阶段车已停靠、距离为 0 无意义，不带距离（维持原口径）。
+     * [includeDistance]=true（通知正文）时，「下一站 / 即将到达」阶段在站名后用
+     * [RouteProjectionMath.formatDistanceText] 带出到站剩余距离，与站名之间用「 · 」分隔；
+     * 数据源没给距离（null / <=0）时只显示站名。「本站」阶段车已停靠、距离为 0 无意义，不带距离。
+     * [includeDistance]=false（胶囊）时只显示「阶段词: 站名」，不显示距离。
      *
      * 注意：距离不进入胶囊 signature（见 [shortCriticalTextFor]），每轮轮询的距离刷新不会重新点亮
      * 15 秒窗口；只有站名 / 阶段变化（车辆进出站、过站换下一站）才立即刷新并重算窗口。
      */
-    private fun currentStopPhrase(state: TrackingSessionState, name: String): String {
+    private fun currentStopPhrase(
+        state: TrackingSessionState,
+        name: String,
+        includeDistance: Boolean = true
+    ): String {
         val word = nextStopPhaseWord(state.currentBusNextStopPhase)
-        // 「本站」车已停靠，距离无意义，不带
-        if (state.currentBusNextStopPhase == TrackingSessionState.NEXT_STOP_STOPPED) {
+        // 胶囊不显示距离（只留阶段词+站名）；「本站」车已停靠，距离无意义，也不带
+        if (!includeDistance || state.currentBusNextStopPhase == TrackingSessionState.NEXT_STOP_STOPPED) {
             return "$word: $name"
         }
         val distance = RouteProjectionMath.formatDistanceText(state.currentBusNextStopDistanceMeters)
@@ -481,7 +486,8 @@ class LiveProgressNotifier(
             val showStopInfo = capsuleInfoWindows[key]!!.let { now < it.showUntilMs }
             // 记录本次渲染的类别，供 ticker 判断是否需要在类别翻转时重发
             capsuleInfoWindows[key]!!.lastShownWasInfo = showStopInfo
-            if (showStopInfo) return currentStopPhrase(state, name)
+            // 胶囊只显示「下一站/即将到达/本站 + 站名」，不显示剩余距离（距离只在通知正文里）
+            if (showStopInfo) return currentStopPhrase(state, name, includeDistance = false)
             // 窗口到期：回归下面的正常文案
         } else {
             // 不再满足实时站信息条件（到站 / 没站名 / 非乘车）：清掉窗口，避免残留签名影响下次

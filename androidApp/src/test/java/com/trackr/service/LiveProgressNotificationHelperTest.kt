@@ -346,10 +346,10 @@ class LiveProgressNotificationHelperTest {
             currentBusNextStopDistanceMeters = 320
         )
         assertEquals("下一站: 站点2 · 320米", liveNotifier.currentStopLine(riding))
-        // 首帧即点亮信息段，胶囊也带出距离
+        // 首帧即点亮信息段；胶囊只显示阶段词+站名，不带距离
         liveNotifier.resetCapsuleInfoWindows()
         liveNotifier.capsuleClock = { 1_000L }
-        assertEquals("下一站: 站点2 · 320米", liveNotifier.shortCriticalTextFor(riding))
+        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding))
 
         val imminent = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT,
             currentBusNextStopDistanceMeters = 80)
@@ -378,10 +378,10 @@ class LiveProgressNotificationHelperTest {
         )
 
         liveNotifier.capsuleClock = { 1_000L }
-        assertEquals("下一站: 站点2 · 500米", liveNotifier.shortCriticalTextFor(riding))
-        // 距离刷新（签名不变）：文案更新为最新距离，但不重新点亮窗口
+        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding))
+        // 距离刷新（签名不变）：胶囊不显示距离，文案不变，也不重新点亮窗口
         liveNotifier.capsuleClock = { 1_000L + 5_000L }
-        assertEquals("下一站: 站点2 · 180米",
+        assertEquals("下一站: 站点2",
             liveNotifier.shortCriticalTextFor(riding.copy(currentBusNextStopDistanceMeters = 180)))
         // 窗口仍按首次点亮计时，到点即回归
         liveNotifier.capsuleClock = { 1_000L + hold }
@@ -391,9 +391,9 @@ class LiveProgressNotificationHelperTest {
         liveNotifier.capsuleClock = { 100_000L }
         val imminent = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT,
             currentBusNextStopDistanceMeters = 60)
-        assertEquals("即将到达: 站点2 · 60米", liveNotifier.shortCriticalTextFor(imminent))
+        assertEquals("即将到达: 站点2", liveNotifier.shortCriticalTextFor(imminent))
         liveNotifier.capsuleClock = { 100_000L + hold - 1 }
-        assertEquals("即将到达: 站点2 · 60米", liveNotifier.shortCriticalTextFor(imminent))
+        assertEquals("即将到达: 站点2", liveNotifier.shortCriticalTextFor(imminent))
     }
 
     @Test
