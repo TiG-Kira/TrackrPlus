@@ -337,6 +337,66 @@ class LiveProgressNotificationHelperTest {
     }
 
     @Test
+    fun currentStopLine_appendsDistanceForOnWayAndImminentButNotStopped() {
+        // 「下一站 / 即将到达」站名后用 · 带出剩余距离；「本站」已停靠不带距离
+        val riding = onBoardState().copy(
+            stopsRemaining = 2,
+            currentBusNextStopName = "站点2",
+            currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY,
+            currentBusNextStopDistanceMeters = 320
+        )
+        assertEquals("下一站: 站点2 · 320米", liveNotifier.currentStopLine(riding))
+        // 首帧即点亮信息段，胶囊也带出距离
+        liveNotifier.resetCapsuleInfoWindows()
+        liveNotifier.capsuleClock = { 1_000L }
+        assertEquals("下一站: 站点2 · 320米", liveNotifier.shortCriticalTextFor(riding))
+
+        val imminent = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT,
+            currentBusNextStopDistanceMeters = 80)
+        assertEquals("即将到达: 站点2 · 80米", liveNotifier.currentStopLine(imminent))
+
+        // 本站：距离字段即使有值也不显示
+        val stopped = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_STOPPED,
+            currentBusNextStopDistanceMeters = 5)
+        assertEquals("本站: 站点2", liveNotifier.currentStopLine(stopped))
+
+        // 数据源没给距离：只显示站名，不带分隔符
+        assertEquals("下一站: 站点2",
+            liveNotifier.currentStopLine(riding.copy(currentBusNextStopDistanceMeters = null)))
+        assertEquals("下一站: 站点2",
+            liveNotifier.currentStopLine(riding.copy(currentBusNextStopDistanceMeters = 0)))
+    }
+
+    @Test
+    fun capsuleWindow_distanceRefreshDoesNotResetButStateChangeDoes() {
+        val hold = LiveProgressNotifier.CAPSULE_INFO_HOLD_MILLIS
+        val riding = onBoardState().copy(
+            stopsRemaining = 2,
+            currentBusNextStopName = "站点2",
+            currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY,
+            currentBusNextStopDistanceMeters = 500
+        )
+
+        liveNotifier.capsuleClock = { 1_000L }
+        assertEquals("下一站: 站点2 · 500米", liveNotifier.shortCriticalTextFor(riding))
+        // 距离刷新（签名不变）：文案更新为最新距离，但不重新点亮窗口
+        liveNotifier.capsuleClock = { 1_000L + 5_000L }
+        assertEquals("下一站: 站点2 · 180米",
+            liveNotifier.shortCriticalTextFor(riding.copy(currentBusNextStopDistanceMeters = 180)))
+        // 窗口仍按首次点亮计时，到点即回归
+        liveNotifier.capsuleClock = { 1_000L + hold }
+        assertEquals("2站下车", liveNotifier.shortCriticalTextFor(riding))
+
+        // 车辆状态变化（阶段变 即将到达）即使上一轮窗口还在，也立即刷新并重算 15 秒
+        liveNotifier.capsuleClock = { 100_000L }
+        val imminent = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT,
+            currentBusNextStopDistanceMeters = 60)
+        assertEquals("即将到达: 站点2 · 60米", liveNotifier.shortCriticalTextFor(imminent))
+        liveNotifier.capsuleClock = { 100_000L + hold - 1 }
+        assertEquals("即将到达: 站点2 · 60米", liveNotifier.shortCriticalTextFor(imminent))
+    }
+
+    @Test
     fun currentStopLine_hidesWhenNextStopIsDropStopOrNoName() {
         // 实时下一站就是下车站（stopsRemaining<=0）：标题已写「下一站 X 准备下车」，隐藏这一行
         val atDrop = onBoardState().copy(

@@ -61,10 +61,13 @@ object TrackingEngine {
     const val MAX_TRACKING_DURATION_MILLIS = 3 * 60 * 60 * 1000L
 
     /**
-     * 这一项不取定位时（车还远、单线路没开「上车后自动结束追踪」、只追指定的车）的轮询间隔。
-     * 取定位时轮询跟着定位档位走（[LocationCadence.Tier.intervalMillis]），车的位置和人的位置一样新，判定才对得上
+     * 统一实时刷新基准：3 秒拉一次车辆数据。
+     *
+     * 追踪期间「实时信息优先于电量」：不取定位时（车还远、单线路没开「上车后自动结束追踪」、只追指定的车）
+     * 用这个间隔；取定位时轮询跟着定位档位走（[LocationCadence.Tier.intervalMillis]，现在各档也都是 3 秒）。
+     * 高速刷新是为了避免「提示到站了但车已经开走一会儿」「提示太慢导致意外过站」。
      */
-    const val NO_LOCATION_POLL_INTERVAL_MS = 10_000L
+    const val NO_LOCATION_POLL_INTERVAL_MS = 3_000L
 
     /** 提醒类型：即将到站 / 到站 / 没赶上（车已经开走了） */
     enum class AlertKind { APPROACHING, ARRIVED, MISSED }
@@ -791,12 +794,15 @@ object TrackingEngine {
     // ---------------------------------------------------------------- 节奏与判定
 
     /**
-     * 轮询间隔：跟着这一项的定位档位走（[locationTier]，见 [locationTier] 函数），车的数据和手机定位同一个节奏，
+     * 轮询间隔：追踪期间实时优先，统一 3 秒拉一次，车的数据和手机定位同一个节奏，
      * 判上车 / 下车时两边的位置才不会错开：
-     * - 确认上车 5 秒、临近下车站 8 秒、等车临近 10 秒、乘车途中 20 秒（[LocationCadence.Tier]）
-     * - 不取定位（档位 OFF）：[NO_LOCATION_POLL_INTERVAL_MS]（10 秒）
-     * - 连续失败 n 次：在上面的间隔上 ×2^n 指数退避，最多 120 秒；成功后（n=0）恢复
+     * - 取定位时跟定位档位走（[LocationCadence.Tier]，现在各档均为 3 秒）；不取定位（档位 OFF）：
+     *   [NO_LOCATION_POLL_INTERVAL_MS]（3 秒）
+     * - 连续失败 n 次：在 3 秒基准上 ×2^n 指数退避，最多 120 秒（网络异常保护，不是省电）；成功后（n=0）恢复
      * - 线路非运营（等待发车 / 停运 / 末班已过）且没有在判上车：5 分钟一次
+     *
+     * 把间隔从原来的 5–20 秒压到 3 秒，是为了避免「提示到站了但车其实已经开走一会儿」「提示太慢导致意外过站」：
+     * 实时信息优先于电量，宁可多耗一点电也要让状态及时刷新。
      */
     fun pollingIntervalMillis(
         state: TrackingSessionState,

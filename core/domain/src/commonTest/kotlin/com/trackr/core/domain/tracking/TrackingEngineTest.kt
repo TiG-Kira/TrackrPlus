@@ -1219,8 +1219,8 @@ class TrackingEngineTest {
             LocationCadence.Tier.BOARDING_CHECK,
             TrackingEngine.locationTier(candidate, locationEnabled = true, stopAfterBoarding = true)
         )
-        // 在确认上车：线路显示停运也照常跟着定位档位（5 秒）轮询
-        assertEquals(5_000L, TrackingEngine.pollingIntervalMillis(candidate, operatingState = LineOperatingState.ENDED,
+        // 在确认上车：线路显示停运也照常跟着定位档位（实时 3 秒）轮询
+        assertEquals(3_000L, TrackingEngine.pollingIntervalMillis(candidate, operatingState = LineOperatingState.ENDED,
             locationTier = LocationCadence.Tier.BOARDING_CHECK))
         assertEquals(
             LocationCadence.Tier.OFF,
@@ -1241,7 +1241,7 @@ class TrackingEngineTest {
             nowElapsedMillis = ELAPSED_NOW,
             stopAfterBoarding = true
         )
-        // 第 2 轮：车刚过站（order=11），定位依然没回来 -> 记录 recentDepartedBusId，保持高频定位与 10s 轮询
+        // 第 2 轮：车刚过站（order=11），定位依然没回来 -> 记录 recentDepartedBusId，保持高频定位与 3s 轮询
         val departedNoFix = TrackingEngine.reducePoll(
             session = atStop.session,
             detail = singleDetail(listOf(boardingBus("b1", order = 11, metersNorth = 80))),
@@ -1258,7 +1258,7 @@ class TrackingEngineTest {
             LocationCadence.Tier.BOARDING_CHECK,
             TrackingEngine.locationTier(departedNoFix.session.state, locationEnabled = true, stopAfterBoarding = true)
         )
-        assertEquals(5_000L, TrackingEngine.pollingIntervalMillis(departedNoFix.session.state,
+        assertEquals(3_000L, TrackingEngine.pollingIntervalMillis(departedNoFix.session.state,
             locationTier = LocationCadence.Tier.BOARDING_CHECK))
 
         // 第 3 轮：定位终于到了，人已跟着车离站：补回 b1 并直接结束追踪
@@ -1886,20 +1886,21 @@ class TrackingEngineTest {
 
     @Test
     fun transfer_pollingInterval_followsLocationTier() {
-        // 轮询跟着定位档位走，车的数据和手机定位一样新；不取定位时 10 秒
+        // 实时优先于电量：追踪期间所有档位统一 3 秒刷新，车的数据和手机定位一样新
         val state = TrackingSessionState(stopsRemaining = 7, etaSeconds = 1200)
-        assertEquals(5_000L, TrackingEngine.pollingIntervalMillis(state, locationTier = LocationCadence.Tier.BOARDING_CHECK))
-        assertEquals(8_000L, TrackingEngine.pollingIntervalMillis(state, locationTier = LocationCadence.Tier.NEAR_DROP))
-        assertEquals(10_000L, TrackingEngine.pollingIntervalMillis(state, locationTier = LocationCadence.Tier.WAITING_NEAR))
-        assertEquals(20_000L, TrackingEngine.pollingIntervalMillis(state, locationTier = LocationCadence.Tier.RIDING))
-        assertEquals(10_000L, TrackingEngine.pollingIntervalMillis(state, locationTier = LocationCadence.Tier.OFF))
+        val realtime = 3_000L
+        assertEquals(realtime, TrackingEngine.pollingIntervalMillis(state, locationTier = LocationCadence.Tier.BOARDING_CHECK))
+        assertEquals(realtime, TrackingEngine.pollingIntervalMillis(state, locationTier = LocationCadence.Tier.NEAR_DROP))
+        assertEquals(realtime, TrackingEngine.pollingIntervalMillis(state, locationTier = LocationCadence.Tier.WAITING_NEAR))
+        assertEquals(realtime, TrackingEngine.pollingIntervalMillis(state, locationTier = LocationCadence.Tier.RIDING))
+        assertEquals(realtime, TrackingEngine.pollingIntervalMillis(state, locationTier = LocationCadence.Tier.OFF))
         // 信号丢失不再另外拉长
-        assertEquals(10_000L, TrackingEngine.pollingIntervalMillis(state.copy(isSignalLost = true)))
+        assertEquals(realtime, TrackingEngine.pollingIntervalMillis(state.copy(isSignalLost = true)))
     }
 
     @Test
     fun transfer_pollingInterval_matchesTierFromLocationTier() {
-        // 端到端：同一个会话状态，定位档位和轮询间隔一致
+        // 端到端：同一个会话状态，定位档位和轮询间隔一致（各档均为实时 3 秒）
         val waiting = TrackingSessionState(isActive = true, legPhase = LegPhase.WAITING_BOARD, stopsRemaining = 1, etaSeconds = 120)
         val tier = TrackingEngine.locationTier(waiting, locationEnabled = true)
         assertEquals(LocationCadence.Tier.WAITING_NEAR, tier)
@@ -1907,7 +1908,7 @@ class TrackingEngineTest {
         val riding = TrackingSessionState(isActive = true, legPhase = LegPhase.ON_BOARD, stopsRemaining = 5)
         val ridingTier = TrackingEngine.locationTier(riding, locationEnabled = true)
         assertEquals(LocationCadence.Tier.RIDING, ridingTier)
-        assertEquals(20_000L, TrackingEngine.pollingIntervalMillis(riding, locationTier = ridingTier))
+        assertEquals(3_000L, TrackingEngine.pollingIntervalMillis(riding, locationTier = ridingTier))
     }
 
     @Test
@@ -2025,14 +2026,15 @@ class TrackingEngineTest {
     fun transfer_pollingInterval_backsOffOnFailures_andResetsOnSuccess() {
         val near = TrackingSessionState(stopsRemaining = 1, etaSeconds = 120)
         val tier = LocationCadence.Tier.BOARDING_CHECK
-        assertEquals(10_000L, TrackingEngine.pollingIntervalMillis(near, consecutiveFailures = 1, locationTier = tier))
-        assertEquals(20_000L, TrackingEngine.pollingIntervalMillis(near, consecutiveFailures = 2, locationTier = tier))
-        assertEquals(80_000L, TrackingEngine.pollingIntervalMillis(near, consecutiveFailures = 30, locationTier = tier))
-        // 乘车途中 20 秒 ×2^4 封顶 120 秒
-        assertEquals(120_000L, TrackingEngine.pollingIntervalMillis(near, consecutiveFailures = 30,
+        // 网络异常退避：3 秒基准 ×2^n，shift 最多 4
+        assertEquals(6_000L, TrackingEngine.pollingIntervalMillis(near, consecutiveFailures = 1, locationTier = tier))
+        assertEquals(12_000L, TrackingEngine.pollingIntervalMillis(near, consecutiveFailures = 2, locationTier = tier))
+        assertEquals(48_000L, TrackingEngine.pollingIntervalMillis(near, consecutiveFailures = 30, locationTier = tier))
+        // 各档 base 都是 3 秒，退避封顶 120 秒仍生效
+        assertEquals(48_000L, TrackingEngine.pollingIntervalMillis(near, consecutiveFailures = 30,
             locationTier = LocationCadence.Tier.RIDING))
-        // 成功后（失败次数清零）恢复跟着档位
-        assertEquals(5_000L, TrackingEngine.pollingIntervalMillis(near, consecutiveFailures = 0, locationTier = tier))
+        // 成功后（失败次数清零）恢复实时 3 秒
+        assertEquals(3_000L, TrackingEngine.pollingIntervalMillis(near, consecutiveFailures = 0, locationTier = tier))
     }
 
     @Test

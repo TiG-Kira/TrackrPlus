@@ -8,17 +8,22 @@ import com.trackr.core.model.TrackingSessionState
  */
 object LocationCadence {
 
+    /**
+     * 各档位统一 3 秒刷新：追踪期间「实时信息优先于电量」，宁可多耗一点电，也要让车辆数据与手机定位
+     * 同步高速刷新，避免「提示到站了但车其实已经开走一会儿」「提示太慢导致意外过站」。
+     * 档位之间只保留 [highAccuracy] 差异（需要精确判断人在不在站时才开高精度）；间隔一律 3 秒。
+     */
     enum class Tier(val intervalMillis: Long, val highAccuracy: Boolean) {
-        /** 不主动定位 */
+        /** 不主动定位（车还远、单线路没开「上车后自动结束追踪」等，确实无需定位的场景） */
         OFF(0L, false),
         /** 车离上车站 ≤2 站或 ≤3 分钟：提前拿到准确位置，车到站时才能判断人在不在站 */
-        WAITING_NEAR(10_000L, true),
+        WAITING_NEAR(3_000L, true),
         /** 车已到站、正在确认是否上车 */
-        BOARDING_CHECK(5_000L, true),
-        /** 乘车途中：低频，供错锁纠正 */
-        RIDING(20_000L, false),
-        /** 离下车站 ≤2 站：高频，供下车判定 */
-        NEAR_DROP(8_000L, true)
+        BOARDING_CHECK(3_000L, true),
+        /** 乘车途中：供错锁纠正；虽不判上车/下车，也保持 3 秒实时刷新 */
+        RIDING(3_000L, false),
+        /** 离下车站 ≤2 站：供下车判定 */
+        NEAR_DROP(3_000L, true)
     }
 
     private const val NEAR_STOPS = 2

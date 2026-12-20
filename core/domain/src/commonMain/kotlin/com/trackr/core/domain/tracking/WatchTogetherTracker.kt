@@ -786,6 +786,7 @@ internal object WatchTogetherTracker {
             currentBusProgress = pick?.bus?.segmentProgress ?: 0f,
             currentBusNextStopName = pick?.bus?.nextStopName.orEmpty(),
             currentBusNextStopPhase = pick?.bus?.let { ArrivalRules.nextStopPhaseOf(it) } ?: 0,
+            currentBusNextStopDistanceMeters = pick?.bus?.distanceToTargetMeters,
             stopsRemaining = stopsRemaining,
             etaSeconds = -1,
             alertThresholdStops = session.state.alertThresholdStops,

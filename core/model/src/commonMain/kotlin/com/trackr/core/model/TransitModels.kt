@@ -675,6 +675,12 @@ data class TrackingSessionState(
      * 取值见 ArrivalRules：ON_WAY=在途（下一站）/ IMMINENT=逼近未停靠（即将到达）/ STOPPED=已停靠（本站）。
      */
     val currentBusNextStopPhase: Int = 0,
+    /**
+     * 锁定车辆到 [currentBusNextStopName] 这一站的剩余距离（米，来自 LiveBus.distanceToTargetMeters）。
+     * 通知里「下一站/即将到达: <站名> · <距离>」用它跟站名一起显示；null 或 <=0 表示数据源没给，不带距离。
+     * 不参与「本站」口径（车已停靠时距离一般为 0，无意义）。
+     */
+    val currentBusNextStopDistanceMeters: Int? = null,
     val isBusArrivedAtStop: Boolean = false,
     val stopsRemaining: Int = -1,
     val etaSeconds: Int = -1,

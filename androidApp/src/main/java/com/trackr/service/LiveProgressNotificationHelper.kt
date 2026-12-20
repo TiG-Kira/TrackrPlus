@@ -17,6 +17,7 @@ import com.trackr.core.data.repository.SettingsRepository
 import com.trackr.core.domain.arrival.ArrivalRules
 import com.trackr.core.domain.arrival.ArrivalState
 import com.trackr.core.domain.arrival.ArrivalText
+import com.trackr.core.domain.math.RouteProjectionMath
 import com.trackr.core.model.BoardChoice
 import com.trackr.core.model.LegPhase
 import com.trackr.core.model.TrackingSession
@@ -413,9 +414,25 @@ class LiveProgressNotifier(
         else -> "下一站"
     }
 
-    /** 实时站的阶段短语（正文行与胶囊共用）：「下一站: 站点2」 */
-    private fun currentStopPhrase(state: TrackingSessionState, name: String): String =
-        "${nextStopPhaseWord(state.currentBusNextStopPhase)}: $name"
+    /**
+     * 实时站的阶段短语（正文行与胶囊共用）：「下一站: 站点2 · 320米」。
+     *
+     * 「下一站 / 即将到达」阶段在站名后用 [RouteProjectionMath.formatDistanceText] 带出到站剩余距离，
+     * 与站名之间用「 · 」分隔；数据源没给距离（null / <=0）时只显示站名。
+     * 「本站」阶段车已停靠、距离为 0 无意义，不带距离（维持原口径）。
+     *
+     * 注意：距离不进入胶囊 signature（见 [shortCriticalTextFor]），每轮轮询的距离刷新不会重新点亮
+     * 15 秒窗口；只有站名 / 阶段变化（车辆进出站、过站换下一站）才立即刷新并重算窗口。
+     */
+    private fun currentStopPhrase(state: TrackingSessionState, name: String): String {
+        val word = nextStopPhaseWord(state.currentBusNextStopPhase)
+        // 「本站」车已停靠，距离无意义，不带
+        if (state.currentBusNextStopPhase == TrackingSessionState.NEXT_STOP_STOPPED) {
+            return "$word: $name"
+        }
+        val distance = RouteProjectionMath.formatDistanceText(state.currentBusNextStopDistanceMeters)
+        return if (distance.isEmpty()) "$word: $name" else "$word: $name · $distance"
+    }
 
     /** 胶囊是否可显示实时站信息：已上车且实时下一站还没到下车站、且拿到了实时站名 */
     internal fun capsuleRotating(state: TrackingSessionState): Boolean {
