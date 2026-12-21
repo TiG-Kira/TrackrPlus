@@ -292,10 +292,6 @@ class LiveProgressNotifier(
         } else {
             IconCompat.createWithResource(context, theme.icon)
         }
-        // 通知展开卡片的图标位与胶囊不同：状态栏 / 小米焦点通知胶囊读 smallIcon（带阶段词位图），
-        // 下拉后的通知卡片读 largeIcon。给 largeIcon 一个纯 App 图标位图，避免阶段词位图污染通知本身。
-        val largeIcon = largeIconPainter(context, theme.icon)
-
         // 7. 通知点击与 Action Intent：一起等有「上了哪辆？」待选时点通知直接打开那个弹层，否则只拉起 App
         val contentPendingIntent = PendingIntent.getActivity(
             context,
@@ -306,8 +302,6 @@ class LiveProgressNotifier(
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID_LIVE_PROGRESS)
             .setSmallIcon(smallIcon)
-            // 通知展开卡片用纯 App 图标；胶囊仍读 smallIcon（阶段词位图），两者互不污染
-            .setLargeIcon(largeIcon)
             // 给系统一个明确的强调色，别让它自己挑（issue #31：不指定时锁屏卡片会出现浅底浅字，
             // 几乎看不见）。染色通知拿它当背景、非染色通知拿它当图标/强调色，使用对比度校正后的主题色。
             .setColor(theme.accent)
@@ -474,29 +468,6 @@ class LiveProgressNotifier(
         2 -> 132f   // 本站
         3 -> 116f   // 下一站
         else -> 96f // 即将到达（4 字，略收避免过宽）
-    }
-
-    /**
-     * 通知展开卡片的 largeIcon 绘制器（纯 App 图标，不带阶段词），与 [phaseIconPainter]（胶囊左侧）彻底分离。
-     * 可注入，单元测试用假实现记录它被调用、且与 smallIcon 的阶段词 painter 不同。
-     */
-    internal var largeIconPainter: (Context, Int) -> Bitmap =
-        { context, iconRes -> plainAppIconBitmap(context, iconRes) }
-
-    internal fun resetLargeIconPainter() {
-        largeIconPainter = { context, iconRes -> plainAppIconBitmap(context, iconRes) }
-    }
-
-    /** 纯 App 图标位图（不带任何阶段词），供通知展开卡片的 largeIcon 使用 */
-    private fun plainAppIconBitmap(context: Context, iconRes: Int): Bitmap {
-        val size = 200
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        ResourcesCompat.getDrawable(context.resources, iconRes, context.theme)?.let { drawable ->
-            drawable.setBounds(0, 0, size, size)
-            drawable.draw(canvas)
-        }
-        return bitmap
     }
 
     /** 真实绘制：ic_stat_trackr + 阶段词 → 白色 Bitmap → IconCompat */

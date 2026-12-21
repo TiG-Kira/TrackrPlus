@@ -43,7 +43,6 @@ class LiveProgressNotificationHelperTest {
         liveNotifier.resetCapsuleClock()
         liveNotifier.resetCapsuleInfoWindows()
         liveNotifier.resetPhaseIconPainter()
-        liveNotifier.resetLargeIconPainter()
     }
 
     @Test
@@ -479,13 +478,6 @@ class LiveProgressNotificationHelperTest {
             painted.add(word)
             fakeIcon
         }
-        // largeIcon 走独立的纯图标绘制钩子，给一张可辨识尺寸的位图，且与 smallIcon 的假 painter 不同
-        val largePainted = mutableListOf<Int>()
-        val largeBitmap = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888)
-        liveNotifier.largeIconPainter = { _, iconRes ->
-            largePainted.add(iconRes)
-            largeBitmap
-        }
         try {
             liveNotifier.resetCapsuleInfoWindows()
             liveNotifier.capsuleClock = { 1_000L }
@@ -494,10 +486,10 @@ class LiveProgressNotificationHelperTest {
             assertEquals("下一站", liveNotifier.capsulePhaseWord(riding))
             var notification = liveNotifier.buildNotification(context, riding)
             assertNotNull(notification.smallIcon)
-            // 胶囊左侧 smallIcon 是带阶段词的位图；通知展开用的 largeIcon 走独立绘制钩子，
-            // 与阶段词 painter 彻底分离——painted 只记到一次「下一站」，说明阶段词位图没被当成通知图标。
+            // 大通知与胶囊共用同一个带阶段词的 smallIcon：painted 记到「下一站」，且不再设 largeIcon，
+            // 通知左侧就是这一个阶段词位图，右侧不应再多出一个纯 App 图标。
             assertEquals(listOf("下一站"), painted)
-            assertEquals(1, largePainted.size) // largeIconPainter 被调用，走纯 App 图标路径
+            assertNull(notification.largeIcon)
 
             // 即将到达：阶段切换，图标文字跟着变
             liveNotifier.capsuleClock = { 2_000L }
