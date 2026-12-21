@@ -290,7 +290,7 @@ class LiveProgressNotifier(
         // smallIcon 是否带阶段词：镜像展开态与图标严格共用这一个判定，避免两者时序错位。
         val phaseWordAttached = isLiveEnabled && allowPromotion && phaseWord != null
         val smallIcon = if (phaseWordAttached) {
-            phaseIconPainter(context, theme.icon, phaseWord!!)
+            phaseIconPainter(context, theme.icon, phaseWord)
         } else {
             IconCompat.createWithResource(context, theme.icon)
         }
@@ -726,12 +726,26 @@ class LiveProgressNotifier(
     }
 
     /**
-     * 药丸右侧「完整内容」——展开态大标题专用，与胶囊共用同一套判定，但**不滚动、不截断**：
+     * 15s 实时信息段在展开态大标题里的阶段句。图标带阶段词时，通知中心展开卡片可能只显示 App logo、
+     * 不显示 smallIcon 的阶段词——带上前缀的标题就能自解释车辆状态，语义与 smallIcon 阶段词一致又不冲突。
+     * - [NEXT_STOP_ON_WAY] 下一站 → 前方是 X
+     * - [NEXT_STOP_IMMINENT] 即将到达 → 前方到达 X
+     * - [NEXT_STOP_STOPPED] 本站 → 车辆抵达 X
+     */
+    internal fun expandedStopTitle(name: String, phase: Int): String = when (phase) {
+        TrackingSessionState.NEXT_STOP_STOPPED -> "车辆抵达 $name"
+        TrackingSessionState.NEXT_STOP_IMMINENT -> "前方到达 $name"
+        else -> "前方是 $name"
+    }
+
+    /**
+     * 镜像到展开态大标题的「完整内容」——与胶囊共用同一套判定，但**不滚动、不截断**：
      * 状态栏胶囊只有 7 字符一屏，长站名要 [capsuleMarquee] 逐帧滚；展开态一行足够长，
-     * 直接显示完整站名。供 [buildNotification] 在 smallIcon 带阶段词时镜像到大标题。
+     * 直接显示完整阶段句（见 [expandedStopTitle]）。供 [buildNotification] 在 smallIcon 带阶段词时镜像。
      *
-     * 返回值域与 [shortCriticalTextFor] 的信息段一致（目标站段短文案 / 实时站完整站名）。
-     * 镜像路径只调用方 phaseWord 非空的场景，恰好命中前两个分支——这两支只读窗口、不推进；
+     * - 目标站段：「即将进站 / 已进站」短文案（与胶囊一致）。
+     * - 15s 实时信息段：带阶段前缀的完整站名，不滚动。
+     * 镜像路径只在 phaseWord 非空时调用，恰好命中前两个分支——只读窗口、不推进；
      * 第三个分支仅为函数完整性兜底（正常镜像到不了），会借 [shortCriticalTextFor] 取窗口外文案。
      * 调用方须先调过 [shortCriticalTextFor] 让窗口点亮，顺序见 [buildNotification]。
      */
@@ -740,7 +754,7 @@ class LiveProgressNotifier(
         if (capsuleRotating(state)) {
             val window = capsuleInfoWindows[capsuleKeyOf(state)]
             if (window != null && capsuleClock() < window.showUntilMs) {
-                return state.currentBusNextStopName
+                return expandedStopTitle(state.currentBusNextStopName, state.currentBusNextStopPhase)
             }
         }
         // 窗口外回退到 original 短文案口径（此时 phaseWord 为 null，正常不会用于镜像）

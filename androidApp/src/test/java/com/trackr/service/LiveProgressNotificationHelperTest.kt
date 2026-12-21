@@ -991,8 +991,8 @@ class LiveProgressNotificationHelperTest {
         assertEquals("下一站", liveNotifier.capsulePhaseWord(riding))
         val title = notif.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
         val text = notif.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
-        // 大标题 = 药丸右侧完整内容（不是带阶段词的短语）
-        assertEquals("站点2", title)
+        // 大标题 = 带阶段前缀的完整站名（下一站→前方是 X），不是纯站名也不是滚动窗口
+        assertEquals("前方是 站点2", title)
         // 原大标题退居正文第一行
         assertTrue(text.startsWith("还有 2 站在 深大北门 下车"))
         // 末尾实时站点行被裁掉（已在标题+icon 表达），正文不再重复
@@ -1021,10 +1021,30 @@ class LiveProgressNotificationHelperTest {
         val short = liveNotifier.shortCriticalTextFor(riding)
         assertNotEquals(longName, short)
         val full = liveNotifier.capsuleRightTextFull(riding)
-        assertEquals(longName, full)
+        assertEquals("前方是 $longName", full)
 
         val notif = liveNotifier.buildNotification(context, riding, nextLineName = null)
-        assertEquals(longName, notif.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+        assertEquals("前方是 $longName",
+            notif.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+    }
+
+    @Test
+    fun expandedTitle_phasePrefixMatchesSmallIconWord() {
+        // 三个阶段的展开标题前缀与 smallIcon 阶段词语义一一对应，通知中心无图标时也能自解释
+        val name = "站点2"
+        liveNotifier.resetCapsuleInfoWindows()
+        liveNotifier.capsuleClock = { 50_000L }
+        val base = windowRiding("深大北门", name = name)
+        assertEquals("前方是 $name", liveNotifier.expandedStopTitle(name, TrackingSessionState.NEXT_STOP_ON_WAY))
+        assertEquals("前方到达 $name", liveNotifier.expandedStopTitle(name, TrackingSessionState.NEXT_STOP_IMMINENT))
+        assertEquals("车辆抵达 $name", liveNotifier.expandedStopTitle(name, TrackingSessionState.NEXT_STOP_STOPPED))
+
+        // 通过实际通知验证：即将到达阶段的标题带「前方到达」前缀
+        val imminent = base.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT)
+        liveNotifier.buildNotification(context, imminent, nextLineName = null)
+        assertEquals("即将到达", liveNotifier.capsulePhaseWord(imminent))
+        val notif = liveNotifier.buildNotification(context, imminent, nextLineName = null)
+        assertEquals("前方到达 $name", notif.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
     }
 
     @Test
