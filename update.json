@@ -1,12 +1,12 @@
 {
-  "versionCode": 34,
-  "versionName": "1.1.16",
+  "versionCode": 35,
+  "versionName": "1.1.17",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 车来了实时站名兜底 + 路号补「路」字规则\n- 车来了部分源线路详情不给 nextStationName，改用车辆 bOrder 在规范站表反查站名，保证实时下一站站名不丢（Live Update 胶囊/通知依赖）\n- 路号显示规范化：以纯数字结尾时补「路」（388→388路、阿城2→阿城2路、T388→T388路）\n- 含线路类型词（专线/快线/旅游线/夜班/定制等）即便数字结尾也不补（旅游专线2、高峰专线12 保持原样）\n- 补过一次幂等，不重复追加\n- 升版本 1.1.15 → 1.1.16 (versionCode 33 → 34)",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.1.16",
+  "changelog": "fix: 搜索页搜索结果补「路」字\n- 搜索结果线路徽章、标题兜底、车站途经线路统一走 withRouteNumberSuffix\n- 线路详情入口 lineNameHint 同步补「路」\n- 纯数字/字母数字/地名+数字结尾补「路」，专线/快线等特殊线路不补\n- 升版本 1.1.16 → 1.1.17 (versionCode 34 → 35)",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.1.17",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.16/trackrplus-1.1.16-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.16/trackrplus-1.1.16-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.17/trackrplus-1.1.17-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.1.17/trackrplus-1.1.17-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-21",
   "forceUpdate": false
