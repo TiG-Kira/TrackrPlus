@@ -965,4 +965,92 @@ class LiveProgressNotificationHelperTest {
         val stoppedTexts = liveNotifier.buildTexts(stopped, nextLineName = null)
         assertTrue(stoppedTexts.title.contains("请下车"))
     }
+
+    // ---------------- 展开态镜像 smallIcon 的阶段词段 ----------------
+
+    /** 乘车、窗口内的实时信息段 state（带完整实时站名与距离） */
+    private fun windowRiding(stopName: String, name: String = "深大北门") = onBoardState().copy(
+        stopsRemaining = 2,
+        currentBusNextStopName = name,
+        currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY,
+        currentBusNextStopDistanceMeters = 320,
+        targetStopName = stopName,
+        boardStopName = "科技园",
+        etaSeconds = 300
+    )
+
+    @Test
+    fun expandedMirrorsCapsule_whenPhaseWordAttached() {
+        val hold = LiveProgressNotifier.CAPSULE_INFO_HOLD_MILLIS
+        val riding = windowRiding("深大北门", name = "站点2")
+        liveNotifier.resetCapsuleInfoWindows()
+        liveNotifier.capsuleClock = { 10_000L }
+
+        // 先点亮 15s 窗口（buildNotification 内部会先 buildTexts→shortCriticalTextFor 推进窗口）
+        val notif = liveNotifier.buildNotification(context, riding, nextLineName = null)
+        assertEquals("下一站", liveNotifier.capsulePhaseWord(riding))
+        val title = notif.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+        val text = notif.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+        // 大标题 = 药丸右侧完整内容（不是带阶段词的短语）
+        assertEquals("站点2", title)
+        // 原大标题退居正文第一行
+        assertTrue(text.startsWith("还有 2 站在 深大北门 下车"))
+        // 末尾实时站点行被裁掉（已在标题+icon 表达），正文不再重复
+        assertFalse(text.contains("下一站:"))
+        assertFalse(text.contains("320米"))
+
+        // 窗口结束：smallIcon 恢复纯图标，正文一并恢复原样
+        liveNotifier.capsuleClock = { 10_000L + hold }
+        val restored = liveNotifier.buildNotification(context, riding, nextLineName = null)
+        assertNull(liveNotifier.capsulePhaseWord(riding))
+        assertEquals("还有 2 站在 深大北门 下车",
+            restored.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+        val restoredText = restored.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+        assertTrue(restoredText.contains("下一站: 站点2"))
+    }
+
+    @Test
+    fun expandedTitle_showsFullStopName_withoutMarquee() {
+        // 长站名：胶囊逐帧滚动只显示 7 字窗口，展开态标题必须显示完整站名
+        val longName = "珞雄路雄楚大道站"
+        val riding = windowRiding("深大北门", name = longName)
+        liveNotifier.resetCapsuleInfoWindows()
+        liveNotifier.capsuleClock = { 30_000L }
+
+        // 药丸右侧是滚动窗口（≤7 可见字），展开标题是完整名
+        val short = liveNotifier.shortCriticalTextFor(riding)
+        assertNotEquals(longName, short)
+        val full = liveNotifier.capsuleRightTextFull(riding)
+        assertEquals(longName, full)
+
+        val notif = liveNotifier.buildNotification(context, riding, nextLineName = null)
+        assertEquals(longName, notif.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+    }
+
+    @Test
+    fun expandedMirrorsCapsule_targetStopSegment() {
+        // 目标站段：标题=即将进站 / 已进站，原「到 X 了，请下车」下沉正文且不再单列实时站点行
+        val approaching = targetStopRiding().copy(etaSeconds = 30, isBusArrivedAtStop = false)
+        val notifApproach = liveNotifier.buildNotification(context, approaching, nextLineName = null)
+        assertEquals("即将进站",
+            notifApproach.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+        val approachText = notifApproach.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+        assertTrue(approachText.startsWith("下一站 深大北门，准备下车"))
+
+        val stopped = approaching.copy(isBusArrivedAtStop = true, etaSeconds = 0)
+        val notifStopped = liveNotifier.buildNotification(context, stopped, nextLineName = null)
+        assertEquals("已进站",
+            notifStopped.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+    }
+
+    @Test
+    fun expandedDoesNotMirror_whenNoPhaseWord() {
+        // 等车 / 窗口外：smallIcon 无阶段词，展开态保持原大标题与正文
+        val waiting = waitingState()
+        val notif = liveNotifier.buildNotification(context, waiting, nextLineName = null)
+        assertNull(liveNotifier.capsulePhaseWord(waiting))
+        val texts = liveNotifier.buildTexts(waiting, nextLineName = null)
+        assertEquals(texts.title, notif.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+        assertEquals(texts.content, notif.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
+    }
 }

@@ -287,10 +287,25 @@ class LiveProgressNotifier(
         // 和右侧纯站名组成「左阶段 / 右站名」的两侧文字。窗口外回退默认 App 图标。
         // 必须在 buildTexts 之后读：shortCriticalTextFor 会推进窗口，这里只读结果。
         val phaseWord = capsulePhaseWord(state)
-        val smallIcon = if (isLiveEnabled && allowPromotion && phaseWord != null) {
-            phaseIconPainter(context, theme.icon, phaseWord)
+        // smallIcon 是否带阶段词：镜像展开态与图标严格共用这一个判定，避免两者时序错位。
+        val phaseWordAttached = isLiveEnabled && allowPromotion && phaseWord != null
+        val smallIcon = if (phaseWordAttached) {
+            phaseIconPainter(context, theme.icon, phaseWord!!)
         } else {
             IconCompat.createWithResource(context, theme.icon)
+        }
+
+        // 顺从 smallIcon：图标带上阶段词的这段（15s 实时信息窗口 / 目标站段），展开态大通知
+        // 同步镜像胶囊——大标题临时换成药丸右侧的**完整**内容（长站名显示全名、不滚动，
+        // 展开态一行足够长），原大标题退居正文第一行；末尾的实时站点行已在「大标题 + smallIcon」
+        // 表达过，裁掉避免重复。smallIcon 恢复纯图标时（phaseWord=null），正文一并恢复原样。
+        val displayTitle = if (phaseWordAttached) capsuleRightTextFull(state) else texts.title
+        val displayContent = if (phaseWordAttached) {
+            listOf(texts.title, stripCurrentStopLine(texts.content, state))
+                .filter { it.isNotBlank() }
+                .joinToString("\n")
+        } else {
+            texts.content
         }
         // 7. 通知点击与 Action Intent：一起等有「上了哪辆？」待选时点通知直接打开那个弹层，否则只拉起 App
         val contentPendingIntent = PendingIntent.getActivity(
@@ -305,8 +320,8 @@ class LiveProgressNotifier(
             // 给系统一个明确的强调色，别让它自己挑（issue #31：不指定时锁屏卡片会出现浅底浅字，
             // 几乎看不见）。染色通知拿它当背景、非染色通知拿它当图标/强调色，使用对比度校正后的主题色。
             .setColor(theme.accent)
-            .setContentTitle(texts.title)
-            .setContentText(texts.content)
+            .setContentTitle(displayTitle)
+            .setContentText(displayContent)
             .setSubText(boardingNotice ?: texts.subText)
             .setStyle(progressStyle)
             .setOngoing(true)
@@ -632,13 +647,7 @@ class LiveProgressNotifier(
         // 目标站段（乘车、剩 0 站）：左侧 icon 内嵌「目标站」（见 capsulePhaseWord），
         // 右侧收紧为「即将进站」(进站区域未停靠) /「已进站」(事实停靠)。等车段不在此列。
         // 换乘中间程保留「换乘 / 换乘中」的提示语义，只是左侧 icon 同样带「目标站」。
-        if (isAtTargetStop(state)) {
-            if (!factuallyArrived) return "即将进站"
-            if (!isLastLeg(state)) {
-                return if (state.legPhase == LegPhase.ON_BOARD) "换乘" else "换乘中"
-            }
-            return "已进站"
-        }
+        if (isAtTargetStop(state)) return targetStopRightText(state)
         if (capsuleRotating(state)) {
             val name = state.currentBusNextStopName
             val key = capsuleKeyOf(state)
@@ -703,6 +712,42 @@ class LiveProgressNotifier(
     }
 
     /**
+     * 目标站段（乘车、剩 0 站）胶囊右侧文案，胶囊与展开态大标题共用，保证两处口径一致。
+     * - 进站区域未事实停靠 → 即将进站
+     * - 中间程换乘 → 换乘 / 换乘中
+     * - 最后一程事实停靠 → 已进站
+     */
+    private fun targetStopRightText(state: TrackingSessionState): String {
+        if (!isFactuallyArrived(state)) return "即将进站"
+        if (!isLastLeg(state)) {
+            return if (state.legPhase == LegPhase.ON_BOARD) "换乘" else "换乘中"
+        }
+        return "已进站"
+    }
+
+    /**
+     * 药丸右侧「完整内容」——展开态大标题专用，与胶囊共用同一套判定，但**不滚动、不截断**：
+     * 状态栏胶囊只有 7 字符一屏，长站名要 [capsuleMarquee] 逐帧滚；展开态一行足够长，
+     * 直接显示完整站名。供 [buildNotification] 在 smallIcon 带阶段词时镜像到大标题。
+     *
+     * 返回值域与 [shortCriticalTextFor] 的信息段一致（目标站段短文案 / 实时站完整站名）。
+     * 镜像路径只调用方 phaseWord 非空的场景，恰好命中前两个分支——这两支只读窗口、不推进；
+     * 第三个分支仅为函数完整性兜底（正常镜像到不了），会借 [shortCriticalTextFor] 取窗口外文案。
+     * 调用方须先调过 [shortCriticalTextFor] 让窗口点亮，顺序见 [buildNotification]。
+     */
+    internal fun capsuleRightTextFull(state: TrackingSessionState): String {
+        if (isAtTargetStop(state)) return targetStopRightText(state)
+        if (capsuleRotating(state)) {
+            val window = capsuleInfoWindows[capsuleKeyOf(state)]
+            if (window != null && capsuleClock() < window.showUntilMs) {
+                return state.currentBusNextStopName
+            }
+        }
+        // 窗口外回退到 original 短文案口径（此时 phaseWord 为 null，正常不会用于镜像）
+        return shortCriticalTextFor(state)
+    }
+
+    /**
      * 实时通知正文末尾单独一行写车辆**实时正驶向的那一站**（追踪车辆 / 行程追踪的「已上车」情况）：
      * - 在途：「下一站: <实时站名>」
      * - 逼近但没停靠（即将到站）：「即将到达: <实时站名>」
@@ -725,6 +770,15 @@ class LiveProgressNotifier(
     /** 正文后追加当前站点名这一行（有才加），保留原有正文不动 */
     private fun contentWithCurrentStop(content: String, state: TrackingSessionState): String =
         listOfNotNull(content, currentStopLine(state)).joinToString("\n")
+
+    /**
+     * 展开态镜像时裁掉正文末尾那行实时站点：它已在「大标题=药丸右侧站名 + smallIcon=阶段词」表达过。
+     * 只裁精确匹配 [currentStopLine] 的末尾一行，普通正文一行都不动。
+     */
+    private fun stripCurrentStopLine(content: String, state: TrackingSessionState): String {
+        val line = currentStopLine(state) ?: return content
+        return if (content.endsWith("\n$line")) content.removeSuffix("\n$line") else content
+    }
 
     /**
      * 按阶段生成通知文字。
