@@ -292,6 +292,9 @@ class LiveProgressNotifier(
         } else {
             IconCompat.createWithResource(context, theme.icon)
         }
+        // 通知展开卡片的图标位与胶囊不同：状态栏 / 小米焦点通知胶囊读 smallIcon（带阶段词位图），
+        // 下拉后的通知卡片读 largeIcon。给 largeIcon 一个纯 App 图标位图，避免阶段词位图污染通知本身。
+        val largeIcon = largeIconPainter(context, theme.icon)
 
         // 7. 通知点击与 Action Intent：一起等有「上了哪辆？」待选时点通知直接打开那个弹层，否则只拉起 App
         val contentPendingIntent = PendingIntent.getActivity(
@@ -303,6 +306,8 @@ class LiveProgressNotifier(
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID_LIVE_PROGRESS)
             .setSmallIcon(smallIcon)
+            // 通知展开卡片用纯 App 图标；胶囊仍读 smallIcon（阶段词位图），两者互不污染
+            .setLargeIcon(largeIcon)
             // 给系统一个明确的强调色，别让它自己挑（issue #31：不指定时锁屏卡片会出现浅底浅字，
             // 几乎看不见）。染色通知拿它当背景、非染色通知拿它当图标/强调色，使用对比度校正后的主题色。
             .setColor(theme.accent)
@@ -458,6 +463,42 @@ class LiveProgressNotifier(
         phaseIconPainter = { context, iconRes, word -> paintPhaseIcon(context, iconRes, word) }
     }
 
+    /**
+     * 左侧阶段词在图标位 bitmap 里的字号。
+     *
+     * 系统把 200px 高的 bitmap 等比缩放到状态栏图标高度后，文字视觉大小 = textSize / 200 × 图标高度。
+     * 右侧站名由系统按状态栏正文字号直接渲染，因此 textSize 须占到 bitmap 高度的约 0.55~0.66，两侧才接近；
+     * 此前 3 字仅 80f（占 0.4）导致「下一站」明显小于右侧站名。
+     */
+    internal fun phaseIconTextSize(wordLength: Int): Float = when (wordLength) {
+        2 -> 132f   // 本站
+        3 -> 116f   // 下一站
+        else -> 96f // 即将到达（4 字，略收避免过宽）
+    }
+
+    /**
+     * 通知展开卡片的 largeIcon 绘制器（纯 App 图标，不带阶段词），与 [phaseIconPainter]（胶囊左侧）彻底分离。
+     * 可注入，单元测试用假实现记录它被调用、且与 smallIcon 的阶段词 painter 不同。
+     */
+    internal var largeIconPainter: (Context, Int) -> Bitmap =
+        { context, iconRes -> plainAppIconBitmap(context, iconRes) }
+
+    internal fun resetLargeIconPainter() {
+        largeIconPainter = { context, iconRes -> plainAppIconBitmap(context, iconRes) }
+    }
+
+    /** 纯 App 图标位图（不带任何阶段词），供通知展开卡片的 largeIcon 使用 */
+    private fun plainAppIconBitmap(context: Context, iconRes: Int): Bitmap {
+        val size = 200
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        ResourcesCompat.getDrawable(context.resources, iconRes, context.theme)?.let { drawable ->
+            drawable.setBounds(0, 0, size, size)
+            drawable.draw(canvas)
+        }
+        return bitmap
+    }
+
     /** 真实绘制：ic_stat_trackr + 阶段词 → 白色 Bitmap → IconCompat */
     private fun paintPhaseIcon(context: Context, iconRes: Int, word: String): IconCompat {
         val iconSize = 200
@@ -467,12 +508,7 @@ class LiveProgressNotifier(
             isAntiAlias = true
             isFakeBoldText = true
             textAlign = Paint.Align.LEFT
-            // 图标位很小，字越少字号越大；2/3/4 字分别用不同上限撑满
-            textSize = when (word.length) {
-                2 -> 92f
-                3 -> 80f
-                else -> 66f
-            }
+            textSize = phaseIconTextSize(word.length)
         }
         val textWidth = paint.measureText(word)
         val width = (iconSize + gap + textWidth + 24f).toInt()
@@ -539,17 +575,39 @@ class LiveProgressNotifier(
     }
 
     /**
+     * 窄分隔符：空格 + ASCII 半角标点（英文括号、逗号、句号、连字符、冒号等）。
+     * 这些字符视觉宽度远小于汉字，滚动窗口里不该占「7 个可见字」的名额，否则窗口内汉字变少、
+     * 胶囊看起来会缩小。全角标点（中文括号等）宽度等同汉字，不算窄分隔符、照常占名额。
+     */
+    private fun isNarrowSeparator(ch: Char): Boolean =
+        ch.code in 0x20..0x7E && !ch.isLetterOrDigit()
+
+    /**
      * 胶囊长文字滚动：Android 16 shortCriticalText 只有一个文字位、最多 7 字符，系统自己不跑马灯。
-     * 由 ticker 每 [CAPSULE_TICK_INTERVAL_MILLIS] 重发一次通知，按点亮后经过的时间把窗口逐字前移，
-     * 到末尾停一拍再回开头——长站名因此能完整滚完；短文字原样返回，外观和以前一样。
+     * 由 ticker 每 [CAPSULE_TICK_INTERVAL_MILLIS] 重发一次通知，按点亮后经过的时间把窗口逐字前移。
+     * 循环串为「站名 + 两个空格」，窗口在其上环形取字符，因此滚动全程连续——滚到站名尾部会经过两个空格
+     * 再接回开头，不会突然跳变。窗口按「可见字」计数：[isNarrowSeparator] 的窄字符（空格、英文括号等半角标点）
+     * 只作分隔、不占名额，凑满 7 个可见字才算一屏；滚到首尾衔接、窗口含窄字符时会自动往后多补字，避免
+     * 可见字变少导致胶囊尺寸缩小。短文字（≤7 字）原样返回。
      */
     internal fun capsuleMarquee(text: String, elapsedMs: Long): String {
         if (text.length <= MAX_SHORT_TEXT_LENGTH) return text
-        val lastOffset = text.length - MAX_SHORT_TEXT_LENGTH
-        // 末尾多停 1 拍再回开头，免得尾巴刚露出来就被切走
-        val cycle = lastOffset + 2
-        val step = (elapsedMs / CAPSULE_MARQUEE_STEP_MILLIS % cycle).toInt().coerceAtMost(lastOffset)
-        return text.substring(step, step + MAX_SHORT_TEXT_LENGTH)
+        // 循环串 = 站名 + 两个空格作分隔；在其上环形取字符，滚到尾部接回开头时中间隔两个空格，全程连续。
+        // 窗口按「可见字」计数：空格/英文括号等窄分隔符不占名额，凑够 7 个可见字才算一屏。这样滚到首尾衔接、
+        // 窗口里出现窄字符时会自动往后多补一个字，胶囊宽度不会缩小（多显示的字正是被窄字符占掉的位置）。
+        val loop = text + "  "
+        val cycle = loop.length
+        val step = (elapsedMs / CAPSULE_MARQUEE_STEP_MILLIS % cycle).toInt()
+        return buildString {
+            var visible = 0
+            var i = 0
+            while (visible < MAX_SHORT_TEXT_LENGTH && i < cycle) {
+                val ch = loop[(step + i) % cycle]
+                append(ch)
+                if (!isNarrowSeparator(ch)) visible++
+                i++
+            }
+        }
     }
 
     /**

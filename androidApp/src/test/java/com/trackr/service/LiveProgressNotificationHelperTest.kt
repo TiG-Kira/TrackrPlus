@@ -43,6 +43,7 @@ class LiveProgressNotificationHelperTest {
         liveNotifier.resetCapsuleClock()
         liveNotifier.resetCapsuleInfoWindows()
         liveNotifier.resetPhaseIconPainter()
+        liveNotifier.resetLargeIconPainter()
     }
 
     @Test
@@ -403,15 +404,36 @@ class LiveProgressNotificationHelperTest {
         // 短文案原样返回，不逐帧滚
         assertEquals("站点2", liveNotifier.capsuleMarquee("站点2", 5 * step))
 
-        // 长站名：7 字符窗口逐字前移，末尾停一拍再回开头
+        // 长站名：循环串 = 站名 + 两个空格，窗口在其上环形取字符，全程连续滚动不跳变。
+        // 窗口按可见字计数：空格只分隔不占名额，含空格时多补一字把胶囊宽度撑住（始终 7 个可见字）。
+        // name 8 字 → loop = "中山公园地铁站北  "（10 字符）
         val name = "中山公园地铁站北"
         assertEquals("中山公园地铁站", liveNotifier.capsuleMarquee(name, 0))
         assertEquals("山公园地铁站北", liveNotifier.capsuleMarquee(name, step))
-        assertEquals("山公园地铁站北", liveNotifier.capsuleMarquee(name, 2 * step))
-        assertEquals("中山公园地铁站", liveNotifier.capsuleMarquee(name, 3 * step))
-        assertEquals("山公园地铁站北", liveNotifier.capsuleMarquee(name, 4 * step))
+        // 滚过站名尾部进入两个空格分隔区：窗口含空格，多补一字保持尺寸（首尾之间隔两个空格）
+        assertEquals("公园地铁站北  中", liveNotifier.capsuleMarquee(name, 2 * step))
+        assertEquals("园地铁站北  中山", liveNotifier.capsuleMarquee(name, 3 * step))
+        assertEquals("地铁站北  中山公", liveNotifier.capsuleMarquee(name, 4 * step))
+        // 绕完一圈（cycle=10）回到起点，验证连续循环
+        assertEquals("中山公园地铁站", liveNotifier.capsuleMarquee(name, 10 * step))
         (0..20).forEach { i ->
-            assertEquals(7, liveNotifier.capsuleMarquee(name, i * step).length)
+            val w = liveNotifier.capsuleMarquee(name, i * step)
+            assertEquals(7, w.count { it != ' ' }) // 任何一帧都有 7 个可见字，胶囊尺寸恒定
+            assertTrue(w.length in 7..9)           // 含空格时多显示 1~2 字符补位
+        }
+    }
+
+    @Test
+    fun capsuleMarquee_narrowPunctuationDoesNotConsumeVisibleSlots() {
+        val step = LiveProgressNotifier.CAPSULE_MARQUEE_STEP_MILLIS
+        // 英文括号等半角标点和空格一样是窄分隔符，不占 7 个可见字名额，窗口会多显示它们来撑住尺寸
+        val name = "中山公园(南)地铁站" // 10 字符，含 2 个英文括号
+        assertEquals("中山公园(南)地铁", liveNotifier.capsuleMarquee(name, 0))
+        assertEquals("公园(南)地铁站  中", liveNotifier.capsuleMarquee(name, 2 * step))
+        (0..12).forEach { i ->
+            val w = liveNotifier.capsuleMarquee(name, i * step)
+            // 剔除窄分隔符（空格 + ASCII 标点）后恰好 7 个可见字
+            assertEquals(7, w.count { !(it.code in 0x20..0x7E && !it.isLetterOrDigit()) })
         }
     }
 
@@ -457,6 +479,13 @@ class LiveProgressNotificationHelperTest {
             painted.add(word)
             fakeIcon
         }
+        // largeIcon 走独立的纯图标绘制钩子，给一张可辨识尺寸的位图，且与 smallIcon 的假 painter 不同
+        val largePainted = mutableListOf<Int>()
+        val largeBitmap = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888)
+        liveNotifier.largeIconPainter = { _, iconRes ->
+            largePainted.add(iconRes)
+            largeBitmap
+        }
         try {
             liveNotifier.resetCapsuleInfoWindows()
             liveNotifier.capsuleClock = { 1_000L }
@@ -464,8 +493,11 @@ class LiveProgressNotificationHelperTest {
             assertEquals("站点2", liveNotifier.shortCriticalTextFor(riding))
             assertEquals("下一站", liveNotifier.capsulePhaseWord(riding))
             var notification = liveNotifier.buildNotification(context, riding)
-            assertEquals(listOf("下一站"), painted)
             assertNotNull(notification.smallIcon)
+            // 胶囊左侧 smallIcon 是带阶段词的位图；通知展开用的 largeIcon 走独立绘制钩子，
+            // 与阶段词 painter 彻底分离——painted 只记到一次「下一站」，说明阶段词位图没被当成通知图标。
+            assertEquals(listOf("下一站"), painted)
+            assertEquals(1, largePainted.size) // largeIconPainter 被调用，走纯 App 图标路径
 
             // 即将到达：阶段切换，图标文字跟着变
             liveNotifier.capsuleClock = { 2_000L }
@@ -490,6 +522,19 @@ class LiveProgressNotificationHelperTest {
         } finally {
             liveNotifier.resetPhaseIconPainter()
         }
+    }
+
+    @Test
+    fun phaseIconTextSize_leftStageWordComparableToRightStationName() {
+        // 左侧阶段词画在图标位 bitmap 里，系统按高度等比缩放；字号须占到 bitmap 高度的约 0.55 以上，
+        // 视觉上才和右侧由系统正文字号渲染的站名接近（此前 3 字 80/200=0.4，明显偏小）
+        val iconSize = 200f // paintPhaseIcon 的 bitmap 高度，系统按此等比缩放
+        assertTrue(liveNotifier.phaseIconTextSize(3) / iconSize >= 0.55f) // 下一站
+        assertTrue(liveNotifier.phaseIconTextSize(2) / iconSize >= 0.55f) // 本站
+        assertTrue(liveNotifier.phaseIconTextSize(4) / iconSize >= 0.45f) // 即将到达（4 字略收）
+        // 字越少字号越大，逐级递减
+        assertTrue(liveNotifier.phaseIconTextSize(2) > liveNotifier.phaseIconTextSize(3))
+        assertTrue(liveNotifier.phaseIconTextSize(3) > liveNotifier.phaseIconTextSize(4))
     }
 
     @Test
