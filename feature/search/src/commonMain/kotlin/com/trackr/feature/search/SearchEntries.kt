@@ -14,7 +14,6 @@ import androidx.navigation3.runtime.NavKey
 import com.trackr.core.data.repository.SettingsRepository
 import com.trackr.core.domain.platform.TransitCodeLauncher
 import com.trackr.core.model.TransitCodeProvider
-import com.trackr.core.model.withRouteNumberSuffix
 import com.trackr.core.navigation.TrackrNavigator
 import com.trackr.feature.search.elder.ElderSearchScreen
 import com.trackr.core.navigation.ScreenKey
@@ -140,7 +139,8 @@ fun SearchRoute(
                                 targetOrder = 1,
                                 stopId = "",
                                 source = direction.source,
-                                lineName = direction.name.withRouteNumberSuffix()
+                                // 导航/数据层用原始线路名：补「路」只用于 UI 展示，别污染匹配键
+                                lineName = direction.name
                             )
                         )
                     }

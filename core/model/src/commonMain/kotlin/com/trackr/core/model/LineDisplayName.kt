@@ -27,23 +27,40 @@ fun String.withRouteNumberSuffix(): String {
 }
 
 /**
- * 线路显示名：`name` 为空时退回线路号 `lineNo`，纯数字/字母数字路号补「路」字。
+ * 真实线路名（**数据层用**）：`name` 为空时退回线路号 `lineNo`，绝不补「路」字。
+ *
+ * 导航参数、`lineNameHint`、追踪目标、收藏存储、`LineTarget` 等一切会被拿去和上游真实线路
+ * 比对/匹配的地方都必须用这个。数据源里的线路名就是「388」这样的原值，补字后（「388路」）
+ * 再拿去匹配就找不到对应线路（地图线路追踪失配）。
+ * 只有最终渲染成文本的 UI 才用 [displayLineName]。
+ */
+val BusLineDirection.rawLineName: String
+    get() = name.trim().ifBlank { lineNo.trim() }
+
+/** 收藏卡的真实线路名（**数据层用**），语义见 [BusLineDirection.rawLineName] */
+val FavoriteStationLine.rawLineName: String
+    get() = lineName.trim().ifBlank { lineNo.trim() }
+
+/**
+ * 线路显示名（**仅 UI 文本用**）：真实名 + 纯数字/字母数字路号补「路」字。
  *
  * 数据源偶尔只给线路号不给线路名（部分线路 `name` 是空串，只有 `lineNo`），
  * 按名字画线路号徽标时就会画成一个空白的圆角块（issue #20）。
+ * 注意：绝不要把本属性传给数据层（导航/匹配/存储），那里要用 [rawLineName]。
  */
 val BusLineDirection.displayLineName: String
-    get() = name.trim().ifBlank { lineNo.trim() }.withRouteNumberSuffix()
+    get() = rawLineName.withRouteNumberSuffix()
 
 /**
- * 收藏卡的线路显示名。
+ * 收藏卡的线路显示名（**仅 UI 文本用**）。
  *
  * 收藏只存了收藏那一刻拿到的名字：数据源给了空名字、或者是更早的版本存的，名字就是空的，
  * 首页「收藏」、编辑收藏页、桌面小组件里都只剩一个空白徽标（issue #20）。
  * 名字和线路号都为空时返回空串，调用方可以再用实时数据里的名字兜底（见 `BusHomeMapper`）。
+ * 注意：绝不要把本属性传给数据层（导航/匹配/存储），那里要用 [rawLineName]。
  */
 val FavoriteStationLine.displayLineName: String
-    get() = lineName.trim().ifBlank { lineNo.trim() }.withRouteNumberSuffix()
+    get() = rawLineName.withRouteNumberSuffix()
 
 /**
  * 临时改道标记（issue #41 后续）。

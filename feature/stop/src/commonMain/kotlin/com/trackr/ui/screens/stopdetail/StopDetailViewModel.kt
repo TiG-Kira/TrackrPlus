@@ -23,7 +23,7 @@ import com.trackr.core.model.TrackingTarget
 import com.trackr.core.model.TransitCity
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.core.model.WatchLine
-import com.trackr.core.model.displayLineName
+import com.trackr.core.model.rawLineName
 import com.trackr.ui.util.FixedDelayPollingStrategy
 import com.trackr.ui.util.PollingCoordinator
 import kotlinx.coroutines.CancellationException
@@ -404,7 +404,8 @@ class StopDetailViewModel(
                 cityName = city.cityName.ifBlank { lineStatus.line.mygolbsCityName },
                 lineId = lineStatus.line.lineId,
                 // 数据源偶尔只给线路号不给名字：收藏里存兜底后的名字，首页徽标才不会空白（issue #20）
-                lineName = lineStatus.line.displayLineName,
+                // 收藏存数据层原始名（显示时再由 displayLineName 补「路」）
+                lineName = lineStatus.line.rawLineName,
                 lineNo = lineStatus.line.lineNo,
                 direction = lineStatus.line.direction,
                 startStop = lineStatus.line.startStop,
@@ -581,7 +582,8 @@ class StopDetailViewModel(
             lines = statuses.map { s ->
                 WatchLine(
                     lineId = s.line.lineId,
-                    lineName = s.line.displayLineName,
+                    // 一起等轮询会拿 lineName 当 lineNameHint 匹配上游，用数据层原始名
+                    lineName = s.line.rawLineName,
                     stopOrder = s.targetOrder,
                     endStopName = s.line.endStop,
                     direction = s.line.direction,

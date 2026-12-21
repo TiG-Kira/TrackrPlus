@@ -55,9 +55,9 @@ class BusHomeMapperFavoriteNameTest {
     fun favoriteWithoutName_showsLineNo() {
         val row = stateOf(favorite(lineName = "", lineNo = "M200")).stopRow()
 
-        // 纯字母数字路号按显示规范补「路」字
+        // 显示字段补「路」字；导航数据层 LineTarget 保留原始名（拿去匹配上游线路）
         assertEquals("M200路", row.lineName)
-        assertEquals("M200路", row.open.lineName)
+        assertEquals("M200", row.open.lineName)
     }
 
     @Test

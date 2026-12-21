@@ -34,7 +34,7 @@ import com.trackr.core.model.TransitCity
 import com.trackr.core.model.resolveLineCity
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.core.model.TransitGroup
-import com.trackr.core.model.displayLineName
+import com.trackr.core.model.rawLineName
 import com.trackr.core.model.sanitizePlateOrFleetNo
 import com.trackr.data.repository.IScheduledReminderRepository
 import com.trackr.ui.components.elder.TTS_UNAVAILABLE_MESSAGE
@@ -458,7 +458,8 @@ class LineDetailViewModel(
                 cityId = city.cityId,
                 cityName = city.cityName,
                 lineId = line.lineId,
-                lineName = line.displayLineName,
+                // 追踪态的 lineName 是数据层（轮询会拿它当 lineNameHint 匹配上游），用原始名
+                lineName = line.rawLineName,
                 lineNo = line.lineNo,
                 endStopName = line.endStop,
                 targetStopId = targetStop.stopId,
@@ -1046,7 +1047,8 @@ class LineDetailViewModel(
             cityName = city.cityName,
             lineId = line.lineId,
             // 数据源偶尔只给线路号不给名字：收藏里存兜底后的名字，首页徽标才不会空白（issue #20）
-            lineName = line.displayLineName,
+            // 收藏存的是数据层原始名（显示时再由 displayLineName 补「路」），别在这补字
+            lineName = line.rawLineName,
             lineNo = line.lineNo,
             direction = line.direction,
             startStop = line.startStop,

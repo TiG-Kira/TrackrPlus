@@ -70,4 +70,31 @@ class LineDisplayNameTest {
         val withChinese = BusLineDirection(lineId = "3", name = "388路", lineNo = "388", startStop = "A", endStop = "B", source = DataSourceType.CHELAILE)
         assertEquals("388路", withChinese.displayLineName)
     }
+
+    @Test
+    fun rawLineName_isRawForDataLayer_displayLineName_addsSuffixForUi() {
+        // 数据层保留上游原值（拿去匹配线路），UI 显示层才补「路」
+        val digitOnly = BusLineDirection(lineId = "1", name = "388", lineNo = "388", startStop = "A", endStop = "B", source = DataSourceType.CHELAILE)
+        assertEquals("388", digitOnly.rawLineName)
+        assertEquals("388路", digitOnly.displayLineName)
+
+        // 空名兜底到 lineNo 也不补字
+        val blankName = BusLineDirection(lineId = "2", name = "", lineNo = "T388", startStop = "A", endStop = "B", source = DataSourceType.CHELAILE)
+        assertEquals("T388", blankName.rawLineName)
+        assertEquals("T388路", blankName.displayLineName)
+
+        // 上游已带「路」的名字原样保留，两个属性一致
+        val named = BusLineDirection(lineId = "3", name = "49路", lineNo = "49", startStop = "A", endStop = "B", source = DataSourceType.CHELAILE)
+        assertEquals("49路", named.rawLineName)
+        assertEquals("49路", named.displayLineName)
+
+        val favorite = FavoriteStationLine(
+            id = "f1", cityId = "0755", cityName = "深圳", lineId = "L1",
+            lineName = "M194", lineNo = "M194", direction = 0,
+            startStop = "A", endStop = "B", targetStopId = "s1", targetStopName = "站",
+            targetOrder = 3, totalStops = 10, wgsLat = 0.0, wgsLng = 0.0, source = DataSourceType.CHELAILE
+        )
+        assertEquals("M194", favorite.rawLineName)
+        assertEquals("M194路", favorite.displayLineName)
+    }
 }

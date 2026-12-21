@@ -17,6 +17,7 @@ import com.trackr.core.model.TransitCity
 import com.trackr.core.model.TransitGroup
 import com.trackr.core.model.WatchedLine
 import com.trackr.core.model.displayLineName
+import com.trackr.core.model.rawLineName
 import com.trackr.ui.components.arrival.ArrivalUi
 
 /**
@@ -328,7 +329,8 @@ internal object BusHomeMapper {
             stopName = fav.targetStopName,
             direction = terminalText(fav.endStop, fav.startStop),
             arrival = ArrivalUi.of(display),
-            open = lineTargetOf(fav, lineName),
+            // LineTarget 是导航数据层：用收藏的原始线路名，别把 UI 显示补的「路」带进去
+            open = lineTargetOf(fav, fav.rawLineName.ifBlank { status?.line?.rawLineName.orEmpty() }),
             spoken = display.spoken
         )
     }
@@ -428,7 +430,7 @@ internal object BusHomeMapper {
         return route.name.trim().ifBlank { ends }
     }
 
-    fun lineTargetOf(fav: FavoriteStationLine, lineName: String = fav.displayLineName): LineTarget = LineTarget(
+    fun lineTargetOf(fav: FavoriteStationLine, lineName: String = fav.rawLineName): LineTarget = LineTarget(
         cityId = fav.cityId,
         cityName = fav.cityName,
         mygolbsCityCode = fav.mygolbsCityCode,
@@ -468,7 +470,8 @@ internal object BusHomeMapper {
                             targetOrder = status.targetOrder,
                             stopId = stop.stopId,
                             source = status.line.source,
-                            lineName = status.line.displayLineName
+                            // LineTarget 是导航数据层：用原始名，别带 UI 补的「路」
+                            lineName = status.line.rawLineName
                         )
                     )
                 },
