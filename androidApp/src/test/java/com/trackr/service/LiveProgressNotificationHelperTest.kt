@@ -42,6 +42,7 @@ class LiveProgressNotificationHelperTest {
         liveNotifier.resetLiveNotificationEnabledProvider()
         liveNotifier.resetCapsuleClock()
         liveNotifier.resetCapsuleInfoWindows()
+        liveNotifier.resetPhaseIconPainter()
     }
 
     @Test
@@ -346,10 +347,10 @@ class LiveProgressNotificationHelperTest {
             currentBusNextStopDistanceMeters = 320
         )
         assertEquals("下一站: 站点2 · 320米", liveNotifier.currentStopLine(riding))
-        // 首帧即点亮信息段；胶囊只显示阶段词+站名，不带距离
+        // 首帧即点亮信息段；阶段词进左侧图标，胶囊文字位只留纯站名，不带距离
         liveNotifier.resetCapsuleInfoWindows()
         liveNotifier.capsuleClock = { 1_000L }
-        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding))
+        assertEquals("站点2", liveNotifier.shortCriticalTextFor(riding))
 
         val imminent = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT,
             currentBusNextStopDistanceMeters = 80)
@@ -378,10 +379,10 @@ class LiveProgressNotificationHelperTest {
         )
 
         liveNotifier.capsuleClock = { 1_000L }
-        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding))
+        assertEquals("站点2", liveNotifier.shortCriticalTextFor(riding))
         // 距离刷新（签名不变）：胶囊不显示距离，文案不变，也不重新点亮窗口
         liveNotifier.capsuleClock = { 1_000L + 5_000L }
-        assertEquals("下一站: 站点2",
+        assertEquals("站点2",
             liveNotifier.shortCriticalTextFor(riding.copy(currentBusNextStopDistanceMeters = 180)))
         // 窗口仍按首次点亮计时，到点即回归
         liveNotifier.capsuleClock = { 1_000L + hold }
@@ -391,9 +392,104 @@ class LiveProgressNotificationHelperTest {
         liveNotifier.capsuleClock = { 100_000L }
         val imminent = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT,
             currentBusNextStopDistanceMeters = 60)
-        assertEquals("即将到达: 站点2", liveNotifier.shortCriticalTextFor(imminent))
+        assertEquals("站点2", liveNotifier.shortCriticalTextFor(imminent))
         liveNotifier.capsuleClock = { 100_000L + hold - 1 }
-        assertEquals("即将到达: 站点2", liveNotifier.shortCriticalTextFor(imminent))
+        assertEquals("站点2", liveNotifier.shortCriticalTextFor(imminent))
+    }
+
+    @Test
+    fun capsuleMarquee_shortTextUnchanged_andWrapsAtEnd() {
+        val step = LiveProgressNotifier.CAPSULE_MARQUEE_STEP_MILLIS
+        // 短文案原样返回，不逐帧滚
+        assertEquals("站点2", liveNotifier.capsuleMarquee("站点2", 5 * step))
+
+        // 长站名：7 字符窗口逐字前移，末尾停一拍再回开头
+        val name = "中山公园地铁站北"
+        assertEquals("中山公园地铁站", liveNotifier.capsuleMarquee(name, 0))
+        assertEquals("山公园地铁站北", liveNotifier.capsuleMarquee(name, step))
+        assertEquals("山公园地铁站北", liveNotifier.capsuleMarquee(name, 2 * step))
+        assertEquals("中山公园地铁站", liveNotifier.capsuleMarquee(name, 3 * step))
+        assertEquals("山公园地铁站北", liveNotifier.capsuleMarquee(name, 4 * step))
+        (0..20).forEach { i ->
+            assertEquals(7, liveNotifier.capsuleMarquee(name, i * step).length)
+        }
+    }
+
+    @Test
+    fun capsuleLongStopName_scrollsWithinWindowAndRevertsAfter15s() {
+        val hold = LiveProgressNotifier.CAPSULE_INFO_HOLD_MILLIS
+        val step = LiveProgressNotifier.CAPSULE_MARQUEE_STEP_MILLIS
+        val riding = onBoardState().copy(
+            stopsRemaining = 2,
+            currentBusNextStopName = "中山公园地铁站北",
+            currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY
+        )
+        liveNotifier.resetCapsuleInfoWindows()
+        liveNotifier.capsuleClock = { 10_000L }
+        val first = liveNotifier.shortCriticalTextFor(riding)
+        assertEquals("中山公园地铁站", first)
+        // 长站名每 tick 都要重发，滚动窗口逐帧前移
+        assertTrue(liveNotifier.capsuleNeedsRerender(riding))
+        liveNotifier.capsuleClock = { 10_000L + step }
+        val second = liveNotifier.shortCriticalTextFor(riding)
+        assertNotEquals(first, second)
+        assertEquals("山公园地铁站北", second)
+        // 到点仍回归正常文案，滚动不拖住 15 秒窗口
+        liveNotifier.capsuleClock = { 10_000L + hold }
+        assertEquals("2站下车", liveNotifier.shortCriticalTextFor(riding))
+        assertFalse(liveNotifier.capsuleNeedsRerender(riding))
+    }
+
+    @Test
+    fun capsulePhaseIcon_tracksPhaseWord_andClearsAfterWindow() {
+        val hold = LiveProgressNotifier.CAPSULE_INFO_HOLD_MILLIS
+        val riding = onBoardState().copy(
+            stopsRemaining = 2,
+            currentBusNextStopName = "站点2",
+            currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY
+        )
+        // 用假 painter 记录最后一次画图标的文字；返回真 IconCompat 以便 buildNotification 正常构建
+        val painted = mutableListOf<String>()
+        val fakeIcon = androidx.core.graphics.drawable.IconCompat.createWithBitmap(
+            android.graphics.Bitmap.createBitmap(2, 2, android.graphics.Bitmap.Config.ARGB_8888)
+        )
+        liveNotifier.phaseIconPainter = { _, _, word ->
+            painted.add(word)
+            fakeIcon
+        }
+        try {
+            liveNotifier.resetCapsuleInfoWindows()
+            liveNotifier.capsuleClock = { 1_000L }
+            // 信息段：先渲染点亮窗口，再取阶段词（下一站）
+            assertEquals("站点2", liveNotifier.shortCriticalTextFor(riding))
+            assertEquals("下一站", liveNotifier.capsulePhaseWord(riding))
+            var notification = liveNotifier.buildNotification(context, riding)
+            assertEquals(listOf("下一站"), painted)
+            assertNotNull(notification.smallIcon)
+
+            // 即将到达：阶段切换，图标文字跟着变
+            liveNotifier.capsuleClock = { 2_000L }
+            val imminent = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT)
+            assertEquals("站点2", liveNotifier.shortCriticalTextFor(imminent))
+            assertEquals("即将到达", liveNotifier.capsulePhaseWord(imminent))
+
+            // 已停靠：本站
+            val stopped = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_STOPPED)
+            assertEquals("站点2", liveNotifier.shortCriticalTextFor(stopped))
+            assertEquals("本站", liveNotifier.capsulePhaseWord(stopped))
+
+            // 窗口到期：胶囊回归「x 站下车」，阶段词清空 → smallIcon 回退纯图标（painter 不再被调用）
+            // 注意上面 stopped 在 2_000L 重新点亮过，到期基准取最后一次点亮时刻；
+            // 且必须用同一 signature（stopped）渲染，否则 riding 的阶段不同会被当成新事件重新点亮
+            painted.clear()
+            liveNotifier.capsuleClock = { 2_000L + hold }
+            assertEquals("2站下车", liveNotifier.shortCriticalTextFor(stopped))
+            assertNull(liveNotifier.capsulePhaseWord(stopped))
+            notification = liveNotifier.buildNotification(context, stopped)
+            assertTrue(painted.isEmpty())
+        } finally {
+            liveNotifier.resetPhaseIconPainter()
+        }
     }
 
     @Test
@@ -427,12 +523,12 @@ class LiveProgressNotificationHelperTest {
             currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY
         )
 
-        // ① 刚显示实时通知（首次）→ 点亮信息段，保留 15 秒
+        // ① 刚显示实时通知（首次）→ 点亮信息段，保留 15 秒；阶段词进图标，文字位只留纯站名
         liveNotifier.capsuleClock = { 1_000L }
-        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding))
-        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding)) // 窗口内重复渲染不续期
+        assertEquals("站点2", liveNotifier.shortCriticalTextFor(riding))
+        assertEquals("站点2", liveNotifier.shortCriticalTextFor(riding)) // 窗口内重复渲染不续期
         liveNotifier.capsuleClock = { 1_000L + hold - 1 }
-        assertEquals("下一站: 站点2", liveNotifier.shortCriticalTextFor(riding)) // 到点前仍是信息
+        assertEquals("站点2", liveNotifier.shortCriticalTextFor(riding)) // 到点前仍是信息
 
         // 到点那一刻、渲染之前：ticker 应判定需要重发一次（类别即将翻转）
         liveNotifier.capsuleClock = { 1_000L + hold }
@@ -444,13 +540,13 @@ class LiveProgressNotificationHelperTest {
         // ③ 下一站变化（站名变）→ 重新点亮 15 秒
         liveNotifier.capsuleClock = { 50_000L }
         val moved = riding.copy(currentBusNextStopName = "站点3")
-        assertEquals("下一站: 站点3", liveNotifier.shortCriticalTextFor(moved))
-        // ④ 即将到站（阶段变）→ 重新点亮并显示「即将到达」
+        assertEquals("站点3", liveNotifier.shortCriticalTextFor(moved))
+        // ④ 即将到站（阶段变）→ 重新点亮，阶段词改由左侧图标承载，文字位仍是站名
         val imminent = moved.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT)
-        assertEquals("即将到达: 站点3", liveNotifier.shortCriticalTextFor(imminent))
-        // ⑤ 已到站（阶段变）→ 重新点亮并显示「本站」
+        assertEquals("站点3", liveNotifier.shortCriticalTextFor(imminent))
+        // ⑤ 已到站（阶段变）→ 重新点亮
         val stopped = moved.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_STOPPED)
-        assertEquals("本站: 站点3", liveNotifier.shortCriticalTextFor(stopped))
+        assertEquals("站点3", liveNotifier.shortCriticalTextFor(stopped))
         // 到点后再次回归
         liveNotifier.capsuleClock = { 50_000L + hold }
         assertTrue(liveNotifier.capsuleNeedsRerender(stopped))
@@ -470,7 +566,7 @@ class LiveProgressNotificationHelperTest {
         )
         assertTrue(liveNotifier.capsuleRotating(pinned))
         liveNotifier.capsuleClock = { 10_000L }
-        assertEquals("下一站: 站点5", liveNotifier.shortCriticalTextFor(pinned))
+        assertEquals("站点5", liveNotifier.shortCriticalTextFor(pinned))
         liveNotifier.capsuleClock = { 10_000L + hold }
         assertEquals("剩3站", liveNotifier.shortCriticalTextFor(pinned))
 

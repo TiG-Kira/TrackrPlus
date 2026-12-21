@@ -253,8 +253,9 @@ class BusTrackingService : LifecycleService() {
             settings.autoStopAfterBoarding.collect { upgradeLocationTypeIfNeeded(force = true) }
         }
         // 胶囊实时站信息是事件驱动 + 15 秒窗口：首次显示 / 下一站变化 / 即将到达 / 已到站时点亮，到点回归正常文案。
-        // 乘车阶段轮询最长 20 秒才来一次，光靠轮询没法在 15 秒到点时及时回归，所以起一个 5 秒 ticker；
-        // 它只在胶囊文案类别「点亮 / 到期」翻转的那一刻重发一次通知（见 capsuleNeedsRerender），平时不动，避免抖动。
+        // 乘车阶段轮询最长 20 秒才来一次，光靠轮询没法在 15 秒到点时及时回归，所以起一个 1 秒 ticker；
+        // 它在类别「点亮 / 到期」翻转时重发一次（见 capsuleNeedsRerender），长站名超 7 字时每 tick 重发
+        // 推进滚动窗口；短文案平时不动，避免抖动。
         lifecycleScope.launch(Dispatchers.Main) {
             while (true) {
                 delay(LiveProgressNotifier.CAPSULE_TICK_INTERVAL_MILLIS)
@@ -660,10 +661,10 @@ class BusTrackingService : LifecycleService() {
     }
 
     /**
-     * 每 5 秒检查一次胶囊文案类别是否需要翻转重发（状态栏 + 小米焦点通知共用文案）。
+     * 每 1 秒检查一次胶囊文案是否需要重发（状态栏 + 小米焦点通知共用文案）。
      * 只处理「已上车且实时下一站未到目标站」的通知，且只在已渲染过的通知上刷新，不新增通知、不碰还没画出来的项。
-     * 类别（信息段 / 正常段）由 notifier 的 15 秒窗口决定；只有刚好翻转的那一刻才 force render，
-     * 其余时刻连数据都没变的重发毫无意义还会抖动通知，所以跳过。
+     * 类别（信息段 / 正常段）翻转时 force render；信息段文字超 7 字时每 tick 都重发，推进滚动窗口；
+     * 短文案其余时刻连数据都没变的重发毫无意义还会抖动通知，所以跳过。
      */
     private fun renderCapsuleRotation() {
         trackingRepository.sessions.value

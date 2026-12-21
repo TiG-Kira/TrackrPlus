@@ -6,12 +6,17 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.trackr.core.data.repository.SettingsRepository
 import com.trackr.core.domain.arrival.ArrivalRules
@@ -98,6 +103,8 @@ class LiveProgressNotifier(
     private data class CapsuleInfoWindow(
         val signature: String,
         val showUntilMs: Long,
+        /** 点亮时刻：长胶囊文字滚动的起始基准，文字换站时随窗口一起重算 */
+        val litAtMs: Long,
         var lastShownWasInfo: Boolean
     )
 
@@ -114,15 +121,20 @@ class LiveProgressNotifier(
     }
 
     /**
-     * 服务里的 5 秒 ticker 用：当前时刻该通知应显示的文案类别，与上次渲染出去的类别是否不同。
-     * 只在「窗口刚点亮 / 刚到期」这类类别翻转时返回 true，让 ticker 只重发一次，避免每 5 秒抖动通知。
+     * 服务里的 ticker 用：当前时刻这条通知需不需要重发一次。
+     * - 类别翻转（窗口刚点亮 / 刚到期）时返回 true，让 15 秒回归及时落到状态栏；
+     * - 信息段里文字超过 7 字符时每 tick 都返回 true，让 [capsuleMarquee] 的短文本窗口
+     *   逐帧前移，把完整站名滚出来。短文本仍只在翻转时重发一次，平时不动，避免抖动通知。
      * 只读、不改窗口；窗口的推进只发生在 [shortCriticalTextFor] 真正渲染时。
      */
     internal fun capsuleNeedsRerender(state: TrackingSessionState): Boolean {
         if (!capsuleRotating(state)) return false
         val window = capsuleInfoWindows[capsuleKeyOf(state)] ?: return false
         val shouldBeInfo = capsuleClock() < window.showUntilMs
-        return shouldBeInfo != window.lastShownWasInfo
+        if (shouldBeInfo != window.lastShownWasInfo) return true
+        // 只有站名本身超过 7 个汉字才滚动：短站名连同「下一站: 」前缀虽略超 7 字符，
+        // 但一直是这么显示的，不逐帧重发，避免十几个用例和既有观感一起翻掉
+        return shouldBeInfo && state.currentBusNextStopName.length > MAX_SHORT_TEXT_LENGTH
     }
 
     /**
@@ -269,6 +281,17 @@ class LiveProgressNotifier(
 
         // 5~6. 胶囊短文本与标题 / 正文 / 展开文本（按阶段）
         val texts = if (watch != null) buildWatchTexts(state, watch) else buildTexts(state, nextLineName)
+        val isLiveEnabled = liveNotificationEnabledProvider()
+
+        // 胶囊左侧「长图标」：实时站信息段把阶段词画成 Bitmap 塞进 smallIcon，
+        // 和右侧纯站名组成「左阶段 / 右站名」的两侧文字。窗口外回退默认 App 图标。
+        // 必须在 buildTexts 之后读：shortCriticalTextFor 会推进窗口，这里只读结果。
+        val phaseWord = capsulePhaseWord(state)
+        val smallIcon = if (isLiveEnabled && allowPromotion && phaseWord != null) {
+            phaseIconPainter(context, theme.icon, phaseWord)
+        } else {
+            IconCompat.createWithResource(context, theme.icon)
+        }
 
         // 7. 通知点击与 Action Intent：一起等有「上了哪辆？」待选时点通知直接打开那个弹层，否则只拉起 App
         val contentPendingIntent = PendingIntent.getActivity(
@@ -278,10 +301,8 @@ class LiveProgressNotifier(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val isLiveEnabled = liveNotificationEnabledProvider()
-
         val builder = NotificationCompat.Builder(context, CHANNEL_ID_LIVE_PROGRESS)
-            .setSmallIcon(theme.icon)
+            .setSmallIcon(smallIcon)
             // 给系统一个明确的强调色，别让它自己挑（issue #31：不指定时锁屏卡片会出现浅底浅字，
             // 几乎看不见）。染色通知拿它当背景、非染色通知拿它当图标/强调色，使用对比度校正后的主题色。
             .setColor(theme.accent)
@@ -415,6 +436,76 @@ class LiveProgressNotifier(
     }
 
     /**
+     * 状态栏胶囊左侧「长图标」：在 [baseIcon] 的 ic_stat_trackr 右侧接上阶段词，一起画成 Bitmap
+     * 塞进 smallIcon。图标位本身就显示「图标 + 下一站/即将到达/本站」，右侧文字位只剩纯站名。
+     *
+     * 原生 Android 16 胶囊（promoted ongoing）和小米焦点通知都把 smallIcon 当作左侧图标位，
+     * 右侧文字位只有 [shortCriticalTextFor] 一个字符串。参考超级岛歌词的做法：把图标和文字画成
+     * 一张位图当图标，于是「阶段」天然落在左侧、站名落在右侧，两侧文字不再挤在同一个字符串里。
+     *
+     * 超时后 [capsulePhaseWord] 返回 null，smallIcon 回退为纯 [baseIcon]（不带阶段词），
+     * 即「剩 x 站」时左侧只有原本的 ic_stat_trackr。
+     *
+     * 白色实心字 + 系统 tint：smallIcon 是单色图标，系统按 alpha 染色，画白色即可随主题反色。
+     * 字号按字数自适应，2~4 个汉字都撑满图标高度。
+     *
+     * [phaseIconPainter] 可注入，单元测试用假实现记录传入的文字，无需真 Canvas。
+     */
+    internal var phaseIconPainter: (Context, Int, String) -> IconCompat =
+        { context, iconRes, word -> paintPhaseIcon(context, iconRes, word) }
+
+    internal fun resetPhaseIconPainter() {
+        phaseIconPainter = { context, iconRes, word -> paintPhaseIcon(context, iconRes, word) }
+    }
+
+    /** 真实绘制：ic_stat_trackr + 阶段词 → 白色 Bitmap → IconCompat */
+    private fun paintPhaseIcon(context: Context, iconRes: Int, word: String): IconCompat {
+        val iconSize = 200
+        val gap = 24
+        val paint = Paint().apply {
+            color = Color.WHITE
+            isAntiAlias = true
+            isFakeBoldText = true
+            textAlign = Paint.Align.LEFT
+            // 图标位很小，字越少字号越大；2/3/4 字分别用不同上限撑满
+            textSize = when (word.length) {
+                2 -> 92f
+                3 -> 80f
+                else -> 66f
+            }
+        }
+        val textWidth = paint.measureText(word)
+        val width = (iconSize + gap + textWidth + 24f).toInt()
+        val height = iconSize
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        // 左侧：原 ic_stat_trackr（白色 vector，系统按 alpha 染色）
+        ResourcesCompat.getDrawable(context.resources, iconRes, context.theme)?.let { drawable ->
+            drawable.setBounds(0, 0, iconSize, iconSize)
+            drawable.draw(canvas)
+        }
+        // 右侧：阶段词，垂直居中
+        canvas.drawText(
+            word,
+            (iconSize + gap).toFloat(),
+            height / 2f - (paint.ascent() + paint.descent()) / 2f,
+            paint
+        )
+        return IconCompat.createWithBitmap(bitmap)
+    }
+
+    /**
+     * 当前是否处于实时站信息段、且该显示哪个阶段词图标。
+     * 窗口外返回 null（调用方回退到默认 App 图标）。只读、不改窗口。
+     */
+    internal fun capsulePhaseWord(state: TrackingSessionState): String? {
+        if (!capsuleRotating(state)) return null
+        val window = capsuleInfoWindows[capsuleKeyOf(state)] ?: return null
+        if (capsuleClock() >= window.showUntilMs) return null
+        return nextStopPhaseWord(state.currentBusNextStopPhase)
+    }
+
+    /**
      * 实时站的阶段短语：「下一站: 站点2」（胶囊）/「下一站: 站点2 · 320米」（通知正文）。
      *
      * [includeDistance]=true（通知正文）时，「下一站 / 即将到达」阶段在站名后用
@@ -448,13 +539,27 @@ class LiveProgressNotifier(
     }
 
     /**
+     * 胶囊长文字滚动：Android 16 shortCriticalText 只有一个文字位、最多 7 字符，系统自己不跑马灯。
+     * 由 ticker 每 [CAPSULE_TICK_INTERVAL_MILLIS] 重发一次通知，按点亮后经过的时间把窗口逐字前移，
+     * 到末尾停一拍再回开头——长站名因此能完整滚完；短文字原样返回，外观和以前一样。
+     */
+    internal fun capsuleMarquee(text: String, elapsedMs: Long): String {
+        if (text.length <= MAX_SHORT_TEXT_LENGTH) return text
+        val lastOffset = text.length - MAX_SHORT_TEXT_LENGTH
+        // 末尾多停 1 拍再回开头，免得尾巴刚露出来就被切走
+        val cycle = lastOffset + 2
+        val step = (elapsedMs / CAPSULE_MARQUEE_STEP_MILLIS % cycle).toInt().coerceAtMost(lastOffset)
+        return text.substring(step, step + MAX_SHORT_TEXT_LENGTH)
+    }
+
+    /**
      * 状态栏胶囊短文本（Android 16 shortCriticalText），小米焦点通知胶囊也复用本方法。
      *
      * 已上车（路线跟踪 ON_BOARD / 只追一辆车 pinnedBus）且实时下一站还没到下车站时，胶囊只有一个文字位，
      * 采用**事件驱动的 15 秒展示窗口**（不是固定周期轮换）：
      * - 刚显示实时通知（该通知首次拿到实时站名）、车辆下一站变化、进入「即将到达」、进入「本站」——这四类事件
-     *   发生时点亮信息段「下一站 / 即将到达 / 本站: <站名>」（阶段见 [nextStopPhaseWord]），并保留
-     *   [CAPSULE_INFO_HOLD_MILLIS]；
+     *   发生时点亮信息段，并保留 [CAPSULE_INFO_HOLD_MILLIS]。此时文字位只返回**纯站名**（阶段词已由
+     *   [capsulePhaseWord] 画成 Bitmap 塞进胶囊左侧 smallIcon，两侧天然分工，不再带阶段词和冒号）；
      * - 窗口内重复渲染不会续期，15 秒一过就回归正常文案「剩 x 站」/「x 站下车」。
      * 事件以 (站名, 阶段) 签名为准：只要签名不变就不重新点亮，避免同一站反复弹出。
      * 服务里的 5 秒 ticker 只在「点亮 / 到期」翻转时重发一次，让回归及时落到状态栏和小米胶囊。
@@ -481,13 +586,22 @@ class LiveProgressNotifier(
             // 首次点亮、或站名/阶段变化（下一站推进 / 即将到达 / 已到站）→ 重新点亮 15 秒
             val newEvent = window == null || window.signature != signature
             if (newEvent) {
-                capsuleInfoWindows[key] = CapsuleInfoWindow(signature, now + CAPSULE_INFO_HOLD_MILLIS, true)
+                capsuleInfoWindows[key] = CapsuleInfoWindow(signature, now + CAPSULE_INFO_HOLD_MILLIS, now, true)
             }
-            val showStopInfo = capsuleInfoWindows[key]!!.let { now < it.showUntilMs }
+            val current = capsuleInfoWindows[key]!!
+            val showStopInfo = now < current.showUntilMs
             // 记录本次渲染的类别，供 ticker 判断是否需要在类别翻转时重发
-            capsuleInfoWindows[key]!!.lastShownWasInfo = showStopInfo
-            // 胶囊只显示「下一站/即将到达/本站 + 站名」，不显示剩余距离（距离只在通知正文里）
-            if (showStopInfo) return currentStopPhrase(state, name, includeDistance = false)
+            current.lastShownWasInfo = showStopInfo
+            // 阶段词（下一站/即将到达/本站）已画成 Bitmap 塞进 smallIcon（胶囊左位），
+            // 右侧文字位只放纯站名，不再带阶段词和冒号——两侧天然分工。距离只在通知正文里。
+            if (showStopInfo) {
+                // 站名超过 7 个汉字才滚动，系统胶囊只给 7 字符一屏，不滚就读不全站名
+                return if (name.length > MAX_SHORT_TEXT_LENGTH) {
+                    capsuleMarquee(name, now - current.litAtMs)
+                } else {
+                    name
+                }
+            }
             // 窗口到期：回归下面的正常文案
         } else {
             // 不再满足实时站信息条件（到站 / 没站名 / 非乘车）：清掉窗口，避免残留签名影响下次
@@ -1024,10 +1138,17 @@ class LiveProgressNotifier(
         const val CAPSULE_INFO_HOLD_MILLIS = 15_000L
 
         /**
-         * 胶囊刷新 ticker 周期（毫秒）：仅在信息段「点亮 / 到期」翻转时重发一次通知，
-         * 让 15 秒到点后的回归能及时落到状态栏。取值远小于展示时长，保证回归延迟可接受。
+         * 胶囊长文字滚动的步进间隔（毫秒）：每走一格把短文本窗口前移一个字符。
+         * 与 ticker 周期一致，滚动靠逐帧重发通知推进。
          */
-        const val CAPSULE_TICK_INTERVAL_MILLIS = 5_000L
+        const val CAPSULE_MARQUEE_STEP_MILLIS = 1_000L
+
+        /**
+         * 胶囊刷新 ticker 周期（毫秒）：信息段「点亮 / 到期」翻转时重发一次通知，
+         * 让 15 秒到点后的回归及时落到状态栏；文字超过 7 字符时每 tick 都重发，逐帧推进滚动窗口。
+         * 短文本仍只在翻转时重发，平时不动，避免抖动通知。
+         */
+        const val CAPSULE_TICK_INTERVAL_MILLIS = 1_000L
 
         /** 默认预设的品牌蓝，保留为锁屏回归测试基准。 */
         internal val COLOR_ACCENT = 0xFF1F5FD6.toInt()
