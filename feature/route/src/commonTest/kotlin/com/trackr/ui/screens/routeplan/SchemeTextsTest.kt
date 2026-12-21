@@ -109,6 +109,61 @@ class SchemeTextsTest {
     }
 
     @Test
+    fun metroBackups_cappedAtTwo_andPrimaryStaysBus() {
+        val buses = listOf(
+            scheme("busA", 40, 1, 500),
+            scheme("busB", 45, 0, 400),
+            scheme("busC", 50, 2, 300)
+        )
+        val metros = listOf(
+            scheme("metro1", 20, 0, 200, listOf("地铁1号线")),
+            scheme("metro2", 22, 1, 220, listOf("地铁2号线")),
+            scheme("metro3", 25, 0, 250, listOf("地铁3号线")),
+            scheme("metro4", 28, 1, 280, listOf("地铁4号线"))
+        )
+        // 普通规划 3 个主力位
+        val tabs = pickSchemeTabs(metros + buses, maxTabs = MAX_SCHEME_TABS)
+        // 首要推荐必为全程公交
+        assertFalse(schemeHasMetro(tabs.first().scheme))
+        assertTrue(tabs.first().label.contains("最快"))
+        // 地铁备选最多 2 条，且全部排在公交之后
+        val metroTabs = tabs.filter { it.label == TAG_METRO }
+        assertTrue(metroTabs.size <= MAX_METRO_BACKUPS)
+        assertEquals(2, metroTabs.size)
+        val firstMetro = tabs.indexOfFirst { it.label == TAG_METRO }
+        val lastBus = tabs.indexOfLast { it.label != TAG_METRO }
+        assertTrue(firstMetro > lastBus, "地铁备选应排在全部公交主力之后")
+        // 3 个公交主力 + 2 个地铁备选
+        assertEquals(listOf("busA", "busB", "busC", "metro1", "metro2"), tabs.map { it.scheme.group.id })
+    }
+
+    @Test
+    fun allBusPlans_noMetroBackupTag() {
+        val tabs = pickSchemeTabs(
+            listOf(
+                scheme("a", 30, 1, 500),
+                scheme("b", 38, 0, 400),
+                scheme("c", 45, 2, 300)
+            )
+        )
+        assertTrue(tabs.all { !schemeHasMetro(it.scheme) })
+        assertTrue(tabs.none { it.label == TAG_METRO })
+    }
+
+    @Test
+    fun allMetroPlans_fallbackToLimitedMetroBackups() {
+        val metros = listOf(
+            scheme("m1", 20, 0, 200, listOf("地铁1号线")),
+            scheme("m2", 25, 1, 250, listOf("地铁2号线")),
+            scheme("m3", 30, 0, 300, listOf("地铁3号线"))
+        )
+        val tabs = pickSchemeTabs(metros, maxTabs = MAX_VIA_SCHEME_TABS)
+        // 没有任何公交时退回地铁备选，但仍最多 2 条
+        assertEquals(MAX_METRO_BACKUPS, tabs.size)
+        assertTrue(tabs.all { it.label == TAG_METRO })
+    }
+
+    @Test
     fun busOnlyLegs_stripsMetroAndReindexes() {
         val mixed = scheme("mixed", 40, 2, 600, listOf("B612", "地铁1号线", "M492"))
         val busLegs = busOnlyLegs(mixed)

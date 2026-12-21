@@ -394,9 +394,11 @@ class RoutePlanScreenTest {
     fun schemePanel_threeFixedTabs_switchPager_andStartTrackingUsesSelected() {
         setScreen(RoutePlanUiState(schemeTabs = demoTabs))
 
-        // 3 个标签一直可见，名字写清楚
+        // 3 个公交主力标签一直可见，名字写清楚；地铁只作末尾备选（最多 2 条）
         (0 until 3).forEach { composeTestRule.onNodeWithTag("scheme_tab_$it").assertExists() }
-        composeTestRule.onNodeWithTag("scheme_tab_3").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("scheme_tab_3").assertExists()
+        composeTestRule.onNodeWithText("地铁备选").assertExists()
+        composeTestRule.onNodeWithTag("scheme_tab_4").assertDoesNotExist()
         composeTestRule.onNodeWithText("最快").assertExists()
         composeTestRule.onNodeWithText("少换乘").assertExists()
         composeTestRule.onNodeWithText("少走路").assertExists()

@@ -651,9 +651,9 @@ class RoutePlanViewModel(
             val schemes = routePlan.planTransit(effectiveOrigin, effectiveDest, city, hasAmap, markMismatch)
 
             if (schemes.isNotEmpty()) {
-                // 新的规划结果回到第一个标签
+                // 新的规划结果回到第一个标签；公交方案排前（地铁仅作少量备选，主力全程公交）
                 selectedTab.value = 0
-                _plannedSchemes.value = schemes
+                _plannedSchemes.value = preferBusSchemes(schemes)
                 onComplete?.invoke(true)
             } else {
                 _planErrorMessage.value = if (signatureMismatch) {

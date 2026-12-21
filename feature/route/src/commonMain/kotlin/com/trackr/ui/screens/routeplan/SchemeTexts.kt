@@ -34,6 +34,13 @@ const val MAX_VIA_SCHEME_TABS = 6
 /** 地铁备选方案的标签名（1.1.7：默认排除地铁，保留为备选并提示无法追踪） */
 const val TAG_METRO = "地铁备选"
 
+/**
+ * 地铁备选最多几条（1.1.16：路线规划仍包含地铁，但地铁只作少量备选）。
+ * 公交才是规划主力：首要推荐与「最快/少换乘/少走路/备选」全部由全程公交方案组成，
+ * 地铁方案最多追加 [MAX_METRO_BACKUPS] 条、排在公交之后。
+ */
+const val MAX_METRO_BACKUPS = 2
+
 /** 一程里是否含地铁线路（按主线路名判断；地铁线名形如「地铁1号线」「1号线」） */
 internal fun isMetroLeg(leg: TransitLeg): Boolean =
     leg.primaryLine?.lineName?.let { isSubwayLineName(it) } == true
@@ -67,46 +74,44 @@ data class SchemeTabUi(
 )
 
 /**
- * 从候选方案里选出最多 [maxTabs] 个标签（v3「方案页签名字写清楚」，1.1.7 途经点组合扩到 6 个）：
- * 1. 最快 = 时长最短；少换乘 = 换乘最少（平手取更快）；少走路 = 步行最短（平手取更快）；再平手取靠前的。
+ * 从候选方案里选出最多 [maxTabs] 个主力标签 + 少量地铁备选（v3「方案页签名字写清楚」，1.1.7 途经点组合扩到 6 个）：
+ * 1. 公交是规划主力：最快 = 时长最短；少换乘 = 换乘最少（平手取更快）；少走路 = 步行最短（平手取更快）；再平手取靠前的。
  * 2. 一个方案拿到几个名字就并成一个标签（「最快 · 少换乘」），名字不说假话。
- * 3. 不够 [maxTabs] 个时按原顺序补剩下的方案，写「备选」。
+ * 3. 公交不够 [maxTabs] 个时按原顺序补剩下的公交方案，写「备选」。
  * 4. 只有 1 个方案时写「唯一方案」。
- * 5. 含地铁的方案标签统一写「地铁备选」，且排在所有公交方案之后（默认排除地铁，仅作备选）。
+ * 5. 含地铁的方案不参与上面角逐，统一写「地铁备选」，最多追加 [MAX_METRO_BACKUPS] 条、排在所有公交方案之后。
+ *    于是首要推荐（第一个标签）与全部主力标签都由全程公交方案组成。
  *
- * @param maxTabs 最多几个标签；默认 3（普通规划），途经点组合传 [MAX_VIA_SCHEME_TABS]。
+ * @param maxTabs 公交主力最多几个标签；默认 3（普通规划），途经点组合传 [MAX_VIA_SCHEME_TABS]。
  */
 fun pickSchemeTabs(
     candidates: List<AmapTransitSchemeResult>,
     maxTabs: Int = MAX_SCHEME_TABS
 ): List<SchemeTabUi> {
     if (candidates.isEmpty()) return emptyList()
-    if (candidates.size == 1) {
-        val only = candidates[0]
-        return listOf(SchemeTabUi(if (schemeHasMetro(only)) TAG_METRO else TAG_ONLY, only))
+
+    val metroIndices = candidates.indices.filter { schemeHasMetro(candidates[it]) }
+    val busIndices = candidates.indices.filter { !schemeHasMetro(candidates[it]) }
+
+    // 只有地铁、没有任何公交时，退回「地铁备选」（数据里就没有全程公交，无法凭空造主力）。
+    // 即便如此也只保留 MAX_METRO_BACKUPS 条，遵守「地铁最多 1-2 条」的约束。
+    if (busIndices.isEmpty()) {
+        return metroIndices.take(MAX_METRO_BACKUPS).map { index ->
+            SchemeTabUi(TAG_METRO, candidates[index])
+        }
     }
 
-    // 默认排除地铁：纯公交方案先参与「最快/少换乘/少走路」的角逐；地铁方案只作备选排末尾。
-    val busIndices = candidates.indices.filter { !schemeHasMetro(candidates[it]) }
-    val metroIndices = candidates.indices.filter { schemeHasMetro(candidates[it]) }
-    val pool = (busIndices + metroIndices).take(maxTabs)
-
-    val tabs = mutableListOf<SchemeTabUi>()
-    if (pool.size == 1) {
-        val only = candidates[pool[0]]
-        tabs += SchemeTabUi(if (schemeHasMetro(only)) TAG_METRO else TAG_ONLY, only)
-        return tabs
+    if (busIndices.size == 1 && metroIndices.isEmpty()) {
+        return listOf(SchemeTabUi(TAG_ONLY, candidates[busIndices[0]]))
     }
 
     fun isMetro(index: Int) = schemeHasMetro(candidates[index])
-    fun bestBy(selector: (AmapTransitSchemeResult) -> Int, onlyBus: Boolean = true): Int {
-        val from = if (onlyBus && busIndices.isNotEmpty()) busIndices else pool
-        return from.minWith(
+    fun bestBy(selector: (AmapTransitSchemeResult) -> Int): Int =
+        busIndices.minWith(
             compareBy<Int> { selector(candidates[it]) }
                 .thenBy { candidates[it].durationMinutes }
                 .thenBy { it }
         )
-    }
 
     val winners = listOf(
         TAG_FASTEST to bestBy({ it.durationMinutes }),
@@ -114,21 +119,23 @@ fun pickSchemeTabs(
         TAG_LEAST_WALK to bestBy({ it.walkingMeters })
     )
 
-    // 按名字顺序排，同一方案的名字并在一起（地铁程不参与三个名字的角逐）
+    // 按名字顺序排，同一方案的名字并在一起（都在公交里角逐）
     val labelsByIndex = linkedMapOf<Int, MutableList<String>>()
     winners.forEach { (label, index) ->
         if (!isMetro(index)) labelsByIndex.getOrPut(index) { mutableListOf() } += label
     }
 
+    val tabs = mutableListOf<SchemeTabUi>()
     labelsByIndex.forEach { (index, labels) ->
         tabs += SchemeTabUi(labels.joinToString(" · "), candidates[index])
     }
-    // 剩下的公交方案补「备选」，再补地铁备选，直到凑满 maxTabs
-    pool.filter { it !in labelsByIndex && !isMetro(it) }.forEach { index ->
+    // 剩下的公交方案补「备选」，填满公交主力名额
+    busIndices.filter { it !in labelsByIndex }.forEach { index ->
         if (tabs.size < maxTabs) tabs += SchemeTabUi(TAG_OTHER, candidates[index])
     }
-    pool.filter { isMetro(it) }.forEach { index ->
-        if (tabs.size < maxTabs) tabs += SchemeTabUi(TAG_METRO, candidates[index])
+    // 地铁只作少量备选，最多 MAX_METRO_BACKUPS 条，排在公交之后
+    metroIndices.take(MAX_METRO_BACKUPS).forEach { index ->
+        tabs += SchemeTabUi(TAG_METRO, candidates[index])
     }
     return tabs
 }
