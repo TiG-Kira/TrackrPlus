@@ -60,7 +60,8 @@ class BusHomeMapperStationTest {
         assertEquals("station_034_LEGACY_SOURCE_科技园", row.key)
         assertEquals("科技园 · 往北", row.title)
         assertEquals(StationStatus.Ready, row.status)
-        assertEquals(listOf("19", "325", "M194"), row.lines.map { it.lineName })
+        // 纯数字/字母+数字路号按显示规范补「路」字
+        assertEquals(listOf("19路", "325路", "M194路"), row.lines.map { it.lineName })
         assertEquals("→ 蛇口港", row.lines.first().direction)
         assertEquals(5, row.lineCount)
         assertEquals("2 分钟", row.arrival?.big)

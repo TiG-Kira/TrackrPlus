@@ -55,8 +55,9 @@ class BusHomeMapperFavoriteNameTest {
     fun favoriteWithoutName_showsLineNo() {
         val row = stateOf(favorite(lineName = "", lineNo = "M200")).stopRow()
 
-        assertEquals("M200", row.lineName)
-        assertEquals("M200", row.open.lineName)
+        // 纯字母数字路号按显示规范补「路」字
+        assertEquals("M200路", row.lineName)
+        assertEquals("M200路", row.open.lineName)
     }
 
     @Test

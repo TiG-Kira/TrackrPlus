@@ -175,7 +175,7 @@ class BusHomeScreenTest {
         setContent(BusHomeMapper.derive(BusHomeUiState(), raw))
 
         composeTestRule.onNodeWithText("科技园站 · 往北").assertIsDisplayed()
-        composeTestRule.onNodeWithText("19 2 分", substring = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("19路 2 分", substring = true).assertIsDisplayed()
         composeTestRule.onNodeWithText("2 条线").assertIsDisplayed()
 
         composeTestRule.onNodeWithTag(BusHomeTags.favoriteRow(item.key)).performClick()

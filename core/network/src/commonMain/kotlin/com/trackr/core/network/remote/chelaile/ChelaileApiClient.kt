@@ -149,6 +149,17 @@ class ChelaileApiClient(
             TransitCity(cityId = "062", cityName = "柳州", pinyin = "LiuZhou", supportSubway = false, isHot = false, province = "广西"),
             TransitCity(cityId = "440", cityName = "玉林", pinyin = "YuLin", supportSubway = false, isHot = false, mygolbsCityCode = "450900", province = "广西")
         )
+
+        /**
+         * 实时下一站站名：优先用上游给的 nextStationName；为空时用车辆正开往的站序 [order]
+         * 在规范化后的站表中兜底查站名。车来了部分源不给 nextStationName，但站表一定有站名。
+         */
+        internal fun nextStopNameOf(raw: String?, order: Int, stops: List<BusStop>): String? {
+            val fromUpstream = raw?.takeIf { it.isNotBlank() }
+            if (fromUpstream != null) return fromUpstream
+            if (order <= 0) return null
+            return stops.firstOrNull { it.order == order }?.name?.takeIf { it.isNotBlank() }
+        }
     }
 
     /** GET [endpoint]，query 按 [params] 的顺序追加，带上小程序的请求头 */
@@ -892,7 +903,13 @@ class ChelaileApiClient(
             val plate = sanitizeBusPlate(rawLicence).ifBlank {
                 sanitizeBusPlate(bId)
             }
-            val nextStopName = b.optString("nextStationName").takeIf { it.isNotBlank() }
+            // 车来了部分源（线路详情）不给 nextStationName，但实时公交数据里 bOrder 就是车正开往的站。
+            // 上游站名缺失时用站表按 order 兜底，保证实时下一站站名不丢（Live Update 胶囊 / 通知依赖它）。
+            val nextStopName = nextStopNameOf(
+                raw = b.optString("nextStationName"),
+                order = bOrder,
+                stops = stopsList
+            )
 
             val etaPair = etaMap[bId]
             val etaSecs = etaPair?.first ?: -1

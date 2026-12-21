@@ -1,13 +1,39 @@
 package com.trackr.core.model
 
 /**
- * 线路显示名：`name` 为空时退回线路号 `lineNo`。
+ * 线路类型关键词：名字里带这些词的属于「专线/快线/旅游线」等特殊线路，
+ * 即便结尾是数字（如「旅游专线2」「高峰专线12」）也不补「路」字，避免叫成「旅游专线2路」。
+ */
+private val SPECIAL_LINE_KEYWORDS = listOf(
+    "专线", "快线", "快车", "旅游线", "夜班", "夜宵", "夜间", "深夜",
+    "环线", "区间", "支线", "临线", "临时", "定制", "摆渡", "通勤"
+)
+
+/**
+ * 路号显示规范化：路号以纯数字结尾时补一个「路」字。
+ *
+ * - 纯数字 / 字母+数字 / 地名+数字（如「388」「T388」「阿城2」「呼兰5」）结尾是数字，补「路」；
+ * - 结尾不是数字（「388路」「K1-快线」「地铁1号线」「  388 」）不补；
+ * - 含 [SPECIAL_LINE_KEYWORDS] 线路类型词（「旅游专线2」「高峰专线12」）即便数字结尾也不补。
+ *
+ * 幂等：补过一次后结尾是「路」不再是数字，不会重复追加。
+ * 持有脏数据（前后空格等）的调用方应先自行 trim（见 `displayLineName`）。
+ */
+fun String.withRouteNumberSuffix(): String {
+    if (isEmpty()) return this
+    if (!last().isDigit()) return this
+    if (SPECIAL_LINE_KEYWORDS.any { contains(it) }) return this
+    return "${this}路"
+}
+
+/**
+ * 线路显示名：`name` 为空时退回线路号 `lineNo`，纯数字/字母数字路号补「路」字。
  *
  * 数据源偶尔只给线路号不给线路名（部分线路 `name` 是空串，只有 `lineNo`），
  * 按名字画线路号徽标时就会画成一个空白的圆角块（issue #20）。
  */
 val BusLineDirection.displayLineName: String
-    get() = name.trim().ifBlank { lineNo.trim() }
+    get() = name.trim().ifBlank { lineNo.trim() }.withRouteNumberSuffix()
 
 /**
  * 收藏卡的线路显示名。
@@ -17,7 +43,7 @@ val BusLineDirection.displayLineName: String
  * 名字和线路号都为空时返回空串，调用方可以再用实时数据里的名字兜底（见 `BusHomeMapper`）。
  */
 val FavoriteStationLine.displayLineName: String
-    get() = lineName.trim().ifBlank { lineNo.trim() }
+    get() = lineName.trim().ifBlank { lineNo.trim() }.withRouteNumberSuffix()
 
 /**
  * 临时改道标记（issue #41 后续）。
