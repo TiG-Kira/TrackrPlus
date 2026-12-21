@@ -416,6 +416,26 @@ class LiveProgressNotifier(
     internal fun isArrivedState(state: TrackingSessionState): Boolean =
         ArrivalRules.isSessionArrived(state)
 
+    /**
+     * 显示口径的「已进站」：到目标站这一格且车辆**事实停靠**。
+     * 区别于宽松的 [isArrivedState]（ETA 落在进站区间就算到站，用于提醒与进度条满格）：
+     * 显示上必须把「即将进站」（进站区域但未停靠）和「已进站」分开，否则会提前报已到站。
+     */
+    internal fun isFactuallyArrived(state: TrackingSessionState): Boolean =
+        state.stopsRemaining == 0 && state.isBusArrivedAtStop
+
+    /** 是否乘车态：分组追踪的乘车阶段 / 锁定单车的单线路追踪（与 [capsuleRotating] 的 riding 一致）。 */
+    private fun isRiding(state: TrackingSessionState): Boolean =
+        state.legPhase == LegPhase.ON_BOARD ||
+            (state.legPhase == LegPhase.SINGLE && state.isPinnedBus)
+
+    /**
+     * 是否乘车追踪的「目标站段」（剩 0 站）：包含即将进站与已进站，胶囊左侧 icon 内嵌「目标站」。
+     * 等车段（WAITING_BOARD）和非锁车的单线路候车追踪不算——用户口径：等车不显示「目标站」字样。
+     */
+    private fun isAtTargetStop(state: TrackingSessionState): Boolean =
+        state.stopsRemaining == 0 && isRiding(state)
+
     private fun isLastLeg(state: TrackingSessionState): Boolean =
         state.currentLegIndex >= state.totalLegs - 1
 
@@ -506,6 +526,9 @@ class LiveProgressNotifier(
      * 窗口外返回 null（调用方回退到默认 App 图标）。只读、不改窗口。
      */
     internal fun capsulePhaseWord(state: TrackingSessionState): String? {
+        // 目标站段（乘车、剩 0 站）：左侧 icon 固定内嵌「目标站」，不走 15s 实时站窗口。
+        // 这是终态提示，站名恒为目标站、无需滚动；等车段 by isAtTargetStop 判定排除。
+        if (isAtTargetStop(state)) return "目标站"
         if (!capsuleRotating(state)) return null
         val window = capsuleInfoWindows[capsuleKeyOf(state)] ?: return null
         if (capsuleClock() >= window.showUntilMs) return null
@@ -605,7 +628,17 @@ class LiveProgressNotifier(
         // 暂停态：胶囊固定显示「途经点」/「地铁段」，不再显示实时站轮换
         if (state.isPausedAtMetro) return "地铁段"
         if (state.isPausedAtWaypoint) return "途经点"
-        val isArrived = isArrivedState(state)
+        val factuallyArrived = isFactuallyArrived(state)
+        // 目标站段（乘车、剩 0 站）：左侧 icon 内嵌「目标站」（见 capsulePhaseWord），
+        // 右侧收紧为「即将进站」(进站区域未停靠) /「已进站」(事实停靠)。等车段不在此列。
+        // 换乘中间程保留「换乘 / 换乘中」的提示语义，只是左侧 icon 同样带「目标站」。
+        if (isAtTargetStop(state)) {
+            if (!factuallyArrived) return "即将进站"
+            if (!isLastLeg(state)) {
+                return if (state.legPhase == LegPhase.ON_BOARD) "换乘" else "换乘中"
+            }
+            return "已进站"
+        }
         if (capsuleRotating(state)) {
             val name = state.currentBusNextStopName
             val key = capsuleKeyOf(state)
@@ -639,7 +672,7 @@ class LiveProgressNotifier(
         return when (state.legPhase) {
             LegPhase.WAITING_BOARD -> when {
                 state.stopsRemaining < 0 -> "等车中"
-                isArrived -> "已进站"
+                factuallyArrived -> "已进站"
                 state.stopsRemaining == 0 -> "即将进站"
                 else -> {
                     val withLine = "${state.lineName} ${state.stopsRemaining}站"
@@ -647,17 +680,20 @@ class LiveProgressNotifier(
                 }
             }
             LegPhase.ON_BOARD -> when {
-                isArrived && !isLastLeg(state) -> "换乘"
-                isArrived -> "已进站"
-                state.stopsRemaining == 0 -> "准备下车"
-                state.stopsRemaining > 0 -> "${state.stopsRemaining}站下车"
+                // 下一站就是目标站（路线追踪）：15s 窗口收窄后提示「本站下车」
+                state.stopsRemaining == 1 -> "本站下车"
+                factuallyArrived && !isLastLeg(state) -> "换乘"
+                factuallyArrived -> "已进站"
+                state.stopsRemaining > 1 -> "${state.stopsRemaining}站下车"
                 else -> "乘车中"
             }
             LegPhase.SINGLE -> {
                 val isMultiLeg = state.totalLegs > 1
                 when {
-                    isArrived && isMultiLeg && !isLastLeg(state) -> "换乘中"
-                    isArrived -> "已进站"
+                    // 下一站就是目标站（车辆追踪=锁定单车）：窗口收窄后提示「即将到达」
+                    state.stopsRemaining == 1 && state.isPinnedBus -> "即将到达"
+                    factuallyArrived && isMultiLeg && !isLastLeg(state) -> "换乘中"
+                    factuallyArrived -> "已进站"
                     state.stopsRemaining == 0 -> "即将进站"
                     state.stopsRemaining > 0 -> "剩${state.stopsRemaining}站"
                     else -> "追踪中"
@@ -718,7 +754,9 @@ class LiveProgressNotifier(
             )
         }
         val shortText = shortCriticalTextFor(state)
-        val isArrived = isArrivedState(state)
+        // 正文的「到站了」只认事实停靠（收紧口径）；进度条满格仍用宽松口径（buildNotification 内），
+        // 两处互不干扰。进站区域未停靠时写「即将进站」，不提前说「到了」。
+        val isArrived = isFactuallyArrived(state)
         val legLabel = "第 ${state.currentLegIndex + 1}/${state.totalLegs.coerceAtLeast(1)} 程"
         val boardName = state.boardStopName.ifBlank { "上车站" }
         val dropName = state.targetStopName
@@ -877,7 +915,7 @@ class LiveProgressNotifier(
             val content = when {
                 state.isSignalLost -> "信号丢失，显示的是上次位置"
                 state.lockedBusId == null || state.stopsRemaining < 0 -> state.statusSummary
-                isArrivedState(state) -> "到终点站 ${state.targetStopName} 了"
+                isFactuallyArrived(state) -> "到终点站 ${state.targetStopName} 了"
                 else -> listOfNotNull(
                     "还有 ${state.stopsRemaining} 站到终点 ${state.targetStopName}",
                     etaMinutesText(state.etaSeconds)

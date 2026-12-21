@@ -589,10 +589,11 @@ class LiveProgressNotificationHelperTest {
         assertTrue(liveNotifier.capsuleNeedsRerender(stopped))
         assertEquals("2站下车", liveNotifier.shortCriticalTextFor(stopped))
 
-        // ⑥ 下一站就是下车站 → 回原行为，不再显示实时信息
+        // ⑥ 下一站就是下车站 → 进入目标站段，左侧 icon 为「目标站」，右侧收紧为「即将进站」（未事实停靠）
         val atDrop = riding.copy(stopsRemaining = 0, currentBusNextStopName = "深大北门")
         assertFalse(liveNotifier.capsuleRotating(atDrop))
-        assertEquals("准备下车", liveNotifier.shortCriticalTextFor(atDrop))
+        assertEquals("即将进站", liveNotifier.shortCriticalTextFor(atDrop))
+        assertEquals("目标站", liveNotifier.capsulePhaseWord(atDrop))
 
         // 只追一辆车（SINGLE + pinnedBus）：首次点亮 → 到点回归「剩 x 站」
         liveNotifier.resetCapsuleInfoWindows()
@@ -844,5 +845,124 @@ class LiveProgressNotificationHelperTest {
             .buildNotification(context, onBoardState(), nextLineName = null)
         assertEquals(Notification.VISIBILITY_PUBLIC, notification.visibility)
         assertNull(notification.publicVersion)
+    }
+
+    // ---------------- 目标站段四阶段显示口径（最终已进站收紧）----------------
+
+    /** 乘车、最后一程、剩 0 站：目标站段，左侧 icon 内嵌「目标站」 */
+    private fun targetStopRiding() = onBoardState().copy(
+        legPhase = LegPhase.ON_BOARD,
+        currentLegIndex = 1,
+        totalLegs = 2,
+        stopsRemaining = 0,
+        currentBusOrder = 9,
+        currentBusNextStopName = "深大北门"
+    )
+
+    @Test
+    fun targetStopSegment_leftIconAlwaysTargetStop_rightTextByStopFact() {
+        val approaching = targetStopRiding().copy(etaSeconds = 30, isBusArrivedAtStop = false)
+        // 进站区域但未事实停靠：左 icon「目标站」，右「即将进站」
+        assertEquals("目标站", liveNotifier.capsulePhaseWord(approaching))
+        assertEquals("即将进站", liveNotifier.shortCriticalTextFor(approaching))
+
+        // 事实停靠：左 icon 仍「目标站」，右「已进站」
+        val stopped = approaching.copy(isBusArrivedAtStop = true, etaSeconds = 0)
+        assertEquals("目标站", liveNotifier.capsulePhaseWord(stopped))
+        assertEquals("已进站", liveNotifier.shortCriticalTextFor(stopped))
+
+        // 目标站段不走 15s 实时站窗口：任何时刻点都是同一口径
+        val hold = LiveProgressNotifier.CAPSULE_INFO_HOLD_MILLIS
+        liveNotifier.resetCapsuleInfoWindows()
+        liveNotifier.capsuleClock = { 10_000L }
+        assertEquals("目标站", liveNotifier.capsulePhaseWord(approaching))
+        liveNotifier.capsuleClock = { 10_000L + hold }
+        assertEquals("目标站", liveNotifier.capsulePhaseWord(approaching))
+        assertEquals("即将进站", liveNotifier.shortCriticalTextFor(approaching))
+    }
+
+    @Test
+    fun targetStopSegment_leftIconIsPaintedIntoSmallIcon() {
+        val painted = mutableListOf<String>()
+        val fakeIcon = androidx.core.graphics.drawable.IconCompat.createWithBitmap(
+            android.graphics.Bitmap.createBitmap(2, 2, android.graphics.Bitmap.Config.ARGB_8888)
+        )
+        liveNotifier.phaseIconPainter = { _, _, word -> painted.add(word); fakeIcon }
+        try {
+            val approaching = targetStopRiding().copy(etaSeconds = 30, isBusArrivedAtStop = false)
+            liveNotifier.resetCapsuleInfoWindows()
+            val notification = liveNotifier.buildNotification(context, approaching)
+            assertNotNull(notification.smallIcon)
+            // 目标站段画进 smallIcon 的文字是「目标站」，不是下一站/即将到达/本站
+            assertEquals(listOf("目标站"), painted)
+        } finally {
+            liveNotifier.resetPhaseIconPainter()
+        }
+    }
+
+    @Test
+    fun nextStopIsTargetStop_windowRevertsToBoardingOrApproachingWord() {
+        val hold = LiveProgressNotifier.CAPSULE_INFO_HOLD_MILLIS
+        // 下一站就是目标站（路线追踪 ON_BOARD）：15s 窗口内显示实时站名，收窄后右侧「本站下车」
+        val riding = onBoardState().copy(
+            stopsRemaining = 1,
+            currentBusNextStopName = "深大北门",
+            currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY,
+            etaSeconds = 300,
+            currentLegIndex = 1,
+            totalLegs = 2
+        )
+        liveNotifier.resetCapsuleInfoWindows()
+        liveNotifier.capsuleClock = { 20_000L }
+        assertEquals("深大北门", liveNotifier.shortCriticalTextFor(riding))
+        assertEquals("下一站", liveNotifier.capsulePhaseWord(riding))
+        liveNotifier.capsuleClock = { 20_000L + hold }
+        assertEquals("本站下车", liveNotifier.shortCriticalTextFor(riding))
+        assertNull(liveNotifier.capsulePhaseWord(riding))
+
+        // 车辆追踪（SINGLE + pinnedBus）：窗口收窄后右侧「即将到达」
+        val pinned = TrackingSessionState(
+            isActive = true,
+            lineName = "614路",
+            legPhase = LegPhase.SINGLE,
+            pinnedBusId = "b1",
+            targetStopName = "长乐职专站",
+            targetOrder = 23,
+            startTrackingOrder = 20,
+            stopsRemaining = 1,
+            etaSeconds = 300,
+            currentBusNextStopName = "长乐职专站",
+            currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY
+        )
+        liveNotifier.resetCapsuleInfoWindows()
+        liveNotifier.capsuleClock = { 40_000L }
+        assertEquals("长乐职专站", liveNotifier.shortCriticalTextFor(pinned))
+        liveNotifier.capsuleClock = { 40_000L + hold }
+        assertEquals("即将到达", liveNotifier.shortCriticalTextFor(pinned))
+    }
+
+    @Test
+    fun waitingBoard_targetStopSegmentNeverShowsTargetStopWord() {
+        // 等车阶段即便剩 0 站，也不显示「目标站」字样，左侧 icon 回退默认（capsulePhaseWord=null）
+        val waiting = waitingState().copy(stopsRemaining = 0, etaSeconds = 30, isBusArrivedAtStop = false)
+        assertNull(liveNotifier.capsulePhaseWord(waiting))
+        assertEquals("即将进站", liveNotifier.shortCriticalTextFor(waiting))
+
+        val arrived = waiting.copy(isBusArrivedAtStop = true, etaSeconds = 0)
+        assertNull(liveNotifier.capsulePhaseWord(arrived))
+        assertEquals("已进站", liveNotifier.shortCriticalTextFor(arrived))
+    }
+
+    @Test
+    fun targetStopSegment_bodyTextUsesFactualArrival() {
+        // 正文口径与胶囊一致：未事实停靠不写「到了」，事实停靠才写「请下车」
+        val approaching = targetStopRiding().copy(etaSeconds = 30, isBusArrivedAtStop = false)
+        val approachingTexts = liveNotifier.buildTexts(approaching, nextLineName = null)
+        assertFalse(approachingTexts.title.contains("请下车"))
+        assertTrue(approachingTexts.title.contains("深大北门"))
+
+        val stopped = approaching.copy(isBusArrivedAtStop = true, etaSeconds = 0)
+        val stoppedTexts = liveNotifier.buildTexts(stopped, nextLineName = null)
+        assertTrue(stoppedTexts.title.contains("请下车"))
     }
 }
