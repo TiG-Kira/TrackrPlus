@@ -5,6 +5,7 @@ import com.trackr.core.model.BusLineDirection
 import com.trackr.core.model.BusLineSummary
 import com.trackr.core.model.NearbyStop
 import com.trackr.core.model.TransitSearchResult
+import com.trackr.core.model.withRouteNumberSuffix
 
 /** 行在所属卡片里的位置：决定圆角和分隔线（同一段的行画成一张卡，v3 稿） */
 enum class RowPosition { Single, First, Middle, Last }
@@ -78,7 +79,7 @@ fun searchRows(result: TransitSearchResult?): List<SearchRow> {
             val baseKey = direction.lineId.ifBlank { "${summary.name}_${direction.startStop}_${direction.endStop}" }
             rows += SearchRow.LineDirection(
                 key = unique("line:${direction.source.name}:$baseKey"),
-                lineName = summary.name.ifBlank { direction.name },
+                lineName = (summary.name.ifBlank { direction.name }).withRouteNumberSuffix(),
                 title = directionTitle(direction),
                 detail = directionDetail(summary, direction),
                 direction = direction,
@@ -108,7 +109,7 @@ internal fun directionTitle(direction: BusLineDirection): String = when {
     direction.startStop.isNotBlank() && direction.endStop.isNotBlank() ->
         "${direction.startStop} → ${direction.endStop}"
     direction.endStop.isNotBlank() -> "开往 ${direction.endStop}"
-    else -> direction.name
+    else -> direction.name.withRouteNumberSuffix()
 }
 
 internal fun directionDetail(summary: BusLineSummary, direction: BusLineDirection): String = listOfNotNull(
@@ -120,7 +121,7 @@ internal fun directionDetail(summary: BusLineSummary, direction: BusLineDirectio
 ).joinToString(" · ")
 
 internal fun stopLineNames(stop: NearbyStop): String {
-    val busLines = stop.lines.map { it.line.name }.filter { it.isNotBlank() }
+    val busLines = stop.lines.map { it.line.name.withRouteNumberSuffix() }.filter { it.isNotBlank() }
     val subwayLines = stop.subwayLineNames.filter { it.isNotBlank() }
     // 公交线在前，地铁线名接在后面（旧卡片有地铁线时总会显示）
     return (busLines + subwayLines).distinct().joinToString(" · ")

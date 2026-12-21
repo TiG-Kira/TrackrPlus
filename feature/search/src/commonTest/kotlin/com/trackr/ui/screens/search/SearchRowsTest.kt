@@ -86,6 +86,41 @@ class SearchRowsTest {
     }
 
     @Test
+    fun lineBadgeAndTitle_fillsRoadSuffix() {
+        // 搜索到的纯数字/字母数字/地名+数字路号，徽章补「路」
+        fun summaryOf(name: String, dirName: String) = BusLineSummary(
+            name = name,
+            lineNo = name,
+            directions = listOf(dir("x", "", "").copy(name = dirName))
+        )
+        val rows = searchRows(
+            TransitSearchResult(
+                keyword = "线",
+                lines = listOf(summaryOf("388", "388"), summaryOf("T388", "T388"), summaryOf("阿城2", "阿城2"), summaryOf("旅游专线2", "旅游专线2"))
+            )
+        ).filterIsInstance<SearchRow.LineDirection>()
+        assertEquals(listOf("388路", "T388路", "阿城2路", "旅游专线2"), rows.map { it.lineName })
+
+        // 无起终点时标题兜底用线路名，同样补「路」
+        assertEquals("388路", directionTitle(dir("x", "", "").copy(name = "388")))
+        assertEquals("旅游专线2", directionTitle(dir("x", "", "").copy(name = "旅游专线2")))
+    }
+
+    @Test
+    fun stopLineNames_fillsRoadSuffix() {
+        fun status(name: String) = NearbyStopLineStatus(
+            line = BusLineDirection(lineId = name, name = name, startStop = "a", endStop = "b"),
+            targetOrder = 1, targetStopId = "s", targetStopName = "站"
+        )
+        val stop = NearbyStop(
+            stopId = "s1", name = "站",
+            lines = listOf(status("388"), status("呼兰5"), status("旅游专线2")),
+            subwayLineNames = listOf("1号线")
+        )
+        assertEquals("388路 · 呼兰5路 · 旅游专线2 · 1号线", stopLineNames(stop))
+    }
+
+    @Test
     fun sections_inOrder_linesThenStops_singleRowIsSingle() {
         val rows = searchRows(
             TransitSearchResult(
