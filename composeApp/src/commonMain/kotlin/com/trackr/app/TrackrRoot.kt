@@ -388,6 +388,7 @@ private fun TrackrNavApp(
         Scaffold(
             modifier = Modifier.nestedScroll(nestedScrollConnection),
             contentWindowInsets = WindowInsets(0.dp),
+            isRootBackdropContainer = true,
             bottomBar = {
                 if (showTabBar) {
                     tabBar.Content(

@@ -125,7 +125,11 @@ internal class MiuixFloatingTabBar : AppTabBar {
         }
         // 选中项不在可见页签里（状态恢复 / 页签被隐藏）时退回第一项，绝不能越界取 items[i]。
         val selectedIndex = tabs.indexOf(selected).let { if (it >= 0) it else 0 }
-        val backdrop = LocalPageGlassBackdropState.current?.current
+        val backdropState = LocalPageGlassBackdropState.current
+        val backdrop = backdropState?.current
+        // 底部 scrim 的渐进纹理模糊按当前页许可决定：全屏原生地图页禁用，回落纯渐隐；
+        // 玻璃胶囊/圆钮仍采样 backdrop（current），不受影响。
+        val scrimBackdrop = backdropState?.scrimBackdrop
         val progress = LocalGlassTabBarProgress.current
         val expand = LocalGlassTabBarExpand.current
         val codeState = LocalTransitCodeBarState.current
@@ -170,7 +174,7 @@ internal class MiuixFloatingTabBar : AppTabBar {
                         },
                 ) {
                     PlatformGlassScrim(
-                        backdrop = backdrop,
+                        backdrop = scrimBackdrop,
                         fadeColor = colors.surface,
                         modifier = Modifier.matchParentSize(),
                     )

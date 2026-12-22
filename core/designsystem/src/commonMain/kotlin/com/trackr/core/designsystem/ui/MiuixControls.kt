@@ -659,6 +659,10 @@ fun Scaffold(
     containerColor: Color = TrackrTheme.colorScheme.surface,
     contentColor: Color = contentColorFor(containerColor).takeIf { it != Color.Unspecified } ?: TrackrTheme.colorScheme.onSurface,
     contentWindowInsets: androidx.compose.foundation.layout.WindowInsets = androidx.compose.foundation.layout.WindowInsets.systemBars,
+    /** 当前页是否允许根底栏 scrim 采样本页内容层做渐进纹理模糊；全屏原生地图页须置 false。 */
+    allowBottomScrimTextureBlur: Boolean = true,
+    /** 是否为根容器 Scaffold：其整树层只作无页面层时的兜底，不参与页面层采样竞争（防返回错位）。 */
+    isRootBackdropContainer: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val miuixFabPosition = when (floatingActionButtonPosition) {
@@ -689,8 +693,13 @@ fun Scaffold(
     // 重建（图形资源重置时），旧 LayerBackdrop 的 layerCoordinates 会失效、采样到空内容，
     // 导致底栏底板与圆钮「偶现消失」。仅监听 backdropHolder 时注册表会一直留着失效旧对象，
     // 而顶栏走 LocalTopBarGlassBackdrop 拿到的是新对象——所以只有底栏消失、顶栏正常。
-    DisposableEffect(backdropHolder, glassBackdrop) {
-        backdropHolder?.put(backdropOwner, glassBackdrop)
+    DisposableEffect(backdropHolder, glassBackdrop, allowBottomScrimTextureBlur, isRootBackdropContainer) {
+        backdropHolder?.put(
+            owner = backdropOwner,
+            backdrop = glassBackdrop,
+            allowScrimTextureBlur = allowBottomScrimTextureBlur,
+            isRoot = isRootBackdropContainer,
+        )
         onDispose { backdropHolder?.remove(backdropOwner) }
     }
     // content 里不能再读到本层的取景源：本层的 layerBackdrop 正包着 content，若 content 内的

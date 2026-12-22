@@ -131,4 +131,70 @@ class PageGlassBackdropStateTest {
         assertEquals(page, state.current)
         assertNull(pageContent.current)
     }
+
+    @Test
+    fun scrimBackdrop_disabledOnMapPage_withoutFallingBackToEarlierLayer() {
+        val state = PageGlassBackdropState()
+        val rootOwner = Any()
+        val mapOwner = Any()
+        val root = FakeBackdrop("root")
+        val map = FakeBackdrop("map")
+
+        state.put(rootOwner, root)
+        assertEquals(root, state.scrimBackdrop, "普通页面底栏 scrim 正常采样当前层")
+
+        // 路线页（全屏原生地图）禁用底栏纹理模糊，但玻璃胶囊仍走 current 采样本层。
+        state.put(mapOwner, map, allowScrimTextureBlur = false)
+        assertEquals(map, state.current, "玻璃胶囊/圆钮仍采样本页层")
+        assertNull(state.scrimBackdrop, "底栏 scrim 必须回落纯渐隐，不能采样地图层")
+
+        // 路线页移除后，栈顶回到根层，底栏 scrim 自动恢复纹理模糊。
+        state.remove(mapOwner)
+        assertEquals(root, state.scrimBackdrop, "离开路线页后底栏 scrim 恢复采样")
+    }
+
+    @Test
+    fun rootLayer_neverPreemptsPageLayer_evenWhenRePutLast() {
+        val state = PageGlassBackdropState()
+        val rootOwner = Any()
+        val pageOwner = Any()
+        val root = FakeBackdrop("root")
+        val page = FakeBackdrop("page")
+        state.put(rootOwner, root, isRoot = true)
+        state.put(pageOwner, page)
+        assertEquals(page, state.current)
+        assertEquals(page, state.scrimBackdrop)
+
+        // 图形资源重建导致根层被重新 put 到列表末尾：不能让整树兜底层抢占当前页层，
+        // 否则底栏/圆钮会突然改采坐标基准不同的整树层，返回导航时表现为模糊错位。
+        state.put(rootOwner, root, isRoot = true)
+        assertEquals(page, state.current, "根层重新注册后仍须优先采当前页面层")
+        assertEquals(page, state.scrimBackdrop, "底栏 scrim 同样不能回落到整树根层")
+
+        state.remove(pageOwner)
+        assertEquals(root, state.current, "无页面层时才回落根整树兜底层")
+        assertNull(state.scrimBackdrop, "根整树兜底层曾致概率性采样闪退，底栏 scrim 绝不采样它")
+    }
+
+    @Test
+    fun scrimBackdrop_pureFadeWhileTransitionHasMultiplePageLayers() {
+        val state = PageGlassBackdropState()
+        val rootOwner = Any()
+        val prevOwner = Any()
+        val nextOwner = Any()
+        val root = FakeBackdrop("root")
+        val prev = FakeBackdrop("prev")
+        val next = FakeBackdrop("next")
+        state.put(rootOwner, root, isRoot = true)
+        state.put(prevOwner, prev)
+
+        // 返回转场期间：目标页先重新 put，退场页尚未 remove，两页并存。
+        state.put(nextOwner, next)
+        assertEquals(next, state.current, "玻璃胶囊仍采最新目标页层")
+        assertNull(state.scrimBackdrop, "转场多页并存时底栏 scrim 回落纯渐隐，避免采样带滑动位移的层")
+
+        // 退场页 dispose 后回到单页稳定态，纹理模糊恢复。
+        state.remove(prevOwner)
+        assertEquals(next, state.scrimBackdrop, "单页稳定后底栏 scrim 恢复纹理模糊")
+    }
 }

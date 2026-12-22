@@ -43,7 +43,14 @@ class PageGlassBackdropState private constructor(
 ) {
     constructor() : this(null, emptySet())
 
-    private data class Entry(val owner: Any, val backdrop: Backdrop)
+    private data class Entry(
+        val owner: Any,
+        val backdrop: Backdrop,
+        /** 当前页是否允许底栏 scrim 做渐进纹理模糊（全屏原生地图页须关闭）。 */
+        val allowScrimTextureBlur: Boolean = true,
+        /** 根 Scaffold 注册的整树兜底层：只作无页面层时的兜底，不参与常规页面采样竞争。 */
+        val isRoot: Boolean = false,
+    )
 
     /** 所有视图共享同一份根注册表（视图本身不持有层）。 */
     private val shared: PageGlassBackdropState get() = root ?: this
@@ -57,27 +64,65 @@ class PageGlassBackdropState private constructor(
      */
     private val version = mutableIntStateOf(0)
 
-    /** 当前应采样的页级取景层；无可采样的存活层时为 null（消费者回落无采样分支）。 */
-    val current: Backdrop?
+    /** 当前注册的页面层数（不含根整树兜底层）。>1 表示导航转场期间新旧页并存。 */
+    private val activePageLayerCount: Int
         get() {
             val state = shared
-            // 订阅所有增删（过滤视图的候选可能不是最后一层）。
             state.version.intValue
-            if (state.layers.isEmpty()) return null
-            if (excludedOwners.isEmpty()) return state.layers.last().backdrop
-            for (index in state.layers.indices.reversed()) {
-                val entry = state.layers[index]
-                if (entry.owner !in excludedOwners) return entry.backdrop
-            }
-            return null
+            return state.layers.count { !it.isRoot }
         }
 
-    fun put(owner: Any, backdrop: Backdrop) {
+    /**
+     * 选出当前应采样的注册项；读取 version 订阅所有增删（过滤视图候选可能不是最后一层）。
+     *
+     * 优先取「最后注册的页面层」，根 Scaffold 的整树兜底层只在没有任何页面层时才启用：
+     * 返回转场期间根层若因图形资源重建被重新 put 而排到末尾，直接取 layers.last() 会
+     * 突然改采整树层（坐标基准与页面层不同），造成底栏模糊错位。
+     */
+    private fun pickEntry(): Entry? {
+        val state = shared
+        state.version.intValue
+        if (state.layers.isEmpty()) return null
+        for (index in state.layers.indices.reversed()) {
+            val entry = state.layers[index]
+            if (!entry.isRoot && entry.owner !in excludedOwners) return entry
+        }
+        for (index in state.layers.indices.reversed()) {
+            val entry = state.layers[index]
+            if (entry.isRoot && entry.owner !in excludedOwners) return entry
+        }
+        return null
+    }
+
+    /** 当前应采样的页级取景层；无可采样的存活层时为 null（消费者回落无采样分支）。 */
+    val current: Backdrop? get() = pickEntry()?.backdrop
+
+    /**
+     * 专供根底栏 scrim 的渐进纹理模糊使用，返回 null 即回落纯四段渐隐：
+     * - 当前页禁止纹理模糊（全屏原生地图页，原生 View 坐标与屏幕不一致、采样会糊成发白
+     *   雾带且与底栏对不齐）；
+     * - 导航转场期间新旧页并存（>1 个页面层）：退场页带水平滑动位移，采样它会让底栏
+     *   模糊与页面错位；统一在转场期只保留渐隐，待单页稳定后再恢复纹理模糊。
+     *
+     * 按「当前存活的最新页面层」判定而非回退到更早允许模糊的层——转场期间路线页层仍在
+     * 栈顶时必须保持禁用，避免残留地图层继续被底栏采样错位。
+     */
+    val scrimBackdrop: Backdrop?
+        get() = pickEntry()?.takeIf {
+            !it.isRoot && it.allowScrimTextureBlur && activePageLayerCount == 1
+        }?.backdrop
+
+    fun put(
+        owner: Any,
+        backdrop: Backdrop,
+        allowScrimTextureBlur: Boolean = true,
+        isRoot: Boolean = false,
+    ) {
         val state = shared
         // 同一 owner 先移除旧项：backdrop 因图形资源重建而换新时，确保登记的是最新对象，
         // 同时把它移到注册顺序末尾（最新页）。
         state.layers.removeAll { it.owner === owner }
-        state.layers.add(Entry(owner, backdrop))
+        state.layers.add(Entry(owner, backdrop, allowScrimTextureBlur, isRoot))
         state.version.intValue++
     }
 

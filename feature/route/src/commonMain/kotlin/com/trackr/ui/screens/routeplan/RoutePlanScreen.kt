@@ -109,6 +109,9 @@ fun RoutePlanScreen(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        // 路线页是全屏原生地图，其内容层坐标与屏幕不一致：底栏 scrim 采样它做渐进纹理模糊
+        // 会糊成发白雾带、且模糊纹理与底栏对不齐，故本页底栏只保留纯四段渐隐。
+        allowBottomScrimTextureBlur = false,
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.padding(bottom = bottom)) },
     ) { padding ->
         Box(Modifier.fillMaxSize()) {
