@@ -103,6 +103,11 @@ fun TrackrMiuixTopBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
+    /**
+     * 折叠带实色底（scrim）的强度，1f = miuix 默认实色带。
+     * 个别页面（如线路详情）需要把折叠顶栏透明化、让 progressiveBlur 的模糊纹理透出来时调低此值。
+     */
+    bandBackgroundAlpha: () -> Float = { 1f },
 ) {
     val backdrop = LocalTopBarGlassBackdrop.current
     val progressiveBlur = backdrop != null && isRuntimeShaderSupported()
@@ -122,6 +127,7 @@ fun TrackrMiuixTopBar(
             navigationIcon = navigationIcon,
             actions = actions,
             titleBlurRadius = 0.dp,
+            backgroundAlpha = bandBackgroundAlpha,
         )
         if (title != null) {
             MiuixCompactRichTitle(
