@@ -596,13 +596,16 @@ class LiveProgressNotifier(
      * 由 ticker 每 [CAPSULE_TICK_INTERVAL_MILLIS] 重发一次通知，按点亮后经过的时间把窗口逐字前移。
      * 循环串为「站名 + 两个空格」，窗口在其上环形取字符，因此滚动全程连续——滚到站名尾部会经过两个空格
      * 再接回开头，不会突然跳变。窗口按「可见字」计数：[isNarrowSeparator] 的窄字符（空格、英文括号等半角标点）
-     * 只作分隔、不占名额，凑满 7 个可见字才算一屏；滚到首尾衔接、窗口含窄字符时会自动往后多补字，避免
-     * 可见字变少导致胶囊尺寸缩小。短文字（≤7 字）原样返回。
+     * 只作分隔、不占名额，凑满 [CAPSULE_MARQUEE_WINDOW_LENGTH]（8 个）可见字才算一屏；滚到首尾衔接、
+     * 窗口含窄字符时会自动往后多补字，避免可见字变少导致胶囊尺寸缩小。短文字（≤7 字）原样返回。
+     *
+     * 窗口给 8 字是有意为之：系统胶囊一屏只有 7 字宽，第 8 个字会被截断变暗显示一半，
+     * 从而暗示「后面还有字、可以继续滚」；我们不追求第 8 字看全（它本就只看得见一半）。
      */
     internal fun capsuleMarquee(text: String, elapsedMs: Long): String {
         if (text.length <= MAX_SHORT_TEXT_LENGTH) return text
         // 循环串 = 站名 + 两个空格作分隔；在其上环形取字符，滚到尾部接回开头时中间隔两个空格，全程连续。
-        // 窗口按「可见字」计数：空格/英文括号等窄分隔符不占名额，凑够 7 个可见字才算一屏。这样滚到首尾衔接、
+        // 窗口按「可见字」计数：空格/英文括号等窄分隔符不占名额，凑够 8 个可见字才算一屏。这样滚到首尾衔接、
         // 窗口里出现窄字符时会自动往后多补一个字，胶囊宽度不会缩小（多显示的字正是被窄字符占掉的位置）。
         val loop = text + "  "
         val cycle = loop.length
@@ -610,7 +613,7 @@ class LiveProgressNotifier(
         return buildString {
             var visible = 0
             var i = 0
-            while (visible < MAX_SHORT_TEXT_LENGTH && i < cycle) {
+            while (visible < CAPSULE_MARQUEE_WINDOW_LENGTH && i < cycle) {
                 val ch = loop[(step + i) % cycle]
                 append(ch)
                 if (!isNarrowSeparator(ch)) visible++
@@ -1263,8 +1266,15 @@ class LiveProgressNotifier(
         /** 点通知本身进 App 的 PendingIntent 请求码（多份会话时再加 sessionId 的散列） */
         private const val CONTENT_REQUEST_CODE = 200
 
-        /** Android 16 胶囊短文本的建议长度上限 */
+        /** Android 16 胶囊短文本的建议长度上限，也是「站名超过多少字才启动滚动」的触发阈值 */
         private const val MAX_SHORT_TEXT_LENGTH = 7
+
+        /**
+         * 滚动时一屏给出的可见字数：故意比系统一屏宽度（[MAX_SHORT_TEXT_LENGTH]）多给 1 个字。
+         * 多出的第 8 个字会被系统胶囊宽度截断、变暗只显示一半，自然暗示「后面还有字」，
+         * 比只给 7 个字（截断处无残字、看不出还能滚）观感更好。触发滚动仍看 [MAX_SHORT_TEXT_LENGTH]。
+         */
+        private const val CAPSULE_MARQUEE_WINDOW_LENGTH = 8
 
         /**
          * 实时站信息的展示时长（毫秒）：点亮后保留这么久回归正常胶囊文案。

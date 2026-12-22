@@ -404,35 +404,36 @@ class LiveProgressNotificationHelperTest {
         assertEquals("站点2", liveNotifier.capsuleMarquee("站点2", 5 * step))
 
         // 长站名：循环串 = 站名 + 两个空格，窗口在其上环形取字符，全程连续滚动不跳变。
-        // 窗口按可见字计数：空格只分隔不占名额，含空格时多补一字把胶囊宽度撑住（始终 7 个可见字）。
+        // 窗口按可见字计数：空格只分隔不占名额，含空格时多补字把胶囊宽度撑住（始终 8 个可见字）。
+        // 第 8 个可见字故意给系统截断变暗显示一半，暗示后面还有字（不追求看全这一字）。
         // name 8 字 → loop = "中山公园地铁站北  "（10 字符）
         val name = "中山公园地铁站北"
-        assertEquals("中山公园地铁站", liveNotifier.capsuleMarquee(name, 0))
-        assertEquals("山公园地铁站北", liveNotifier.capsuleMarquee(name, step))
-        // 滚过站名尾部进入两个空格分隔区：窗口含空格，多补一字保持尺寸（首尾之间隔两个空格）
-        assertEquals("公园地铁站北  中", liveNotifier.capsuleMarquee(name, 2 * step))
-        assertEquals("园地铁站北  中山", liveNotifier.capsuleMarquee(name, 3 * step))
-        assertEquals("地铁站北  中山公", liveNotifier.capsuleMarquee(name, 4 * step))
+        assertEquals("中山公园地铁站北", liveNotifier.capsuleMarquee(name, 0))
+        assertEquals("山公园地铁站北  中", liveNotifier.capsuleMarquee(name, step))
+        // 滚过站名尾部进入两个空格分隔区：窗口含空格，多补字保持尺寸（首尾之间隔两个空格）
+        assertEquals("公园地铁站北  中山", liveNotifier.capsuleMarquee(name, 2 * step))
+        assertEquals("园地铁站北  中山公", liveNotifier.capsuleMarquee(name, 3 * step))
+        assertEquals("地铁站北  中山公园", liveNotifier.capsuleMarquee(name, 4 * step))
         // 绕完一圈（cycle=10）回到起点，验证连续循环
-        assertEquals("中山公园地铁站", liveNotifier.capsuleMarquee(name, 10 * step))
+        assertEquals("中山公园地铁站北", liveNotifier.capsuleMarquee(name, 10 * step))
         (0..20).forEach { i ->
             val w = liveNotifier.capsuleMarquee(name, i * step)
-            assertEquals(7, w.count { it != ' ' }) // 任何一帧都有 7 个可见字，胶囊尺寸恒定
-            assertTrue(w.length in 7..9)           // 含空格时多显示 1~2 字符补位
+            assertEquals(8, w.count { it != ' ' }) // 任何一帧都有 8 个可见字，胶囊尺寸恒定
+            assertTrue(w.length in 8..10)          // 含空格时多显示 1~2 字符补位
         }
     }
 
     @Test
     fun capsuleMarquee_narrowPunctuationDoesNotConsumeVisibleSlots() {
         val step = LiveProgressNotifier.CAPSULE_MARQUEE_STEP_MILLIS
-        // 英文括号等半角标点和空格一样是窄分隔符，不占 7 个可见字名额，窗口会多显示它们来撑住尺寸
+        // 英文括号等半角标点和空格一样是窄分隔符，不占 8 个可见字名额，窗口会多显示它们来撑住尺寸
         val name = "中山公园(南)地铁站" // 10 字符，含 2 个英文括号
-        assertEquals("中山公园(南)地铁", liveNotifier.capsuleMarquee(name, 0))
-        assertEquals("公园(南)地铁站  中", liveNotifier.capsuleMarquee(name, 2 * step))
+        assertEquals("中山公园(南)地铁站", liveNotifier.capsuleMarquee(name, 0))
+        assertEquals("公园(南)地铁站  中山", liveNotifier.capsuleMarquee(name, 2 * step))
         (0..12).forEach { i ->
             val w = liveNotifier.capsuleMarquee(name, i * step)
-            // 剔除窄分隔符（空格 + ASCII 标点）后恰好 7 个可见字
-            assertEquals(7, w.count { !(it.code in 0x20..0x7E && !it.isLetterOrDigit()) })
+            // 剔除窄分隔符（空格 + ASCII 标点）后恰好 8 个可见字
+            assertEquals(8, w.count { !(it.code in 0x20..0x7E && !it.isLetterOrDigit()) })
         }
     }
 
@@ -448,13 +449,13 @@ class LiveProgressNotificationHelperTest {
         liveNotifier.resetCapsuleInfoWindows()
         liveNotifier.capsuleClock = { 10_000L }
         val first = liveNotifier.shortCriticalTextFor(riding)
-        assertEquals("中山公园地铁站", first)
+        assertEquals("中山公园地铁站北", first)
         // 长站名每 tick 都要重发，滚动窗口逐帧前移
         assertTrue(liveNotifier.capsuleNeedsRerender(riding))
         liveNotifier.capsuleClock = { 10_000L + step }
         val second = liveNotifier.shortCriticalTextFor(riding)
         assertNotEquals(first, second)
-        assertEquals("山公园地铁站北", second)
+        assertEquals("山公园地铁站北  中", second)
         // 到点仍回归正常文案，滚动不拖住 15 秒窗口
         liveNotifier.capsuleClock = { 10_000L + hold }
         assertEquals("2站下车", liveNotifier.shortCriticalTextFor(riding))
@@ -1011,13 +1012,14 @@ class LiveProgressNotificationHelperTest {
 
     @Test
     fun expandedTitle_showsFullStopName_withoutMarquee() {
-        // 长站名：胶囊逐帧滚动只显示 7 字窗口，展开态标题必须显示完整站名
-        val longName = "珞雄路雄楚大道站"
+        // 长站名：胶囊逐帧滚动只显示 8 字窗口，展开态标题必须显示完整站名
+        // 站名取 9 字（超过 8 字窗口），保证胶囊一屏读不全、展开标题能显示完整
+        val longName = "珞雄路雄楚大道北站"
         val riding = windowRiding("深大北门", name = longName)
         liveNotifier.resetCapsuleInfoWindows()
         liveNotifier.capsuleClock = { 30_000L }
 
-        // 药丸右侧是滚动窗口（≤7 可见字），展开标题是完整名
+        // 药丸右侧是滚动窗口（≤8 可见字），展开标题是完整名
         val short = liveNotifier.shortCriticalTextFor(riding)
         assertNotEquals(longName, short)
         val full = liveNotifier.capsuleRightTextFull(riding)
