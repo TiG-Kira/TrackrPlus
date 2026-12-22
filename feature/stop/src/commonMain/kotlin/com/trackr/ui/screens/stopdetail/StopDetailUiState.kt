@@ -10,7 +10,7 @@ import com.trackr.core.model.TransitCodeProvider
  * 站点详情页 UI 状态（第 21 步，v3）。页面 [StopDetailScreen] 只读它、只发 [StopDetailEvent]。
  *
  * @param stops 同名的几个站台（原始数据，选线、一起等要用）
- * @param platformLabels 和 [stops] 一一对应的站台名：按方向「往 X」，没有方向数据时「站台 1 / 2」
+ * @param platformLabels 和 [stops] 一一对应的站台标签：「站台 N · 往 A站、B站 方向」（列出该站台全部方向），没有方向数据时只显示「站台 N」；上行/下行分组时为「上行 / 下行」
  * @param subtitle 顶栏小字：「120 米 · 8 条线」
  * @param rows 当前站台的线路行（扁平，已按 [ArrivalText] 算好到站文字）
  * @param transferText 「可换乘：地铁 1 号线」；没有为 null

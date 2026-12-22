@@ -510,30 +510,46 @@ class StopDetailViewModelTest {
     }
 
     @Test
-    fun testPlatformLabels_namedByMostCommonTerminal() = runTest(main.dispatcher) {
+    fun testPlatformLabels_ListsAllTerminalDirections() = runTest(main.dispatcher) {
         val viewModel = createViewModel()
         testScheduler.runCurrent()
 
-        assertEquals(listOf("往 上海体育馆", "往 世博会博物馆"), viewModel.uiState.value.platformLabels)
-        assertEquals("往 上海体育馆", viewModel.uiState.value.selectedPlatformLabel)
+        // 站台 1 有 49/71 两路都开往上海体育馆（去重后一个方向）；站台 2 开往世博会博物馆
+        assertEquals(
+            listOf("站台 1 · 往 上海体育馆 方向", "站台 2 · 往 世博会博物馆 方向"),
+            viewModel.uiState.value.platformLabels
+        )
+        assertEquals("站台 1 · 往 上海体育馆 方向", viewModel.uiState.value.selectedPlatformLabel)
     }
 
     @Test
-    fun testPlatformLabels_fallBackWhenMissingOrSameName() {
-        // 有站台尚未拿到线路（补全失败）
-        val shell = sampleStop2.copy(lines = listOf(sampleStop2.lines.first().copy(line = line("", "", ""))))
-        assertEquals(listOf("站台 1", "站台 2"), platformLabels(listOf(sampleStop1, shell)))
-        // 两个站台都往同一个终点
-        val same = sampleStop2.copy(lines = listOf(sampleStop2.lines.first().copy(line = line("line_x", "x路", "上海体育馆"))))
-        assertEquals(listOf("站台 1", "站台 2"), platformLabels(listOf(sampleStop1, same)))
-        // 平局取先出现的终点
-        val tie = sampleStop2.copy(
+    fun platformLabels_listEveryTerminalOfOnePlatform() {
+        // 同一站台多条线路开往不同终点：全部列出（这正是新口径要解决的「只标一辆车方向」）
+        val multi = sampleStop2.copy(
             lines = listOf(
                 sampleStop2.lines.first().copy(line = line("a", "a路", "甲")),
-                sampleStop2.lines.first().copy(line = line("b", "b路", "乙"))
+                sampleStop2.lines.first().copy(line = line("b", "b路", "乙")),
+                sampleStop2.lines.first().copy(line = line("c", "c路", "甲")), // 重复终点去重
+                sampleStop2.lines.first().copy(line = line("", "空号线", "丙")) // lineId 空，忽略
             )
         )
-        assertEquals(listOf("往 上海体育馆", "往 甲"), platformLabels(listOf(sampleStop1, tie)))
+        assertEquals(listOf("站台 1 · 往 甲、乙 方向"), platformLabels(listOf(multi)))
+    }
+
+    @Test
+    fun testPlatformLabels_fallBackWhenMissing() {
+        // 有站台尚未拿到线路（补全失败）：该站台只显示编号
+        val shell = sampleStop2.copy(lines = listOf(sampleStop2.lines.first().copy(line = line("", "", ""))))
+        assertEquals(
+            listOf("站台 1 · 往 上海体育馆 方向", "站台 2"),
+            platformLabels(listOf(sampleStop1, shell))
+        )
+        // 两个站台都往同一个终点：各自带编号，不会重名，不再退回纯编号
+        val same = sampleStop2.copy(lines = listOf(sampleStop2.lines.first().copy(line = line("line_x", "x路", "上海体育馆"))))
+        assertEquals(
+            listOf("站台 1 · 往 上海体育馆 方向", "站台 2 · 往 上海体育馆 方向"),
+            platformLabels(listOf(sampleStop1, same))
+        )
     }
 
     @Test

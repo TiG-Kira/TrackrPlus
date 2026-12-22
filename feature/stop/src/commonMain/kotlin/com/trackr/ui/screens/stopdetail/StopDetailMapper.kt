@@ -11,30 +11,21 @@ import com.trackr.core.model.NearbyStopLineStatus
 import com.trackr.core.model.TrackingSession
 import com.trackr.core.model.WatchedLine
 import com.trackr.core.model.displayLineName
+import com.trackr.core.model.platformLabels as corePlatformLabels
 
 /*
  * 站点详情页的纯映射（第 21 步）：原始数据 -> 页面直接用的扁平 UI 模型。全是纯函数，单测直接调。
  */
 
 /**
- * 站台名（计划第 21 步、R7）：每个站台取线路终点里出现最多的那个，叫「往 X」（平局取先出现的）。
- * 有站台拿不到线路数据，或两个站台算出同名时，全部退回「站台 1 / 2」。数据源不给罗盘方向，按终点命名最稳定。
+ * 站台名：编号 + 该车场所有线路的不同终点站方向（见 core/model 的 `platformLabels`），
+ * 形如「站台 1 · 往 A站、B站 方向」；没有线路数据时只显示「站台 N」。
+ * 混合站点按线路方向拆出的上行/下行分组仍沿用「上行 / 下行」。
  */
 internal fun platformLabels(stops: List<NearbyStop>): List<String> {
-    // 不同线路的上行可能朝向不同终点，不能按多数终点给整组命名。
+    // 不同线路的上行可能朝向不同终点，方向分组明确时按「上行 / 下行」命名更稳定。
     if (stops.map { it.directionGroup } == listOf(0, 1)) return listOf("上行", "下行")
-    val fallback = stops.indices.map { "站台 ${it + 1}" }
-    val names = stops.map { stop ->
-        val ends = stop.lines
-            .filter { it.line.lineId.isNotBlank() }
-            .map { it.line.endStop.trim() }
-            .filter { it.isNotEmpty() }
-        if (ends.isEmpty()) return fallback
-        val counts = ends.groupingBy { it }.eachCount()
-        val top = counts.values.max()
-        "往 ${ends.first { counts[it] == top }}"
-    }
-    return if (names.toSet().size == names.size) names else fallback
+    return corePlatformLabels(stops)
 }
 
 /** 列表 key（同一站台内唯一，和旧页面的组成一致） */

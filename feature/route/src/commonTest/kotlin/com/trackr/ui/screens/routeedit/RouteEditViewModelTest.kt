@@ -262,7 +262,7 @@ class RouteEditViewModelTest {
 
         val initialPicker = assertIs<RouteEditSheet.LinePicker>(vm.uiState.value.sheet)
         assertEquals(2, initialPicker.platforms.size)
-        assertEquals(listOf("往 北站", "站台 2"), initialPicker.platformLabels)
+        assertEquals(listOf("站台 1 · 往 北站 方向", "站台 2"), initialPicker.platformLabels)
         assertEquals(0, initialPicker.selectedPlatformIndex)
 
         // 切换到南向站台：应重新请求该站台详情，补齐南向线路，同时保留北向线路与方向名
@@ -273,7 +273,7 @@ class RouteEditViewModelTest {
         val switchedPicker = assertIs<RouteEditSheet.LinePicker>(vm.uiState.value.sheet)
         assertEquals(1, switchedPicker.selectedPlatformIndex)
         assertFalse(switchedPicker.isSwitchingPlatform)
-        assertEquals(listOf("往 北站", "往 南站"), switchedPicker.platformLabels)
+        assertEquals(listOf("站台 1 · 往 北站 方向", "站台 2 · 往 南站 方向"), switchedPicker.platformLabels)
         assertEquals(listOf("L7_N"), switchedPicker.platforms[0].lines.map { it.line.lineId })
         assertEquals(listOf("L7_S"), switchedPicker.platforms[1].lines.map { it.line.lineId })
         assertEquals("st_a_s", vm.uiState.value.legs[0].fromStop?.stopId)
@@ -388,6 +388,58 @@ class RouteEditViewModelTest {
     }
 
     @Test
+    fun selectPlatform_sharedStopIdButDifferentPhysicalId_doesNotRevertToFirstPlatform() = runTest(main.dispatcher) {
+        // 车来了同一站点的不同方向常共用同一个 stopId，只靠 physicalStId 区分。
+        // 切换站台后若用 stopId 判等，会把新站台误匹配到第一个站台，导致选中索引闪回 0（issue: 点击其他站台几秒后闪回第一个）。
+        val northLine = BusLineDirection(lineId = "L_N", name = "机场巴士2号线", startStop = "始发", endStop = "民航商务酒店", direction = 0)
+        val southLine = BusLineDirection(lineId = "L_S", name = "30", startStop = "始发", endStop = "汽轮机厂", direction = 1)
+        val sharedStopId = "st_shared"
+        val northPlatform = NearbyStop(
+            stopId = sharedStopId,
+            name = "乐松广场",
+            physicalStId = "phy_north",
+            namesakeStId = "ns_lesong",
+            wgsLat = 22.54,
+            wgsLng = 114.05,
+            lines = listOf(NearbyStopLineStatus(northLine, targetOrder = 2, targetStopId = sharedStopId, targetStopName = "乐松广场"))
+        )
+        val southShell = NearbyStop(
+            stopId = sharedStopId, // 与北向共用 stopId，唯一差异是 physicalStId
+            name = "乐松广场",
+            physicalStId = "phy_south",
+            namesakeStId = "ns_lesong",
+            wgsLat = 22.5405,
+            wgsLng = 114.0505,
+            lines = emptyList()
+        )
+        val southPopulated = southShell.copy(
+            lines = listOf(NearbyStopLineStatus(southLine, targetOrder = 4, targetStopId = sharedStopId, targetStopName = "乐松广场"))
+        )
+
+        val vm = createViewModel()
+        realtime.stopDetailResult = Result.success(listOf(northPlatform, southShell))
+        vm.onEvent(RouteEditEvent.PickBoardStop(0, DraftStop(sharedStopId, "乐松广场", physicalStId = "phy_north", namesakeStId = "ns_lesong")))
+        advanceUntilIdle()
+
+        val initialPicker = assertIs<RouteEditSheet.LinePicker>(vm.uiState.value.sheet)
+        assertEquals(2, initialPicker.platforms.size)
+        assertEquals(0, initialPicker.selectedPlatformIndex)
+
+        // 切到南向站台：详情返回后 resolvedIndex 必须仍指向第 1 个（物理站台 phy_south），不能因共用 stopId 闪回 0
+        realtime.stopDetailResult = Result.success(listOf(northPlatform.copy(lines = emptyList()), southPopulated))
+        vm.onEvent(RouteEditEvent.SelectPlatform(1))
+        advanceUntilIdle()
+
+        val switchedPicker = assertIs<RouteEditSheet.LinePicker>(vm.uiState.value.sheet)
+        assertEquals(1, switchedPicker.selectedPlatformIndex)
+        assertEquals("phy_south", switchedPicker.platforms[1].physicalStId)
+        assertEquals(listOf("L_S"), switchedPicker.platforms[1].lines.map { it.line.lineId })
+        // 南向线路不能被误合并进第一个站台
+        assertEquals(listOf("L_N"), switchedPicker.platforms[0].lines.map { it.line.lineId })
+        assertEquals(sharedStopId, vm.uiState.value.legs[0].fromStop?.stopId)
+    }
+
+    @Test
     fun pickBoardStop_preservesSiblingPlatformsFromSearchWhenStopDetailReturnsSinglePlatform() = runTest(main.dispatcher) {
         val northLine = BusLineDirection(lineId = "L7_N", name = "7路", startStop = "南站", endStop = "北站", direction = 0)
         val southLine = BusLineDirection(lineId = "L7_S", name = "7路", startStop = "北站", endStop = "南站", direction = 1)
@@ -417,7 +469,7 @@ class RouteEditViewModelTest {
 
         val picker = assertIs<RouteEditSheet.LinePicker>(vm.uiState.value.sheet)
         assertEquals(2, picker.platforms.size)
-        assertEquals(listOf("往 北站", "往 南站"), picker.platformLabels)
+        assertEquals(listOf("站台 1 · 往 北站 方向", "站台 2 · 往 南站 方向"), picker.platformLabels)
     }
 
     @Test

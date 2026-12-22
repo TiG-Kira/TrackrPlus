@@ -1148,9 +1148,14 @@ class RouteEditViewModel(
         }
 
         internal fun samePlatform(a: NearbyStop, b: NearbyStop): Boolean {
-            if (!a.physicalStId.isNullOrBlank() && a.physicalStId == b.physicalStId) return true
-            if (a.stopId.isNotBlank() && a.stopId == b.stopId) return true
-            return false
+            val aPhy = a.physicalStId?.takeIf { it.isNotBlank() }
+            val bPhy = b.physicalStId?.takeIf { it.isNotBlank() }
+            // 双方都有 physicalStId 时只认它：同一站点的不同方向站台（「往 A」「往 B」）常共用同一个
+            // stopId，仅 physicalStId 不同。若这时还用 stopId 判等，切换站台后 mergePlatforms 会把新站台
+            // 误合并到第一个站台、resolvedIndex 也会指回第一个，表现为「点了其他站台几秒后闪回第一个」。
+            if (aPhy != null && bPhy != null) return aPhy == bPhy
+            // 仅一方或双方都没有 physicalStId 时才退化为 stopId 比较（旧数据兜底）
+            return a.stopId.isNotBlank() && a.stopId == b.stopId
         }
 
         /**
@@ -1186,29 +1191,11 @@ class RouteEditViewModel(
         }
 
         /**
-         * 计算各物理站台的方向名：已加载出线路的站台取终点站出现最多的那个（「往 X」），
-         * 尚未加载出线路的空壳站台或发生重名时退回「站台 N」。
+         * 站台标签：编号 + 该车场所有线路的不同终点站方向（见 [com.trackr.core.model.platformLabels]）。
+         * 委托给 core/model 的公共实现，和站点详情页口径一致。
          */
-        internal fun platformLabels(stops: List<NearbyStop>): List<String> {
-            if (stops.isEmpty()) return emptyList()
-            val rawLabels = stops.map { stop ->
-                val ends = stop.lines
-                    .filter { it.line.lineId.isNotBlank() }
-                    .map { it.line.endStop.trim() }
-                    .filter { it.isNotEmpty() }
-                if (ends.isEmpty()) {
-                    null
-                } else {
-                    val counts = ends.groupingBy { it }.eachCount()
-                    val top = counts.values.max()
-                    "往 ${ends.first { counts[it] == top }}"
-                }
-            }
-            val nonNullCounts = rawLabels.filterNotNull().groupingBy { it }.eachCount()
-            return rawLabels.mapIndexed { idx, label ->
-                if (label != null && (nonNullCounts[label] ?: 0) == 1) label else "站台 ${idx + 1}"
-            }
-        }
+        internal fun platformLabels(stops: List<NearbyStop>): List<String> =
+            com.trackr.core.model.platformLabels(stops)
 
         internal fun buildDirectionSummary(candidates: List<CandidateLine>): String {
             val ends = candidates.map { it.endStopName.trim() }.filter { it.isNotEmpty() }.distinct()
