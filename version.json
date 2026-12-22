@@ -1,13 +1,13 @@
 {
-  "versionCode": 37,
-  "versionName": "1.2.1",
+  "versionCode": 38,
+  "versionName": "1.2.2",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 补「路」字严格限定 UI 层，数据层保留原始线路名\n- 新增 rawLineName（只兜底不补字）供数据层使用，displayLineName（补字）仅用于 UI 文本渲染\n- 修复地图线路追踪失配：追踪目标、lineNameHint、导航参数、收藏存储、LineTarget 全部改回原始名\n- 撤销 1.1.17 中 SearchEntries 把补字名写入导航 key 的改动\n- widget lineNameHint、一起等 WatchLine 同步改回原始名\n- 通知/胶囊未改（本就接收原始名显示）\n- 新增 rawLineName 分层契约测试\n- 升版本 1.2.0 → 1.2.1 (versionCode 36 → 37)",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.1",
+  "changelog": "chore: LiveUpdate 通知「本站下车」改为「准备下车」\n- 下一站即目标站、15s 窗口收窄后的右侧文案：本站下车 → 准备下车\n- 同步测试断言与注释\n- 升版本 1.2.1 → 1.2.2 (versionCode 37 → 38)",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.2",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.1/trackrplus-1.2.1-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.1/trackrplus-1.2.1-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.2/trackrplus-1.2.2-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.2/trackrplus-1.2.2-armeabi-v7a.apk"
   },
-  "publishTime": "2026-12-21",
+  "publishTime": "2026-12-22",
   "forceUpdate": false
 }
