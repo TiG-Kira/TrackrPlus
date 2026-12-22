@@ -1,12 +1,12 @@
 {
-  "versionCode": 41,
-  "versionName": "1.2.5",
+  "versionCode": 42,
+  "versionName": "1.2.6",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 玻璃取景层防自采样闪退 + 顶栏/底栏渐进模糊（v1.2.5, versionCode 41）\n- 页级取景层注册表改为版本号失效 + forDescendants 过滤视图：content 子树排除本层及\n  祖先内容层，Scaffold 的 content 内清空 LocalTopBarGlassBackdrop；只有顶栏/底栏槽能\n  采样本层，content 内玻璃控件回落实色，不再形成 RenderNode 投影环（原生 SIGSEGV）\n- 修复过滤视图在「移除的不是最后一层」时仍引用已 dispose 旧层的风险\n- TrackrMiuixTopBar 开启 miuix 官方 progressiveBlur（Top curve 0.6），并关闭随折叠\n  逐帧变化的 BlurEffect 标题模糊；「我的」页改走 TrackrMiuixTopBar，不再单独直连\n- 底栏 PlatformGlassScrim 恢复 progressiveTextureBlur（Kiba Bottom curve 0.3 / 80f，\n  淡色混合 alpha 0.2）；无取景层或运行时着色器不支持时只保留原渐隐\n- 底栏空 tabs、未知 ScreenKey、选中项越界全部安全回落，不再 error() 闪退\n- 新增 PageGlassBackdropState 回归测试\n- versionCode 40→41, versionName 1.2.4→1.2.5",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.5",
+  "changelog": "fix: 线路详情页正文下移避开模糊污染 + 折叠顶栏透明化\n- 正文顶部在 innerPadding 基础上增加 12.dp 缓冲，避免首行被顶栏渐进模糊带污染；\n  viewportHeight 同步扣除该间距，防止主卡高度计算偏大溢出\n- TrackrMiuixTopBar 富文本重载新增可选参数 bandBackgroundAlpha（默认 1f，其他页面不受影响），\n  透传给 miuix backgroundAlpha\n- 线路详情 LineTopBar 传入 0.35f，降低折叠带实色 scrim 强度，让 progressiveBlur 模糊纹理透出\n- versionCode 41→42, versionName 1.2.5→1.2.6",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.6",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.5/trackrplus-1.2.5-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.5/trackrplus-1.2.5-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.6/trackrplus-1.2.6-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.6/trackrplus-1.2.6-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-22",
   "forceUpdate": false
