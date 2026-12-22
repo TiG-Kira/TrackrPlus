@@ -1,12 +1,12 @@
 {
-  "versionCode": 39,
-  "versionName": "1.2.3",
+  "versionCode": 40,
+  "versionName": "1.2.4",
   "minSupportedVersionCode": 1,
-  "changelog": "feat: 胶囊滚动窗口由 7 字扩为 8 字\n- 新增 CAPSULE_MARQUEE_WINDOW_LENGTH=8，与触发阈值 MAX_SHORT_TEXT_LENGTH=7 解耦：站名 >7 字才启动滚动不变\n- 滚动一屏给 8 个可见字，第 8 字故意超出系统胶囊一屏宽度被截断变暗显示一半，暗示后面还有字、观感优于 7 字\n- 窄分隔符（空格/半角标点）不占名额逻辑保持不变\n- 更新滚动测试期望值；展开态标题测试站名加长到 9 字以维持「胶囊读不全/展开完整」语义\n- 升版本 1.2.2 → 1.2.3 (versionCode 38 → 39)",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.3",
+  "changelog": "fix: 站台标签列出全部方向并修复选线弹窗站台闪回\n- 站台切换标签由「往 X」（仅出现最多的单个终点）改为「站台 N · 往 A、B 方向」，\n  列出该车场全部不同终点站，路线弹窗与站点详情页共用 core/model 的 platformLabels 口径\n- 空壳/无线路站台只显示「站台 N」；上行/下行分组仍沿用「上行 / 下行」\n- 修复选线弹窗多站台切换后几秒闪回第一个站台：同站不同方向共用 stopId 时\n  samePlatform 只按 physicalStId 判定，避免被异步详情回调错误合并\n- versionCode 39→40, versionName 1.2.3→1.2.4",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.4",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.3/trackrplus-1.2.3-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.3/trackrplus-1.2.3-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.4/trackrplus-1.2.4-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.4/trackrplus-1.2.4-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-22",
   "forceUpdate": false
