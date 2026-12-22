@@ -1,12 +1,12 @@
 {
-  "versionCode": 42,
-  "versionName": "1.2.6",
+  "versionCode": 43,
+  "versionName": "1.2.7",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 线路详情页正文下移避开模糊污染 + 折叠顶栏透明化\n- 正文顶部在 innerPadding 基础上增加 12.dp 缓冲，避免首行被顶栏渐进模糊带污染；\n  viewportHeight 同步扣除该间距，防止主卡高度计算偏大溢出\n- TrackrMiuixTopBar 富文本重载新增可选参数 bandBackgroundAlpha（默认 1f，其他页面不受影响），\n  透传给 miuix backgroundAlpha\n- 线路详情 LineTopBar 传入 0.35f，降低折叠带实色 scrim 强度，让 progressiveBlur 模糊纹理透出\n- versionCode 41→42, versionName 1.2.5→1.2.6",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.6",
+  "changelog": "fix: 修复底栏模糊过渡不自然及返回导航错位\n- PageGlassBackdropState 区分页面层与根整树兜底层：pickEntry 优先页面层，\n  根层仅在无页面层时兜底，避免返回转场时根层被重新 put 抢占栈顶导致模糊错位\n- 新增 scrimBackdrop：仅在单页稳定态且当前页允许时提供纹理模糊采样源，\n  转场多页并存（退场页带水平位移）或路线页时返回 null，底栏回落纯四段渐隐\n- Scaffold 增加 allowBottomScrimTextureBlur / isRootBackdropContainer 参数；\n  根 Scaffold 标记 isRootBackdropContainer=true，路线页标记 allowBottomScrimTextureBlur=false\n- 底栏 scrim 读取 scrimBackdrop；玻璃胶囊/圆钮仍走 current 不受影响\n- GlassBackdropTest 新增 3 个回归测试覆盖地图页禁用、根层不抢占、转场回落\n- versionCode 42→43, versionName 1.2.6→1.2.7",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.7",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.6/trackrplus-1.2.6-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.6/trackrplus-1.2.6-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.7/trackrplus-1.2.7-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.7/trackrplus-1.2.7-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-22",
   "forceUpdate": false
