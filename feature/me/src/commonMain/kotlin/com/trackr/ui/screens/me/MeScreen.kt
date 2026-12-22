@@ -76,13 +76,12 @@ import com.trackr.feature.me.resources.me_transit_code_button
 import com.trackr.feature.me.resources.me_version
 import com.trackr.feature.me.resources.me_voice_alerts
 import com.trackr.ui.bottombar.LocalBottomBarHeight
+import com.trackr.ui.components.common.TrackrMiuixTopBar
+import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import com.trackr.core.designsystem.ui.Scaffold
-import top.yukonga.miuix.kmp.glass.GlassTopAppBar
-import com.trackr.core.designsystem.ui.LocalTopBarGlassBackdrop
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -105,7 +104,7 @@ fun MeScreen(
     // 状态栏胶囊「去开启」的说明弹窗：只有用户自己点进来时才出现，开始追踪时不弹（issue #29）
     var showLiveUpdateGuide by rememberSaveable { mutableStateOf(false) }
 
-    val scrollBehavior = MiuixScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val layoutDirection = LocalLayoutDirection.current
     val warn = TrackrTheme.colors.warn
 
@@ -121,12 +120,11 @@ fun MeScreen(
             ) { onEvent(MeEvent.MessageShown(it)) }
         },
         topBar = {
-            // 追客+：顶栏统一用 miuix 标准玻璃顶栏（GlassTopAppBar），大标题随滚动收起/展开
-            GlassTopAppBar(
-                title = stringResource(MeRes.string.me_title),
+            // 追客+：和其它页面共用 TrackrMiuixTopBar（折叠渐变 + 官方渐进纹理模糊），
+            // 不再单独直连 GlassTopAppBar，避免只改一处时这里漏掉折叠模糊与闪退兜底。
+            TrackrMiuixTopBar(
                 largeTitle = stringResource(MeRes.string.me_title),
                 scrollBehavior = scrollBehavior,
-                backdrop = LocalTopBarGlassBackdrop.current,
             )
         }
     ) { innerPadding ->

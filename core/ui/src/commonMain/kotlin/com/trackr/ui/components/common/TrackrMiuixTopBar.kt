@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar as MiuixGlassTopAppBar
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -57,16 +58,27 @@ fun TrackrMiuixTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
+    val backdrop = LocalTopBarGlassBackdrop.current
+    // Kiba 同款思路：折叠后的顶栏 band 走 miuix 官方渐进纹理模糊（ProgressiveBlur.Top，
+    // curve 0.6，半径用官方默认 32dp；底栏渐隐按 Kiba 同参用 Bottom curve 0.3 / 80f）。
+    // 运行时着色器不可用时 miuix 会自动忽略该开关，只保留原来的渐隐底板；
+    // 这里提前收窄为 null 条件，避免无意义地创建取景层。
+    val progressiveBlur = backdrop != null && isRuntimeShaderSupported()
     MiuixGlassTopAppBar(
         title = title,
         subtitle = subtitle,
         expandable = true,
-        backdrop = LocalTopBarGlassBackdrop.current,
+        progressiveBlur = progressiveBlur,
+        backdrop = backdrop,
         isContentScrolled = rememberGlassFloating(scrollBehavior).value,
         scrollBehavior = scrollBehavior?.miuixBehavior,
         modifier = modifier.fillMaxWidth(),
         navigationIcon = navigationIcon,
         actions = actions,
+        // 折叠时的大标题模糊是逐帧变化的 RenderEffect（BlurEffect）：在滑动首帧会撞上
+        // shader 编译 / 分层分配，Kiba 也显式关掉它（标题本身已有位移 + 淡出）。
+        // 渐进模糊带的 RenderEffect 是固定参数的（不随滚动重建），不受此影响。
+        titleBlurRadius = 0.dp,
     )
 }
 
@@ -92,6 +104,8 @@ fun TrackrMiuixTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
+    val backdrop = LocalTopBarGlassBackdrop.current
+    val progressiveBlur = backdrop != null && isRuntimeShaderSupported()
     Box(modifier = modifier.fillMaxWidth()) {
         MiuixGlassTopAppBar(
             // 收缩态：富文本时置空内部紧凑标题，由 MiuixCompactRichTitle 叠放；
@@ -100,12 +114,14 @@ fun TrackrMiuixTopBar(
             title = if (title == null) largeTitle else "",
             largeTitle = if (largeTitleContent != null) " " else largeTitle,
             expandable = true,
-            backdrop = LocalTopBarGlassBackdrop.current,
+            progressiveBlur = progressiveBlur,
+            backdrop = backdrop,
             isContentScrolled = rememberGlassFloating(scrollBehavior).value,
             scrollBehavior = scrollBehavior?.miuixBehavior,
             modifier = Modifier.fillMaxWidth(),
             navigationIcon = navigationIcon,
             actions = actions,
+            titleBlurRadius = 0.dp,
         )
         if (title != null) {
             MiuixCompactRichTitle(

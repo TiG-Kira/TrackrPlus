@@ -99,7 +99,8 @@ internal expect fun PlatformGlassScrim(
  *
  * - 展开态：miuix [PlatformGlassNavigationBar]（GlassNavigationBar）+ 共享内容取景层
  *   `glassNavBackdrop`，玻璃胶囊直接采样页面内容折射；
- * - 底部渐隐：`PlatformGlassScrim`（surface 四段竖渐变镜像顶栏），
+ * - 底部渐隐：`PlatformGlassScrim`（surface 四段竖渐变镜像顶栏）+ 渐进纹理模糊
+ *   （Kiba 同参 ProgressiveBlur.Bottom / curve 0.3 / 80f，无着色器时自动只留渐隐），
  *   位于 bottomBar 槽内（取景层子树之外），高度随收窄同步收缩；
  * - 收窄态：整块展开栏交叉淡出，左端由 miuix `glassPanel` 自绘单格玻璃方接管
  *   （当前页图标高亮），几何与弹簧由 [BarCollapsePolicy] 驱动，底边钉在展开底栏底边；
@@ -116,10 +117,14 @@ internal class MiuixFloatingTabBar : AppTabBar {
         onSelect: (ScreenKey) -> Unit,
         modifier: Modifier,
     ) {
+        // 没有可见页签时不渲染玻璃导航栏：GlassNavigationBar 的滑动手势会按 items.size
+        // 算格宽（0 会得到 NaN / 负区间并在 coerceIn 抛异常），空集合直接安全退出。
+        if (tabs.isEmpty()) return
         val items = tabs.map { key ->
             GlassTabItem(key = key, icon = tabBarIcon(key), label = bottomTabLabel(key))
         }
-        val selectedIndex = tabs.indexOf(selected).coerceAtLeast(0)
+        // 选中项不在可见页签里（状态恢复 / 页签被隐藏）时退回第一项，绝不能越界取 items[i]。
+        val selectedIndex = tabs.indexOf(selected).let { if (it >= 0) it else 0 }
         val backdrop = LocalPageGlassBackdropState.current?.current
         val progress = LocalGlassTabBarProgress.current
         val expand = LocalGlassTabBarExpand.current
@@ -343,5 +348,6 @@ private fun tabBarIcon(key: ScreenKey): ImageVector = when (key) {
     ScreenKey.RoutePlan -> vectorResource(Res.drawable.ic_route)
     ScreenKey.Reminders -> vectorResource(Res.drawable.ic_clock)
     ScreenKey.More -> vectorResource(Res.drawable.ic_settings)
-    else -> error("$key 不是顶层页签")
+    // 未知 / 已移除的页签 Key 只回落通用图标，不让 composition 因 error() 闪退。
+    else -> vectorResource(Res.drawable.ic_bus)
 }

@@ -476,7 +476,8 @@ internal fun bottomTabLabel(key: ScreenKey): String = when (key) {
     ScreenKey.RoutePlan -> "路线"
     ScreenKey.Reminders -> "定时"
     ScreenKey.More -> "设置"
-    else -> error("$key 不是顶层页签")
+    // 未知 / 已移除的 Key 不抛异常：底栏只是少一个可读标签，不能因此整页闪退。
+    else -> ""
 }
 
 /** 底栏净占位高度（不含系统导航栏安全区），供 [LocalBottomBarHeight] 输出给页面与乘车码 FAB。 */

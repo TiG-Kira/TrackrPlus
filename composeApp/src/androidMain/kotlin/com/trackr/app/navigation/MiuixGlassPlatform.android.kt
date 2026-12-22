@@ -12,11 +12,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.BlendColorEntry
+import top.yukonga.miuix.kmp.blur.BlurDefaults
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
+import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
 import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationBarDefaults
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
@@ -115,25 +120,55 @@ internal actual fun PlatformCompactGlassCell(
     }
 }
 
-/** Android：底部渐隐（surface 四段竖渐变镜像顶栏）。用户要求去掉渐进纹理模糊，只保留渐隐。 */
+/**
+ * Android：底部渐隐 + 渐进纹理模糊（与 Kiba 的 BottomBarEdgeMask 同参数）。
+ *
+ * - 渐隐：surface 四段竖渐变（0 透明 → 0.35/0.30 → 0.70/0.62 → 1.00/0.92），镜像顶栏；
+ * - 渐进模糊：`ProgressiveBlur.Bottom.copy(curve = 0.3f)`、80f、淡色混合 alpha 0.2，
+ *   叠在渐隐之下采样页面内容（先模糊背后、再盖渐隐色）。
+ * - 安全闸门：取景层为 null（无页面层 / 页面正在 dispose）或运行时着色器不支持
+ *   （API < 33）时完全不挂 `progressiveTextureBlur`，只画原来的渐隐，绝不触碰 AGSL。
+ */
 @Composable
 internal actual fun PlatformGlassScrim(
     backdrop: Backdrop?,
     fadeColor: Color,
     modifier: Modifier,
 ) {
+    val activeBackdrop = backdrop?.takeIf { isRuntimeShaderSupported() }
+    val blurColors = if (activeBackdrop != null) {
+        BlurDefaults.blurColors(
+            blendColors = listOf(BlendColorEntry(fadeColor.copy(alpha = 0.2f))),
+        )
+    } else {
+        null
+    }
     Box(
-        modifier = modifier.drawBehind {
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colorStops = arrayOf(
-                        0.00f to Color.Transparent,
-                        0.35f to fadeColor.copy(alpha = 0.30f),
-                        0.70f to fadeColor.copy(alpha = 0.62f),
-                        1.00f to fadeColor.copy(alpha = 0.92f),
-                    ),
-                ),
+        modifier = modifier
+            .then(
+                if (activeBackdrop != null && blurColors != null) {
+                    Modifier.progressiveTextureBlur(
+                        backdrop = activeBackdrop,
+                        shape = RectangleShape,
+                        gradient = ProgressiveBlur.Bottom.copy(curve = 0.3f),
+                        blurRadius = 80f,
+                        colors = blurColors,
+                    )
+                } else {
+                    Modifier
+                },
             )
-        },
+            .drawBehind {
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0.00f to Color.Transparent,
+                            0.35f to fadeColor.copy(alpha = 0.30f),
+                            0.70f to fadeColor.copy(alpha = 0.62f),
+                            1.00f to fadeColor.copy(alpha = 0.92f),
+                        ),
+                    ),
+                )
+            },
     )
 }

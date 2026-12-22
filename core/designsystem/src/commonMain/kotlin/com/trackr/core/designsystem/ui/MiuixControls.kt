@@ -693,6 +693,13 @@ fun Scaffold(
         backdropHolder?.put(backdropOwner, glassBackdrop)
         onDispose { backdropHolder?.remove(backdropOwner) }
     }
+    // content 里不能再读到本层的取景源：本层的 layerBackdrop 正包着 content，若 content 内的
+    // 玻璃控件采样本层就会形成 RenderNode 投影环（RenderThread 栈溢出原生 SIGSEGV）。
+    // 普通页面的顶栏 / 底栏槽都在内容层外，仍分别读本层与根注册表；只有 content 子树拿到
+    // 排除本层（及祖先内容层）的过滤视图，未来往 content 里加玻璃控件也只会安全回落。
+    val contentBackdropHolder = remember(backdropHolder, backdropOwner) {
+        backdropHolder?.forDescendants(backdropOwner)
+    }
     CompositionLocalProvider(LocalTopBarGlassBackdrop provides glassBackdrop) {
         MiuixScaffold(
             modifier = modifier,
@@ -712,7 +719,15 @@ fun Scaffold(
                         .layerBackdrop(glassBackdrop)
                         .background(containerColor)
                 ) {
-                    content(innerPadding)
+                    // LocalTopBarGlassBackdrop 在 content 子树里清空：页面自己的 Scaffold 会重新
+                    // provide 自己那层给 topBar；没有包 Scaffold 的顶栏拿不到「含自己的根层」，
+                    // 只会走 miuix 无 backdrop 的安全底板，不再可能自采样。
+                    CompositionLocalProvider(
+                        LocalPageGlassBackdropState provides contentBackdropHolder,
+                        LocalTopBarGlassBackdrop provides null,
+                    ) {
+                        content(innerPadding)
+                    }
                 }
             },
         )

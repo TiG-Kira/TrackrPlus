@@ -38,6 +38,7 @@ internal fun AppTabIcon(
         ScreenKey.RoutePlan -> icons.Route(contentDescription, tint = tint, size = size)
         ScreenKey.Reminders -> icons.Timer(contentDescription, tint = tint, size = size)
         ScreenKey.More -> icons.Me(contentDescription, tint = tint, size = size)
-        else -> error("$key 不是顶层页签")
+        // 未知 / 已移除的 Key 回落通用公交图标，避免恢复异常状态时 composition 抛错闪退。
+        else -> icons.Bus(contentDescription, tint = tint, size = size)
     }
 }

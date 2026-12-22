@@ -168,5 +168,5 @@ private fun dashboardTab(key: ScreenKey): DashboardTab = when (key) {
     ScreenKey.RoutePlan -> DashboardTab.Route
     ScreenKey.Reminders -> DashboardTab.Timer
     ScreenKey.More -> DashboardTab.Me
-    else -> error("$key 不是顶层页签")
+    else -> DashboardTab.Bus
 }

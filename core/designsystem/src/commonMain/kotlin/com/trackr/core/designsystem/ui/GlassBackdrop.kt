@@ -1,7 +1,7 @@
 package com.trackr.core.designsystem.ui
 
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import top.yukonga.miuix.kmp.blur.Backdrop
 
@@ -28,34 +28,72 @@ val LocalTopBarGlassBackdrop = staticCompositionLocalOf<Backdrop?> { null }
  *   `mutableStateMapOf.values.lastOrNull()`——后者依赖无序 HashMap 迭代，转场多页
  *   并存时会偶发取到正被 dispose 的旧页层，其 GraphicsLayer 已失效，miuix 采样到空
  *   内容即不绘制，底栏底板与圆钮便会同时消失。
- * - 用显式 [mutableStateOf] 暴露 [current]：put/remove 更新它即可让底栏/圆钮重组。
+ * - 用显式版本号暴露状态：put/remove 更新它即可让底栏/圆钮重组。
  *   这样即使某页层被移除，消费者也会立即重算并回落到有效层，不会持续采样失效层。
+ * - **内容子树过滤**：`Scaffold` 的内容层本身就包着它的 content。content 里若再放
+ *   采样页级层的玻璃控件（以后加的 FAB、页内玻璃卡片等），采样到含自己的层仍会成环。
+ *   因此 `Scaffold` 给 content 提供 [forDescendants] 视图：把本层（以及所有祖先内容层）
+ *   从候选里排除，找不到可采样的外层就回落 null（走 miuix 的实色 fallback）。
+ *   顶栏 / 底栏槽在内容层之外，不经过这个过滤。
  */
 @Stable
-class PageGlassBackdropState {
+class PageGlassBackdropState private constructor(
+    private val root: PageGlassBackdropState?,
+    private val excludedOwners: Set<Any>,
+) {
+    constructor() : this(null, emptySet())
+
     private data class Entry(val owner: Any, val backdrop: Backdrop)
 
-    /** 按注册顺序排列，最后一项即当前页层。 */
+    /** 所有视图共享同一份根注册表（视图本身不持有层）。 */
+    private val shared: PageGlassBackdropState get() = root ?: this
+
+    /** 按注册顺序排列，最后一项即最新注册的层；只在根实例上非空。 */
     private val layers = mutableListOf<Entry>()
 
-    private val _current = mutableStateOf<Backdrop?>(null)
+    /**
+     * 每次 put/remove 自增。读取它（而不是只读最后一层的 Backdrop）才能保证过滤视图
+     * 在「被移除的不是最后一项」时也收到失效通知，不会继续采样已经 dispose 的层。
+     */
+    private val version = mutableIntStateOf(0)
 
-    /** 当前应采样的页级取景层；无页面注册时为 null（消费者回落无采样分支）。 */
+    /** 当前应采样的页级取景层；无可采样的存活层时为 null（消费者回落无采样分支）。 */
     val current: Backdrop?
-        get() = _current.value
+        get() {
+            val state = shared
+            // 订阅所有增删（过滤视图的候选可能不是最后一层）。
+            state.version.intValue
+            if (state.layers.isEmpty()) return null
+            if (excludedOwners.isEmpty()) return state.layers.last().backdrop
+            for (index in state.layers.indices.reversed()) {
+                val entry = state.layers[index]
+                if (entry.owner !in excludedOwners) return entry.backdrop
+            }
+            return null
+        }
 
     fun put(owner: Any, backdrop: Backdrop) {
-        // 同一 owner 先移除旧项：backdrop 因图形资源重建而换新时，确保登记的是最新对象。
-        layers.removeAll { it.owner === owner }
-        layers.add(Entry(owner, backdrop))
-        _current.value = layers.last().backdrop
+        val state = shared
+        // 同一 owner 先移除旧项：backdrop 因图形资源重建而换新时，确保登记的是最新对象，
+        // 同时把它移到注册顺序末尾（最新页）。
+        state.layers.removeAll { it.owner === owner }
+        state.layers.add(Entry(owner, backdrop))
+        state.version.intValue++
     }
 
     fun remove(owner: Any) {
-        layers.removeAll { it.owner === owner }
-        // 回落到最后一个存活层（根 Scaffold 的整树层兜底），而非直接置 null。
-        _current.value = layers.lastOrNull()?.backdrop
+        val state = shared
+        if (state.layers.removeAll { it.owner === owner }) {
+            state.version.intValue++
+        }
     }
+
+    /**
+     * 给本层 Scaffold 的 content 子树使用的视图：不再把 [owner]（以及本视图已经排除的
+     * 所有祖先内容层）当作候选取景源。登记仍然写回同一份根注册表，根底栏仍可取到最新层。
+     */
+    fun forDescendants(owner: Any): PageGlassBackdropState =
+        PageGlassBackdropState(root = shared, excludedOwners = excludedOwners + owner)
 }
 
 val LocalPageGlassBackdropState = staticCompositionLocalOf<PageGlassBackdropState?> { null }
