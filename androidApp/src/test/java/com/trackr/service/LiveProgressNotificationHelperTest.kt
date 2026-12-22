@@ -903,7 +903,7 @@ class LiveProgressNotificationHelperTest {
     @Test
     fun nextStopIsTargetStop_windowRevertsToBoardingOrApproachingWord() {
         val hold = LiveProgressNotifier.CAPSULE_INFO_HOLD_MILLIS
-        // 下一站就是目标站（路线追踪 ON_BOARD）：15s 窗口内显示实时站名，收窄后右侧「本站下车」
+        // 下一站就是目标站（路线追踪 ON_BOARD）：15s 窗口内显示实时站名，收窄后右侧「准备下车」
         val riding = onBoardState().copy(
             stopsRemaining = 1,
             currentBusNextStopName = "深大北门",
@@ -917,7 +917,7 @@ class LiveProgressNotificationHelperTest {
         assertEquals("深大北门", liveNotifier.shortCriticalTextFor(riding))
         assertEquals("下一站", liveNotifier.capsulePhaseWord(riding))
         liveNotifier.capsuleClock = { 20_000L + hold }
-        assertEquals("本站下车", liveNotifier.shortCriticalTextFor(riding))
+        assertEquals("准备下车", liveNotifier.shortCriticalTextFor(riding))
         assertNull(liveNotifier.capsulePhaseWord(riding))
 
         // 车辆追踪（SINGLE + pinnedBus）：窗口收窄后右侧「即将到达」

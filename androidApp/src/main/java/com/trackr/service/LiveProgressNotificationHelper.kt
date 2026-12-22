@@ -689,8 +689,8 @@ class LiveProgressNotifier(
                 }
             }
             LegPhase.ON_BOARD -> when {
-                // 下一站就是目标站（路线追踪）：15s 窗口收窄后提示「本站下车」
-                state.stopsRemaining == 1 -> "本站下车"
+                // 下一站就是目标站（路线追踪）：15s 窗口收窄后提示「准备下车」
+                state.stopsRemaining == 1 -> "准备下车"
                 factuallyArrived && !isLastLeg(state) -> "换乘"
                 factuallyArrived -> "已进站"
                 state.stopsRemaining > 1 -> "${state.stopsRemaining}站下车"
