@@ -1,12 +1,12 @@
 {
-  "versionCode": 38,
-  "versionName": "1.2.2",
+  "versionCode": 39,
+  "versionName": "1.2.3",
   "minSupportedVersionCode": 1,
-  "changelog": "chore: LiveUpdate 通知「本站下车」改为「准备下车」\n- 下一站即目标站、15s 窗口收窄后的右侧文案：本站下车 → 准备下车\n- 同步测试断言与注释\n- 升版本 1.2.1 → 1.2.2 (versionCode 37 → 38)",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.2",
+  "changelog": "feat: 胶囊滚动窗口由 7 字扩为 8 字\n- 新增 CAPSULE_MARQUEE_WINDOW_LENGTH=8，与触发阈值 MAX_SHORT_TEXT_LENGTH=7 解耦：站名 >7 字才启动滚动不变\n- 滚动一屏给 8 个可见字，第 8 字故意超出系统胶囊一屏宽度被截断变暗显示一半，暗示后面还有字、观感优于 7 字\n- 窄分隔符（空格/半角标点）不占名额逻辑保持不变\n- 更新滚动测试期望值；展开态标题测试站名加长到 9 字以维持「胶囊读不全/展开完整」语义\n- 升版本 1.2.2 → 1.2.3 (versionCode 38 → 39)",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.3",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.2/trackrplus-1.2.2-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.2/trackrplus-1.2.2-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.3/trackrplus-1.2.3-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.3/trackrplus-1.2.3-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-22",
   "forceUpdate": false
