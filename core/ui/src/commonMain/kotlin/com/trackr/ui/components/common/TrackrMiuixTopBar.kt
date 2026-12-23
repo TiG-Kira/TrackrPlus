@@ -272,7 +272,22 @@ private fun GlassTopBarShell(
             .roundToInt()
 
         val background = measurables[0].measure(Constraints.fixed(width, bandHeight))
-        layout(width, height) {
+        // 向 Scaffold 上报「当前视觉高度」而不是恒定的展开高度。
+        //
+        // miuix 的折叠是 offset 机制（heightOffset 从 0 负向走到 heightOffsetLimit），
+        // 顶栏测量高度始终是展开态高度 → Scaffold 的 innerPadding.top 不随折叠变小
+        // → 页面内容永远避让到展开态下沿。顶栏收窄后，收窄下沿到展开下沿之间就成了
+        // 一片没有内容的空白（只有页面底色），看起来就是一条「实体顶栏」；而且那片
+        // 区域的取景层里没有任何内容，渐进模糊也就无从谈起。
+        //
+        // 这里把上报高度收到「顶栏当前视觉高度」，innerPadding.top 随折叠同步变小：
+        // 内容始终贴着顶栏下沿，滚动时内容能进入顶栏区域被渐进模糊采样。
+        // miuix Scaffold 不裁剪顶栏，缩小上报高度不影响顶栏自身的绘制。
+        val collapseOffset = state?.heightOffset?.takeIf { !it.isNaN() } ?: 0f
+        val collapsedTotalPx = (topInsetPx + collapsedHeightPx).roundToInt()
+        val visualHeight = (height + collapseOffset.roundToInt())
+            .coerceIn(collapsedTotalPx.coerceAtMost(height), height)
+        layout(width, visualHeight) {
             background.placeRelative(0, 0)
             foreground.placeRelative(0, 0)
         }
