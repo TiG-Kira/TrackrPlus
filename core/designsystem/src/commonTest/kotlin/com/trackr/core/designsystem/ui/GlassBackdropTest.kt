@@ -197,4 +197,36 @@ class PageGlassBackdropStateTest {
         state.remove(prevOwner)
         assertEquals(next, state.scrimBackdrop, "单页稳定后底栏 scrim 恢复纹理模糊")
     }
+
+    @Test
+    fun safeGlassBackdrop_onlyOnStableSingleNonRootPage() {
+        val state = PageGlassBackdropState()
+        val rootOwner = Any()
+        val pageOwner = Any()
+        val otherOwner = Any()
+        val root = FakeBackdrop("root")
+        val page = FakeBackdrop("page")
+        val other = FakeBackdrop("other")
+
+        // 只有根整树层（含所有页面/顶栏）时绝不能交给跨子树玻璃消费者采样：
+        // 历史上采样根 NavDisplay 层导致 HyperOS RenderThread 投影递归 SIGSEGV。
+        state.put(rootOwner, root, isRoot = true)
+        assertEquals(root, state.current, "current 仍保留整树兜底语义供内部过滤视图使用")
+        assertNull(state.safeGlassBackdrop, "跨子树玻璃消费者绝不采样整树根层")
+
+        // 单页稳定态：交付该页内容层（不含顶栏/底栏自身）。
+        state.put(pageOwner, page)
+        assertEquals(page, state.safeGlassBackdrop)
+
+        // 转场多页并存：退场页带水平位移，采样会成环或错位，统一回落 null 走实色 fallback。
+        state.put(otherOwner, other)
+        assertEquals(other, state.current)
+        assertNull(state.safeGlassBackdrop, "转场多页并存时不向玻璃消费者交付任何采样源")
+
+        state.remove(otherOwner)
+        assertEquals(page, state.safeGlassBackdrop, "单页稳定后恢复采样")
+
+        state.remove(pageOwner)
+        assertNull(state.safeGlassBackdrop, "页面全部 dispose 后不回落整树根层")
+    }
 }

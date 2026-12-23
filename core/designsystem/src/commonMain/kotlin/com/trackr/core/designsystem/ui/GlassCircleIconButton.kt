@@ -28,7 +28,7 @@ fun GlassCircleIconButton(
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val backdrop = LocalPageGlassBackdropState.current?.current
+    val backdrop = LocalPageGlassBackdropState.current?.safeGlassBackdrop
     GlassIconButton(
         onClick = onClick,
         backdrop = backdrop,

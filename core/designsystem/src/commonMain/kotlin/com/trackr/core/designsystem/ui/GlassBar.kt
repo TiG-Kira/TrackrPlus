@@ -41,7 +41,7 @@ fun GlassBar(
     fallbackColor: Color? = null,
     content: @Composable () -> Unit,
 ) {
-    val backdrop = LocalPageGlassBackdropState.current?.current
+    val backdrop = LocalPageGlassBackdropState.current?.safeGlassBackdrop
     val shape = RoundedCornerShape(
         topStart = topCornerRadius,
         topEnd = topCornerRadius,

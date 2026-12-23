@@ -80,7 +80,7 @@ fun TransitCodeFab(
 ) {
     GlassIconButton(
         onClick = onClick,
-        backdrop = LocalPageGlassBackdropState.current?.current,
+        backdrop = LocalPageGlassBackdropState.current?.safeGlassBackdrop,
         size = 48.dp,
         modifier = modifier
             .height(48.dp)

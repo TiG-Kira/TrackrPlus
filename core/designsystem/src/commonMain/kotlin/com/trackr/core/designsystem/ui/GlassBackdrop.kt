@@ -98,6 +98,21 @@ class PageGlassBackdropState private constructor(
     val current: Backdrop? get() = pickEntry()?.backdrop
 
     /**
+     * 专供**跨子树玻璃消费者**（顶栏以外的底栏胶囊 / 圆钮 / 收窄单格 / 页内 GlassBar /
+     * GlassCircleIconButton / TransitCodeFab）的安全取景层，返回 null 即走 miuix 实色 fallback、
+     * 零采样、零 `projectBackwards` 投影。
+     *
+     * 为什么不能直接用 [current]：miuix rc06 的 `LayerBackdrop.shouldSkipSampling` 只靠 Compose
+     * 节点树的 `isCapturedByAncestor` 挡自采样，而本项目把取景层经全局注册表 / CompositionLocal
+     * 跨子树交给玻璃控件，绕开了那层树关系判定。一旦采样到「含消费者自身的整树根层」或「转场
+     * 多页并存时带水平滑动位移的退场页」，hwui `RenderNode::prepareTreeImpl` 投影递归会在
+     * HyperOS 实机以 RenderThread 栈溢出（SIGSEGV）闪退——这与渐进模糊开关无关，因此无模糊
+     * 版本同样复现。仅在「单页稳定态且栈顶是非 root 页面层」时交付采样源，从结构上杜绝该环。
+     */
+    val safeGlassBackdrop: Backdrop?
+        get() = pickEntry()?.takeIf { !it.isRoot && activePageLayerCount == 1 }?.backdrop
+
+    /**
      * 专供根底栏 scrim 的渐进纹理模糊使用，返回 null 即回落纯四段渐隐：
      * - 当前页禁止纹理模糊（全屏原生地图页，原生 View 坐标与屏幕不一致、采样会糊成发白
      *   雾带且与底栏对不齐）；
