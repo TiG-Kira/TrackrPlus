@@ -894,13 +894,11 @@ private fun LineTopBar(
             }
         },
         scrollBehavior = scrollBehavior,
-        // 折叠后的顶栏 band 完全透明：miuix 的 band = 渐进模糊纹理 + surface 实色 scrim，
-        // 两者共用同一透明度（bandProgress × backgroundAlpha）。只要 backgroundAlpha 不是 0，
-        // 那层 surface scrim 就会压在下层内容上，把正文标题「切」掉半截，看上去就是一条
-        // 实体顶栏。这里取 0：band 整个不绘制，顶栏只留悬浮的玻璃按钮，正文原样透上来。
-        // 注意：band 归零同时会去掉顶栏的渐进模糊带（两者绑定同一 alpha），顶栏玻璃按钮
-        // 自身的玻璃材质不受影响。
-        bandBackgroundAlpha = { 0f },
+        // 折叠后的顶栏 band「透明化」：只保留 miuix 的渐进模糊（progressive blur），
+        // 去掉那层 surface 实色 scrim。miuix 把两者焊在同一个 alpha 上、公开参数拆不开，
+        // 所以由 TrackrMiuixTopBar 自绘一条只含渐进模糊的 band（高度口径与 miuix 对齐），
+        // 正文标题不再被实体栏「切」掉半截。
+        transparentBand = true,
     )
 }
 
