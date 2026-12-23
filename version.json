@@ -1,12 +1,12 @@
 {
-  "versionCode": 47,
-  "versionName": "1.2.11",
+  "versionCode": 48,
+  "versionName": "1.2.12",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 顶栏上报高度随折叠收缩——消除收窄态顶栏下方的空白实体带\n1.2.10 把 band 的实色 scrim 换成自绘渐进模糊后，公交页收窄态顶栏下方\n仍是一片「实体」色带。根因不在 band 绘制，而在避让：\n\nmiuix 的折叠是 offset 机制（heightOffset 从 0 负向走到 heightOffsetLimit），\n顶栏的测量高度始终是「展开态高度」，GlassTopAppBarLayout 不会随折叠变矮。\nScaffold 的 innerPadding.top 取的就是 topBarPlaceable.height，因此恒等于\n展开态高度。页面内容（LazyVerticalGrid 的 contentPadding.top）永远避让到\n展开态下沿：顶栏收窄后，收窄下沿到展开下沿之间就成了没有任何内容的空白，\n只有页面底色——而玻璃取景层里那片区域也只剩底色，渐进模糊采样纯色等于\n没有模糊，视觉上仍是一条实体顶栏。\n\n修法：GlassTopBarShell 在 layout 时向 Scaffold 上报「当前视觉高度」\n（展开高度 + heightOffset，下限为 statusBar + 52dp），而不是恒定的展开\n高度。innerPadding.top 随折叠同步变小，内容始终贴着顶栏下沿，滚动时内容\n能真正进入顶栏区域被渐进模糊采样。miuix Scaffold 不裁剪顶栏，缩小上报\n高度不影响顶栏自身绘制与滚动机制（heightOffsetLimit 仍由内部\nonSizeChanged 按大标题高度计算，不受此处影响）。\n\n版本：1.2.10 → 1.2.11（versionCode 46 → 47）",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.11",
+  "changelog": "fix: 模糊带收窄到顶栏视觉高度 + 撤销线路详情页的额外避让\n1.2.11 的 band 高度沿用了 miuix GlassTopAppBarLayout 的 coveredHeight 公式\n（height + heightOffsetLimit - heightOffset + BandOverhang）。折叠态时\nheightOffset 走到 limit，coveredHeight 反而顶回整个展开高度，再加 10dp\noverhang——模糊带一路拖到展开态下沿，把顶栏下面一片正文一起糊掉。\n\n改为 band 高度 = 顶栏当前视觉高度（height + heightOffset，钳在\nstatusBar + 52dp ~ 展开高度之间），随折叠同步收缩；ProgressiveBlur.Top\n本身在 band 底部就衰减到 0，不再需要额外 overhang。\n\n带子收窄后，线路详情页之前为防止首行被模糊带污染而加的 +12.dp 缓冲\n（contentTopPadding / viewportHeight 同步改动）不再需要，一并撤销回\ninnerPadding.calculateTopPadding()。\n\n版本：1.2.11 → 1.2.12（versionCode 47 → 48）",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.12",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.11/trackrplus-1.2.11-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.11/trackrplus-1.2.11-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.12/trackrplus-1.2.12-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.12/trackrplus-1.2.12-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-23",
   "forceUpdate": false
