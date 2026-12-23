@@ -29,6 +29,7 @@ import com.trackr.core.model.TrackingSession
 import com.trackr.core.model.TrackingSessionState
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.core.model.WatchedLine
+import com.trackr.core.model.withRouteNumberSuffix
 import com.trackr.core.navigation.deeplink.DeepLinkUris
 import com.trackr.util.TransitCodeHelper
 import com.trackr.service.vendor.LiveUpdatePromotion
@@ -409,6 +410,12 @@ class LiveProgressNotifier(
             )
             .build()
 
+    /**
+     * LiveUpdate 通知的 UI 层线路显示名：纯数字/字母数字路号补「路」字。
+     * 只用于最终渲染的文本，会话 / 数据层仍保留上游原始线路名（匹配上游要用原值）。
+     */
+    private fun displayLineName(name: String): String = name.trim().withRouteNumberSuffix()
+
     /** 通知上的文字 */
     data class NotificationTexts(
         val title: String,
@@ -687,7 +694,7 @@ class LiveProgressNotifier(
                 factuallyArrived -> "已进站"
                 state.stopsRemaining == 0 -> "即将进站"
                 else -> {
-                    val withLine = "${state.lineName} ${state.stopsRemaining}站"
+                    val withLine = "${displayLineName(state.lineName)} ${state.stopsRemaining}站"
                     if (withLine.length <= MAX_SHORT_TEXT_LENGTH) withLine else "等车${state.stopsRemaining}站"
                 }
             }
@@ -838,13 +845,14 @@ class LiveProgressNotifier(
                 // 大字进标题、小字进正文，和线路页、追踪卡同一套 ArrivalText
                 val arrival = ArrivalText.stateForSession(state)
                 val display = ArrivalText.format(arrival)
+                val lineName = displayLineName(state.lineName)
                 val title = when {
-                    arrival is ArrivalState.Loading -> "${state.lineName} 等车 · $boardName"
-                    arrival is ArrivalState.Arriving -> "${state.lineName} 已进站 · $boardName"
+                    arrival is ArrivalState.Loading -> "$lineName 等车 · $boardName"
+                    arrival is ArrivalState.Arriving -> "$lineName 已进站 · $boardName"
                     arrival is ArrivalState.OnTheWay && arrival.minutes != null ->
-                        "${state.lineName} ${display.headline}到 $boardName"
-                    state.stopsRemaining == 0 -> "${state.lineName} 即将进站 $boardName"
-                    else -> "${state.lineName} 还有 ${state.stopsRemaining} 站到 $boardName"
+                        "$lineName ${display.headline}到 $boardName"
+                    state.stopsRemaining == 0 -> "$lineName 即将进站 $boardName"
+                    else -> "$lineName 还有 ${state.stopsRemaining} 站到 $boardName"
                 }
                 val content = when (arrival) {
                     ArrivalState.Loading -> state.statusSummary
@@ -861,7 +869,8 @@ class LiveProgressNotifier(
                     state.stopsRemaining == 0 -> "下一站 $dropName，准备下车"
                     else -> "还有 ${state.stopsRemaining} 站在 $dropName 下车"
                 }
-                val transfer = nextLineName?.takeIf { !isLastLeg(state) && it.isNotBlank() }?.let { "下车后换乘 $it" }
+                val transfer = nextLineName?.takeIf { !isLastLeg(state) && it.isNotBlank() }
+                    ?.let { "下车后换乘 ${displayLineName(it)}" }
                 val range = state.boardStopName.takeIf { it.isNotBlank() }?.let { "$it → $dropName" }
                 val content = if (state.isSignalLost) {
                     listOfNotNull("信号丢失，显示的是上次位置", transfer).joinToString(" · ")
@@ -885,13 +894,14 @@ class LiveProgressNotifier(
     ): NotificationTexts {
         val isMultiLeg = state.totalLegs > 1
         val currentLegNum = state.currentLegIndex + 1
+        val lineName = displayLineName(state.lineName)
         val title = if (isMultiLeg) {
             val destination = state.endStopName.ifEmpty { state.targetStopName }
-            "[$currentLegNum/${state.totalLegs}程] ${state.lineName} 开往 $destination"
+            "[$currentLegNum/${state.totalLegs}程] $lineName 开往 $destination"
         } else if (state.endStopName.isNotEmpty()) {
-            "${state.lineName} 开往 ${state.endStopName}"
+            "$lineName 开往 ${state.endStopName}"
         } else {
-            "${state.lineName} 实时在途追踪"
+            "$lineName 实时在途追踪"
         }
 
         // 到站文字走 ArrivalText：「科技园：8 分钟 · 还有 4 站」「科技园：到站了，快去上车」
@@ -919,7 +929,7 @@ class LiveProgressNotifier(
         } else if (state.isPinnedBus) {
             val plate = state.pinnedPlate.ifBlank { "这辆车" }
             if (!nextLineName.isNullOrBlank()) {
-                "只追 $plate · 下车后追踪 $nextLineName"
+                "只追 $plate · 下车后追踪 ${displayLineName(nextLineName)}"
             } else {
                 "只追 $plate · 第${state.targetOrder}站"
             }
@@ -982,7 +992,7 @@ class LiveProgressNotifier(
         val shortText = shortCriticalTextFor(state)
         val stopName = state.boardStopName.ifBlank { state.targetStopName }.ifBlank { "上车站" }
         if (state.legPhase == LegPhase.ON_BOARD) {
-            val title = "已上 ${state.lineName}"
+            val title = "已上 ${displayLineName(state.lineName)}"
             val content = when {
                 state.isSignalLost -> "信号丢失，显示的是上次位置"
                 state.lockedBusId == null || state.stopsRemaining < 0 -> state.statusSummary
@@ -1001,7 +1011,7 @@ class LiveProgressNotifier(
         }
         val choice = watch.boardChoice
         if (choice != null) {
-            val names = choice.options.joinToString("、") { it.lineName }
+            val names = choice.options.joinToString("、") { displayLineName(it.lineName) }
             return NotificationTexts("$names 都在 $stopName", "上了哪辆？打开追客选一下", subText, "上了哪辆")
         }
         val primaryTexts = buildTexts(state)
@@ -1017,7 +1027,7 @@ class LiveProgressNotifier(
 
     /** 一起等列表里一条线的短文字：「M194 9 分钟」「M194 3 站」「M194 到站了」「M194 暂无来车」 */
     internal fun watchLineShort(line: WatchedLine): String {
-        val name = line.line.lineName
+        val name = displayLineName(line.line.lineName)
         val minutes = ArrivalText.minutesOf(line.etaSeconds)
         return when {
             line.busId == null -> if (line.hasData) "$name 暂无来车" else "$name 暂无数据"

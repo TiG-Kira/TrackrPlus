@@ -12,6 +12,7 @@ import com.trackr.core.domain.arrival.ArrivalRules
 import com.trackr.core.domain.math.RouteProjectionMath
 import com.trackr.core.model.LegPhase
 import com.trackr.core.model.TrackingSessionState
+import com.trackr.core.model.withRouteNumberSuffix
 import com.trackr.service.LiveProgressNotifier
 import org.json.JSONObject
 
@@ -183,10 +184,11 @@ object XiaomiFocusAdapter {
             //（站名来自 LiveBus.nextStopName，窗口与系统状态栏胶囊一致）；等车 / 接近目标站走原有短文案。
             capsuleText = notifierTexts.shortCriticalTextFor(state)
 
+            val displayLineName = state.lineName.trim().withRouteNumberSuffix()
             title = if (state.endStopName.isNotEmpty()) {
-                "${state.lineName} 开往 ${state.endStopName}"
+                "$displayLineName 开往 ${state.endStopName}"
             } else {
-                "${state.lineName} 实时在途追踪"
+                "$displayLineName 实时在途追踪"
             }
 
             val etaFormatted = RouteProjectionMath.formatEtaText(state.etaSeconds, state.isBusArrivedAtStop)
@@ -250,7 +252,7 @@ object XiaomiFocusAdapter {
                     put("protocol", 1)
                     put("type", "bus")
                     put("baseInfo", JSONObject().apply {
-                        put("title", state.lineName)
+                        put("title", state.lineName.trim().withRouteNumberSuffix())
                         put("content", capsuleText)
                     })
                     put("capsule", JSONObject().apply {

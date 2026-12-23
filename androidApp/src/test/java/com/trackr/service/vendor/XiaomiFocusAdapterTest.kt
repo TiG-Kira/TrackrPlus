@@ -215,9 +215,9 @@ class XiaomiFocusAdapterTest {
             totalLegs = 2
         )
         val waitingV2 = JSONObject(XiaomiFocusAdapter.buildJsonPayload(waiting)).getJSONObject("param_v2")
-        assertEquals("B612 2站", waitingV2.getJSONObject("capsule").getString("text"))
-        // 等车标题和常驻通知同一套 ArrivalText：分钟为主
-        assertEquals("B612 4 分钟到 科技园", waitingV2.getJSONObject("baseInfo").getString("title"))
+        assertEquals("等车2站", waitingV2.getJSONObject("capsule").getString("text"))
+        // 等车标题和常驻通知同一套 ArrivalText：分钟为主；UI 层给纯数字路号补「路」
+        assertEquals("B612路 4 分钟到 科技园", waitingV2.getJSONObject("baseInfo").getString("title"))
         assertEquals("第 1/2 程 · 等车", waitingV2.getJSONObject("baseInfo").getString("subTitle"))
         // 等车区间 2 → 5
         assertEquals(300, waitingV2.getJSONObject("progress").getInt("max"))
@@ -226,7 +226,7 @@ class XiaomiFocusAdapterTest {
         val onBoardV2 = JSONObject(XiaomiFocusAdapter.buildJsonPayload(onBoard, nextLineName = "M492")).getJSONObject("param_v2")
         assertEquals("2站下车", onBoardV2.getJSONObject("capsule").getString("text"))
         assertEquals("还有 2 站在 深大北门 下车", onBoardV2.getJSONObject("baseInfo").getString("title"))
-        assertTrue(onBoardV2.getJSONObject("baseInfo").getString("content").contains("下车后换乘 M492"))
+        assertTrue(onBoardV2.getJSONObject("baseInfo").getString("content").contains("下车后换乘 M492路"))
         // 乘车区间 5 → 9
         assertEquals(400, onBoardV2.getJSONObject("progress").getInt("max"))
     }

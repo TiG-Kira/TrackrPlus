@@ -237,7 +237,8 @@ class LiveProgressNotificationHelperTest {
 
     @Test
     fun shortCriticalText_byPhase() {
-        assertEquals("B612 2站", liveNotifier.shortCriticalTextFor(waitingState()))
+        // 补「路」后超过 7 字符上限，回退「等车2站」
+        assertEquals("等车2站", liveNotifier.shortCriticalTextFor(waitingState()))
         assertEquals("等车2站", liveNotifier.shortCriticalTextFor(waitingState().copy(lineName = "高峰专线12")))
         assertEquals("2站下车", liveNotifier.shortCriticalTextFor(onBoardState()))
         val arrivedTransfer = onBoardState().copy(stopsRemaining = 0, isBusArrivedAtStop = true)
@@ -252,23 +253,23 @@ class LiveProgressNotificationHelperTest {
     @Test
     fun buildTexts_waitingBoard() {
         val texts = liveNotifier.buildTexts(waitingState(), nextLineName = "M492")
-        assertEquals("B612 4 分钟到 科技园", texts.title)
+        assertEquals("B612路 4 分钟到 科技园", texts.title)
         assertEquals("还有 2 站", texts.content)
         assertEquals("第 1/2 程 · 等车", texts.subText)
 
         val noEta = liveNotifier.buildTexts(waitingState().copy(etaSeconds = -1))
-        assertEquals("B612 还有 2 站到 科技园", noEta.title)
+        assertEquals("B612路 还有 2 站到 科技园", noEta.title)
         assertEquals("暂无到站时间", noEta.content)
 
         val nextStop = liveNotifier.buildTexts(waitingState().copy(stopsRemaining = 0, etaSeconds = 90))
-        assertEquals("B612 2 分钟到 科技园", nextStop.title)
+        assertEquals("B612路 2 分钟到 科技园", nextStop.title)
         assertEquals("即将进站", nextStop.content)
         assertEquals("即将进站", liveNotifier.shortCriticalTextFor(waitingState().copy(stopsRemaining = 0, etaSeconds = 90)))
 
         // 真正停靠才算「已进站」；只有 ETA 进站但未停靠是「即将进站」（见 ArrivalText.stateForSession）
         val arrived = waitingState().copy(stopsRemaining = 0, etaSeconds = 30, isBusArrivedAtStop = true)
         val arrivedTexts = liveNotifier.buildTexts(arrived)
-        assertEquals("B612 已进站 · 科技园", arrivedTexts.title)
+        assertEquals("B612路 已进站 · 科技园", arrivedTexts.title)
         assertEquals("快去上车，上车后点「我已上车」", arrivedTexts.content)
         assertEquals("已进站", liveNotifier.shortCriticalTextFor(arrived))
     }
@@ -301,7 +302,7 @@ class LiveProgressNotificationHelperTest {
         // 没锁到实时站名（数据源没给）时不追加实时站行
         val texts = liveNotifier.buildTexts(onBoardState(), nextLineName = "M492")
         assertEquals("还有 2 站在 深大北门 下车", texts.title)
-        assertEquals("约 5 分钟 · 下车后换乘 M492 · 科技园 → 深大北门", texts.content)
+        assertEquals("约 5 分钟 · 下车后换乘 M492路 · 科技园 → 深大北门", texts.content)
         assertEquals("第 1/2 程 · 乘车", texts.subText)
 
         // 最后一程不写换乘
@@ -612,7 +613,7 @@ class LiveProgressNotificationHelperTest {
         // 等车阶段不使用实时站名，保持原有短文案
         val waiting = waitingState().copy(currentBusNextStopName = "站点2")
         assertFalse(liveNotifier.capsuleRotating(waiting))
-        assertEquals("B612 2站", liveNotifier.shortCriticalTextFor(waiting))
+        assertEquals("等车2站", liveNotifier.shortCriticalTextFor(waiting))
     }
 
     @Test
@@ -720,9 +721,9 @@ class LiveProgressNotificationHelperTest {
     @Test
     fun watchTogether_waiting_titleIsFastest_contentNamesOnlySecondLine() {
         val notification = liveNotifier.buildNotification(context, watchWaitingState(), watch = threeLines)
-        assertEquals("325 4 分钟到 科技园站", notification.extras.getCharSequence("android.title")?.toString())
+        assertEquals("325路 4 分钟到 科技园站", notification.extras.getCharSequence("android.title")?.toString())
         val content = notification.extras.getCharSequence("android.text")?.toString().orEmpty()
-        assertTrue(content, content.endsWith("M194 9 分钟"))
+        assertTrue(content, content.endsWith("M194路 9 分钟"))
         // R6：只写前 2 条
         assertFalse(content, content.contains("19 "))
         assertEquals("一起等 3 条", notification.extras.getCharSequence("android.subText")?.toString())
@@ -762,7 +763,7 @@ class LiveProgressNotificationHelperTest {
             )
         )
         val texts = liveNotifier.buildWatchTexts(watchWaitingState(), choice)
-        assertEquals("325、M194 都在 科技园站", texts.title)
+        assertEquals("325路、M194路 都在 科技园站", texts.title)
         assertTrue(texts.content.contains("上了哪辆"))
 
         val onBoard = watchWaitingState().copy(
@@ -774,7 +775,7 @@ class LiveProgressNotificationHelperTest {
             etaSeconds = -1
         )
         val riding = liveNotifier.buildWatchTexts(onBoard, LiveProgressNotifier.WatchNotice(emptyList(), null))
-        assertEquals("已上 325", riding.title)
+        assertEquals("已上 325路", riding.title)
         // 没有实时下一站名时不追加实时站行
         assertEquals("还有 6 站到终点 白石洲", riding.content)
     }
@@ -805,10 +806,10 @@ class LiveProgressNotificationHelperTest {
 
     @Test
     fun watchTogether_lineShortTexts() {
-        assertEquals("M194 9 分钟", liveNotifier.watchLineShort(watched("L2", "M194", eta = 540, stops = 4)))
-        assertEquals("M194 3 站", liveNotifier.watchLineShort(watched("L2", "M194", stops = 3)))
-        assertEquals("M194 已进站", liveNotifier.watchLineShort(watched("L2", "M194", stops = 0, arrived = true)))
-        assertEquals("M194 暂无来车", liveNotifier.watchLineShort(watched("L2", "M194", busId = null)))
+        assertEquals("M194路 9 分钟", liveNotifier.watchLineShort(watched("L2", "M194", eta = 540, stops = 4)))
+        assertEquals("M194路 3 站", liveNotifier.watchLineShort(watched("L2", "M194", stops = 3)))
+        assertEquals("M194路 已进站", liveNotifier.watchLineShort(watched("L2", "M194", stops = 0, arrived = true)))
+        assertEquals("M194路 暂无来车", liveNotifier.watchLineShort(watched("L2", "M194", busId = null)))
     }
 
     // D3：锁屏可见性。直接建实例，不走 object 转发
@@ -1074,5 +1075,32 @@ class LiveProgressNotificationHelperTest {
         val texts = liveNotifier.buildTexts(waiting, nextLineName = null)
         assertEquals(texts.title, notif.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
         assertEquals(texts.content, notif.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
+    }
+
+    @Test
+    fun liveUpdate_uiLayerAddsRouteSuffix_onlyForNumericRouteNumbers() {
+        val numeric = waitingState().copy(lineName = "388")
+        val texts = liveNotifier.buildTexts(numeric, nextLineName = "旅游专线2")
+        assertEquals("388路 4 分钟到 科技园", texts.title)
+        assertTrue("UI 补字不得改动会话里的数据层线路名", numeric.lineName == "388")
+
+        val special = waitingState().copy(lineName = "旅游专线2")
+        assertEquals("旅游专线2 4 分钟到 科技园", liveNotifier.buildTexts(special).title)
+
+        // 胶囊短文案同样补字；超 7 字符时回退「等车N站」
+        assertEquals("388路 2站", liveNotifier.shortCriticalTextFor(numeric.copy(stopsRemaining = 2)))
+        assertEquals("等车2站", liveNotifier.shortCriticalTextFor(special.copy(stopsRemaining = 2)))
+
+        // 一起等列表、待选、换乘文案都补字
+        assertEquals("388路 9 分钟", liveNotifier.watchLineShort(watched("L1", "388", eta = 540)))
+        assertEquals("旅游专线2 9 分钟", liveNotifier.watchLineShort(watched("L2", "旅游专线2", eta = 540)))
+        val choice = LiveProgressNotifier.WatchNotice(
+            lines = listOf(watched("L1", "388")),
+            boardChoice = BoardChoice(
+                options = listOf(BoardOption(lineId = "L1", lineName = "388", busId = "a")),
+                sinceMillis = 0L
+            )
+        )
+        assertEquals("388路 都在 科技园", liveNotifier.buildWatchTexts(numeric, choice).title)
     }
 }
