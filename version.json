@@ -1,12 +1,12 @@
 {
-  "versionCode": 46,
-  "versionName": "1.2.10",
+  "versionCode": 47,
+  "versionName": "1.2.11",
   "minSupportedVersionCode": 1,
-  "changelog": "feat: 顶栏 band 透明化——去掉实体 scrim，保留 miuix 渐进模糊\nmiuix 0.9.5-rc06 的 ProgressiveTopAppBarBand 把「渐进模糊纹理」与「surface 实色\nscrim」焊在同一个 alpha 上（bandProgress × backgroundAlpha），且 scrimBrush 硬编码\n在 private 函数里：backgroundAlpha=0 会连模糊一起关掉，而 scrim 用的是\nsurface.copy(alpha=0.56f)，Color.copy(alpha=) 会覆盖 alpha 保留 RGB，把主题 surface\n改成透明只会得到一层 56% 的黑色雾——公开 API 层面无法拆分二者。\n\n改为自绘 band：\n- miuix 内建 band 整体不绘制（backgroundAlpha = { 0f }）；\n- 自绘一条只含渐进模糊的 band，参数与 miuix 完全一致\n  （ProgressiveBlur.Top.copy(startFraction = 0f, curve = 0.6f)、半径 32dp）；\n- band 高度口径逐行对齐 miuix GlassTopAppBarLayout 的 progressive 分支\n  （coveredHeight + BandOverhang，coveredHeight 随 heightOffset 变化），\n  保证模糊渐隐位置与 miuix 一致；\n- 透明度沿用 collapsedFraction，折叠渐显、展开归零。\n\n顶栏玻璃按钮仍走 miuix 自己的 progressiveBackdrop 采样链路，不受影响。\n线路详情页改用新的 transparentBand 参数，首页 / 站台 / 线路详情等所有 miuix\n玻璃顶栏统一生效：收窄态顶栏下方只剩渐进模糊，不再有实体栏。\n\n版本：1.2.9 → 1.2.10（versionCode 45 → 46）",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.10",
+  "changelog": "fix: 顶栏上报高度随折叠收缩——消除收窄态顶栏下方的空白实体带\n1.2.10 把 band 的实色 scrim 换成自绘渐进模糊后，公交页收窄态顶栏下方\n仍是一片「实体」色带。根因不在 band 绘制，而在避让：\n\nmiuix 的折叠是 offset 机制（heightOffset 从 0 负向走到 heightOffsetLimit），\n顶栏的测量高度始终是「展开态高度」，GlassTopAppBarLayout 不会随折叠变矮。\nScaffold 的 innerPadding.top 取的就是 topBarPlaceable.height，因此恒等于\n展开态高度。页面内容（LazyVerticalGrid 的 contentPadding.top）永远避让到\n展开态下沿：顶栏收窄后，收窄下沿到展开下沿之间就成了没有任何内容的空白，\n只有页面底色——而玻璃取景层里那片区域也只剩底色，渐进模糊采样纯色等于\n没有模糊，视觉上仍是一条实体顶栏。\n\n修法：GlassTopBarShell 在 layout 时向 Scaffold 上报「当前视觉高度」\n（展开高度 + heightOffset，下限为 statusBar + 52dp），而不是恒定的展开\n高度。innerPadding.top 随折叠同步变小，内容始终贴着顶栏下沿，滚动时内容\n能真正进入顶栏区域被渐进模糊采样。miuix Scaffold 不裁剪顶栏，缩小上报\n高度不影响顶栏自身绘制与滚动机制（heightOffsetLimit 仍由内部\nonSizeChanged 按大标题高度计算，不受此处影响）。\n\n版本：1.2.10 → 1.2.11（versionCode 46 → 47）",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.11",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.10/trackrplus-1.2.10-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.10/trackrplus-1.2.10-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.11/trackrplus-1.2.11-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.11/trackrplus-1.2.11-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-23",
   "forceUpdate": false
