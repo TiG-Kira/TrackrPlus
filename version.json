@@ -1,12 +1,12 @@
 {
-  "versionCode": 45,
-  "versionName": "1.2.9",
+  "versionCode": 46,
+  "versionName": "1.2.10",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 升级 Compose 至 1.13.1 修复停用节点 measure 崩溃并发布 v1.2.9\nv1.2.8 线上崩溃（java.lang.IllegalArgumentException: measure is called on a\ndeactivated node）定位为 Compose 1.12.1 框架缺陷：节点被停用后仍留在\nrelayoutNodes 中被 measure。Compose 1.13.0 起 MeasureAndLayoutDelegate\n新增 onNodeDeactivated，把停用节点移出重排队列，官方已修复。\n\n同时项目此前把 Compose 钉在 1.12.1，而 miuix 0.9.5-rc06 内部依赖的是\nCompose 1.13.0，属版本错配；现统一对齐到 1.13.x（composeBom 2026.12.00、\ncomposeMultiplatform 1.13.0、material3 1.5.0）。\n\n崩溃发生在渲染线程 draw 阶段遍历已停用节点时，常见于系统预启动\n（prestart-top-activity）预热或导航转场期间旧页面节点停用的瞬间；\n上一版已收紧跨子树玻璃取景层（safeGlassBackdrop）避免采样已停用页面。\n\nversionCode 45 / versionName 1.2.9",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.9",
+  "changelog": "feat: 顶栏 band 透明化——去掉实体 scrim，保留 miuix 渐进模糊\nmiuix 0.9.5-rc06 的 ProgressiveTopAppBarBand 把「渐进模糊纹理」与「surface 实色\nscrim」焊在同一个 alpha 上（bandProgress × backgroundAlpha），且 scrimBrush 硬编码\n在 private 函数里：backgroundAlpha=0 会连模糊一起关掉，而 scrim 用的是\nsurface.copy(alpha=0.56f)，Color.copy(alpha=) 会覆盖 alpha 保留 RGB，把主题 surface\n改成透明只会得到一层 56% 的黑色雾——公开 API 层面无法拆分二者。\n\n改为自绘 band：\n- miuix 内建 band 整体不绘制（backgroundAlpha = { 0f }）；\n- 自绘一条只含渐进模糊的 band，参数与 miuix 完全一致\n  （ProgressiveBlur.Top.copy(startFraction = 0f, curve = 0.6f)、半径 32dp）；\n- band 高度口径逐行对齐 miuix GlassTopAppBarLayout 的 progressive 分支\n  （coveredHeight + BandOverhang，coveredHeight 随 heightOffset 变化），\n  保证模糊渐隐位置与 miuix 一致；\n- 透明度沿用 collapsedFraction，折叠渐显、展开归零。\n\n顶栏玻璃按钮仍走 miuix 自己的 progressiveBackdrop 采样链路，不受影响。\n线路详情页改用新的 transparentBand 参数，首页 / 站台 / 线路详情等所有 miuix\n玻璃顶栏统一生效：收窄态顶栏下方只剩渐进模糊，不再有实体栏。\n\n版本：1.2.9 → 1.2.10（versionCode 45 → 46）",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.10",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.9/trackrplus-1.2.9-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.9/trackrplus-1.2.9-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.10/trackrplus-1.2.10-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.10/trackrplus-1.2.10-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-23",
   "forceUpdate": false
