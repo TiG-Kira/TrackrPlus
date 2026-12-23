@@ -142,6 +142,15 @@ jobs:
           cp "$ARM64_SRC" "dist/trackrplus-${VERSION}-arm64-v8a.apk"
           cp "$ARMV7_SRC" "dist/trackrplus-${VERSION}-armeabi-v7a.apk"
 
+          # R8 混淆映射随 Release 发布：线上崩溃报告里的 r8-map-id 可直接还原成源码类名，
+          # 不用再靠反编译 dex 猜是哪一层出的问题。
+          MAPPING_SRC="androidApp/build/outputs/mapping/release/mapping.txt"
+          if [ -f "$MAPPING_SRC" ]; then
+            cp "$MAPPING_SRC" "dist/trackrplus-${VERSION}-mapping.txt"
+          else
+            echo "::warning::mapping.txt not found, release will ship without obfuscation map"
+          fi
+
           {
             echo "### 追客+ Android Release APKs (\`${VERSION}\`)"
             echo ""
