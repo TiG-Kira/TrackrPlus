@@ -894,9 +894,13 @@ private fun LineTopBar(
             }
         },
         scrollBehavior = scrollBehavior,
-        // 折叠后的顶栏带走实色 scrim 会盖住 progressiveBlur 的模糊纹理；这里调低其不透明度，
-        // 让下方页面内容透过顶栏、模糊效果显现（正文已相应下移，避免被模糊带污染）。
-        bandBackgroundAlpha = { 0.35f },
+        // 折叠后的顶栏 band 完全透明：miuix 的 band = 渐进模糊纹理 + surface 实色 scrim，
+        // 两者共用同一透明度（bandProgress × backgroundAlpha）。只要 backgroundAlpha 不是 0，
+        // 那层 surface scrim 就会压在下层内容上，把正文标题「切」掉半截，看上去就是一条
+        // 实体顶栏。这里取 0：band 整个不绘制，顶栏只留悬浮的玻璃按钮，正文原样透上来。
+        // 注意：band 归零同时会去掉顶栏的渐进模糊带（两者绑定同一 alpha），顶栏玻璃按钮
+        // 自身的玻璃材质不受影响。
+        bandBackgroundAlpha = { 0f },
     )
 }
 
