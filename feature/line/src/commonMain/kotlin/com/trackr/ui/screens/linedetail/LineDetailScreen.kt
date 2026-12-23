@@ -379,9 +379,6 @@ fun LineDetailScreen(
             )
         }
     ) { innerPadding ->
-        // 正文与模糊顶栏之间留出缓冲：顶栏渐进模糊（progressiveBlur）向下衰减，
-        // 正文若紧贴 innerPadding 顶部，第一行方向/标题容易被模糊带污染发糊。
-        val contentTopPadding = innerPadding.calculateTopPadding() + 12.dp
         when {
             static == null && state.isLoading -> FullscreenLoadingView(
                 modifier = Modifier
@@ -406,10 +403,10 @@ fun LineDetailScreen(
                 topAppBarScrollBehavior = scrollBehavior,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = contentTopPadding)
+                    .padding(top = innerPadding.calculateTopPadding())
             ) {
                 val windowHeightDp = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
-                val viewportHeight = (windowHeightDp - contentTopPadding).coerceAtLeast(0.dp)
+                val viewportHeight = (windowHeightDp - innerPadding.calculateTopPadding()).coerceAtLeast(0.dp)
                 Box(modifier = Modifier.fillMaxSize()) {
                     val live = state.live
                     val busesByOrder = remember(live?.buses) { live?.buses.orEmpty().groupBy { it.order } }

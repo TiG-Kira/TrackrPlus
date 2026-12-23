@@ -251,26 +251,22 @@ private fun GlassTopBarShell(
         val width = foreground.width.coerceIn(constraints.minWidth, constraints.maxWidth)
         val height = foreground.height.coerceIn(constraints.minHeight, constraints.maxHeight)
 
-        // —— band 高度：逐行对齐 miuix `GlassTopAppBarLayout` 的 progressive 分支 ——
+        // 当前视觉高度 = 展开高度 + 折叠位移（heightOffset 为负值）。
+        // miuix 的折叠是 offset 机制（heightOffset 从 0 负向走到 heightOffsetLimit），
+        // 顶栏测量高度始终是展开态高度。
         val density = this
         val collapsedHeightPx = with(density) { MiuixTopAppBarDefaults.CollapsedHeight.toPx() }
         val topInsetPx = systemBarInsets.getTop(density)
         val state = scrollBehavior?.state
-        val coveredHeight = if (state != null) {
-            val limit = state.heightOffsetLimit
-            if (limit <= 0f && limit >= -height.toFloat()) {
-                val offset = state.heightOffset
-                val boundedOffset = if (offset.isNaN()) 0f else offset.coerceIn(limit, 0f)
-                (height.toFloat() + limit - boundedOffset).coerceAtLeast(collapsedHeightPx)
-            } else {
-                maxOf(height.toFloat(), topInsetPx + collapsedHeightPx)
-            }
-        } else {
-            maxOf(height.toFloat(), topInsetPx + collapsedHeightPx)
-        }
-        val bandHeight = (coveredHeight + with(density) { GlassTopAppBarDefaults.BandOverhang.toPx() })
-            .roundToInt()
+        val collapseOffset = state?.heightOffset?.takeIf { !it.isNaN() } ?: 0f
+        val collapsedTotalPx = (topInsetPx + collapsedHeightPx).roundToInt()
+        val visualHeight = (height + collapseOffset.roundToInt())
+            .coerceIn(collapsedTotalPx.coerceAtMost(height), height)
 
+        // band 高度 = 顶栏当前的视觉高度（不再沿用 miuix 的 coveredHeight + overhang 口径：
+        // 那套公式在折叠态会把 coveredHeight 顶回展开高度，模糊带会一路拖到展开态下沿，
+        // 把顶栏下面一片正文一起糊掉）。ProgressiveBlur.Top 本身在 band 底部就衰减到 0。
+        val bandHeight = visualHeight
         val background = measurables[0].measure(Constraints.fixed(width, bandHeight))
         // 向 Scaffold 上报「当前视觉高度」而不是恒定的展开高度。
         //
@@ -283,10 +279,6 @@ private fun GlassTopBarShell(
         // 这里把上报高度收到「顶栏当前视觉高度」，innerPadding.top 随折叠同步变小：
         // 内容始终贴着顶栏下沿，滚动时内容能进入顶栏区域被渐进模糊采样。
         // miuix Scaffold 不裁剪顶栏，缩小上报高度不影响顶栏自身的绘制。
-        val collapseOffset = state?.heightOffset?.takeIf { !it.isNaN() } ?: 0f
-        val collapsedTotalPx = (topInsetPx + collapsedHeightPx).roundToInt()
-        val visualHeight = (height + collapseOffset.roundToInt())
-            .coerceIn(collapsedTotalPx.coerceAtMost(height), height)
         layout(width, visualHeight) {
             background.placeRelative(0, 0)
             foreground.placeRelative(0, 0)

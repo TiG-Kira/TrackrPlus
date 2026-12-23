@@ -38,8 +38,8 @@ android {
 
     defaultConfig {
         applicationId = "com.kira.trackrplus"
-        versionCode = 47
-        versionName = "1.2.11"
+        versionCode = 48
+        versionName = "1.2.12"
 
         buildConfigField("String", "AMAP_WEB_KEY", "\"$amapWebServiceKey\"")
         // 第 9 步存储开关 USE_NEW_STORE 的默认值（true = Room + DataStore）；运行时可用 files/store_switch 覆盖，见 StoreSwitch
