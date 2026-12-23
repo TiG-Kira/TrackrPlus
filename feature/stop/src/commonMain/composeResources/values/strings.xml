@@ -5,6 +5,7 @@
     <string name="stop_not_yet">尚未上车</string>
     <string name="stop_loading">正在查站点的线路和来车…</string>
     <string name="stop_selected_count">已选 %1$s 条</string>
+    <string name="stop_selected_platforms">跨 %1$s 个站台</string>
     <string name="stop_watch_count">一起等 %1$s 条</string>
     <string name="stop_exit_select">退出选线</string>
     <string name="stop_watch_these">一起等这 %1$s 条</string>

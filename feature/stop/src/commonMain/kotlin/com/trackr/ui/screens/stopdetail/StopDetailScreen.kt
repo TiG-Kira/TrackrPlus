@@ -81,6 +81,7 @@ import com.trackr.feature.stop.resources.stop_navigate_to_station
 import com.trackr.feature.stop.resources.stop_no_lines
 import com.trackr.feature.stop.resources.stop_pick_lines
 import com.trackr.feature.stop.resources.stop_selected_count
+import com.trackr.feature.stop.resources.stop_selected_platforms
 import com.trackr.feature.stop.resources.stop_watch_count
 import com.trackr.feature.stop.resources.stop_watch_these
 import com.trackr.ui.components.common.FavoriteStarIcon
@@ -221,7 +222,14 @@ private fun StopDetailTopBar(
 ) {
     val (title, subtitle) = when {
         state.selecting -> stringResource(StopRes.string.stop_selected_count, state.selectedLineKeys.size) to
-            listOf(state.stopName, state.selectedPlatformLabel).filter { it.isNotBlank() }.joinToString(" · ")
+            listOfNotNull(
+                state.stopName.takeIf { it.isNotBlank() },
+                if (state.selectedPlatformCount > 1) {
+                    stringResource(StopRes.string.stop_selected_platforms, state.selectedPlatformCount)
+                } else {
+                    state.selectedPlatformLabel.takeIf { it.isNotBlank() }
+                }
+            ).joinToString(" · ")
         watch != null -> state.stopName to stringResource(StopRes.string.stop_watch_count, watch.lineCount)
         else -> state.stopName to state.subtitle
     }
@@ -373,7 +381,14 @@ private fun TransitCodeButton(onEvent: (StopDetailEvent) -> Unit) {
 internal fun LazyListScope.lineItems(state: StopDetailUiState, onEvent: (StopDetailEvent) -> Unit, platforms: Boolean = true) {
     if (platforms && state.stops.size > 1) {
         item(key = "platforms", contentType = "platforms") {
-            PlatformChips(state.platformLabels, state.selectedStopIndex, onEvent)
+            PlatformChips(
+                labels = state.platformLabels,
+                selected = state.selectedStopIndex,
+                selectedCounts = state.stops.map { stop ->
+                    stop.lines.count { rowKeyOf(it, stop) in state.selectedLineKeys }
+                },
+                onEvent = onEvent
+            )
         }
     }
     // 排序切换（issue #56）：两条以上线才有得排
@@ -416,16 +431,22 @@ internal fun LazyListScope.lineItems(state: StopDetailUiState, onEvent: (StopDet
 }
 
 @Composable
-private fun PlatformChips(labels: List<String>, selected: Int, onEvent: (StopDetailEvent) -> Unit) {
+private fun PlatformChips(
+    labels: List<String>,
+    selected: Int,
+    selectedCounts: List<Int>,
+    onEvent: (StopDetailEvent) -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         labels.forEachIndexed { index, label ->
+            val count = selectedCounts.getOrNull(index) ?: 0
             FilterChip(
                 selected = index == selected,
                 onClick = { onEvent(StopDetailEvent.SelectPlatform(index)) },
-                label = { Text(label) }
+                label = { Text(if (count > 0) "$label · $count" else label) }
             )
         }
     }

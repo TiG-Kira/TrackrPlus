@@ -71,6 +71,7 @@ import com.trackr.feature.stop.resources.stop_exit_select
 import com.trackr.feature.stop.resources.stop_no_lines
 import com.trackr.feature.stop.resources.stop_pick_lines
 import com.trackr.feature.stop.resources.stop_selected_count
+import com.trackr.feature.stop.resources.stop_selected_platforms
 import com.trackr.ui.components.common.FavoriteStarIcon
 import com.trackr.ui.components.sort.LineSortToggle
 import com.trackr.ui.components.sort.LineSortToggleTags
@@ -88,9 +89,14 @@ private val TransferTileShape = RoundedCornerShape(20.dp)
 internal fun StopTop(state: StopDetailUiState, send: (StopDetailEvent) -> Unit) {
     if (state.selecting) {
         val colors = TrackrTheme.colorScheme
-        val subtitle = listOf(state.stopName, state.selectedPlatformLabel)
-            .filter { it.isNotBlank() }
-            .joinToString(" · ")
+        val subtitle = listOfNotNull(
+            state.stopName.takeIf { it.isNotBlank() },
+            if (state.selectedPlatformCount > 1) {
+                stringResource(StopRes.string.stop_selected_platforms, state.selectedPlatformCount)
+            } else {
+                state.selectedPlatformLabel.takeIf { it.isNotBlank() }
+            }
+        ).joinToString(" · ")
         DashRow(
             Modifier.fillMaxWidth()
                 .background(colors.background)
@@ -203,6 +209,8 @@ internal fun LazyListScope.dashboardStopItems(
         ) {
             state.platformLabels.forEachIndexed { i, label ->
                 val active = state.selectedStopIndex == i
+                val platform = state.stops.getOrNull(i)
+                val selectedCount = platform?.lines?.count { rowKeyOf(it, platform) in state.selectedLineKeys } ?: 0
                 Box(
                     (if (state.platformLabels.size > 2) Modifier.widthIn(min = 136.dp) else Modifier.weight(1f))
                         .clip(CircleShape)
@@ -213,7 +221,7 @@ internal fun LazyListScope.dashboardStopItems(
                     Alignment.Center
                 ) {
                     InstrumentLabel(
-                        label,
+                        if (selectedCount > 0) "$label · $selectedCount" else label,
                         color = if (active) TrackrTheme.colorScheme.inverseOnSurface
                         else TrackrTheme.colorScheme.onSurfaceVariant,
                         size = 13

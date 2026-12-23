@@ -43,7 +43,10 @@ data class LinePoll(
     val buses: List<LiveBus>,
     val fromLineDetail: Boolean = false,
     val statusText: String = "",
-    val stops: List<BusStop> = emptyList()
+    val stops: List<BusStop> = emptyList(),
+    /** 这条线所属候车站台的坐标（WGS-84），跨同名站台时按线各自判上车；没有为 0 */
+    val stopLat: Double = 0.0,
+    val stopLng: Double = 0.0
 )
 
 /**
@@ -217,7 +220,11 @@ internal object WatchTogetherTracker {
                 endStopName = line.endStopName,
                 direction = line.direction,
                 source = line.source,
-                stopIdOnLine = leg.fromStopId
+                stopIdOnLine = line.boardStopId.ifBlank { leg.fromStopId },
+                boardPhysicalStId = line.boardPhysicalStId,
+                boardStopId = line.boardStopId,
+                boardStopLat = line.boardStopLat,
+                boardStopLng = line.boardStopLng
             )
         }
         val firstWatch = watchLines.first()
@@ -354,7 +361,9 @@ internal object WatchTogetherTracker {
             val lineId = wl.line.lineId
             if (lineId !in poll.requested) return@map wl // 待确认期间没请求它：保持上次
             val lp = poll.lines[lineId] ?: return@map noData(wl)
-            updateLine(wl, lp, input, allowNewCandidates, boarded)
+            // 跨同名站台一起等时每条线有自己的候车站坐标，判上车按线各自算
+            val lineInput = inputForLine(input, wl, lp)
+            updateLine(wl, lp, lineInput, allowNewCandidates, boarded)
         }
 
         // 「上了哪辆？」：超时清掉；所有选项的车都不见了也清掉；定位分得清了就直接上那辆
@@ -593,7 +602,19 @@ internal object WatchTogetherTracker {
         }
     }
 
-    /** 上车站坐标：目标里给的 > 站点接口给的 > 某条线的线路接口里这一站的坐标 */
+    /** 这条线判上车用的定位上下文：优先各自的候车站坐标，其次本轮站台接口给的坐标 */
+    private fun inputForLine(
+        input: BoardingDetector.Input?,
+        wl: WatchedLine,
+        lp: LinePoll
+    ): BoardingDetector.Input? {
+        if (input == null) return null
+        val lat = lp.stopLat.takeIf { it > 0.0 } ?: wl.line.boardStopLat
+        val lng = lp.stopLng.takeIf { it > 0.0 } ?: wl.line.boardStopLng
+        return if (lat > 0.0 && lng > 0.0) input.copy(boardStopLat = lat, boardStopLng = lng) else input
+    }
+
+    /** 上车站坐标：目标里给的 > 站点接口给的 > 某条线的站台坐标 > 线路接口里这一站的坐标 */
     private fun boardStopCoords(
         target: TrackingTarget.WatchTogether,
         poll: WatchPoll,
@@ -601,6 +622,11 @@ internal object WatchTogetherTracker {
     ): Pair<Double, Double> {
         if (target.stopLat > 0.0 && target.stopLng > 0.0) return target.stopLat to target.stopLng
         if (poll.stopLat > 0.0 && poll.stopLng > 0.0) return poll.stopLat to poll.stopLng
+        for (wl in session.watchedLines) {
+            if (wl.line.boardStopLat > 0.0 && wl.line.boardStopLng > 0.0) {
+                return wl.line.boardStopLat to wl.line.boardStopLng
+            }
+        }
         for (wl in session.watchedLines) {
             val stop = poll.lines[wl.line.lineId]?.stops?.firstOrNull { it.order == wl.line.stopOrder } ?: continue
             if (stop.wgsLat > 0.0 && stop.wgsLng > 0.0) return stop.wgsLat to stop.wgsLng

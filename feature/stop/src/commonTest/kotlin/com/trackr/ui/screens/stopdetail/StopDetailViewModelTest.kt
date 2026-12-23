@@ -708,7 +708,7 @@ class StopDetailViewModelTest {
     }
 
     @Test
-    fun testSelecting_unselectableRowIgnored_andPlatformChangeClears() = runTest(main.dispatcher) {
+    fun testSelecting_unselectableRowIgnored_andPlatformChangeKeepsSelection() = runTest(main.dispatcher) {
         val viewModel = createViewModel()
         testScheduler.runCurrent()
         val rows = viewModel.uiState.value.rows
@@ -723,7 +723,48 @@ class StopDetailViewModelTest {
         viewModel.onEvent(StopDetailEvent.SelectPlatform(1))
         testScheduler.runCurrent()
         assertTrue(viewModel.uiState.value.selecting)
-        assertTrue(viewModel.uiState.value.selectedLineKeys.isEmpty())
+        assertEquals(1, viewModel.uiState.value.selectedLineKeys.size)
+        assertEquals(1, viewModel.uiState.value.selectedPlatformCount)
+    }
+
+    @Test
+    fun testStartWatching_crossSameNamePlatforms_carriesEachPlatformOnLines() = runTest(main.dispatcher) {
+        val viewModel = createViewModel()
+        testScheduler.runCurrent()
+        val firstRows = viewModel.uiState.value.rows
+
+        viewModel.onEvent(StopDetailEvent.StartSelecting)
+        viewModel.onEvent(StopDetailEvent.ToggleLine(firstRows[0].key))
+        viewModel.onEvent(StopDetailEvent.ToggleLine(firstRows[1].key))
+        viewModel.onEvent(StopDetailEvent.SelectPlatform(1))
+        testScheduler.runCurrent()
+        val secondRows = viewModel.uiState.value.rows
+        assertEquals(2, viewModel.uiState.value.selectedLineKeys.size)
+        viewModel.onEvent(StopDetailEvent.ToggleLine(secondRows.first().key))
+        assertEquals(3, viewModel.uiState.value.selectedLineKeys.size)
+        assertEquals(2, viewModel.uiState.value.selectedPlatformCount)
+
+        viewModel.onEvent(StopDetailEvent.StartWatching)
+        testScheduler.runCurrent()
+
+        val target = assertIs<TrackingTarget.WatchTogether>(controller.started.single())
+        // 主站台是发起一起等时当前选中的站台
+        assertEquals("stop_002", target.stopId)
+        assertEquals("phy_02", target.physicalStId)
+        assertEquals(3, target.lines.size)
+        assertEquals(
+            listOf("phy_01", "phy_01", "phy_02"),
+            target.lines.map { it.boardPhysicalStId }
+        )
+        assertEquals(
+            listOf("stop_001", "stop_001", "stop_002"),
+            target.lines.map { it.boardStopId }
+        )
+        assertEquals(listOf(2, 6, 5), target.lines.map { it.stopOrder })
+        assertEquals(31.23, target.lines[0].boardStopLat)
+        assertEquals(121.47, target.lines[0].boardStopLng)
+        assertFalse(viewModel.uiState.value.selecting)
+        assertEquals(3, viewModel.uiState.value.watch?.lineCount)
     }
 
     @Test
@@ -769,6 +810,24 @@ class StopDetailViewModelTest {
     }
 
     @Test
+    fun testSaveSelectionAsRoute_crossPlatform_preservesPlatformPerLine() = runTest(main.dispatcher) {
+        val viewModel = createViewModel()
+        testScheduler.runCurrent()
+        viewModel.onEvent(StopDetailEvent.StartSelecting)
+        viewModel.onEvent(StopDetailEvent.ToggleLine(viewModel.uiState.value.rows[0].key))
+        viewModel.onEvent(StopDetailEvent.SelectPlatform(1))
+        testScheduler.runCurrent()
+        viewModel.onEvent(StopDetailEvent.ToggleLine(viewModel.uiState.value.rows.first().key))
+        viewModel.onEvent(StopDetailEvent.SaveSelectionAsRoute)
+        testScheduler.runCurrent()
+
+        val route = favorites.routes.value.single()
+        val restored = assertNotNull(WatchTogetherRoute.watchTargetOf(route))
+        assertEquals(listOf("phy_01", "phy_02"), restored.lines.map { it.boardPhysicalStId })
+        assertEquals(listOf("stop_001", "stop_002"), restored.lines.map { it.boardStopId })
+    }
+
+    @Test
     fun testSaveSelectionAsRoute_nothingSelected_doesNothing() = runTest(main.dispatcher) {
         val viewModel = createViewModel()
         testScheduler.runCurrent()
@@ -800,8 +859,10 @@ class StopDetailViewModelTest {
         assertEquals(31.23, target.stopLat)
         assertEquals(
             listOf(
-                WatchLine("line_49", "49路", 2, "上海体育馆", 0, DataSourceType.CUSTOM, "stop_001"),
-                WatchLine("line_71", "71路", 6, "上海体育馆", 0, DataSourceType.CUSTOM, "stop_001_71")
+                WatchLine("line_49", "49路", 2, "上海体育馆", 0, DataSourceType.CUSTOM, "stop_001",
+                    boardPhysicalStId = "phy_01", boardStopId = "stop_001", boardStopLat = 31.23, boardStopLng = 121.47),
+                WatchLine("line_71", "71路", 6, "上海体育馆", 0, DataSourceType.CUSTOM, "stop_001_71",
+                    boardPhysicalStId = "phy_01", boardStopId = "stop_001", boardStopLat = 31.23, boardStopLng = 121.47)
             ),
             target.lines
         )

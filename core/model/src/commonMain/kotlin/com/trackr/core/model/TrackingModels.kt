@@ -96,6 +96,10 @@ sealed interface TrackingTarget {
  * 一起等里的一条线（站点页勾上的一条）。
  * @param stopOrder 上车站在这条线上的站序（1 起）
  * @param stopIdOnLine 上车站在这条线上的站 id（单独请求线路接口时用）
+ * @param boardPhysicalStId 这条线候车的物理站台 id；跨同名站台一起等时不同线可能在不同站台
+ * @param boardStopId 这条线候车站的站点接口 stopId（站点详情轮询用）
+ * @param boardStopLat 这条线候车站坐标（WGS-84，判上车用）
+ * @param boardStopLng 这条线候车站坐标（WGS-84，判上车用）
  */
 @Serializable
 data class WatchLine(
@@ -105,7 +109,11 @@ data class WatchLine(
     val endStopName: String = "",
     val direction: Int = 0,
     val source: DataSourceType = DataSourceType.CUSTOM,
-    val stopIdOnLine: String = ""
+    val stopIdOnLine: String = "",
+    val boardPhysicalStId: String? = null,
+    val boardStopId: String = "",
+    val boardStopLat: Double = 0.0,
+    val boardStopLng: Double = 0.0
 )
 
 /**

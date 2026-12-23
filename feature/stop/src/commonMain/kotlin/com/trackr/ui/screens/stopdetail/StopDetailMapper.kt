@@ -28,10 +28,17 @@ internal fun platformLabels(stops: List<NearbyStop>): List<String> {
     return corePlatformLabels(stops)
 }
 
-/** 列表 key（同一站台内唯一，和旧页面的组成一致） */
-internal fun rowKeyOf(status: NearbyStopLineStatus): String {
+/**
+ * 列表 key（跨站台也唯一）：带上所属站台身份，切换站台勾选不清空、跨同名站台一起等。
+ * 不传 [stop] 时退回线路自身的目标站 id，保证旧调用仍能按站台内口径比对。
+ */
+internal fun rowKeyOf(status: NearbyStopLineStatus, stop: NearbyStop? = null): String {
     val line = status.line
-    return "${line.source.name}_${line.lineId.ifBlank { line.name }}_${status.targetOrder}_${line.direction}"
+    val platform = stop?.physicalStId?.takeIf { it.isNotBlank() }
+        ?: stop?.stopId?.takeIf { it.isNotBlank() }
+        ?: status.targetStopId.takeIf { it.isNotBlank() }
+        .orEmpty()
+    return "${platform}_${line.source.name}_${line.lineId.ifBlank { line.name }}_${status.targetOrder}_${line.direction}"
 }
 
 /** 收藏 id（和旧页面一样：城市_线路_站序） */
@@ -91,7 +98,7 @@ internal fun rowsOf(
         val inService = isInService(status)
         val line = status.line
         StopLineRowUi(
-            key = rowKeyOf(status),
+            key = rowKeyOf(status, stop),
             lineId = line.lineId,
             lineName = line.displayLineName,
             endStop = line.endStop,

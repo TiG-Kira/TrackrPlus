@@ -376,13 +376,8 @@ class StopDetailViewModel(
         if (index in _uiState.value.stops.indices) {
             val changed = index != _uiState.value.selectedStopIndex
             if (changed) userSwitchedPlatform = true
-            // 一起等只在一个站台：换站台清空勾选
-            publish {
-                it.copy(
-                    selectedStopIndex = index,
-                    selectedLineKeys = if (changed) emptySet() else it.selectedLineKeys
-                )
-            }
+            // 跨同名站台一起等：换站台保留勾选，可以继续勾另一个站台的线
+            publish { it.copy(selectedStopIndex = index) }
             val targetStop = _uiState.value.stops[index]
             val lacksLines = targetStop.lines.isEmpty() || targetStop.lines.all { it.line.lineId.isBlank() }
             // 其他物理站台的数据来自缓存补全，切换后以该站台为主查询立即刷新一次，并重新计时
@@ -422,7 +417,7 @@ class StopDetailViewModel(
 
     private fun toggleFavoriteByKey(rowKey: String) {
         val stop = currentStop() ?: return
-        val status = stop.lines.firstOrNull { rowKeyOf(it) == rowKey } ?: return
+        val status = stop.lines.firstOrNull { rowKeyOf(it, stop) == rowKey } ?: return
         if (status.line.lineId.isBlank()) return
         toggleFavorite(stop, status)
     }
@@ -539,10 +534,7 @@ class StopDetailViewModel(
     /** 长按一条线进选线模式：这条能选就顺手勾上；若本站已在「一起等」，一并带上正在等的线 */
     private fun startSelectingWith(rowKey: String) {
         val watching = session?.watchTarget?.lines.orEmpty().map { it.lineId }.toSet()
-        val watchingKeys = currentStop()?.lines.orEmpty()
-            .filter { it.line.lineId in watching }
-            .map { rowKeyOf(it) }
-            .toSet()
+        val watchingKeys = watchRowKeys(watching)
         _uiState.update {
             val row = it.rows.firstOrNull { r -> r.key == rowKey }
             val extra = if (row?.selectable == true) setOf(rowKey) else emptySet()
@@ -563,23 +555,34 @@ class StopDetailViewModel(
         }
     }
 
-    /** 勾上的线，按当前站台的行顺序 */
-    private fun selectedStatuses(): List<NearbyStopLineStatus> {
-        val stop = currentStop() ?: return emptyList()
-        val keys = _uiState.value.selectedLineKeys
-        return stop.lines.filter { rowKeyOf(it) in keys && it.line.lineId.isNotBlank() && it.targetOrder > 0 }
+    /** 勾上的线及其所属站台（跨同名站台一起等：从全部站台汇总，按站台顺序） */
+    private fun selectedRows(state: StopDetailUiState = _uiState.value): List<Pair<NearbyStop, NearbyStopLineStatus>> {
+        val keys = state.selectedLineKeys
+        if (keys.isEmpty()) return emptyList()
+        return state.stops.flatMap { stop ->
+            stop.lines
+                .filter { rowKeyOf(it, stop) in keys && it.line.lineId.isNotBlank() && it.targetOrder > 0 }
+                .map { stop to it }
+        }
     }
 
+    /** 正在等的这些线在各个站台对应的行 key（跨站台预选） */
+    private fun watchRowKeys(lineIds: Set<String>, state: StopDetailUiState = _uiState.value): Set<String> =
+        state.stops.flatMap { stop ->
+            stop.lines.filter { it.line.lineId in lineIds }.map { rowKeyOf(it, stop) }
+        }.toSet()
+
     private fun watchTargetOfSelection(): TrackingTarget.WatchTogether? {
-        val stop = currentStop() ?: return null
-        val statuses = selectedStatuses()
-        if (statuses.isEmpty()) return null
-        val city = effectiveCity(stop.stopId, stop.physicalStId, stop.namesakeStId)
+        val selected = selectedRows()
+        if (selected.isEmpty()) return null
+        val primary = currentStop() ?: selected.first().first
+        val statuses = selected.map { it.second }
+        val city = effectiveCity(primary.stopId, primary.physicalStId, primary.namesakeStId)
         return TrackingTarget.WatchTogether(
             cityId = cityId,
-            stopId = stop.stopId,
-            stopName = stop.name.ifBlank { _uiState.value.stopName },
-            lines = statuses.map { s ->
+            stopId = primary.stopId,
+            stopName = primary.name.ifBlank { _uiState.value.stopName },
+            lines = selected.map { (stop, s) ->
                 WatchLine(
                     lineId = s.line.lineId,
                     // 一起等轮询会拿 lineName 当 lineNameHint 匹配上游，用数据层原始名
@@ -588,14 +591,18 @@ class StopDetailViewModel(
                     endStopName = s.line.endStop,
                     direction = s.line.direction,
                     source = s.line.source,
-                    stopIdOnLine = s.targetStopId
+                    stopIdOnLine = s.targetStopId,
+                    boardPhysicalStId = stop.physicalStId?.takeIf { it.isNotBlank() },
+                    boardStopId = stop.stopId,
+                    boardStopLat = stop.wgsLat,
+                    boardStopLng = stop.wgsLng
                 )
             },
             cityName = city.cityName,
-            physicalStId = stop.physicalStId?.takeIf { it.isNotBlank() },
-            namesakeStId = stop.namesakeStId?.takeIf { it.isNotBlank() },
-            stopLat = stop.wgsLat,
-            stopLng = stop.wgsLng,
+            physicalStId = primary.physicalStId?.takeIf { it.isNotBlank() },
+            namesakeStId = primary.namesakeStId?.takeIf { it.isNotBlank() },
+            stopLat = primary.wgsLat,
+            stopLng = primary.wgsLng,
             mygolbsCityCode = statuses.firstNotNullOfOrNull { s -> s.line.mygolbsCityCode.takeIf { it.isNotBlank() } }
                 ?: city.mygolbsCityCode.orEmpty()
         )
@@ -603,7 +610,8 @@ class StopDetailViewModel(
 
     private fun saveSelectionAsRoute() {
         val target = watchTargetOfSelection() ?: return
-        val extras = selectedStatuses().associate { it.line.lineId to WatchTogetherRoute.LineExtras(startStopName = it.line.startStop) }
+        val extras = selectedRows().map { it.second }
+            .associate { it.line.lineId to WatchTogetherRoute.LineExtras(startStopName = it.line.startStop) }
         val route = WatchTogetherRoute.toRoute(target, extras)
         viewModelScope.launch {
             favorites.saveRoute(route)
@@ -624,11 +632,7 @@ class StopDetailViewModel(
     /** 「再加一条」：带着正在等的线进选线模式，并刷新一次（进行中时页面自己不轮询，数据可能旧了） */
     private fun addLine() {
         val watching = session?.watchTarget?.lines.orEmpty().map { it.lineId }.toSet()
-        val keys = currentStop()?.lines.orEmpty()
-            .filter { it.line.lineId in watching }
-            .map { rowKeyOf(it) }
-            .toSet()
-        _uiState.update { it.copy(selecting = true, selectedLineKeys = keys) }
+        _uiState.update { it.copy(selecting = true, selectedLineKeys = watchRowKeys(watching)) }
         if (activeLoads.load() == 0) loadStopDetail(isInitial = false)
     }
 
@@ -664,7 +668,7 @@ class StopDetailViewModel(
         alignedWatchSessionId = current.sessionId
         val index = platformIndex(stops, watch.physicalStId, watch.stopId) ?: return
         if (index != _uiState.value.selectedStopIndex) {
-            publish { it.copy(selectedStopIndex = index, selectedLineKeys = emptySet()) }
+            publish { it.copy(selectedStopIndex = index) }
         }
     }
 

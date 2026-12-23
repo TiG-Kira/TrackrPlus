@@ -56,6 +56,10 @@ data class StopDetailUiState(
     /** 当前站台名（选线模式顶栏小字「科技园站 · 往北」用）；只有一个站台时为空串 */
     val selectedPlatformLabel: String
         get() = if (stops.size > 1) platformLabels.getOrNull(selectedStopIndex).orEmpty() else ""
+
+    /** 已勾中的行分布在几个站台（>1 表示跨同名站台一起等） */
+    val selectedPlatformCount: Int
+        get() = stops.count { stop -> stop.lines.any { rowKeyOf(it, stop) in selectedLineKeys } }
 }
 
 /**

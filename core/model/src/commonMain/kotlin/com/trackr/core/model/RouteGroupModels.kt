@@ -94,7 +94,12 @@ data class CandidateLine(
     val toStopOrder: Int = 1,
     val startStopName: String = "",
     val endStopName: String = "",
-    val mygolbsCityCode: String? = null
+    val mygolbsCityCode: String? = null,
+    /** 候车物理站台信息（跨同名站台一起等时每条线可能在不同站台） */
+    val boardPhysicalStId: String? = null,
+    val boardStopId: String = "",
+    val boardStopLat: Double = 0.0,
+    val boardStopLng: Double = 0.0
 )
 
 /**

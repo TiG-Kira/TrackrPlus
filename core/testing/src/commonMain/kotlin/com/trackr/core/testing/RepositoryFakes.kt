@@ -372,6 +372,8 @@ class FakeRealtimeRepository(
     var supportedCitiesResult: Result<List<TransitCity>> = Result.success(listOf(currentCity()))
     var nearbyStopsResult: Result<List<NearbyStop>> = Result.success(emptyList())
     var stopDetailResult: Result<List<NearbyStop>> = Result.success(emptyList())
+    /** 按请求站台定制 [getStopDetail] 结果（跨同名站台一起等测试用）；null 时统一返回 [stopDetailResult] */
+    var stopDetailResultProvider: (suspend (physicalStId: String?, stopId: String?, namesakeStId: String?) -> Result<List<NearbyStop>>)? = null
     var searchResult: Result<TransitSearchResult> = Result.success(TransitSearchResult(keyword = ""))
     var lineDetailResult: Result<BusLineDetail>? = null
     val lineDetailsMap: MutableMap<String, BusLineDetail> = mutableMapOf()
@@ -455,7 +457,7 @@ class FakeRealtimeRepository(
         userLng: Double?
     ): Result<List<NearbyStop>> {
         stopDetailCallCount++
-        return stopDetailResult
+        return stopDetailResultProvider?.invoke(physicalStId, stopId, namesakeStId) ?: stopDetailResult
     }
 
     override suspend fun search(

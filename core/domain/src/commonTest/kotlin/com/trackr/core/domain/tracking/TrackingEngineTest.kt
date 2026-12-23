@@ -2893,6 +2893,36 @@ class TrackingEngineTest {
     }
 
     @Test
+    fun watch_crossPlatformLines_candidateUsesEachLinePlatformCoords() {
+        val l1Here = l325.copy(boardPhysicalStId = "p1", boardStopId = "st1", boardStopLat = STOP_LAT, boardStopLng = STOP_LNG)
+        val l2There = lM194.copy(
+            boardPhysicalStId = "p2", boardStopId = "st2",
+            boardStopLat = northOfStop(600), boardStopLng = STOP_LNG
+        )
+        val poll = WatchPoll(
+            requested = setOf("L1", "L2"),
+            lines = mapOf(
+                "L1" to LinePoll(
+                    buses = listOf(stopBus("a", order = 5, arrived = true)),
+                    stopLat = STOP_LAT, stopLng = STOP_LNG
+                ),
+                "L2" to LinePoll(
+                    buses = listOf(stopBus("b", order = 5, arrived = true)),
+                    stopLat = northOfStop(600), stopLng = STOP_LNG
+                )
+            )
+        )
+        // 人在 A 站台：只有 A 站台的 L1 进待确认，另一站台的车不会误判
+        val atA = reduceWatch(watchBegin(l1Here, l2There), poll, locationEnabled = true, fix = userFix(0)).session
+        assertEquals("a", atA.watchedLines.first { it.line.lineId == "L1" }.candidateBusId)
+        assertNull(atA.watchedLines.first { it.line.lineId == "L2" }.candidateBusId)
+        // 人在 B 站台：只有 B 站台的 L2 进待确认
+        val atB = reduceWatch(watchBegin(l1Here, l2There), poll, locationEnabled = true, fix = userFix(600)).session
+        assertNull(atB.watchedLines.first { it.line.lineId == "L1" }.candidateBusId)
+        assertEquals("b", atB.watchedLines.first { it.line.lineId == "L2" }.candidateBusId)
+    }
+
+    @Test
     fun watch_multiLine_fastestIsPrimary() {
         val session = watchBegin(l325, lM194, l19)
         val result = reduceWatch(

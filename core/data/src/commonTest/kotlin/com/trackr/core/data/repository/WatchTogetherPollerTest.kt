@@ -252,6 +252,56 @@ class WatchTogetherPollerTest {
         assertEquals("L1-bus", poll.lines.getValue("L1").buses.single().busId)
     }
 
+    /** 跨同名站台：每条线按所属物理站台各请求一次站点详情，并只取对应站台的数据 */
+    @Test
+    fun crossPlatformLines_eachPlatformQueriedOnce_matchedToOwnPlatform() = runTest {
+        val l1 = line(1, order = 2).copy(
+            boardPhysicalStId = "p1", boardStopId = "st1", boardStopLat = 22.54, boardStopLng = 113.95
+        )
+        val l2 = line(2, order = 5).copy(
+            boardPhysicalStId = "p2", boardStopId = "st2", boardStopLat = 22.541, boardStopLng = 113.951
+        )
+        val lines = listOf(l1, l2)
+        val p1 = stop(listOf(status("L1", listOf(bus("b1", 1)), targetOrder = 2)))
+        val p2 = stop(listOf(status("L2", listOf(bus("b2", 4)), targetOrder = 5))).copy(
+            stopId = "st2", physicalStId = "p2", wgsLat = 22.541, wgsLng = 113.951
+        )
+        val fake = FakeRealtimeRepository()
+        val queried = mutableListOf<String?>()
+        fake.stopDetailResultProvider = { physical, _, _ ->
+            queried += physical
+            Result.success(listOf(p1, p2))
+        }
+
+        val poll = WatchTogetherPoller(fake).poll(target(lines), WatchPollPlan.Stop(lines), city).getOrThrow()
+
+        assertEquals(2, fake.stopDetailCallCount)
+        assertEquals(setOf("p1", "p2"), queried.toSet())
+        assertTrue(fake.lineDetailCalls.isEmpty())
+        assertEquals("b1", poll.lines.getValue("L1").buses.single().busId)
+        assertEquals("b2", poll.lines.getValue("L2").buses.single().busId)
+        assertEquals(22.541, poll.lines.getValue("L2").stopLat)
+    }
+
+    @Test
+    fun crossPlatformLines_secondaryPlatformFails_fallsBackToLineDetail() = runTest {
+        val l1 = line(1)
+        val l2 = line(2).copy(boardPhysicalStId = "p2", boardStopId = "st2")
+        val lines = listOf(l1, l2)
+        val fake = FakeRealtimeRepository()
+        fake.stopDetailResultProvider = { physical, _, _ ->
+            if (physical == "p2") Result.failure(IllegalStateException("副站台失败"))
+            else Result.success(listOf(stop(listOf(status("L1", listOf(bus("b1", 3)))))))
+        }
+        fake.lineDetailsMap["L2"] = detail("L2")
+
+        val poll = WatchTogetherPoller(fake).poll(target(lines), WatchPollPlan.Stop(lines), city).getOrThrow()
+
+        assertEquals(listOf("L2"), fake.lineDetailCalls)
+        assertEquals("b1", poll.lines.getValue("L1").buses.single().busId)
+        assertEquals("L2-bus", poll.lines.getValue("L2").buses.single().busId)
+    }
+
     @Test
     fun stopRequestFails_isFailure_noFallbackRequests() = runTest {
         val lines = (1..3).map { line(it) }

@@ -61,25 +61,51 @@ class WatchTogetherPoller(
         lines: List<WatchLine>,
         city: TransitCity
     ): Result<WatchPoll> {
-        val stops = realtime.getStopDetail(
-            city = city,
-            stopId = target.stopId.ifBlank { null },
-            stopName = target.stopName.ifBlank { null },
-            physicalStId = target.physicalStId,
-            namesakeStId = target.namesakeStId,
-            stationLat = target.stopLat.takeIf { it > 0.0 },
-            stationLng = target.stopLng.takeIf { it > 0.0 }
-        ).getOrElse { return Result.failure(it) }
-
-        val stop = pickStop(stops, target)
+        // 跨同名站台一起等：车来了只对当次查询的 physicalStId 返回完整线路与实时数据，
+        // 所以按每条线所属站台分组、各请求一次站点详情（最多 [MAX_STOP_REQUESTS_PER_POLL] 个站台）。
+        val primaryKey = primaryPlatformKey(target)
+        val groups = lines.groupBy { platformKeyOf(it, target) }.toList()
+            // 主站台排在最前，确保超出上限时它一定被请求到
+            .sortedByDescending { it.first == primaryKey }
+            .take(MAX_STOP_REQUESTS_PER_POLL)
         val covered = LinkedHashMap<String, LinePoll>()
         val missing = ArrayList<WatchLine>()
-        for (line in lines) {
-            val status = stop?.lines?.firstOrNull { it.line.lineId == line.lineId }
-            if (stop != null && status != null && carriesBuses(stop, status)) {
-                covered[line.lineId] = linePollOf(status, line)
-            } else {
-                missing += line
+        var primaryLat = 0.0
+        var primaryLng = 0.0
+
+        platforms@ for ((key, groupLines) in groups) {
+            val request = platformRequestOf(target, primaryKey, key, groupLines)
+            val stops = realtime.getStopDetail(
+                city = city,
+                stopId = request.stopId,
+                physicalStId = request.physicalStId,
+                namesakeStId = request.namesakeStId,
+                stationLat = request.stationLat,
+                stationLng = request.stationLng
+            ).getOrElse { err ->
+                // 主站台失败按以前口径直接失败（不拿别的站台兜底）；其他站台失败只让那组线走缺线补查。
+                if (request.isPrimary) return Result.failure(err)
+                missing += groupLines
+                continue@platforms
+            }
+            val stop = pickStop(stops, request.physicalStId, request.stopId.orEmpty())
+            if (request.isPrimary && stop != null) {
+                primaryLat = stop.wgsLat
+                primaryLng = stop.wgsLng
+            }
+            for (line in groupLines) {
+                val status = stop?.lines?.filter { it.line.lineId == line.lineId }
+                    ?.let { candidates ->
+                        candidates.firstOrNull { it.targetOrder == line.stopOrder } ?: candidates.firstOrNull()
+                    }
+                if (stop != null && status != null && carriesBuses(stop, status)) {
+                    covered[line.lineId] = linePollOf(status, line).copy(
+                        stopLat = stop.wgsLat,
+                        stopLng = stop.wgsLng
+                    )
+                } else {
+                    missing += line
+                }
             }
         }
         // 站点接口通常已覆盖大部分线路；对缺线的线路补查设上限，避免
@@ -92,9 +118,54 @@ class WatchTogetherPoller(
                 // 未补查的缺线不标记为 requested，让状态机保留上一轮数据。
                 requested = requested,
                 lines = covered + fetched,
-                stopLat = stop?.wgsLat ?: 0.0,
-                stopLng = stop?.wgsLng ?: 0.0
+                stopLat = primaryLat,
+                stopLng = primaryLng
             )
+        )
+    }
+
+    private data class PlatformRequest(
+        val stopId: String?,
+        val physicalStId: String?,
+        val namesakeStId: String?,
+        val stationLat: Double?,
+        val stationLng: Double?,
+        val isPrimary: Boolean
+    )
+
+    private fun primaryPlatformKey(target: TrackingTarget.WatchTogether): String =
+        target.physicalStId?.takeIf { it.isNotBlank() } ?: target.stopId
+
+    /** 一条线归属的候车物理站台键；没有逐线站台信息时落在目标的主站台上 */
+    private fun platformKeyOf(line: WatchLine, target: TrackingTarget.WatchTogether): String =
+        line.boardPhysicalStId?.takeIf { it.isNotBlank() }
+            ?: line.boardStopId.takeIf { it.isNotBlank() }
+            ?: primaryPlatformKey(target)
+
+    private fun platformRequestOf(
+        target: TrackingTarget.WatchTogether,
+        primaryKey: String,
+        key: String,
+        lines: List<WatchLine>
+    ): PlatformRequest {
+        if (key == primaryKey) {
+            return PlatformRequest(
+                stopId = target.stopId.ifBlank { null },
+                physicalStId = target.physicalStId,
+                namesakeStId = target.namesakeStId,
+                stationLat = target.stopLat.takeIf { it > 0.0 },
+                stationLng = target.stopLng.takeIf { it > 0.0 },
+                isPrimary = true
+            )
+        }
+        return PlatformRequest(
+            stopId = lines.firstNotNullOfOrNull { it.boardStopId.takeIf(String::isNotBlank) }
+                ?: target.stopId.ifBlank { null },
+            physicalStId = lines.firstNotNullOfOrNull { it.boardPhysicalStId?.takeIf(String::isNotBlank) },
+            namesakeStId = target.namesakeStId,
+            stationLat = lines.firstNotNullOfOrNull { it.boardStopLat.takeIf { lat -> lat > 0.0 } },
+            stationLng = lines.firstNotNullOfOrNull { it.boardStopLng.takeIf { lng -> lng > 0.0 } },
+            isPrimary = false
         )
     }
 
@@ -121,15 +192,15 @@ class WatchTogetherPoller(
     }
 
     /**
-     * 站点接口可能返回同名的几个站台：找和目标同一个站台的；只有一个站台时就是它。
+     * 站点接口可能返回同名的几个站台：找和请求同一个站台的；只有一个站台时就是它。
      * 有好几个站台却对不上时返回 null（不拿对向站台的数据，几条线都按缺线单独请求）。
      */
-    private fun pickStop(stops: List<NearbyStop>, target: TrackingTarget.WatchTogether): NearbyStop? {
+    private fun pickStop(stops: List<NearbyStop>, physical: String?, stopId: String): NearbyStop? {
         if (stops.size == 1) return stops.single()
-        val physical = target.physicalStId?.takeIf { it.isNotBlank() }
-        return physical?.let { id -> stops.firstOrNull { it.physicalStId == id } }
-            ?: stops.firstOrNull { target.stopId.isNotBlank() && it.stopId == target.stopId }
-            ?: stops.firstOrNull().takeIf { physical == null && target.stopId.isBlank() }
+        val physicalId = physical?.takeIf { it.isNotBlank() }
+        return physicalId?.let { id -> stops.firstOrNull { it.physicalStId == id } }
+            ?: stops.firstOrNull { stopId.isNotBlank() && it.stopId == stopId }
+            ?: stops.firstOrNull().takeIf { physicalId == null && stopId.isBlank() }
     }
 
     /** 站点接口给的这条线能不能直接用：有来车；或没来车但有状态文字（如「等待发车」）。能不能用由数据源自己说 */
@@ -173,7 +244,9 @@ class WatchTogetherPoller(
                             buses = detail.buses,
                             fromLineDetail = true,
                             statusText = detail.statusDescription,
-                            stops = detail.stops
+                            stops = detail.stops,
+                            stopLat = line.boardStopLat,
+                            stopLng = line.boardStopLng
                         )
                     }
                 }
@@ -185,7 +258,10 @@ class WatchTogetherPoller(
         /** 缺线时单独请求线路接口的并发上限 */
         const val MAX_CONCURRENT_LINE_REQUESTS = 4
 
-        /** 每轮最多补查的缺线数量（站点接口请求本身仍只有 1 次）。 */
+        /** 每轮最多补查的缺线数量；单站台等车时站点请求仍只有 1 次 */
         const val MAX_LINES_PER_POLL = 4
+
+        /** 跨同名站台一起等时，每轮最多请求的候车站台数（每个站台 1 次站点接口） */
+        const val MAX_STOP_REQUESTS_PER_POLL = 4
     }
 }

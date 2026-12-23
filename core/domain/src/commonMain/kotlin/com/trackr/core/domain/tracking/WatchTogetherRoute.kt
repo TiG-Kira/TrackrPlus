@@ -48,7 +48,11 @@ object WatchTogetherRoute {
                 toStopOrder = 0,
                 startStopName = extras[line.lineId]?.startStopName.orEmpty(),
                 endStopName = line.endStopName,
-                mygolbsCityCode = target.mygolbsCityCode.ifBlank { null }
+                mygolbsCityCode = target.mygolbsCityCode.ifBlank { null },
+                boardPhysicalStId = line.boardPhysicalStId,
+                boardStopId = line.boardStopId,
+                boardStopLat = line.boardStopLat,
+                boardStopLng = line.boardStopLng
             )
         }
         return TransitGroup(
@@ -107,7 +111,11 @@ object WatchTogetherRoute {
                     endStopName = line.endStopName,
                     direction = line.direction,
                     source = line.source,
-                    stopIdOnLine = leg.fromStopId
+                    stopIdOnLine = line.boardStopId.ifBlank { leg.fromStopId },
+                    boardPhysicalStId = line.boardPhysicalStId,
+                    boardStopId = line.boardStopId,
+                    boardStopLat = line.boardStopLat,
+                    boardStopLng = line.boardStopLng
                 )
             },
             cityName = first.cityName,
