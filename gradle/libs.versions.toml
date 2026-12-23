@@ -4,8 +4,10 @@ kotlinPlugin = "2.4.21"
 ksp = "2.3.13"
 hilt = "2.60.1"
 hiltNavigationCompose = "1.3.0"
-composeBom = "2026.09.00"
-material3Expressive = "1.5.0-alpha27"
+# Compose 1.13.1（BOM 2026.12.00）：修复 1.12.1 的 "measure is called on a deactivated node"
+# 崩溃（onLayoutNodeDeactivated 会把停用节点从 relayoutNodes 移除），并与 miuix 0.9.5-rc06 对齐。
+composeBom = "2026.12.00"
+material3Expressive = "1.5.0"
 graphicsShapes = "1.1.0"
 coreKtx = "1.19.0"
 activityCompose = "1.13.0"
@@ -33,10 +35,11 @@ jacoco = "0.8.12"
 # 10.0.x / 11.1.x 均为 4 KB（0x1000），在 16 KB 页大小的 Android 设备上会加载失败。
 amap3dBundle = "11.3.100_loc11.3.101_sea9.8.1"
 # 以下为重构计划（docs/design/refactor_plan_mad.md）后续步骤预留，第 1 步只登记、暂不应用。
-# Compose Multiplatform 1.12.2 对应 Jetpack Compose 1.12.1（= composeBom 2026.09.00）。
-composeMultiplatform = "1.12.2"
-# CMP 1.12.2 配套的 Material3（基于 Jetpack Material3 1.5.0-alpha22，含 MaterialExpressiveTheme）。
-composeMultiplatformMaterial3 = "1.12.0-alpha03"
+# Compose Multiplatform 1.13.0 对应 Jetpack Compose 1.13.x（= composeBom 2026.12.00），
+# 也是 miuix 0.9.5-rc06 内部依赖的版本，避免 AndroidX/CMP 版本错配。
+composeMultiplatform = "1.13.0"
+# CMP 1.13.0 配套的 Material3 稳定版（与 Jetpack Material3 1.5.0 对齐）。
+composeMultiplatformMaterial3 = "1.13.0"
 # CMP 版 Navigation 3 与 lifecycle-viewmodel-navigation3（第 16 步 :core:navigation 用）；
 # Android 上分别解析成 androidx navigation3-ui 1.2.0（= nav3）、lifecycle-viewmodel-navigation3 2.11.0（= lifecycle）。
 navigation3Multiplatform = "1.2.0"
