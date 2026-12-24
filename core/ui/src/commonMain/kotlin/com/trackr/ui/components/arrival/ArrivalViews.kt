@@ -1,11 +1,16 @@
 package com.trackr.ui.components.arrival
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.ui.Surface
 import com.trackr.core.designsystem.ui.Text
+import com.trackr.core.designsystem.component.BusStickerTone
+import com.trackr.core.designsystem.component.TrackrBusSticker
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -49,24 +54,38 @@ fun arrivalToneColor(tone: ArrivalTone): Color = when (tone) {
 /** 行尾的到站文字：上面大字（按 [ArrivalTone] 上色），下面小字，右对齐 */
 @Composable
 fun ArrivalTrailing(arrival: ArrivalUi, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.widthIn(max = 160.dp), horizontalAlignment = Alignment.End) {
-        Text(
-            text = arrival.big,
-            style = TrackrTheme.typography.item,
-            color = arrivalToneColor(arrival.tone),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.End
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // 行尾小号公交贴图：与追踪卡同一套状态图标（进站 / 运行中 / 停运打盹 / 已过站幽灵）。
+        val stickerTone = when (arrival.tone) {
+            ArrivalTone.Go -> BusStickerTone.Arriving
+            ArrivalTone.Normal -> BusStickerTone.Running
+            ArrivalTone.Warn -> BusStickerTone.Sleeping
+            ArrivalTone.Mute -> BusStickerTone.Ghost
+        }
+        TrackrBusSticker(
+            tone = stickerTone,
+            tint = TrackrTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(width = 46.dp, height = 31.dp),
         )
-        if (arrival.small.isNotBlank()) {
+        Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = arrival.small,
-                style = TrackrTheme.typography.bodySmall,
-                color = TrackrTheme.colorScheme.onSurfaceVariant,
+                text = arrival.big,
+                style = TrackrTheme.typography.item,
+                color = arrivalToneColor(arrival.tone),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.End
             )
+            if (arrival.small.isNotBlank()) {
+                Text(
+                    text = arrival.small,
+                    style = TrackrTheme.typography.bodySmall,
+                    color = TrackrTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.End
+                )
+            }
         }
     }
 }

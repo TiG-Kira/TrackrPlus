@@ -15,6 +15,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.trackr.core.designsystem.component.TrackrHeroTile
 import com.trackr.core.designsystem.component.TrackrProximityDots
+import com.trackr.core.designsystem.component.BusStickerTone
+import com.trackr.core.designsystem.component.TrackrBusSticker
 import com.trackr.core.designsystem.theme.eta
 import com.trackr.core.domain.arrival.ArrivalTone
 
@@ -115,5 +117,20 @@ fun ArrivalHeroTile(
                 )
             }
         } else null,
+        // 右下角公交状态贴图：进站 / 运行中 / 停运打盹 / 已过站幽灵，随到站 tone 切换。
+        sticker = {
+            val stickerTone = when (arrival.tone) {
+                ArrivalTone.Go -> BusStickerTone.Arriving
+                ArrivalTone.Normal -> BusStickerTone.Running
+                ArrivalTone.Warn -> BusStickerTone.Sleeping
+                ArrivalTone.Mute -> BusStickerTone.Ghost
+            }
+            val stickerTint = if (isInvertedHero) {
+                TrackrTheme.colorScheme.inverseOnSurface
+            } else {
+                TrackrTheme.colorScheme.onPrimaryContainer
+            }
+            TrackrBusSticker(tone = stickerTone, tint = stickerTint)
+        },
     )
 }

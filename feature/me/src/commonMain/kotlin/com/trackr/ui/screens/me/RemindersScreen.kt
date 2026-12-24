@@ -411,7 +411,7 @@ private fun NextTriggerHeroCard(
         onClick = onClick,
         containerColor = containerColor,
         contentColor = contentColor,
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
+        contentPadding = PaddingValues(horizontal = TrackrTheme.dimens.spaceXl, vertical = TrackrTheme.dimens.spaceL),
         modifier = Modifier
             .fillMaxWidth()
             .testTag(RemindersTags.HERO_CARD)
@@ -486,7 +486,7 @@ private fun ReminderCard(
         TrackrSurfaceCard(
             onClick = onClick,
             containerColor = TrackrTheme.colorScheme.surfaceContainerLow,
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
+            contentPadding = PaddingValues(horizontal = TrackrTheme.dimens.cardPadding, vertical = TrackrTheme.dimens.spaceL),
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(RemindersTags.card(reminder.id))

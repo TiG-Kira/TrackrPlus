@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -47,6 +48,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.trackr.core.designsystem.theme.TrackrTheme
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
+import top.yukonga.miuix.kmp.basic.DropdownDefaults as MiuixDropdownDefaults
 import top.yukonga.miuix.kmp.basic.DropdownItem as MiuixDropdownItem
 import top.yukonga.miuix.kmp.basic.SnackbarHost as MiuixSnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState as MiuixSnackbarHostState
@@ -319,6 +321,10 @@ fun ModalBottomSheet(
 
 // ============================== DropdownMenu ==============================
 
+// 视觉口径对齐 miuix `DropdownDefaults`（DropdownImpl）：containerColor =
+// MiuixTheme.colorScheme.surfaceContainer、contentColor = onSurfaceContainer、
+// 选中项 primary + check 指示器、最小行宽 200dp、圆角 16dp。API 保留 M3 形态
+// （调用方带 testTag / trailingIcon），实现层完全取 miuix 官方 token。
 @Composable
 fun DropdownMenu(
     expanded: Boolean,
@@ -328,14 +334,16 @@ fun DropdownMenu(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (!expanded) return
+    val dropdownColors = MiuixDropdownDefaults.dropdownColors()
     Popup(
         onDismissRequest = onDismissRequest,
         properties = PopupProperties(focusable = true),
     ) {
         Column(
             modifier = modifier
+                .widthIn(min = MiuixDropdownDefaults.MinWidth)
                 .clip(RoundedCornerShape(16.dp))
-                .background(TrackrTheme.colorScheme.surfaceContainer)
+                .background(dropdownColors.containerColor)
                 .padding(vertical = 4.dp),
             content = content,
         )
@@ -354,6 +362,7 @@ fun DropdownMenuItem(
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
     interactionSource: Any? = null,
 ) {
+    val dropdownColors = MiuixDropdownDefaults.dropdownColors()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -363,7 +372,9 @@ fun DropdownMenuItem(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (leadingIcon != null) leadingIcon()
-        Box(Modifier.weight(1f)) { text() }
+        Box(Modifier.weight(1f)) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalContentColor provides dropdownColors.contentColor) { text() }
+        }
         if (trailingIcon != null) trailingIcon()
     }
 }
@@ -532,37 +543,8 @@ fun ListItem(
 
 // ============================== Tabs ==============================
 
-@Composable
-fun TabRow(
-    selectedTabIndex: Int,
-    modifier: Modifier = Modifier,
-    containerColor: Color = TrackrTheme.colorScheme.surface,
-    contentColor: Color = contentColorFor(containerColor).takeIf { it != Color.Unspecified } ?: TrackrTheme.colorScheme.onSurface,
-    indicator: @Composable () -> Unit = {},
-    divider: @Composable () -> Unit = {},
-    tabs: @Composable () -> Unit,
-) {
-    Column(modifier = modifier.fillMaxWidth().background(containerColor)) {
-        Row(
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
-        ) { tabs() }
-        divider()
-    }
-}
-
-@Composable
-fun PrimaryTabRow(
-    selectedTabIndex: Int,
-    modifier: Modifier = Modifier,
-    containerColor: Color = TrackrTheme.colorScheme.surface,
-    contentColor: Color = contentColorFor(containerColor).takeIf { it != Color.Unspecified } ?: TrackrTheme.colorScheme.onSurface,
-    indicator: @Composable () -> Unit = {},
-    divider: @Composable () -> Unit = {},
-    tabs: @Composable () -> Unit,
-) = TabRow(selectedTabIndex, modifier, containerColor, contentColor, indicator, divider, tabs)
-
+// 兼容层 Tab（M3 形态，规则导入页分栏在用）。miuix 官方 TabRow 是 List<String> 驱动
+// 的整组切换组件，与这里的单 Tab 槽式 API 不对应，故保留自建实现。
 @Composable
 fun Tab(
     selected: Boolean,

@@ -36,6 +36,8 @@ fun TrackrHeroTile(
     metric: @Composable () -> Unit,
     supporting: (@Composable () -> Unit)? = null,
     progress: (@Composable () -> Unit)? = null,
+    /** 右下角状态贴图（如公交进站/运行中小贴图）。装饰性水印，叠在内容层之下不抢文字。 */
+    sticker: (@Composable () -> Unit)? = null,
 ) {
     when (TrackrTheme.layout.heroStyle) {
         HeroStyle.Standard -> StandardHeroTile(
@@ -46,6 +48,7 @@ fun TrackrHeroTile(
             metric = metric,
             supporting = supporting,
             progress = progress,
+            sticker = sticker,
         )
         HeroStyle.Matrix -> MatrixHeroTile(
             onClick = onClick,
@@ -55,6 +58,7 @@ fun TrackrHeroTile(
             metric = metric,
             supporting = supporting,
             progress = progress,
+            sticker = sticker,
         )
     }
 }
@@ -68,6 +72,7 @@ private fun StandardHeroTile(
     metric: @Composable () -> Unit,
     supporting: (@Composable () -> Unit)?,
     progress: (@Composable () -> Unit)?,
+    sticker: (@Composable () -> Unit)?,
 ) {
     val dimens = TrackrTheme.dimens
     Surface(
@@ -77,35 +82,44 @@ private fun StandardHeroTile(
         contentColor = TrackrTheme.colorScheme.onPrimaryContainer,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                // 容器色之上叠一层极轻的纵向明暗（上亮下深），让强调卡有纵深而不是一块平涂色
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = 0.10f),
-                        1f to Color.Black.copy(alpha = 0.10f),
+        Box(Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // 容器色之上叠一层极轻的纵向明暗（上亮下深），让强调卡有纵深而不是一块平涂色
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.White.copy(alpha = 0.10f),
+                            1f to Color.Black.copy(alpha = 0.10f),
+                        )
                     )
-                )
-                .padding(
-                    start = dimens.cardPadding,
-                    end = dimens.spaceXs,
-                    top = dimens.spaceM,
-                    bottom = dimens.spaceM,
-                ),
-            verticalArrangement = Arrangement.spacedBy(dimens.spaceXs),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { header() }
-                action?.invoke()
-            }
-            Column(modifier = Modifier.padding(end = dimens.spaceM)) {
-                metric()
-                supporting?.invoke()
-                if (progress != null) {
-                    Spacer(Modifier.height(dimens.spaceS))
-                    progress()
+                    // 四边统一 cardPadding：标题行 / 大数字 / 说明左对齐同一条线，右侧留白对称。
+                    .padding(dimens.cardPadding),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { header() }
+                    action?.invoke()
                 }
+                // 标题行与 40sp 大数字之间拉开 spaceS：hero 数字是整卡的视觉主体，需要呼吸感。
+                Spacer(Modifier.height(dimens.spaceS))
+                metric()
+                supporting?.let {
+                    // 大数字紧贴一行说明（spaceXs）：它们表达同一个「当前状态」。
+                    Spacer(Modifier.height(dimens.spaceXs))
+                    it()
+                }
+                progress?.let {
+                    Spacer(Modifier.height(dimens.spaceS))
+                    it()
+                }
+            }
+            // 状态贴图：右下角水印式叠放，给卡片一点插画温度。
+            sticker?.let {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = dimens.spaceS, bottom = dimens.spaceXs)
+                ) { it() }
             }
         }
     }
@@ -120,6 +134,7 @@ private fun MatrixHeroTile(
     metric: @Composable () -> Unit,
     supporting: (@Composable () -> Unit)?,
     progress: (@Composable () -> Unit)?,
+    sticker: (@Composable () -> Unit)?,
 ) {
     val dimens = TrackrTheme.dimens
     val surfaceSpec = TrackrTheme.specs.surface
@@ -130,30 +145,39 @@ private fun MatrixHeroTile(
         contentColor = TrackrTheme.colorScheme.inverseOnSurface,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.padding(
-                horizontal = dimens.cardPadding + 2.dp,
-                vertical = dimens.cardPadding,
-            ),
-            verticalArrangement = Arrangement.spacedBy(dimens.spaceS),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+        Box(Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(
+                    horizontal = dimens.cardPadding + 2.dp,
+                    vertical = dimens.cardPadding,
+                ),
+                verticalArrangement = Arrangement.spacedBy(dimens.spaceS),
             ) {
-                Box(Modifier.weight(1f)) { header() }
-                action?.invoke()
-            }
-            metric()
-            if (supporting != null || progress != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Box(Modifier.weight(1f)) { supporting?.invoke() }
-                    progress?.invoke()
+                    Box(Modifier.weight(1f)) { header() }
+                    action?.invoke()
                 }
+                metric()
+                if (supporting != null || progress != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Box(Modifier.weight(1f)) { supporting?.invoke() }
+                        progress?.invoke()
+                    }
+                }
+            }
+            sticker?.let {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = dimens.spaceS, bottom = dimens.spaceXs)
+                ) { it() }
             }
         }
     }
