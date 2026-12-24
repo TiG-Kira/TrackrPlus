@@ -1,12 +1,12 @@
 {
-  "versionCode": 49,
-  "versionName": "1.2.13",
+  "versionCode": 50,
+  "versionName": "1.2.14",
   "minSupportedVersionCode": 1,
-  "changelog": "feat: 追踪卡与公交页卡片加公交状态贴图 + UI 组件规范化（1.2.13）\n一、公交状态贴图（Canvas 自绘，无图片资源，KMP 全平台）\n新增 TrackrBusSticker：单色 tint + 透明度分层的公交小插画，\n四种语义（由到站 tone 映射）：\n- Arriving 公交进站：车身 + 站牌杆\n- Running 公交运行中：车身 + 左侧速度线\n- Sleeping 停运/末班已过：车头飘「z z」打盹\n- Ghost 已过站/未发车：虚线幽灵车\n落地两处：\n1. 追踪卡：TrackrHeroTile 新增 sticker 槽位（Standard/Matrix 两种\n   形态均在右下角水印式叠放），ArrivalHeroTile 按 tone 传入；\n2. 公交页行卡：ArrivalTrailing 在到站文字左侧加 46x31dp 小号贴图，\n   收藏的线路行与收藏的站行自动生效。\n\n二、UI 组件规范化（miuix 官方组件优先）\n- DropdownMenu 兼容层视觉口径 miuix 化（DropdownDefaults 令牌、\n  DropdownItem 布局、宽度约束）；\n- 删除无人使用的自绘 TabRow/PrimaryTabRow 死代码；\n- RemindersScreen 阶梯外间距（18.dp/20.dp）收敛回 token。",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.13",
+  "changelog": "feat: 贴图重绘为具象侧视公交 + 线路详情页发车卡落位（1.2.14）\n一、贴图重绘（v2，轮位平衡修正后）\nTrackrBusSticker 从抽象简笔升级为具象侧视公交：\n- 绘制规范：网格 120×72 等比缩放；双色分层——tint 负责结构\n  （描边/车窗/车轮），accent 负责强调（腰线/站牌/车灯/速度线），\n  默认 accent = tint 单色零配置；\n- 具象元素：侧窗+前风挡双窗带、居中双开门（门组中线对齐车身中线\n  x=60，含门缝与把手）、带轮毂车轮（后轴 x=32 / 前轴 x=88，\n  关于车身中线对称）、车头灯+尾灯、地面投影线；\n- 层级：车身填充(弱) → 腰线(中) → 窗/门(中) → 结构描边(强) →\n  车轮/车灯(最强)；\n- 四态语义保留：进站（站牌杆）/ 运行中（速度线）/ 停运打盹\n  （z z）/ 已过站（虚线幽灵）。\n尺寸档位：追踪卡水印 / 发车卡 88×54 / 行卡 46×31。\n\n二、线路详情页发车卡落位\nStationArrivalContent 大字（下一班 09:00）与贴图并排：\nArrivalHeadline 增加 modifier 参数占 weight(1f)，贴图按到站 tone\n切换，中性灰结构 + primary 强调，白卡上不抢文字。\n\n版本：1.2.13 → 1.2.14（versionCode 49 → 50）",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.14",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.13/trackrplus-1.2.13-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.13/trackrplus-1.2.13-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.14/trackrplus-1.2.14-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.14/trackrplus-1.2.14-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-24",
   "forceUpdate": false
