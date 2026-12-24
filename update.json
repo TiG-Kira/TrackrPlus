@@ -1,13 +1,13 @@
 {
-  "versionCode": 48,
-  "versionName": "1.2.12",
+  "versionCode": 49,
+  "versionName": "1.2.13",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 模糊带收窄到顶栏视觉高度 + 撤销线路详情页的额外避让\n1.2.11 的 band 高度沿用了 miuix GlassTopAppBarLayout 的 coveredHeight 公式\n（height + heightOffsetLimit - heightOffset + BandOverhang）。折叠态时\nheightOffset 走到 limit，coveredHeight 反而顶回整个展开高度，再加 10dp\noverhang——模糊带一路拖到展开态下沿，把顶栏下面一片正文一起糊掉。\n\n改为 band 高度 = 顶栏当前视觉高度（height + heightOffset，钳在\nstatusBar + 52dp ~ 展开高度之间），随折叠同步收缩；ProgressiveBlur.Top\n本身在 band 底部就衰减到 0，不再需要额外 overhang。\n\n带子收窄后，线路详情页之前为防止首行被模糊带污染而加的 +12.dp 缓冲\n（contentTopPadding / viewportHeight 同步改动）不再需要，一并撤销回\ninnerPadding.calculateTopPadding()。\n\n版本：1.2.11 → 1.2.12（versionCode 47 → 48）",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.12",
+  "changelog": "feat: 追踪卡与公交页卡片加公交状态贴图 + UI 组件规范化（1.2.13）\n一、公交状态贴图（Canvas 自绘，无图片资源，KMP 全平台）\n新增 TrackrBusSticker：单色 tint + 透明度分层的公交小插画，\n四种语义（由到站 tone 映射）：\n- Arriving 公交进站：车身 + 站牌杆\n- Running 公交运行中：车身 + 左侧速度线\n- Sleeping 停运/末班已过：车头飘「z z」打盹\n- Ghost 已过站/未发车：虚线幽灵车\n落地两处：\n1. 追踪卡：TrackrHeroTile 新增 sticker 槽位（Standard/Matrix 两种\n   形态均在右下角水印式叠放），ArrivalHeroTile 按 tone 传入；\n2. 公交页行卡：ArrivalTrailing 在到站文字左侧加 46x31dp 小号贴图，\n   收藏的线路行与收藏的站行自动生效。\n\n二、UI 组件规范化（miuix 官方组件优先）\n- DropdownMenu 兼容层视觉口径 miuix 化（DropdownDefaults 令牌、\n  DropdownItem 布局、宽度约束）；\n- 删除无人使用的自绘 TabRow/PrimaryTabRow 死代码；\n- RemindersScreen 阶梯外间距（18.dp/20.dp）收敛回 token。",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.13",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.12/trackrplus-1.2.12-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.12/trackrplus-1.2.12-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.13/trackrplus-1.2.13-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.13/trackrplus-1.2.13-armeabi-v7a.apk"
   },
-  "publishTime": "2026-12-23",
+  "publishTime": "2026-12-24",
   "forceUpdate": false
 }
