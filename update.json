@@ -1,12 +1,12 @@
 {
-  "versionCode": 52,
-  "versionName": "1.2.16",
+  "versionCode": 53,
+  "versionName": "1.2.17",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 线路详情主卡贴图锚定卡片右缘（weight 挂到 AnimatedContent 上）（1.2.16）",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.16",
+  "changelog": "feat: 上车后 GPS 辅助追踪 + 虚拟当前车辆报站 +「不是本车」防识别错误（1.2.17）\n- OnBoardGpsTracker：定位沿站表折线正交投影，输出等效站序/段内进度/进站出站阶段/沿线剩余距离与 ETA，防回跳\n- GroupLegTracker：GPS 与公交数据融合修正站序；锁定车消失/未锁到/剩 -1 站时自动虚拟「当前车辆」继续报站（车队外调无数据也保证报站）；定位不在上车站台即视为已乘车\n- TrackingEngine.rejectLockedBus：「不是本车」第一次点换站序最接近的其他车，第二次点切 GPS 追踪（gpsOnlyRequested 不再自动锁车）\n- 通知栏 ON_BOARD 增「不是本车」按钮；路线追踪卡片同款按钮 + 「当前车辆 · GPS 追踪中」徽标与沿线剩余距离\n- 首页追踪卡标注「当前车辆 · GPS 追踪中」；线路页跟随面板虚拟车辆提示\n- GPS 辅助开关由高德 Key（hasMapKey）门控，Android 服务接线\n- 单元测试：投影、防回跳、虚拟车辆、gpsOnly、「不是本车」两段语义",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.17",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.16/trackrplus-1.2.16-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.16/trackrplus-1.2.16-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.17/trackrplus-1.2.17-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.17/trackrplus-1.2.17-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-24",
   "forceUpdate": false
