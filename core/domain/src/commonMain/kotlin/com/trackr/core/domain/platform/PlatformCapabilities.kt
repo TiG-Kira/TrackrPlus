@@ -84,6 +84,9 @@ interface TrackingController {
     /** 切换提前几站提醒（1 -> 2 -> 3 -> 1） */
     fun cycleThreshold(sessionId: String? = null)
 
+    /** 「不是本车」（防车辆识别错误）：第一次点换相近的其他车，第二次点改 GPS 追踪 */
+    fun rejectLockedBus(sessionId: String? = null)
+
     /** 把带精度和定位时刻的手机定位喂给追踪（下车站辅助判定用） */
     fun updateUserFix(fix: UserFix)
 }

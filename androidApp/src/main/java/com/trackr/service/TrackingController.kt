@@ -113,6 +113,10 @@ class AndroidTrackingController(
         repository.cycleThreshold(sessionId)
     }
 
+    override fun rejectLockedBus(sessionId: String?) {
+        repository.rejectLockedBus(sessionId)
+    }
+
     override fun updateUserFix(fix: UserFix) {
         repository.updateUserFix(fix)
     }

@@ -19,14 +19,17 @@ class ForegroundTrackingController(
     monotonicClock: MonotonicClock,
     onEffect: (TrackingEngine.Effect, String) -> Unit = { _, _ -> },
     onExpired: (TrackingSession) -> Unit = {},
-    requestDispatcher: CoroutineDispatcher = Dispatchers.Default
+    requestDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    /** 上车后 GPS 辅助（在途页「GPS 追踪」）：配置了高德 Key 时为 true；默认关（保持原行为） */
+    gpsAssistEnabled: () -> Boolean = { false }
 ) : TrackingController {
     private var active = false
     private var lifecycleJob: Job? = null
     private var fix: UserFix? = null
     private val poller = TrackingPoller(repository, realtime, settings, clock, monotonicClock,
         locationEnabled = { active && location.hasPrecisePermission() }, serviceFix = { fix },
-        onEffect = onEffect, onExpired = onExpired, requestDispatcher = requestDispatcher)
+        onEffect = onEffect, onExpired = onExpired, requestDispatcher = requestDispatcher,
+        gpsAssistEnabled = gpsAssistEnabled)
 
     fun setActive(value: Boolean) {
         if (active == value) return
@@ -107,6 +110,7 @@ class ForegroundTrackingController(
     override fun switchToNextLeg(sessionId: String?) = repository.switchToNextLeg(sessionId)
     override fun resumeFromWaypoint(sessionId: String?) = repository.resumeFromWaypoint(sessionId)
     override fun cycleThreshold(sessionId: String?) = repository.cycleThreshold(sessionId)
+    override fun rejectLockedBus(sessionId: String?) = repository.rejectLockedBus(sessionId)
     override fun updateUserFix(fix: UserFix) { if (active) repository.updateUserFix(fix) }
     fun close() = setActive(false)
 }

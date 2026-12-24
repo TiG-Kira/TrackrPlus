@@ -83,7 +83,12 @@ internal object BusHomeMapper {
         )
         val sessionState = ArrivalText.stateForSession(state)
         val display = ArrivalText.format(sessionState)
-        val loadingDetail = if (state.stopsRemaining < 0) state.statusSummary.ifBlank { display.detail } else display.detail
+        // GPS 虚拟「当前车辆」：卡片上标注来源（车载信号丢失 / 剩 -1 站 / 车队外调无数据时靠定位报站）
+        val loadingDetail = when {
+            state.stopsRemaining < 0 -> state.statusSummary.ifBlank { display.detail }
+            state.isVirtualBus -> joinDot(display.detail, "当前车辆 · GPS 追踪中")
+            else -> display.detail
+        }
         val group = session.group
         val key = session.sessionId
         return when {

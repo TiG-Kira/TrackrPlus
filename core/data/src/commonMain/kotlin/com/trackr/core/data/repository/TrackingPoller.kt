@@ -32,7 +32,12 @@ class TrackingPoller(
     /** 判上车的判定记录（issue #49）；默认不记 */
     private val boardingTrace: BoardingTraceLog = NoBoardingTraceLog,
     /** 判定记录里的定位来源诊断（issue #49）；平台不给就不记 */
-    private val locationDiagnostics: () -> LocationDiagnostics? = { null }
+    private val locationDiagnostics: () -> LocationDiagnostics? = { null },
+    /**
+     * 上车后 GPS 辅助（在途页「GPS 追踪」）开关：配置了高德 Key 时为 true（Android 由 hasMapKey 提供）。
+     * ON_BOARD 阶段定位投影到线路站表；锁定车辆没数据时虚拟「当前车辆」继续报站。
+     */
+    private val gpsAssistEnabled: () -> Boolean = { false }
 ) {
     private val watchPoller = WatchTogetherPoller(realtime)
 
@@ -118,7 +123,10 @@ class TrackingPoller(
                             val nowMillis = clock.now().toEpochMilliseconds()
                             val nowElapsed = monotonicClock.elapsedMillis()
                             val autoStop = settings.autoStopAfterBoarding.value
-                            val reduced = TrackingEngine.reducePoll(latest, detail, canLocate, fix, appFix, nowMillis, nowElapsed, autoStop)
+                            val reduced = TrackingEngine.reducePoll(
+                                latest, detail, canLocate, fix, appFix, nowMillis, nowElapsed,
+                                stopAfterBoarding = autoStop, gpsAssistEnabled = gpsAssistEnabled()
+                            )
                             pendingTrace = if (traceEnabled && BoardingTrace.shouldRecord(latest.state, reduced.session.state, reduced.effects, autoStop)) {
                                 PendingTrace(
                                     before = latest,

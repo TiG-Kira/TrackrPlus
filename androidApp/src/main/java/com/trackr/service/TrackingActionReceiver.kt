@@ -73,6 +73,7 @@ class TrackingActionReceiver : BroadcastReceiver(), KoinComponent {
             }
             ACTION_CYCLE_THRESHOLD -> trackingRepository.cycleThreshold(sessionId ?: primaryId())
             ACTION_CONFIRM_BOARDED -> trackingRepository.confirmBoarded(sessionId ?: primaryId())
+            ACTION_REJECT_BUS -> trackingRepository.rejectLockedBus(sessionId ?: primaryId())
             ACTION_NEXT_LEG -> trackingRepository.switchToNextLeg(sessionId ?: primaryId())
             ACTION_CONTINUE_VIA -> trackingRepository.resumeFromWaypoint(sessionId ?: primaryId())
         }
@@ -90,6 +91,8 @@ class TrackingActionReceiver : BroadcastReceiver(), KoinComponent {
         const val ACTION_STOP_TRACKING = "com.trackr.action.STOP_TRACKING"
         const val ACTION_CYCLE_THRESHOLD = "com.trackr.action.CYCLE_THRESHOLD"
         const val ACTION_CONFIRM_BOARDED = "com.trackr.action.CONFIRM_BOARDED"
+        /** 「不是本车」：第一次点换相近的其他车，第二次点改 GPS 追踪 */
+        const val ACTION_REJECT_BUS = "com.trackr.action.REJECT_BUS"
         const val ACTION_NEXT_LEG = "com.trackr.action.NEXT_LEG"
         /** 途经点暂停后点「继续」：清暂停并切下一程 */
         const val ACTION_CONTINUE_VIA = "com.trackr.action.CONTINUE_VIA"

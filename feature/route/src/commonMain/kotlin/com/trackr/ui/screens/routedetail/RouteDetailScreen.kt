@@ -37,6 +37,7 @@ import com.trackr.core.designsystem.ui.Scaffold
 import com.trackr.core.designsystem.ui.Surface
 import com.trackr.core.designsystem.ui.Text
 import com.trackr.core.designsystem.ui.TextButton
+import com.trackr.core.domain.math.RouteProjectionMath
 import com.trackr.ui.components.common.TrackrMiuixTopBar as TopAppBar
 import com.trackr.core.designsystem.ui.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -158,6 +159,7 @@ sealed interface RouteDetailEvent {
     data object StartTracking : RouteDetailEvent
     data object ConfirmBoarded : RouteDetailEvent
     data object NextLeg : RouteDetailEvent
+    data object RejectBus : RouteDetailEvent
     data object StopTracking : RouteDetailEvent
     data class SelectLine(val legIndex: Int, val lineId: String) : RouteDetailEvent
     data class OpenAddLinePicker(val legIndex: Int) : RouteDetailEvent
@@ -420,7 +422,8 @@ fun RouteDetailScreen(
                         TrackingCard(
                             session = session,
                             boardChoiceSessionId = boardChoiceSessionId,
-                            onChooseBoardedBus = { sid -> onEvent(RouteDetailEvent.OpenChooseBoardedBus(sid)) }
+                            onChooseBoardedBus = { sid -> onEvent(RouteDetailEvent.OpenChooseBoardedBus(sid)) },
+                            onRejectBus = { onEvent(RouteDetailEvent.RejectBus) }
                         )
                     }
                 }
@@ -703,7 +706,8 @@ private fun BottomBar(
 private fun TrackingCard(
     session: GroupTrackingSessionState,
     boardChoiceSessionId: String? = null,
-    onChooseBoardedBus: (String) -> Unit = {}
+    onChooseBoardedBus: (String) -> Unit = {},
+    onRejectBus: () -> Unit = {}
 ) {
     val surfaceSpec = TrackrTheme.specs.surface
     val inverted = surfaceSpec.useInvertedHeroSurface
@@ -751,6 +755,16 @@ private fun TrackingCard(
                 color = contentColor
             )
         }
+        // GPS 追踪（虚拟「当前车辆」）：徽标 + 沿线剩余距离
+        val gpsDistance = state?.remainingDistanceMeters?.takeIf { state.isVirtualBus && it > 0 }
+        if (gpsDistance != null) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "当前车辆 · GPS 追踪中 · ${RouteProjectionMath.formatDistanceText(gpsDistance)}",
+                style = TrackrTheme.typography.labelMedium,
+                color = contentColor.copy(alpha = 0.8f)
+            )
+        }
         if (boardChoiceSessionId != null) {
             Spacer(modifier = Modifier.height(8.dp))
             Button(
@@ -758,6 +772,15 @@ private fun TrackingCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("多辆车同时到站，选择上了哪辆")
+            }
+        }
+        // 「不是本车」（防车辆识别错误）：第一次点换相近的其他车，第二次点改 GPS 追踪
+        if (state != null && state.legPhase == LegPhase.ON_BOARD && !state.gpsOnlyRequested &&
+            (state.lockedBusId != null || state.isVirtualBus || state.isSignalLost || state.stopsRemaining < 0)
+        ) {
+            Spacer(modifier = Modifier.height(8.dp))
+            TextButton(onClick = onRejectBus) {
+                Text("不是本车", style = TrackrTheme.typography.labelLarge, color = contentColor.copy(alpha = 0.85f))
             }
         }
     }
@@ -1457,6 +1480,7 @@ fun RouteDetailRoute(
                 RouteDetailEvent.StartTracking -> group?.let { viewModel.startGroupTracking(it) }
                 RouteDetailEvent.ConfirmBoarded -> viewModel.confirmBoarded(group)
                 RouteDetailEvent.NextLeg -> viewModel.switchToNextLeg(group)
+                RouteDetailEvent.RejectBus -> viewModel.rejectLockedBus(group)
                 RouteDetailEvent.StopTracking -> viewModel.stopGroupTracking(group)
                 is RouteDetailEvent.SelectLine -> group?.let {
                     viewModel.toggleCandidateLine(it.id, event.legIndex, event.lineId)

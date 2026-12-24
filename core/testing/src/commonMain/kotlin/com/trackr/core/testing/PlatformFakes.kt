@@ -104,6 +104,10 @@ class FakeTrackingController(
         repository?.cycleThreshold(sessionId)
     }
 
+    override fun rejectLockedBus(sessionId: String?) {
+        repository?.rejectLockedBus(sessionId)
+    }
+
     override fun updateUserFix(fix: UserFix) {
         fixes += fix
         repository?.updateUserFix(fix)

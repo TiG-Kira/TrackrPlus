@@ -431,6 +431,9 @@ object TrackingEngine {
      * @param nowElapsedMillis 单调毫秒（和 [UserFix.elapsedMillis] 同一时基）
      * @param stopAfterBoarding 「上车后自动结束追踪」（`SettingsRepository.autoStopAfterBoarding`）：
      *   单线路判出已上车就结束这次追踪（issue #32）。路线的判上车不受它影响——路线要跟到下车站
+     * @param gpsAssistEnabled 配置了高德 Key 时开启的「GPS 追踪」辅助（在途页）：ON_BOARD 阶段把定位
+     *   投影到线路站表，与公交数据融合判定到达站；锁定车辆没数据（信号丢失 / 剩 -1 站）时虚拟
+     *   「当前车辆」继续报站。关着或本轮没有可用定位时行为与原来完全一致
      */
     fun reducePoll(
         session: TrackingSession,
@@ -440,13 +443,14 @@ object TrackingEngine {
         dropFix: UserFix?,
         nowMillis: Long,
         nowElapsedMillis: Long,
-        stopAfterBoarding: Boolean = false
+        stopAfterBoarding: Boolean = false,
+        gpsAssistEnabled: Boolean = false
     ): Result {
         val previous = session.state
         val boardingFix = bestBoardingFix(serviceFix, dropFix, nowElapsedMillis)
         val coarseFix = bestFix(serviceFix, dropFix, nowElapsedMillis, BOARDING_COARSE_FIX_MAX_ACCURACY_METERS)
         if (session.watchTarget != null) {
-            return reduceWatchOnBoard(session, detail, locationEnabled, boardingFix, nowMillis, nowElapsedMillis)
+            return reduceWatchOnBoard(session, detail, locationEnabled, boardingFix, nowMillis, nowElapsedMillis, coarseFix, gpsAssistEnabled)
         }
         if (session.isMultiLineWaiting) {
             return Result(session)
@@ -502,7 +506,8 @@ object TrackingEngine {
 
         // 路线：两阶段（等车站 A / 锁定车 -> 下车站 B）
         val boarding = boardingInput(previous, detail, locationEnabled, boardingFix, nowMillis, nowElapsedMillis, coarseFix)
-        val update = GroupLegTracker.processPoll(previous, detail.buses, boarding, nowMillis)
+        val gpsAssist = onBoardGpsAssist(previous, detail, locationEnabled, gpsAssistEnabled, coarseFix, nowElapsedMillis)
+        val update = GroupLegTracker.processPoll(previous, detail.buses, boarding, nowMillis, gpsAssist)
         // 提醒编排按“轮询前”的阶段判断：先发上车站到站提醒，再重置标志进入 ON_BOARD
         val decision = GroupLegTracker.planAlerts(previous, update)
         val effects = mutableListOf<Effect>()
@@ -619,7 +624,9 @@ object TrackingEngine {
         locationEnabled: Boolean,
         serviceFix: UserFix?,
         nowMillis: Long,
-        nowElapsedMillis: Long
+        nowElapsedMillis: Long,
+        coarseFix: UserFix? = null,
+        gpsAssistEnabled: Boolean = false
     ): Result {
         var state = session.state
         if (state.legPhase != LegPhase.ON_BOARD) return Result(session)
@@ -638,7 +645,8 @@ object TrackingEngine {
             )
         }
         val boarding = boardingInput(state, detail, locationEnabled, serviceFix, nowMillis, nowElapsedMillis)
-        val update = GroupLegTracker.processPoll(state, detail.buses, boarding, nowMillis)
+        val gpsAssist = onBoardGpsAssist(state, detail, locationEnabled, gpsAssistEnabled, coarseFix, nowElapsedMillis)
+        val update = GroupLegTracker.processPoll(state, detail.buses, boarding, nowMillis, gpsAssist)
         val decision = GroupLegTracker.planAlerts(state, update)
         val effects = mutableListOf<Effect>()
         val alertState = decision.alertState
@@ -717,6 +725,36 @@ object TrackingEngine {
         )
     }
 
+    /**
+     * 上车后 GPS 辅助（在途页「GPS 追踪」）的输入：ON_BOARD 阶段、开关开着、定位可用（车内口径 ≤100 米）
+     * 且站表有 ≥2 个带坐标的站时才给出。区间默认「用户上车站 [TrackingSessionState.boardStopOrder] →
+     * 设定的下车站 [TrackingSessionState.targetOrder]」。
+     */
+    private fun onBoardGpsAssist(
+        state: TrackingSessionState,
+        detail: BusLineDetail,
+        locationEnabled: Boolean,
+        gpsAssistEnabled: Boolean,
+        fix: UserFix?,
+        nowElapsedMillis: Long
+    ): OnBoardGpsTracker.GpsAssistInput? {
+        if (!gpsAssistEnabled || !locationEnabled) return null
+        if (state.legPhase != LegPhase.ON_BOARD) return null
+        val user = usableFix(fix, nowElapsedMillis, BOARDING_COARSE_FIX_MAX_ACCURACY_METERS)?.toPosition()
+            ?: return null
+        val stops = detail.stops
+            .map { OnBoardGpsTracker.StopPoint(it.order, it.name, it.wgsLat, it.wgsLng) }
+            .filter { it.lat > 0.0 && it.lng > 0.0 }
+        if (stops.size < 2) return null
+        return OnBoardGpsTracker.GpsAssistInput(
+            stops = stops,
+            fix = user,
+            boardOrder = state.boardStopOrder,
+            targetOrder = state.targetOrder,
+            lastAlongMeters = state.gpsAlongMeters
+        )
+    }
+
     private fun UserFix.toPosition() =
         BoardingDetector.UserPosition(lat, lng, requireNotNull(accuracyMeters), elapsedMillis)
 
@@ -789,6 +827,66 @@ object TrackingEngine {
                 updatedAtMillis = nowMillis
             )
         )
+    }
+
+    /**
+     * 「不是本车」（防车辆识别错误）：上车后用户在通知 / 追踪卡片点。
+     * - 第一次点：从最近轮询到的车里挑一辆**别的**、站序最接近的换上（车载数据认错车时给一次改过的机会）；
+     *   附近没有别的车就直接切 GPS 追踪。
+     * - 第二次点：不再自动锁车（[TrackingSessionState.gpsOnlyRequested]），后续轮询只按定位虚拟
+     *   「当前车辆」报站（需要 GPS 辅助开关与定位可用；没定位时保持原状态并提示等待定位）。
+     *
+     * 只在路线 / 一起等的 ON_BOARD 阶段有效，其他阶段返回 null（调用方忽略）。
+     */
+    fun rejectLockedBus(session: TrackingSession, lastBuses: List<LiveBus>, nowMillis: Long): TrackingSession? {
+        val state = session.state
+        if (state.legPhase != LegPhase.ON_BOARD) return null
+        return if (state.gpsOnlyRequested) {
+            // 已经是 GPS 追踪：再点没有更多语义，不动状态
+            null
+        } else if (state.lockedBusId == null) {
+            // 还没锁到车（识别中 / 剩 -1 站）：直接切 GPS 追踪
+            session.copy(
+                state = state.copy(
+                    gpsOnlyRequested = true,
+                    boardingLockAttempts = 0,
+                    statusSummary = "已切换为 GPS 追踪（不再自动识别车辆）",
+                    updatedAtMillis = nowMillis
+                )
+            )
+        } else {
+            // 第一次点：先试着换一辆站序最接近的其他车
+            val current = state.currentBusOrder.takeIf { it > 0 } ?: state.boardStopOrder
+            val candidate = lastBuses
+                .filter { it.busId != state.lockedBusId && it.order >= state.boardStopOrder }
+                .minByOrNull { kotlin.math.abs(it.order - current) }
+            if (candidate == null) {
+                session.copy(
+                    state = state.copy(
+                        gpsOnlyRequested = true,
+                        lockedBusId = null,
+                        boardingLockAttempts = 0,
+                        statusSummary = "附近没有别的车，已切换为 GPS 追踪",
+                        updatedAtMillis = nowMillis
+                    )
+                )
+            } else {
+                session.copy(
+                    state = state.copy(
+                        lockedBusId = candidate.busId,
+                        currentBusId = candidate.busId,
+                        currentBusOrder = candidate.order,
+                        currentBusProgress = candidate.segmentProgress,
+                        currentBusNextStopName = candidate.nextStopName.orEmpty(),
+                        currentBusNextStopPhase = ArrivalRules.nextStopPhaseOf(candidate),
+                        isSignalLost = false,
+                        isVirtualBus = false,
+                        statusSummary = "已根据反馈更换车辆 · 正在跟踪",
+                        updatedAtMillis = nowMillis
+                    )
+                )
+            }
+        }
     }
 
     // ---------------------------------------------------------------- 节奏与判定

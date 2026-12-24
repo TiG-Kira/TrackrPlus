@@ -576,7 +576,10 @@ fun LineDetailScreen(
                                         onToggleTrackBus = { onEvent(LineDetailEvent.ToggleTrackFollowedBus) },
                                         followUpRouteName = state.selectedFollowUpRouteName,
                                         hasFollowUpRoutes = state.followUpRoutes.isNotEmpty(),
-                                        onOpenFollowUpPicker = { onEvent(LineDetailEvent.OpenFollowUpPicker) }
+                                        onOpenFollowUpPicker = { onEvent(LineDetailEvent.OpenFollowUpPicker) },
+                                        virtualBusHint = state.trackingSession.takeIf { it.isVirtualBus }?.let {
+                                            "当前车辆 · GPS 追踪中" + (state.trackingSession.statusSummary.takeIf { s -> s.isNotBlank() }?.let { s -> " · $s" } ?: "")
+                                        }
                                     )
                                 }
                             } else {
@@ -1108,7 +1111,8 @@ private fun HeroCard(
                         onToggleTrackBus = { onEvent(LineDetailEvent.ToggleTrackFollowedBus) },
                         followUpRouteName = state.selectedFollowUpRouteName,
                         hasFollowUpRoutes = state.followUpRoutes.isNotEmpty(),
-                        onOpenFollowUpPicker = { onEvent(LineDetailEvent.OpenFollowUpPicker) }
+                        onOpenFollowUpPicker = { onEvent(LineDetailEvent.OpenFollowUpPicker) },
+                        virtualBusHint = state.trackingSession.takeIf { it.isVirtualBus }?.let { "当前车辆 · GPS 追踪中" }
                     )
                 }
             }

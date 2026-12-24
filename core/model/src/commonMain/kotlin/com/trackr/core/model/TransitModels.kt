@@ -766,7 +766,30 @@ data class TrackingSessionState(
      * 与 [pausedAtWaypoint] 一样：会话仍 isActive，追踪卡片与常驻通知都保留，poller 停止轮询。
      * 值是地铁线路名，通知/卡片据此写「地铁段 X · 暂无法追踪」。
      */
-    val pausedAtMetro: String = ""
+    val pausedAtMetro: String = "",
+    // 上车后 GPS 辅助追踪（在途页「GPS 追踪」）
+    /**
+     * 本轮是否用了 GPS 辅助（定位投影到线路站表）：配置了高德 Key 且 ON_BOARD 阶段有可用定位时为 true。
+     * 用于在途页 / 卡片显示「GPS 追踪中」。
+     */
+    val gpsAssistActive: Boolean = false,
+    /**
+     * 当前「车辆」是 GPS 虚拟车：锁定车辆从数据消失（信号丢失 / 剩 -1 站 / 车队外调无数据）时，
+     * 用用户定位沿线路站表虚拟出一辆「当前车辆」继续报站。显示端据此标「当前车辆」。
+     */
+    val isVirtualBus: Boolean = false,
+    /**
+     * GPS/融合口径到下车站的沿线剩余距离（米）。公交数据给不出距离时由 GPS 沿线里程差得出；
+     * null = 没有可用定位或算不出来。
+     */
+    val remainingDistanceMeters: Int? = null,
+    /** 上轮 GPS 投影的沿线里程（米，站表折线）：只前进不后退（容忍小幅抖动），防定位漂移导致站序回跳 */
+    val gpsAlongMeters: Double = 0.0,
+    /**
+     * 用户在通知 / 追踪卡片点过「不是本车」（防车辆识别错误）：第二次点击后只信 GPS，
+     * 不再自动锁车（[GroupLegTracker] 跳过 pickBoardedBus，直接用定位虚拟「当前车辆」）。
+     */
+    val gpsOnlyRequested: Boolean = false
 ) {
     /** 单线路只追指定的一辆车（issue #52） */
     val isPinnedBus: Boolean

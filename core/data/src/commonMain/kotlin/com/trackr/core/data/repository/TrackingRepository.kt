@@ -116,6 +116,12 @@ interface TrackingRepository {
     /** 切换提前几站提醒（1 -> 2 -> 3 -> 1） */
     fun cycleThreshold(sessionId: String? = null)
 
+    /**
+     * 「不是本车」（防车辆识别错误，只在 ON_BOARD 阶段有效）：第一次点换一辆站序最接近的其他车，
+     * 第二次点改用 GPS 追踪（不再自动锁车）。不在乘车阶段时什么都不做。
+     */
+    fun rejectLockedBus(sessionId: String? = null)
+
     /** 记下一次手机定位（下车站辅助判定用） */
     fun updateUserFix(fix: UserFix)
 
@@ -426,6 +432,19 @@ class DefaultTrackingRepository @OptIn(ExperimentalUuidApi::class) constructor(
             val current = targetOf(sessionId) ?: return
             if (current.interrupted || !current.state.isActive) return
             val next = TrackingEngine.cycleThreshold(current, nowMillis())
+            publish(_sessions.value.map { if (it.sessionId == current.sessionId) next else it })
+        }
+    }
+
+    override fun rejectLockedBus(sessionId: String?) {
+        synchronized(lock) {
+            val current = targetOf(sessionId) ?: return
+            if (current.interrupted || !current.state.isActive) return
+            val next = TrackingEngine.rejectLockedBus(current, lastBuses[current.sessionId].orEmpty(), nowMillis()) ?: return
+            if (next.state.lockedBusId == null && current.state.lockedBusId != null) {
+                // 切 GPS 追踪：上一阶段认错的车不再用
+                lastBuses.remove(current.sessionId)
+            }
             publish(_sessions.value.map { if (it.sessionId == current.sessionId) next else it })
         }
     }

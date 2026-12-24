@@ -870,6 +870,11 @@ class RouteDetailViewModel(
         trackingController.switchToNextLeg(sessionIdFor(group))
     }
 
+    /** 「不是本车」（乘车阶段防车辆识别错误）：第一次点换相近的其他车，第二次点改 GPS 追踪 */
+    fun rejectLockedBus(group: TransitGroup? = null) {
+        trackingController.rejectLockedBus(sessionIdFor(group))
+    }
+
     /** 判断候选线路是否为合成/未对齐（合成 id / 非法站序）。和对齐时的判断不同（多一条 fromStopOrder <= 0），原样保留 */
     private fun isSyntheticLine(line: CandidateLine): Boolean =
         line.lineId.startsWith("line_") || line.fromStopOrder <= 0 || line.fromStopOrder >= line.toStopOrder

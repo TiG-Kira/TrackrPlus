@@ -196,7 +196,8 @@ internal object GroupLegTracker {
                         state.copy(stopsRemaining = 0, isBusArrivedAtStop = true)
                     )
                 }
-                if (state.lockedBusId != null && !state.isSignalLost &&
+                // 虚拟车辆（GPS 追踪）同样按剩站数发临近提醒：报站不因车辆没数据而中断
+                if (state.lockedBusId != null && (!state.isSignalLost || state.isVirtualBus) &&
                     state.stopsRemaining in 0..state.alertThresholdStops &&
                     !state.hasTriggeredApproachingAlert
                 ) {
@@ -221,16 +222,20 @@ internal object GroupLegTracker {
      * @param buses 本次实时数据中该线路的在途车辆
      * @param boarding 定位上车检测上下文；null 表示定位不可用（没有精确定位权限等），保持“车到 A 即上车”的原行为
      * @param nowMillis 当前墙钟时刻（毫秒），写进 `updatedAtMillis`
+     * @param gpsAssist 上车后的 GPS 辅助输入（ON_BOARD 阶段、配置了高德 Key 且有可用定位时由调用方给出）；
+     *   null 表示本轮不做 GPS 辅助。锁定车辆有数据时用于修正站序，锁定车辆消失 / 未锁到车（剩 -1 站）时
+     *   用定位虚拟出一辆「当前车辆」继续报站（见 [OnBoardGpsTracker]）
      */
     fun processPoll(
         session: TrackingSessionState,
         buses: List<LiveBus>,
         boarding: BoardingDetector.Input? = null,
-        nowMillis: Long
+        nowMillis: Long,
+        gpsAssist: OnBoardGpsTracker.GpsAssistInput? = null
     ): LegUpdate {
         return when (session.legPhase) {
             LegPhase.WAITING_BOARD -> processWaitingBoard(session, buses, boarding, nowMillis)
-            LegPhase.ON_BOARD -> processOnBoard(session, buses, boarding, nowMillis)
+            LegPhase.ON_BOARD -> processOnBoard(session, buses, boarding, nowMillis, gpsAssist)
             LegPhase.SINGLE -> LegUpdate(session) // 不应走到这里
         }
     }
@@ -439,15 +444,34 @@ internal object GroupLegTracker {
         incoming: TrackingSessionState,
         buses: List<LiveBus>,
         boarding: BoardingDetector.Input?,
-        nowMillis: Long
+        nowMillis: Long,
+        gpsAssist: OnBoardGpsTracker.GpsAssistInput? = null
     ): LegUpdate {
+        val gps = gpsAssist?.let { OnBoardGpsTracker.locate(it) }
         if (incoming.lockedBusId == null) {
+            if (incoming.gpsOnlyRequested) {
+                // 用户点过两次「不是本车」：不再自动锁车，只按定位虚拟「当前车辆」报站
+                if (gps != null) return virtualRideUpdate(incoming, gps, nowMillis, signalLost = false)
+                return LegUpdate(
+                    incoming.copy(
+                        isSignalLost = false,
+                        isVirtualBus = true,
+                        gpsAssistActive = true,
+                        statusSummary = "GPS 追踪 · 等待定位…",
+                        updatedAtMillis = nowMillis
+                    )
+                )
+            }
             // 手动确认上车时没锁到车：第一次严格按 A..A+1 补查；尚未拿到车就放宽到 A+4，
             // 覆盖用户点按钮后数据已经跳过几站的情况。之后一直用放宽范围，直到锁到车为止。
             val maxAhead = if (incoming.boardingLockAttempts == 0) BOARDING_LOCK_MAX_AHEAD
             else BOARDING_LOCK_MAX_AHEAD_RELAXED
             val picked = pickBoardedBus(incoming.boardStopOrder, buses, maxAhead)
-                ?: return LegUpdate(
+            if (picked == null) {
+                // 定位不在上车站台附近就视为已经乘车：GPS 虚拟「当前车辆」继续报站，
+                // 不再停在「正在识别所乘车辆…」（车队外调等没有实时数据的车也保证有报站）
+                if (gps != null) return virtualRideUpdate(incoming, gps, nowMillis, signalLost = false)
+                return LegUpdate(
                     incoming.copy(
                         isSignalLost = false,
                         // 只涨到上限：放宽后一直锁不到也不能无限增长（本轮末仍是「识别中」，等下一轮）
@@ -457,7 +481,8 @@ internal object GroupLegTracker {
                         updatedAtMillis = nowMillis
                     )
                 )
-            return processOnBoard(incoming.copy(lockedBusId = picked.busId, boardingLockAttempts = 0), buses, boarding, nowMillis)
+            }
+            return processOnBoard(incoming.copy(lockedBusId = picked.busId, boardingLockAttempts = 0), buses, boarding, nowMillis, gpsAssist)
         }
 
         val lockedId = incoming.lockedBusId
@@ -469,7 +494,7 @@ internal object GroupLegTracker {
             val (relockId, updated) = BoardingDetector.evaluateRelock(incoming, locked, buses, boarding)
             session = updated
             if (relockId != null) {
-                val relocked = processOnBoard(session.copy(lockedBusId = relockId), buses, null, nowMillis)
+                val relocked = processOnBoard(session.copy(lockedBusId = relockId), buses, null, nowMillis, gpsAssist)
                 return relocked.copy(
                     state = relocked.state.copy(statusSummary = "已根据定位更正所乘车辆 · ${relocked.state.statusSummary}"),
                     relocked = true
@@ -478,7 +503,9 @@ internal object GroupLegTracker {
         }
 
         if (locked == null) {
-            // 锁定车辆从数据里消失：保持上次状态，提示信号丢失，绝不换车
+            // 锁定车辆从数据里消失：有可用定位就切换为 GPS 虚拟「当前车辆」继续报站（剩 -1 站 → GPS 追踪）；
+            // 没有定位才保持上次位置不动
+            if (gps != null) return virtualRideUpdate(session, gps, nowMillis, signalLost = true)
             return LegUpdate(
                 session.copy(
                     isSignalLost = true,
@@ -489,32 +516,87 @@ internal object GroupLegTracker {
         }
 
         val targetOrder = session.targetOrder
-        val stopsRemaining = (targetOrder - locked.order).coerceAtLeast(0)
-        val arrivedDrop = isArrivedAtOrder(targetOrder, locked)
+        // GPS 辅助修正站序：定位显示人已经过了车辆上报的那一站（车载数据滞后）时，以定位为准
+        val gpsAhead = gps != null && gps.order > locked.order
+        val effectiveOrder = if (gpsAhead) gps.order else locked.order
+        val stopsRemaining = (targetOrder - effectiveOrder).coerceAtLeast(0)
+        val arrivedDrop = isArrivedAtOrder(targetOrder, locked) || (gps?.reachedTarget == true)
 
-        val etaText = formatEtaSeconds(locked.etaSeconds)
+        val etaText = formatEtaSeconds(if (gpsAhead) gps.etaSeconds else locked.etaSeconds)
+        val gpsNote = when {
+            gps == null -> ""
+            gpsAhead -> "（GPS 辅助）"
+            else -> ""
+        }
         val summary = when {
-            arrivedDrop -> "已到达下车站 ${session.targetStopName}"
-            etaText.isNotEmpty() -> "距下车站 ${session.targetStopName} 还有 $stopsRemaining 站 · $etaText"
-            else -> "距下车站 ${session.targetStopName} 还有 $stopsRemaining 站"
+            arrivedDrop -> "已到达下车站 ${session.targetStopName}$gpsNote"
+            etaText.isNotEmpty() -> "距下车站 ${session.targetStopName} 还有 $stopsRemaining 站 · $etaText$gpsNote"
+            else -> "距下车站 ${session.targetStopName} 还有 $stopsRemaining 站$gpsNote"
         }
 
         return LegUpdate(
             session.copy(
                 currentBusId = locked.busId,
-                currentBusOrder = locked.order,
-                currentBusProgress = locked.segmentProgress,
-                currentBusNextStopName = locked.nextStopName.orEmpty(),
-                currentBusNextStopPhase = ArrivalRules.nextStopPhaseOf(locked),
+                currentBusOrder = effectiveOrder,
+                currentBusProgress = if (gpsAhead) gps.segmentProgress else locked.segmentProgress,
+                currentBusNextStopName = if (gpsAhead) gps.nextStopName else locked.nextStopName.orEmpty(),
+                currentBusNextStopPhase = if (gpsAhead) gps.phase else ArrivalRules.nextStopPhaseOf(locked),
                 currentBusNextStopDistanceMeters = locked.distanceToTargetMeters,
                 stopsRemaining = stopsRemaining,
-                etaSeconds = locked.etaSeconds,
+                etaSeconds = if (gpsAhead) gps.etaSeconds else locked.etaSeconds,
                 isBusArrivedAtStop = arrivedDrop,
                 isSignalLost = false,
+                isVirtualBus = false,
+                gpsAssistActive = gps != null,
+                remainingDistanceMeters = gps?.remainingMeters,
+                gpsAlongMeters = gps?.alongMeters ?: session.gpsAlongMeters,
                 statusSummary = summary,
                 updatedAtMillis = nowMillis
             ),
             reachedDropStop = arrivedDrop
+        )
+    }
+
+    /**
+     * GPS 虚拟「当前车辆」：锁定车辆没有数据（信号丢失 / 剩 -1 站 / 车队外调无数据）时，
+     * 按定位投影结果继续推进站序、报站、判到下车站。定位不在原上车站台附近就视为已经乘车，正常显示当前情况。
+     */
+    private fun virtualRideUpdate(
+        session: TrackingSessionState,
+        gps: OnBoardGpsTracker.GpsRide,
+        nowMillis: Long,
+        signalLost: Boolean
+    ): LegUpdate {
+        val etaText = formatEtaSeconds(gps.etaSeconds)
+        val distanceText = gps.remainingMeters?.takeIf { it > 0 }?.let { RouteProjectionMath.formatDistanceText(it) }
+        val lostNote = if (signalLost) "（车辆信号丢失）" else ""
+        val summary = when {
+            gps.reachedTarget -> "GPS 追踪$lostNote · 已到达下车站 ${session.targetStopName}"
+            else -> buildString {
+                append("GPS 追踪$lostNote · 距 ${session.targetStopName} 还有 ${gps.stopsRemaining} 站")
+                if (distanceText != null) append(" · $distanceText")
+                if (etaText.isNotEmpty()) append(" · $etaText")
+            }
+        }
+        return LegUpdate(
+            session.copy(
+                currentBusOrder = gps.order,
+                currentBusProgress = gps.segmentProgress,
+                currentBusNextStopName = gps.nextStopName,
+                currentBusNextStopPhase = gps.phase,
+                currentBusNextStopDistanceMeters = null,
+                isBusArrivedAtStop = gps.reachedTarget,
+                stopsRemaining = if (gps.reachedTarget) 0 else gps.stopsRemaining,
+                etaSeconds = if (gps.reachedTarget) 0 else gps.etaSeconds,
+                isSignalLost = signalLost,
+                isVirtualBus = true,
+                gpsAssistActive = true,
+                remainingDistanceMeters = gps.remainingMeters,
+                gpsAlongMeters = gps.alongMeters,
+                statusSummary = summary,
+                updatedAtMillis = nowMillis
+            ),
+            reachedDropStop = gps.reachedTarget
         )
     }
 

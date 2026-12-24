@@ -964,6 +964,11 @@ class LiveProgressNotifier(
                 stop
             )
             LegPhase.ON_BOARD -> buildList {
+                // 「不是本车」（防车辆识别错误）：第一次点换相近的其他车，第二次点改 GPS 追踪；
+                // 已切 GPS（gpsOnlyRequested）后不再显示
+                if (!state.gpsOnlyRequested && (state.lockedBusId != null || state.isVirtualBus || state.isSignalLost || state.stopsRemaining < 0)) {
+                    add(NotificationAction("不是本车", TrackingActionReceiver.ACTION_REJECT_BUS, 207))
+                }
                 if (!isLastLeg(state)) {
                     add(NotificationAction("跳到下一程", TrackingActionReceiver.ACTION_NEXT_LEG, 204))
                 }

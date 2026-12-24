@@ -109,7 +109,9 @@ fun BusFollowContent(
     onToggleTrackBus: () -> Unit = {},
     followUpRouteName: String? = null,
     hasFollowUpRoutes: Boolean = false,
-    onOpenFollowUpPicker: () -> Unit = {}
+    onOpenFollowUpPicker: () -> Unit = {},
+    /** 非空 = GPS 虚拟「当前车辆」（锁定车没数据、靠定位报站）：面板顶部提示，标题也换成「当前车辆」 */
+    virtualBusHint: String? = null
 ) {
     val busColors = TrackrTheme.busColors
 
@@ -137,7 +139,10 @@ fun BusFollowContent(
                     TrackrSharedKey.BusItem(lineDetail.line.lineId, it)
                 }
                 Text(
-                    text = stringResource(LineRes.string.line_follow_title, followedPlate ?: stringResource(LineRes.string.line_follow_unknown_plate)),
+                    text = virtualBusHint ?: stringResource(
+                        LineRes.string.line_follow_title,
+                        followedPlate ?: stringResource(LineRes.string.line_follow_unknown_plate)
+                    ),
                     style = TrackrTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -163,7 +168,8 @@ fun BusFollowContent(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = stringResource(LineRes.string.line_follow_gone),
+                    // GPS 追踪时车没数据也报站，不再写「车辆可能已发车离开」
+                    text = virtualBusHint ?: stringResource(LineRes.string.line_follow_gone),
                     color = TrackrTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp
                 )

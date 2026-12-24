@@ -69,6 +69,7 @@ class BusTrackingService : LifecycleService() {
     private val trackingRepository: TrackingRepository by inject()
     private val repository: ITransitRepository by inject()
     private val settings: SettingsRepository by inject()
+    private val amapKeys: com.trackr.core.data.repository.AmapKeyRepository by inject()
     private val liveProgressNotifier: LiveProgressNotifier by inject()
     private val arrivalAlerts: ArrivalAlertNotifier by inject()
     private val announcer: Announcer by inject()
@@ -132,6 +133,7 @@ class BusTrackingService : LifecycleService() {
         TrackingPoller(trackingRepository, repository, settings, clock, monotonicClock,
             locationEnabled = { locationTrackingAllowed && locationSource.hasPrecisePermission() },
             serviceFix = { serviceFix }, onEffect = ::runEffect,
+            gpsAssistEnabled = { runCatching { amapKeys.hasMapKey.value }.getOrDefault(false) },
             onExpired = { session ->
                 val reason = TrackingEngine.expirationReason(session, clock.now().toEpochMilliseconds())
                     ?: TrackingEngine.ExpirationReason.DURATION_LIMIT

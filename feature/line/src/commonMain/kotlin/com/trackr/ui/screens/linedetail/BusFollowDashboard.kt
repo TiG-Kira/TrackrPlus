@@ -87,7 +87,9 @@ internal fun BusFollowDashboard(
     onToggleTrackBus: () -> Unit = {},
     followUpRouteName: String? = null,
     hasFollowUpRoutes: Boolean = false,
-    onOpenFollowUpPicker: () -> Unit = {}
+    onOpenFollowUpPicker: () -> Unit = {},
+    /** 非空 = GPS 虚拟「当前车辆」（锁定车没数据、靠定位报站）：车没数据时用它替代「车辆可能已发车离开」 */
+    virtualBusHint: String? = null
 ) {
     val colors = TrackrTheme.colorScheme
     val ink = colors.inverseOnSurface
@@ -108,7 +110,8 @@ internal fun BusFollowDashboard(
                     FollowBackPill(onBack = onBack)
                 }
                 Text(
-                    text = stringResource(LineRes.string.line_follow_gone),
+                    // GPS 追踪时车没数据也报站：提示「当前车辆 · GPS 追踪中」而不是车辆已离开
+                    text = virtualBusHint ?: stringResource(LineRes.string.line_follow_gone),
                     color = muted,
                     fontSize = 13.sp
                 )
