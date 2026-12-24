@@ -23,6 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.trackr.core.designsystem.ui.HorizontalDivider
 import com.trackr.core.designsystem.ui.Icon
 import com.trackr.core.designsystem.ui.IconButton
+import com.trackr.core.designsystem.component.BusStickerTone
+import com.trackr.core.designsystem.component.TrackrBusSticker
 import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.ui.Surface
 import com.trackr.core.designsystem.ui.Text
@@ -48,6 +50,7 @@ import com.trackr.core.designsystem.theme.busColors
 import com.trackr.core.designsystem.theme.eta
 import com.trackr.core.designsystem.theme.extendedColors
 import com.trackr.core.domain.arrival.ArrivalDisplay
+import com.trackr.core.domain.arrival.ArrivalTone
 import com.trackr.core.domain.arrival.ArrivalState
 import com.trackr.core.domain.arrival.ArrivalText
 import com.trackr.core.domain.math.RouteProjectionMath
@@ -205,11 +208,25 @@ fun StationArrivalContent(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        ArrivalHeadline(
-            arrival = arrival,
-            color = arrivalToneColor(arrival.tone),
-            transitionKey = "${static.line.lineId}:${selectedStop?.order}",
-        )
+        // 大字与公交状态贴图并排：贴图随到站 tone 切换（进站/运行中/停运打盹/已过站幽灵），
+        // 结构色用中性灰、强调色用主题 primary（腰线/站牌/车灯），白卡上不抢文字。
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ArrivalHeadline(
+                arrival = arrival,
+                color = arrivalToneColor(arrival.tone),
+                transitionKey = "${static.line.lineId}:${selectedStop?.order}",
+                modifier = Modifier.weight(1f),
+            )
+            TrackrBusSticker(
+                tone = busStickerTone(arrival.tone),
+                tint = TrackrTheme.colorScheme.onSurfaceVariant,
+                accent = TrackrTheme.colorScheme.primary,
+                modifier = Modifier.size(width = 88.dp, height = 54.dp),
+            )
+        }
 
         // 小字：「还有 2 站」· 距离 · 车牌 · 车速（各自一段，信息多时换行；#68）
         val busFacts = remember(upcomingBus) { upcomingBus?.let(::busFacts).orEmpty() }
@@ -349,17 +366,26 @@ private data class ArrivalHeadlineSnapshot(
  * - 后台轮询更新同一站（[transitionKey] 不变）时静默立即替换数字，不触发交叉动画；
  * - 主动切换站点或方向（[transitionKey] 变化）时执行淡入淡出，退场层读取旧站快照保留原数字与颜色，离组合后立即释放快照。
  */
+/** 到站 tone → 贴图语义（进站 / 运行中 / 停运打盹 / 已过站幽灵） */
+private fun busStickerTone(tone: ArrivalTone): BusStickerTone = when (tone) {
+    ArrivalTone.Go -> BusStickerTone.Arriving
+    ArrivalTone.Normal -> BusStickerTone.Running
+    ArrivalTone.Warn -> BusStickerTone.Sleeping
+    ArrivalTone.Mute -> BusStickerTone.Ghost
+}
+
 @Composable
 private fun ArrivalHeadline(
     arrival: ArrivalDisplay,
     color: Color,
     transitionKey: String,
+    modifier: Modifier = Modifier,
 ) {
     val etaStyle = TrackrTheme.typography.eta
     val motion = TrackrTheme.motion
     val transitionDuration = motion.panel.durationMillis
     val renderValue: @Composable (String, String?, Color) -> Unit = { value, unit, valueColor ->
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
             Text(
                 text = value,
                 style = if (unit != null) etaStyle else etaStyle.copy(fontSize = 28.sp, lineHeight = 34.sp),

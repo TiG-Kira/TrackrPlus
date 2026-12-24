@@ -65,6 +65,7 @@ fun ArrivalTrailing(arrival: ArrivalUi, modifier: Modifier = Modifier) {
         TrackrBusSticker(
             tone = stickerTone,
             tint = TrackrTheme.colorScheme.onSurfaceVariant,
+            accent = TrackrTheme.colorScheme.primary,
             modifier = Modifier.size(width = 46.dp, height = 31.dp),
         )
         Column(horizontalAlignment = Alignment.End) {
