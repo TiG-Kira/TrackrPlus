@@ -51,23 +51,10 @@ fun arrivalToneColor(tone: ArrivalTone): Color = when (tone) {
     ArrivalTone.Warn -> TrackrTheme.colors.warn
 }
 
-/** 行尾的到站文字：上面大字（按 [ArrivalTone] 上色），下面小字，右对齐 */
+/** 行尾的到站文字：上面大字（按 [ArrivalTone] 上色），下面小字，右对齐；贴图锚定在卡片最右缘（与状态行同高） */
 @Composable
 fun ArrivalTrailing(arrival: ArrivalUi, modifier: Modifier = Modifier) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        // 行尾小号公交贴图：与追踪卡同一套状态图标（进站 / 运行中 / 停运打盹 / 已过站幽灵）。
-        val stickerTone = when (arrival.tone) {
-            ArrivalTone.Go -> BusStickerTone.Arriving
-            ArrivalTone.Normal -> BusStickerTone.Running
-            ArrivalTone.Warn -> BusStickerTone.Sleeping
-            ArrivalTone.Mute -> BusStickerTone.Ghost
-        }
-        TrackrBusSticker(
-            tone = stickerTone,
-            tint = TrackrTheme.colorScheme.onSurfaceVariant,
-            accent = TrackrTheme.colorScheme.primary,
-            modifier = Modifier.size(width = 46.dp, height = 31.dp),
-        )
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = arrival.big,
@@ -88,6 +75,20 @@ fun ArrivalTrailing(arrival: ArrivalUi, modifier: Modifier = Modifier) {
                 )
             }
         }
+        // 卡片右侧的公交状态贴图：与追踪卡同一套状态图标（进站 / 运行中 / 停运打盹 / 已过站幽灵）。
+        // 位于 RowCard 的 cardPadding 内边距之内，不贴死卡片边缘。
+        val stickerTone = when (arrival.tone) {
+            ArrivalTone.Go -> BusStickerTone.Arriving
+            ArrivalTone.Normal -> BusStickerTone.Running
+            ArrivalTone.Warn -> BusStickerTone.Sleeping
+            ArrivalTone.Mute -> BusStickerTone.Ghost
+        }
+        TrackrBusSticker(
+            tone = stickerTone,
+            tint = TrackrTheme.colorScheme.onSurfaceVariant,
+            accent = TrackrTheme.colorScheme.primary,
+            modifier = Modifier.size(width = 46.dp, height = 31.dp),
+        )
     }
 }
 
