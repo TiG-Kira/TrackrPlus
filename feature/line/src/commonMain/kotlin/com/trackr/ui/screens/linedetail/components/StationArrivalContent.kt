@@ -384,8 +384,10 @@ private fun ArrivalHeadline(
     val etaStyle = TrackrTheme.typography.eta
     val motion = TrackrTheme.motion
     val transitionDuration = motion.panel.durationMillis
-    val renderValue: @Composable (String, String?, Color) -> Unit = { value, unit, valueColor ->
-        Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
+    // 占位 modifier 挂在动画层本身（外层 Row 的 weight(1f)），让贴图锚到卡片右缘；
+    // 内层文字行只负责占满动画层宽度，文字从左排。
+    val renderValue: @Composable (Modifier, String, String?, Color) -> Unit = { rowModifier, value, unit, valueColor ->
+        Row(modifier = rowModifier, verticalAlignment = Alignment.Bottom) {
             Text(
                 text = value,
                 style = if (unit != null) etaStyle else etaStyle.copy(fontSize = 28.sp, lineHeight = 34.sp),
@@ -403,7 +405,7 @@ private fun ArrivalHeadline(
         }
     }
     if (motion.reducedMotion || !motion.microMotionEnabled || transitionDuration <= 0) {
-        renderValue(arrival.value, arrival.unit, color)
+        renderValue(modifier, arrival.value, arrival.unit, color)
         return
     }
     val snapshots = remember { mutableMapOf<String, ArrivalHeadlineSnapshot>() }
@@ -414,6 +416,7 @@ private fun ArrivalHeadline(
 
     AnimatedContent(
         targetState = transitionKey,
+        modifier = modifier,
         transitionSpec = {
             fadeIn(tween(transitionDuration)) togetherWith
                 fadeOut(tween((transitionDuration * 0.65f).toInt().coerceAtLeast(80)))
@@ -430,7 +433,7 @@ private fun ArrivalHeadline(
         } else {
             snapshots[renderedKey] ?: latestSnapshot
         }
-        renderValue(displayed.value, displayed.unit, displayed.color)
+        renderValue(Modifier.fillMaxWidth(), displayed.value, displayed.unit, displayed.color)
     }
 }
 
