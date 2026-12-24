@@ -1,12 +1,12 @@
 {
-  "versionCode": 50,
-  "versionName": "1.2.14",
+  "versionCode": 51,
+  "versionName": "1.2.15",
   "minSupportedVersionCode": 1,
-  "changelog": "feat: 贴图重绘为具象侧视公交 + 线路详情页发车卡落位（1.2.14）\n一、贴图重绘（v2，轮位平衡修正后）\nTrackrBusSticker 从抽象简笔升级为具象侧视公交：\n- 绘制规范：网格 120×72 等比缩放；双色分层——tint 负责结构\n  （描边/车窗/车轮），accent 负责强调（腰线/站牌/车灯/速度线），\n  默认 accent = tint 单色零配置；\n- 具象元素：侧窗+前风挡双窗带、居中双开门（门组中线对齐车身中线\n  x=60，含门缝与把手）、带轮毂车轮（后轴 x=32 / 前轴 x=88，\n  关于车身中线对称）、车头灯+尾灯、地面投影线；\n- 层级：车身填充(弱) → 腰线(中) → 窗/门(中) → 结构描边(强) →\n  车轮/车灯(最强)；\n- 四态语义保留：进站（站牌杆）/ 运行中（速度线）/ 停运打盹\n  （z z）/ 已过站（虚线幽灵）。\n尺寸档位：追踪卡水印 / 发车卡 88×54 / 行卡 46×31。\n\n二、线路详情页发车卡落位\nStationArrivalContent 大字（下一班 09:00）与贴图并排：\nArrivalHeadline 增加 modifier 参数占 weight(1f)，贴图按到站 tone\n切换，中性灰结构 + primary 强调，白卡上不抢文字。\n\n版本：1.2.13 → 1.2.14（versionCode 49 → 50）",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.14",
+  "changelog": "feat: 公交页卡片贴图锚定到状态行卡片右侧（1.2.15）",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.15",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.14/trackrplus-1.2.14-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.14/trackrplus-1.2.14-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.15/trackrplus-1.2.15-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.15/trackrplus-1.2.15-armeabi-v7a.apk"
   },
   "publishTime": "2026-12-24",
   "forceUpdate": false
