@@ -20,12 +20,19 @@ import com.trackr.core.model.*
 @Composable
 internal fun DashboardStation(
     stop: BusStop, selected: Boolean, buses: List<LiveBus>, last: Boolean,
-    onSelectStop: (BusStop) -> Unit, onSelectBus: (LiveBus) -> Unit
+    onSelectStop: ((BusStop) -> Unit)?, onSelectBus: (LiveBus) -> Unit,
+    /** 站行右侧的附加内容（地铁详情放预测胶囊） */
+    stationTrailing: @Composable (BusStop) -> Unit = {}
 ) {
     val colors = TrackrTheme.colorScheme
     val ink = if (selected || buses.isNotEmpty()) colors.onSurface else colors.onSurfaceVariant
     Column(Modifier.padding(horizontal = 18.dp)) {
-        DashRow(Modifier.fillMaxWidth().clickable { onSelectStop(stop) }.heightIn(min = 34.dp), 12) {
+        DashRow(
+            Modifier
+                .fillMaxWidth()
+                .then(if (onSelectStop != null) Modifier.clickable { onSelectStop(stop) } else Modifier)
+                .heightIn(min = 34.dp), 12
+        ) {
             Box(Modifier.width(22.dp), contentAlignment = Alignment.Center) {
                 if (selected) Box(Modifier.size(18.dp).background(colors.secondary.copy(alpha = .2f), CircleShape))
                 Box(Modifier.size(9.dp).background(if (selected) colors.secondary else ink, CircleShape))
@@ -37,6 +44,7 @@ internal fun DashboardStation(
                 val info = (listOfNotNull(stop.statusNote) + stop.metroTransfers.map { it.name }).joinToString(" · ")
                 if (info.isNotBlank()) InstrumentLabel(info)
             }
+            stationTrailing(stop)
             if (selected) DashChip("候车站", size = 10)
         }
         if (!last || buses.isNotEmpty()) DashRow(Modifier.heightIn(min = 22.dp), 12) {

@@ -63,5 +63,7 @@ kotlin {
 }
 
 compose.resources {
+    // 生成的 Res 类：com.trackr.core.ui.resources.Res，其他模块也能用这些共享文案（同 :core:designsystem）。
+    publicResClass = true
     packageOfResClass = "com.trackr.core.ui.resources"
 }

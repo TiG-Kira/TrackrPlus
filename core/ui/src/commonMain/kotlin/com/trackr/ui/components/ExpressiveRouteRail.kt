@@ -47,10 +47,10 @@ import com.trackr.core.model.BusStop
 import com.trackr.core.model.LiveBus
 import com.trackr.core.model.RouteRailStyle
 import com.trackr.core.model.sanitizePlateOrFleetNo
-import com.trackr.feature.line.resources.Res as LineRes
-import com.trackr.feature.line.resources.line_arrived
-import com.trackr.feature.line.resources.line_rail_bus
-import com.trackr.feature.line.resources.line_rail_waiting
+import com.trackr.core.ui.resources.Res as UiRes
+import com.trackr.core.ui.resources.ui_line_arrived
+import com.trackr.core.ui.resources.ui_line_rail_bus
+import com.trackr.core.ui.resources.ui_line_rail_waiting
 import org.jetbrains.compose.resources.stringResource
 
 // 第 20 步：挪到 commonMain，只保留纵向时间轴（横向走向条与 RouteRailLayoutMode 已删除）
@@ -130,10 +130,13 @@ fun ExpressiveRouteRail(
 fun LazyListScope.routeRailItems(
     stops: List<BusStop>,
     busesByOrder: Map<Int, List<LiveBus>>,
-    selectedOrder: Int?,
-    selectedBusId: String?,
-    onSelectStop: (BusStop) -> Unit,
-    onSelectBus: (LiveBus) -> Unit
+    selectedOrder: Int? = null,
+    selectedBusId: String? = null,
+    /** 选站回调；null = 这条走向条不接受选站（地铁详情没有候车站概念，行不可点） */
+    onSelectStop: ((BusStop) -> Unit)?,
+    onSelectBus: (LiveBus) -> Unit,
+    /** 站行右侧、车辆标签位置的附加内容（地铁详情放到站预测胶囊）；默认不画 */
+    stationTrailing: @Composable (BusStop) -> Unit = {}
 ) {
     items(
         count = stops.size,
@@ -153,6 +156,7 @@ fun LazyListScope.routeRailItems(
             selectedOrder = selectedOrder,
             onSelectStop = onSelectStop,
             onSelectBus = onSelectBus,
+            stationTrailing = stationTrailing,
             modifier = Modifier.padding(
                 start = 16.dp,
                 end = 16.dp,
@@ -185,9 +189,11 @@ private fun RouteRailStopItem(
     isLast: Boolean,
     hasArrow: Boolean,
     stationBuses: List<LiveBus>,
-    selectedOrder: Int?,
-    onSelectStop: (BusStop) -> Unit,
+    selectedOrder: Int? = null,
+    onSelectStop: ((BusStop) -> Unit)?,
     onSelectBus: (LiveBus) -> Unit,
+    /** 站行右侧的附加内容（地铁详情放预测胶囊） */
+    stationTrailing: @Composable (BusStop) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val busColors = TrackrTheme.busColors
@@ -208,7 +214,7 @@ private fun RouteRailStopItem(
     }
 
     if (TrackrTheme.layout.routeRail == com.trackr.core.model.RouteRailStyle.DottedMatrix) {
-        DashboardStation(stop, isSelected, stationBuses, isLast, onSelectStop, onSelectBus)
+        DashboardStation(stop, isSelected, stationBuses, isLast, onSelectStop, onSelectBus, stationTrailing)
         return
     }
     Column(modifier = modifier.fillMaxWidth()) {
@@ -221,8 +227,9 @@ private fun RouteRailStopItem(
             topTrackColor = topTrackColor,
             bottomTrackColor = bottomTrackColor,
             stationBuses = stationBuses,
-            onSelectStop = { onSelectStop(stop) },
-            onSelectBus = onSelectBus
+            onSelectStop = onSelectStop?.let { select -> { select(stop) } },
+            onSelectBus = onSelectBus,
+            stationTrailing = stationTrailing
         )
 
         // 站点之间的轨道连接段（含精准居中的方向指示箭头），颜色与本站下方轨道一致
@@ -239,7 +246,7 @@ private fun RouteRailStopItem(
  * 走向条站点节点（按当前主题的 [RouteRailStyle] 分发连续/点阵绘制）
  */
 @Composable
-internal fun StationNode(
+fun StationNode(
     isSelected: Boolean,
     isPassed: Boolean,
     isConditionStop: Boolean = false,
@@ -257,7 +264,7 @@ internal fun StationNode(
  * 计算两个连续站点之间的轨道颜色：
  * 保证整段轨道在相邻 Station 之间颜色统一，不会在中间出现截断或突变
  */
-internal fun getRouteSegmentColor(
+fun getRouteSegmentColor(
     fromOrder: Int,
     toOrder: Int,
     currentSelectedOrder: Int,
@@ -313,18 +320,21 @@ private fun VerticalTimelineRow(
     topTrackColor: Color,
     bottomTrackColor: Color,
     stationBuses: List<LiveBus>,
-    onSelectStop: () -> Unit,
-    onSelectBus: (LiveBus) -> Unit
+    onSelectStop: (() -> Unit)?,
+    onSelectBus: (LiveBus) -> Unit,
+    stationTrailing: @Composable (BusStop) -> Unit = {}
 ) {
     val busColors = TrackrTheme.busColors
     val railStyle = TrackrTheme.specs.layout.routeRail
+    val selectStop = onSelectStop
     val rowBg = if (isSelected) TrackrTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else Color.Transparent
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(rowBg, shape = TrackrTheme.shapes.small)
-            .clickable { onSelectStop() }
+            // 没有选站语义时（地铁详情）不画点击态，免得给用户一个点了没反应的假按钮
+            .then(if (selectStop != null) Modifier.clickable { selectStop() } else Modifier)
             .padding(horizontal = 8.dp)
             .drawVerticalTrackLine(
                 isFirst = isFirst,
@@ -353,7 +363,7 @@ private fun VerticalTimelineRow(
                 isSelected = isSelected,
                 isPassed = isPassed,
                 isConditionStop = !stop.statusNote.isNullOrEmpty(),
-                onClick = onSelectStop
+                onClick = { selectStop?.invoke() }
             )
         }
 
@@ -385,7 +395,7 @@ private fun VerticalTimelineRow(
                         color = TrackrTheme.colorScheme.primary
                     ) {
                         Text(
-                            text = stringResource(LineRes.string.line_rail_waiting),
+                            text = stringResource(UiRes.string.ui_line_rail_waiting),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = TrackrTheme.colorScheme.onPrimary,
@@ -426,7 +436,10 @@ private fun VerticalTimelineRow(
             }
         }
 
-        // 4. 到站车辆小标签
+        // 4. 站行附加内容（地铁详情的到站预测胶囊等），与车辆标签同一位置
+        stationTrailing(stop)
+
+        // 5. 到站车辆小标签
         stationBuses.forEach { bus ->
             Surface(
                 shape = TrackrTheme.shapes.small,
@@ -441,14 +454,14 @@ private fun VerticalTimelineRow(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TrackrTheme.icons.Bus(
-                        contentDescription = stringResource(LineRes.string.line_rail_bus),
+                        contentDescription = stringResource(UiRes.string.ui_line_rail_bus),
                         tint = if (bus.isArrived) arrivedContent else busColors.busChipContent,
                         size = 13.dp,
                     )
                     Spacer(modifier = Modifier.width(3.dp))
                     val shortPlate = remember(bus.plateOrFleetNo) { formatBusChipShortText(bus.plateOrFleetNo) }
                     Text(
-                        text = if (bus.isArrived) stringResource(LineRes.string.line_arrived) else shortPlate,
+                        text = if (bus.isArrived) stringResource(UiRes.string.ui_line_arrived) else shortPlate,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (bus.isArrived) arrivedContent else busColors.busChipContent

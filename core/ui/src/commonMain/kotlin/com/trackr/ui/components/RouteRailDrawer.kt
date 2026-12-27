@@ -35,10 +35,10 @@ import com.trackr.core.model.RouteRailStyle
 /**
  * 实时公交走向条（竖排 / 横排 / 单车跟随）的绘制策略抽象。
  *
- * 按 [RouteRailStyle] 分发，将连续轨道与点阵轨道的 Canvas 绘制及站点节点样式完全收敛在 `:feature:line` 内。
+ * 按 [RouteRailStyle] 分发，将连续轨道与点阵轨道的 Canvas 绘制及站点节点样式完全收敛在 `:core:ui` 内。
  */
 @Immutable
-internal interface RouteRailDrawer {
+interface RouteRailDrawer {
 
     fun DrawScope.drawVerticalRowTrack(
         isFirst: Boolean,
@@ -86,7 +86,7 @@ internal interface RouteRailDrawer {
     )
 }
 
-internal fun routeRailDrawerFor(style: RouteRailStyle): RouteRailDrawer = when (style) {
+fun routeRailDrawerFor(style: RouteRailStyle): RouteRailDrawer = when (style) {
     RouteRailStyle.ContinuousLine -> ContinuousLineRailDrawer
     RouteRailStyle.DottedMatrix -> DottedMatrixRailDrawer
 }

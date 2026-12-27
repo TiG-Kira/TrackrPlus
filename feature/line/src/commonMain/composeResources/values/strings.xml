@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- feature/line 的页面文案（第 28 步从代码里搬出来）。 -->
 <resources>
-    <string name="line_rail_waiting">候车中</string>
-    <string name="line_rail_bus">车辆</string>
-    <string name="line_arrived">已进站</string>
     <string name="line_reminder_title">新建定时提醒</string>
     <string name="line_reminder_subtitle">%1$s (开往 %2$s) · %3$s</string>
     <string name="line_reminder_repeat">重复周期</string>

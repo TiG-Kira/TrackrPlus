@@ -51,6 +51,13 @@ data class MetroLine(
     val toStopName: String get() = stations.lastOrNull()?.name.orEmpty()
 }
 
+/**
+ * 路线规划 / 路线详情里点到的高德地铁段名（如「地铁1号线」）能不能对上本 App 的这条地铁线路
+ * （如「地铁1号线(罗宝线)」/「1号线/罗宝线」）：全名与短名都按 [isSameLineName] 比。
+ */
+fun MetroLine.matchesLineName(query: String): Boolean =
+    query.isNotBlank() && (isSameLineName(query, name) || isSameLineName(query, shortName))
+
 /** 一个城市的地铁线路集合。 */
 @Serializable
 data class MetroCityLines(

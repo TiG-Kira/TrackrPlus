@@ -45,7 +45,8 @@ import com.trackr.core.model.BusStop
 import com.trackr.core.model.LiveBus
 import com.trackr.core.model.sanitizePlateOrFleetNo
 import com.trackr.feature.line.resources.Res as LineRes
-import com.trackr.feature.line.resources.line_arrived
+import com.trackr.core.ui.resources.Res as UiRes
+import com.trackr.core.ui.resources.ui_line_arrived
 import com.trackr.feature.line.resources.line_distance_to_station
 import com.trackr.feature.line.resources.line_list_approaching
 import com.trackr.feature.line.resources.line_list_arrive_at
@@ -303,7 +304,7 @@ private fun DashBusRow(
     }
     val subText = when {
         isPassed -> stringResource(LineRes.string.line_list_passed_stop)
-        isAtStop -> stringResource(LineRes.string.line_arrived)
+        isAtStop -> stringResource(UiRes.string.ui_line_arrived)
         stopsLeft > 0 -> stringResource(LineRes.string.line_list_approaching, stopsLeft, bus.order)
         else -> stringResource(LineRes.string.line_list_entering)
     }
@@ -318,7 +319,7 @@ private fun DashBusRow(
     }
     val fallbackBadge = when {
         isPassed -> stringResource(LineRes.string.line_list_passed)
-        isAtStop -> stringResource(LineRes.string.line_arrived)
+        isAtStop -> stringResource(UiRes.string.ui_line_arrived)
         distanceText.isNotBlank() -> stringResource(LineRes.string.line_distance_to_station, distanceText)
         else -> stringResource(LineRes.string.line_no_prediction)
     }

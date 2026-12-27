@@ -116,6 +116,10 @@ class RouteDetailViewModel(
 
     val trackingSessions: StateFlow<List<TrackingSession>> = trackingRepository.sessions
 
+    /** 当前所选城市名：候选线没记城市（老数据）时，点线路详情跳地铁线路图要用 */
+    val selectedCityName: String
+        get() = settings.selectedCity.value.cityName
+
     companion object {
         /** 路线变化触发实时刷新的防抖 */
         const val ETA_REFRESH_DEBOUNCE_MS = 500L

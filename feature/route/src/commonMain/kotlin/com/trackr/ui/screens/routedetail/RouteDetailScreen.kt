@@ -98,7 +98,7 @@ import com.trackr.core.model.TransitGroup
 import com.trackr.core.model.TransitLeg
 import com.trackr.core.navigation.ScreenKey
 import com.trackr.core.navigation.TrackrNavigator
-import com.trackr.feature.route.toLineDetailKey
+import com.trackr.feature.route.toDetailScreenKey
 import com.trackr.feature.route.resources.Res as RouteRes
 import com.trackr.feature.route.resources.route_detail_add_line_confirm_count
 import com.trackr.feature.route.resources.route_detail_add_line_detected_header
@@ -1461,7 +1461,7 @@ fun RouteDetailRoute(
     val lifecycleOwner = LocalLifecycleOwner.current
     val openLine: (CandidateLine) -> Unit = { candidate ->
         if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-            navigator.open(candidate.toLineDetailKey())
+            navigator.open(candidate.toDetailScreenKey(viewModel.selectedCityName))
         }
     }
 

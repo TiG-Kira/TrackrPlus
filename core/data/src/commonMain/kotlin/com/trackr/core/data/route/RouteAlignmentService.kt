@@ -13,6 +13,9 @@ import com.trackr.core.model.EngineMode
 import com.trackr.core.model.TransitCity
 import com.trackr.core.model.TransitGroup
 import com.trackr.core.model.TransitLeg
+import com.trackr.core.model.isSameLineName
+import com.trackr.core.model.isSubwayLineName
+import com.trackr.core.model.lineNameSearchKeywords
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineDispatcher
@@ -142,10 +145,7 @@ class RouteAlignmentService(
         fromCore: String,
         toCore: String
     ): SchemeLineMatch? = runCatching {
-        val searchRes = coord.search(city, lineName, settings.engineMode.value)
-        val matchedDirs = searchRes.lines.flatMap { it.directions }.filter { dir ->
-            dir.name.contains(lineName) || lineName.contains(dir.name)
-        }
+        val matchedDirs = searchLineDirections(coord = coord, realtime = realtime, city = city, lineName = lineName)
         var fallback: SchemeLineMatch? = null
         for (dir in matchedDirs) {
             // 线路详情只走 realtime 一条路径，失败不再对同一上游重复请求
@@ -173,6 +173,34 @@ class RouteAlignmentService(
         }
         fallback
     }.getOrNull()
+
+    /**
+     * 按线路名在实时源里找候选方向：先用高德原名搜，没结果再按 [lineNameSearchKeywords] 逐个换关键字重搜
+     * （高德「S2路/商务公交2路」→ 数据源只有「S2」），结果只留 [isSameLineName] 认为同线的方向。
+     *
+     * 地铁段直接返回空：数据源搜索本来就剔除地铁（没有实时在途数据），不必白打几次搜索。
+     * coordinator 为 null 时走 [realtime]（测试用）。
+     */
+    private suspend fun searchLineDirections(
+        coord: TransitProviderCoordinator?,
+        realtime: RealtimeRepository,
+        city: TransitCity,
+        lineName: String
+    ): List<BusLineDirection> {
+        if (isSubwayLineName(lineName)) return emptyList()
+        for (keyword in lineNameSearchKeywords(lineName)) {
+            val searchRes = if (coord != null) {
+                runCatching { coord.search(city, keyword, settings.engineMode.value) }.getOrNull()
+            } else {
+                runCatching { realtime.search(city, keyword).getOrNull() }.getOrNull()
+            }
+            if (searchRes == null) continue
+            val dirs = searchRes.lines.flatMap { it.directions }
+                .filter { dir -> isSameLineName(dir.name, lineName) }
+            if (dirs.isNotEmpty()) return dirs
+        }
+        return emptyList()
+    }
 
     private fun applySchemeLineMatch(
         candidate: CandidateLine,
@@ -220,17 +248,14 @@ class RouteAlignmentService(
         val fromCore = RouteProjectionMath.coreStopName(fromStopName)
         val toCore = RouteProjectionMath.coreStopName(toStopName)
 
-        // 只走一条路径：有 coordinator 时直接搜索（不写搜索历史），否则走仓库；失败不再对同一上游重复请求
-        val coord = coordinator
-        val searchRes = if (coord != null) {
-            runCatching { coord.search(city, lineName, settings.engineMode.value) }.getOrNull()
-        } else {
-            runCatching { realtime.search(city, lineName).getOrNull() }.getOrNull()
-        }
-
-        val matchedDirs = searchRes?.lines?.flatMap { it.directions }?.filter { dir ->
-            dir.name.contains(lineName) || lineName.contains(dir.name)
-        }.orEmpty()
+        // 只走一条路径：有 coordinator 时直接搜索（不写搜索历史），否则走仓库；失败不再对同一上游重复请求。
+        // 线路名两边对不上时（高德「S2路/商务公交2路」vs 数据源「S2」）由 searchLineDirections 换关键字重搜
+        val matchedDirs = searchLineDirections(
+            coord = coordinator,
+            realtime = realtime,
+            city = city,
+            lineName = lineName
+        )
 
         val sortedDirs = if (preferredDirection != null) {
             matchedDirs.sortedByDescending { it.direction == preferredDirection }

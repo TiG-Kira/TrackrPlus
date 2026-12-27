@@ -46,7 +46,8 @@ actual fun EntryProviderScope<NavKey>.routeEntries(navigator: TrackrNavigator) {
             onNavigateToLineDetail = { line, _ ->
                 // 只在 RESUMED 时跳，防连点重复入栈（同 dropUnlessResumed）
                 if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                    navigator.open(line.toLineDetailKey())
+                    // 地铁段转本 App 的地铁线路图，其余才是公交线路详情
+                    navigator.open(line.toDetailScreenKey(routePlanViewModel.currentCity.value.cityName))
                 }
             }
         )

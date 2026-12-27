@@ -33,6 +33,7 @@ import com.trackr.core.network.provider.rule.HttpRuleUrlFetcher
 import com.trackr.core.network.provider.rule.RuleBasedTransitProvider
 import com.trackr.core.network.provider.rule.RuleUrlFetcher
 import com.trackr.core.network.remote.amap.AmapMetroApiClient
+import com.trackr.core.network.remote.amap.MetroApi
 import com.trackr.core.network.remote.amap.AmapTransitApiClient
 import com.trackr.core.network.remote.chelaile.ChelaileApiClient
 import com.trackr.core.network.remote.common.NearbyLocationGate
@@ -68,6 +69,7 @@ import kotlinx.coroutines.cancel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.dsl.onClose
 import kotlin.time.Clock
@@ -130,8 +132,8 @@ val appModule: Module = module {
         )
     }
     single { AmapTransitApiClient(get()) }
-    // 地铁静态数据（高德地铁图，免 key）
-    single { AmapMetroApiClient(get()) }
+    // 地铁静态数据（高德地铁图，免 key）；MetroApi 是 MetroViewModel 依赖的接缝接口，同时按接口类型绑定
+    single { AmapMetroApiClient(get()) } bind MetroApi::class
     // 地铁运营时刻表（Open Metro 开放数据，免鉴权，可刷新；1.1.7）
     single { com.trackr.core.network.remote.openmetro.OpenMetroApiClient(get()) }
 

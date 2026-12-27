@@ -7,8 +7,9 @@ import com.trackr.core.model.MetroLine
 import com.trackr.core.model.MetroLineSchedule
 import com.trackr.core.model.MetroPrediction
 import com.trackr.core.model.MetroStaticSchedule
+import com.trackr.core.model.matchesLineName
 import com.trackr.core.model.predictMetroService
-import com.trackr.core.network.remote.amap.AmapMetroApiClient
+import com.trackr.core.network.remote.amap.MetroApi
 import com.trackr.core.network.remote.amap.AmapMetroCityCatalog
 import com.trackr.core.network.remote.openmetro.OpenMetroApiClient
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +26,7 @@ import kotlin.time.Clock
  * 运营时刻表来自 Open Metro（可刷新，1.1.7），失败回落静态近似并标注来源。
  */
 class MetroViewModel(
-    private val metroApi: AmapMetroApiClient,
+    private val metroApi: MetroApi,
     private val openMetroApi: OpenMetroApiClient? = null
 ) : ViewModel() {
 
@@ -41,6 +42,10 @@ class MetroViewModel(
     /** 线路 id -> 运营时刻表（含来源）；详情页加载后填充 */
     private val _schedules = MutableStateFlow<Map<String, MetroLineSchedule>>(emptyMap())
     val schedules: StateFlow<Map<String, MetroLineSchedule>> = _schedules.asStateFlow()
+
+    /** 下拉刷新 / 失败重试进行中（详情页的刷新指示器） */
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
     sealed interface UiState {
         data object Idle : UiState
@@ -63,9 +68,29 @@ class MetroViewModel(
         }
     }
 
-    /** 从缓存里取一条线路详情（列表页点进来时线路已加载好） */
-    fun cachedLine(cityName: String, lineId: String): MetroLine? =
-        cache[cityName]?.lines?.firstOrNull { it.id == lineId }
+    /**
+     * 找一条线路：先按 id（地铁列表页点进来时 id 是真的），再按名字——
+     * 路线规划 / 路线详情点高德地铁段时只有线路名（如「地铁1号线」），候选线上的 id 是高德公交线路 id，
+     * 对不上高德地铁图的 id，只能按名字匹配。
+     */
+    fun findLine(state: UiState, cityName: String, lineId: String, lineName: String): MetroLine? {
+        val lines = (state as? UiState.Success)?.takeIf { it.data.cityName == cityName }?.data?.lines
+            ?: cache[cityName]?.lines
+            ?: return null
+        if (lineId.isNotBlank()) lines.firstOrNull { it.id == lineId }?.let { return it }
+        if (lineName.isBlank()) return null
+        return lines.firstOrNull { it.matchesLineName(lineName) }
+    }
+
+    /**
+     * 按城市补一次地铁图：只在还没加载过、也没在加载时才发请求。
+     * 从路线规划 / 路线详情点进地铁线路详情时用（没走过地铁列表页，本城数据还没拉过）。
+     */
+    fun ensureLoaded(cityName: String) {
+        if (cityName.isBlank() || cache.containsKey(cityName)) return
+        if (_lines.value is UiState.Loading) return
+        load(cityName)
+    }
 
     /**
      * 加载某条线路的运营时刻表（1.1.7）：动态优先，失败回落静态近似。
@@ -73,16 +98,52 @@ class MetroViewModel(
      */
     fun loadSchedule(cityName: String, line: MetroLine) {
         viewModelScope.launch {
-            val dynamic = if (openMetroApi != null) {
-                openMetroApi.getLineSchedule(cityName, line.name).getOrNull()
-            } else null
-            val schedule = dynamic ?: MetroStaticSchedule.fallback(
-                networkId = OpenMetroApiClient.networkIdOf(cityName).orEmpty(),
-                lineId = line.id,
-                lineName = line.name
-            )
-            _schedules.value = _schedules.value + (line.id to schedule)
+            _schedules.value = _schedules.value + (line.id to fetchSchedule(cityName, line))
         }
+    }
+
+    /**
+     * 下拉刷新 / 整屏错误页的重试：重拉本城地铁图，并顺带重取当前线路的时刻表。
+     * 地铁图是静态数据，拉失败时保留旧数据继续展示，不把页面打回加载态。
+     */
+    fun refresh(cityName: String, line: MetroLine? = null) {
+        if (cityName.isBlank() || _isRefreshing.value) return
+        _isRefreshing.value = true
+        viewModelScope.launch {
+            try {
+                val cached = cache[cityName]
+                metroApi.getMetroLines(cityName).onSuccess { data ->
+                    if (data.lines.isNotEmpty()) {
+                        cache[cityName] = data
+                        _lines.value = UiState.Success(data)
+                    } else if (cached == null) {
+                        _lines.value = UiState.Error("地铁数据加载失败")
+                    }
+                }.onFailure { e ->
+                    // 只有从没加载成功过才报错；有旧数据就接着用
+                    if (cached == null) _lines.value = UiState.Error(e.message ?: "地铁数据加载失败")
+                }
+                // 刷新后线路对象可能换新，按 id 重新对上再取时刻表
+                val target = line?.let { stale ->
+                    (_lines.value as? UiState.Success)?.data?.lines?.firstOrNull { it.id == stale.id } ?: stale
+                }
+                target?.let { _schedules.value = _schedules.value + (it.id to fetchSchedule(cityName, it)) }
+            } finally {
+                _isRefreshing.value = false
+            }
+        }
+    }
+
+    /** 时刻表：动态接口优先，失败回落静态近似 */
+    private suspend fun fetchSchedule(cityName: String, line: MetroLine): MetroLineSchedule {
+        val dynamic = if (openMetroApi != null) {
+            openMetroApi.getLineSchedule(cityName, line.name).getOrNull()
+        } else null
+        return dynamic ?: MetroStaticSchedule.fallback(
+            networkId = OpenMetroApiClient.networkIdOf(cityName).orEmpty(),
+            lineId = line.id,
+            lineName = line.name
+        )
     }
 
     /** 按当前时刻推算某站在某线路上的运营情况；无时刻表数据时返回 null（UI 提示暂无法追踪） */

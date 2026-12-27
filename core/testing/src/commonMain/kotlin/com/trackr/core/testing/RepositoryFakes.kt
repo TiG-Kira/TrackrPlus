@@ -375,6 +375,10 @@ class FakeRealtimeRepository(
     /** 按请求站台定制 [getStopDetail] 结果（跨同名站台一起等测试用）；null 时统一返回 [stopDetailResult] */
     var stopDetailResultProvider: (suspend (physicalStId: String?, stopId: String?, namesakeStId: String?) -> Result<List<NearbyStop>>)? = null
     var searchResult: Result<TransitSearchResult> = Result.success(TransitSearchResult(keyword = ""))
+    /** 按关键字定制 [search] 结果（线路名对齐测试用）；null 时统一返回 [searchResult] */
+    var searchProvider: ((keyword: String) -> Result<TransitSearchResult>)? = null
+    /** 每次 [search] 收到的关键字（按调用顺序） */
+    val searchKeywords: MutableList<String> = mutableListOf()
     var lineDetailResult: Result<BusLineDetail>? = null
     val lineDetailsMap: MutableMap<String, BusLineDetail> = mutableMapOf()
     var timetableResult: Result<LineTimetable> = Result.success(LineTimetable(lineId = "", lineName = ""))
@@ -465,7 +469,10 @@ class FakeRealtimeRepository(
         keyword: String,
         userLat: Double?,
         userLng: Double?
-    ): Result<TransitSearchResult> = searchResult
+    ): Result<TransitSearchResult> {
+        searchKeywords += keyword
+        return searchProvider?.invoke(keyword) ?: searchResult
+    }
 
     override suspend fun getLineDetail(
         city: TransitCity,

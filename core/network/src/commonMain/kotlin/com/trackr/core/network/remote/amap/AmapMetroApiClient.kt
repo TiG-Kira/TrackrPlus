@@ -21,7 +21,7 @@ import io.ktor.http.HttpMethod
  */
 class AmapMetroApiClient(
     httpClient: HttpClient
-) : BaseTransitApiClient(httpClient) {
+) : BaseTransitApiClient(httpClient), MetroApi {
 
     companion object {
         private const val SUBWAY_URL = "https://map.amap.com/service/subway?srhdata="
@@ -35,9 +35,9 @@ class AmapMetroApiClient(
      * 拉取一个城市的地铁线路。城市名带「市」也能识别（内部走 [AmapMetroCityCatalog.refOf]）。
      * 无该城市映射 / 接口异常 / 解析失败时返回空列表（由 suspendRunCatching 兜底）。
      */
-    suspend fun getMetroLines(
+    override suspend fun getMetroLines(
         cityName: String,
-        cityCode: String = ""
+        cityCode: String
     ): Result<MetroCityLines> = suspendRunCatching {
         val ref = AmapMetroCityCatalog.refOf(cityName)
             ?: return@suspendRunCatching MetroCityLines(cityName = cityName, cityCode = cityCode)

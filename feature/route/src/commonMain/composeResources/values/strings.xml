@@ -74,6 +74,12 @@
     <string name="route_track_bus_only">追踪公交部分</string>
     <string name="route_metro_only_untrackable">该方案全部为地铁段，无法追踪</string>
     <!-- 1.1.7：地铁线路详情（公交式站点序列 + 时刻表预测） -->
+    <string name="metro_loading">正在加载地铁线路…</string>
+    <string name="metro_line_missing">线路数据已失效，请返回重试</string>
+    <string name="metro_hours">运营 %1$s</string>
+    <string name="metro_towards">开往  %1$s</string>
+    <string name="metro_stop_count">共 %1$d 站</string>
+    <string name="metro_ride_minutes">约 %1$d 分钟</string>
     <string name="metro_prediction_title">运营时刻预测</string>
     <string name="metro_prediction_tag">预测</string>
     <string name="metro_untrackable">暂无法追踪：该线路无可用运营时刻表</string>
