@@ -1,13 +1,13 @@
 {
-  "versionCode": 53,
-  "versionName": "1.2.17",
+  "versionCode": 54,
+  "versionName": "1.2.18",
   "minSupportedVersionCode": 1,
-  "changelog": "feat: 上车后 GPS 辅助追踪 + 虚拟当前车辆报站 +「不是本车」防识别错误（1.2.17）\n- OnBoardGpsTracker：定位沿站表折线正交投影，输出等效站序/段内进度/进站出站阶段/沿线剩余距离与 ETA，防回跳\n- GroupLegTracker：GPS 与公交数据融合修正站序；锁定车消失/未锁到/剩 -1 站时自动虚拟「当前车辆」继续报站（车队外调无数据也保证报站）；定位不在上车站台即视为已乘车\n- TrackingEngine.rejectLockedBus：「不是本车」第一次点换站序最接近的其他车，第二次点切 GPS 追踪（gpsOnlyRequested 不再自动锁车）\n- 通知栏 ON_BOARD 增「不是本车」按钮；路线追踪卡片同款按钮 + 「当前车辆 · GPS 追踪中」徽标与沿线剩余距离\n- 首页追踪卡标注「当前车辆 · GPS 追踪中」；线路页跟随面板虚拟车辆提示\n- GPS 辅助开关由高德 Key（hasMapKey）门控，Android 服务接线\n- 单元测试：投影、防回跳、虚拟车辆、gpsOnly、「不是本车」两段语义",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.17",
+  "changelog": "fix: 地铁段跳转本 App 线路图 + 线路名对齐 + 地铁详情页对齐公交详情页（1.2.18）\n- 线路名匹配抽到 :core:model 的 LineNameMatching（别名 / 去括号 / 补「路」/ 线路编号），\n  RouteAlignmentService.searchLineDirections 按关键字逐搜并用 isSameLineName 过滤，\n  修复高德「地铁1号线」对不上「地铁1号线(罗宝线)」导致搜不到线路\n- 路线规划 / 路线详情点高德地铁段转本 App 的地铁线路图（CandidateLine.toDetailScreenKey）；\n  MetroViewModel.findLine 先按 id 再按名匹配，ensureLoaded 补拉本城地铁图\n- 地铁线路详情页整页对齐公交详情页：Bento / Classic 双顶栏、下拉刷新（失败保留旧数据）、\n  错误重试、MetroDirectionHeader 主卡 + 共享纵向走向条，站行右侧放「约 N 分钟」预测胶囊；\n  纵向走向条三文件下沉 :core:ui，routeRailItems 加 stationTrailing 槽、onSelectStop 可空\n- MetroApi 接缝：MetroViewModel 依赖接口，测试用 Fake 替身（不在 feature commonTest 构造 ktor HttpClient，\n  避免 android-all 裸初始化污染宿主测试 JVM）\n- 版本 1.2.18（versionCode 54）",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.18",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.17/trackrplus-1.2.17-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.17/trackrplus-1.2.17-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.18/trackrplus-1.2.18-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.18/trackrplus-1.2.18-armeabi-v7a.apk"
   },
-  "publishTime": "2026-12-24",
+  "publishTime": "2026-12-27",
   "forceUpdate": false
 }
