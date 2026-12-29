@@ -1,13 +1,13 @@
 {
-  "versionCode": 54,
-  "versionName": "1.2.18",
+  "versionCode": 55,
+  "versionName": "1.2.19",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: 地铁段跳转本 App 线路图 + 线路名对齐 + 地铁详情页对齐公交详情页（1.2.18）\n- 线路名匹配抽到 :core:model 的 LineNameMatching（别名 / 去括号 / 补「路」/ 线路编号），\n  RouteAlignmentService.searchLineDirections 按关键字逐搜并用 isSameLineName 过滤，\n  修复高德「地铁1号线」对不上「地铁1号线(罗宝线)」导致搜不到线路\n- 路线规划 / 路线详情点高德地铁段转本 App 的地铁线路图（CandidateLine.toDetailScreenKey）；\n  MetroViewModel.findLine 先按 id 再按名匹配，ensureLoaded 补拉本城地铁图\n- 地铁线路详情页整页对齐公交详情页：Bento / Classic 双顶栏、下拉刷新（失败保留旧数据）、\n  错误重试、MetroDirectionHeader 主卡 + 共享纵向走向条，站行右侧放「约 N 分钟」预测胶囊；\n  纵向走向条三文件下沉 :core:ui，routeRailItems 加 stationTrailing 槽、onSelectStop 可空\n- MetroApi 接缝：MetroViewModel 依赖接口，测试用 Fake 替身（不在 feature commonTest 构造 ktor HttpClient，\n  避免 android-all 裸初始化污染宿主测试 JVM）\n- 版本 1.2.18（versionCode 54）",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.18",
+  "changelog": "fix: Live Update 到达阶段词按追踪方式区分「目标站 / 目的站」（1.2.19）\n- 路线追踪（路线规划 / 路线详情「开始追踪」，TrackingTarget.Route）到达下车站时，\n  状态栏 Live Update 胶囊与小米焦点通知左侧阶段词写「目的站」\n- 站点追踪（站点详情「一起等」）与线路页追踪（「追踪这班车」「追这辆车」）仍写「目标站」；\n  小米焦点通知 SINGLE 正文「目标站 X：…」不变\n- TrackingSessionState.isRouteTracking（路线会话 state 带 groupId）区分来源\n- 补充胶囊阶段词 / smallIcon 绘制 / 小米焦点通知单测\n- 版本 1.2.19（versionCode 55）",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.19",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.18/trackrplus-1.2.18-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.18/trackrplus-1.2.18-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.19/trackrplus-1.2.19-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.19/trackrplus-1.2.19-armeabi-v7a.apk"
   },
-  "publishTime": "2026-12-27",
+  "publishTime": "2026-12-29",
   "forceUpdate": false
 }
