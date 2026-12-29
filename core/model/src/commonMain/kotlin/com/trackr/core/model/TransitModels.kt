@@ -795,6 +795,16 @@ data class TrackingSessionState(
     val isPinnedBus: Boolean
         get() = legPhase == LegPhase.SINGLE && pinnedBusId != null
 
+    /**
+     * 路线追踪（路线规划 / 路线详情「开始追踪」的 [TrackingTarget.Route]，含多程换乘）：
+     * 到达下车站时全局文案把「目标站」写作「目的站」；站点追踪（站点详情「一起等」）和
+     * 线路页追踪（「追踪这班车」「追这辆车」）仍写「目标站」。
+     * 路线会话的 state 都带 [groupId]（见 TrackingEngine.routeLegSession /
+     * WatchTogetherTracker.beginForRouteLeg），其余会话为空。
+     */
+    val isRouteTracking: Boolean
+        get() = groupId != null
+
     /** 是否停在途经点等待用户继续 */
     val isPausedAtWaypoint: Boolean get() = pausedAtWaypoint.isNotBlank()
 

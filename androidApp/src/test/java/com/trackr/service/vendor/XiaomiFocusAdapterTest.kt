@@ -197,6 +197,40 @@ class XiaomiFocusAdapterTest {
     }
 
     @Test
+    fun testBuildJsonPayload_singleLineArrived_keepsTargetStopWord() {
+        // 线路页追踪（追踪这班车 / 追这辆车，SINGLE）到达时正文仍写「目标站」
+        val singleArrived = TrackingSessionState(
+            isActive = true,
+            lineName = "37路",
+            endStopName = "扬子江路",
+            targetStopName = "文博城",
+            targetOrder = 10,
+            startTrackingOrder = 1,
+            currentBusOrder = 10,
+            currentBusProgress = 1.0f,
+            isBusArrivedAtStop = true,
+            stopsRemaining = 0,
+            etaSeconds = 0
+        )
+        val singleV2 = JSONObject(XiaomiFocusAdapter.buildJsonPayload(singleArrived)).getJSONObject("param_v2")
+        assertEquals("目标站 文博城：车辆已到达！", singleV2.getJSONObject("baseInfo").getString("content"))
+
+        // 路线追踪（state 带 groupId）到达走阶段文案「到 X 了，请下车」，不写「目标站」
+        val routeArrived = singleArrived.copy(
+            legPhase = LegPhase.ON_BOARD,
+            groupId = "g-route",
+            groupName = "回家",
+            boardStopName = "科技园",
+            currentLegIndex = 1,
+            totalLegs = 2
+        )
+        val routeV2 = JSONObject(XiaomiFocusAdapter.buildJsonPayload(routeArrived)).getJSONObject("param_v2")
+        assertEquals("到 文博城 了，请下车", routeV2.getJSONObject("baseInfo").getString("title"))
+        assertFalse(routeV2.getJSONObject("baseInfo").getString("content").contains("目标站"))
+        assertFalse(routeV2.getJSONObject("baseInfo").getString("content").contains("目的站"))
+    }
+
+    @Test
     fun testBuildJsonPayload_groupPhases_useStageTexts() {
         val waiting = TrackingSessionState(
             isActive = true,

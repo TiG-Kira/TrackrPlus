@@ -452,8 +452,9 @@ class LiveProgressNotifier(
             (state.legPhase == LegPhase.SINGLE && state.isPinnedBus)
 
     /**
-     * 是否乘车追踪的「目标站段」（剩 0 站）：包含即将进站与已进站，胶囊左侧 icon 内嵌「目标站」。
-     * 等车段（WAITING_BOARD）和非锁车的单线路候车追踪不算——用户口径：等车不显示「目标站」字样。
+     * 是否乘车追踪的「到达段」（剩 0 站）：包含即将进站与已进站，胶囊左侧 icon 内嵌到达阶段词
+     * （路线追踪写「目的站」，站点追踪 / 线路页追踪写「目标站」，见 [TrackingSessionState.isRouteTracking]）。
+     * 等车段（WAITING_BOARD）和非锁车的单线路候车追踪不算——用户口径：等车不显示阶段词。
      */
     private fun isAtTargetStop(state: TrackingSessionState): Boolean =
         state.stopsRemaining == 0 && isRiding(state)
@@ -548,9 +549,10 @@ class LiveProgressNotifier(
      * 窗口外返回 null（调用方回退到默认 App 图标）。只读、不改窗口。
      */
     internal fun capsulePhaseWord(state: TrackingSessionState): String? {
-        // 目标站段（乘车、剩 0 站）：左侧 icon 固定内嵌「目标站」，不走 15s 实时站窗口。
+        // 到达段（乘车、剩 0 站）：左侧 icon 固定内嵌阶段词——路线追踪写「目的站」，站点追踪（一起等）
+        // 和线路页追踪（追这辆车）仍写「目标站」；不走 15s 实时站窗口。
         // 这是终态提示，站名恒为目标站、无需滚动；等车段 by isAtTargetStop 判定排除。
-        if (isAtTargetStop(state)) return "目标站"
+        if (isAtTargetStop(state)) return if (state.isRouteTracking) "目的站" else "目标站"
         if (!capsuleRotating(state)) return null
         val window = capsuleInfoWindows[capsuleKeyOf(state)] ?: return null
         if (capsuleClock() >= window.showUntilMs) return null
@@ -654,9 +656,9 @@ class LiveProgressNotifier(
         if (state.isPausedAtMetro) return "地铁段"
         if (state.isPausedAtWaypoint) return "途经点"
         val factuallyArrived = isFactuallyArrived(state)
-        // 目标站段（乘车、剩 0 站）：左侧 icon 内嵌「目标站」（见 capsulePhaseWord），
+        // 到达段（乘车、剩 0 站）：左侧 icon 内嵌到达阶段词（路线追踪「目的站」、其余「目标站」，见 capsulePhaseWord），
         // 右侧收紧为「即将进站」(进站区域未停靠) /「已进站」(事实停靠)。等车段不在此列。
-        // 换乘中间程保留「换乘 / 换乘中」的提示语义，只是左侧 icon 同样带「目标站」。
+        // 换乘中间程保留「换乘 / 换乘中」的提示语义，只是左侧 icon 同样带到达阶段词。
         if (isAtTargetStop(state)) return targetStopRightText(state)
         if (capsuleRotating(state)) {
             val name = state.currentBusNextStopName

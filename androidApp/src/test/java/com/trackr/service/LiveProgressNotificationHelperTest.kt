@@ -209,6 +209,7 @@ class LiveProgressNotificationHelperTest {
 
     // ---------------- 分组换乘两阶段 ----------------
 
+    /** 路线追踪（TrackingTarget.Route）的会话 state 带 groupId：到达时阶段词写「目的站」 */
     private fun waitingState() = TrackingSessionState(
         isActive = true,
         lineName = "B612",
@@ -223,7 +224,8 @@ class LiveProgressNotificationHelperTest {
         etaSeconds = 240,
         legPhase = LegPhase.WAITING_BOARD,
         currentLegIndex = 0,
-        totalLegs = 2
+        totalLegs = 2,
+        groupId = "g-route"
     )
 
     private fun onBoardState() = waitingState().copy(
@@ -591,11 +593,11 @@ class LiveProgressNotificationHelperTest {
         assertTrue(liveNotifier.capsuleNeedsRerender(stopped))
         assertEquals("2站下车", liveNotifier.shortCriticalTextFor(stopped))
 
-        // ⑥ 下一站就是下车站 → 进入目标站段，左侧 icon 为「目标站」，右侧收紧为「即将进站」（未事实停靠）
+        // ⑥ 下一站就是下车站 → 进入到达段，左侧 icon 为「目的站」（路线追踪），右侧收紧为「即将进站」（未事实停靠）
         val atDrop = riding.copy(stopsRemaining = 0, currentBusNextStopName = "深大北门")
         assertFalse(liveNotifier.capsuleRotating(atDrop))
         assertEquals("即将进站", liveNotifier.shortCriticalTextFor(atDrop))
-        assertEquals("目标站", liveNotifier.capsulePhaseWord(atDrop))
+        assertEquals("目的站", liveNotifier.capsulePhaseWord(atDrop))
 
         // 只追一辆车（SINGLE + pinnedBus）：首次点亮 → 到点回归「剩 x 站」
         liveNotifier.resetCapsuleInfoWindows()
@@ -849,9 +851,9 @@ class LiveProgressNotificationHelperTest {
         assertNull(notification.publicVersion)
     }
 
-    // ---------------- 目标站段四阶段显示口径（最终已进站收紧）----------------
+    // ---------------- 到达段四阶段显示口径（最终已进站收紧）----------------
 
-    /** 乘车、最后一程、剩 0 站：目标站段，左侧 icon 内嵌「目标站」 */
+    /** 路线追踪乘车、最后一程、剩 0 站：到达段，左侧 icon 内嵌「目的站」 */
     private fun targetStopRiding() = onBoardState().copy(
         legPhase = LegPhase.ON_BOARD,
         currentLegIndex = 1,
@@ -864,22 +866,22 @@ class LiveProgressNotificationHelperTest {
     @Test
     fun targetStopSegment_leftIconAlwaysTargetStop_rightTextByStopFact() {
         val approaching = targetStopRiding().copy(etaSeconds = 30, isBusArrivedAtStop = false)
-        // 进站区域但未事实停靠：左 icon「目标站」，右「即将进站」
-        assertEquals("目标站", liveNotifier.capsulePhaseWord(approaching))
+        // 进站区域但未事实停靠：左 icon「目的站」（路线追踪），右「即将进站」
+        assertEquals("目的站", liveNotifier.capsulePhaseWord(approaching))
         assertEquals("即将进站", liveNotifier.shortCriticalTextFor(approaching))
 
-        // 事实停靠：左 icon 仍「目标站」，右「已进站」
+        // 事实停靠：左 icon 仍「目的站」，右「已进站」
         val stopped = approaching.copy(isBusArrivedAtStop = true, etaSeconds = 0)
-        assertEquals("目标站", liveNotifier.capsulePhaseWord(stopped))
+        assertEquals("目的站", liveNotifier.capsulePhaseWord(stopped))
         assertEquals("已进站", liveNotifier.shortCriticalTextFor(stopped))
 
-        // 目标站段不走 15s 实时站窗口：任何时刻点都是同一口径
+        // 到达段不走 15s 实时站窗口：任何时刻点都是同一口径
         val hold = LiveProgressNotifier.CAPSULE_INFO_HOLD_MILLIS
         liveNotifier.resetCapsuleInfoWindows()
         liveNotifier.capsuleClock = { 10_000L }
-        assertEquals("目标站", liveNotifier.capsulePhaseWord(approaching))
+        assertEquals("目的站", liveNotifier.capsulePhaseWord(approaching))
         liveNotifier.capsuleClock = { 10_000L + hold }
-        assertEquals("目标站", liveNotifier.capsulePhaseWord(approaching))
+        assertEquals("目的站", liveNotifier.capsulePhaseWord(approaching))
         assertEquals("即将进站", liveNotifier.shortCriticalTextFor(approaching))
     }
 
@@ -895,7 +897,60 @@ class LiveProgressNotificationHelperTest {
             liveNotifier.resetCapsuleInfoWindows()
             val notification = liveNotifier.buildNotification(context, approaching)
             assertNotNull(notification.smallIcon)
-            // 目标站段画进 smallIcon 的文字是「目标站」，不是下一站/即将到达/本站
+            // 路线追踪到达段画进 smallIcon 的文字是「目的站」，不是「目标站」/下一站/即将到达/本站
+            assertEquals(listOf("目的站"), painted)
+        } finally {
+            liveNotifier.resetPhaseIconPainter()
+        }
+    }
+
+    @Test
+    fun targetStopSegment_byTrackingSource_routeUsesDestination_othersKeepTargetStop() {
+        // 路线追踪（state 带 groupId）到达 → 「目的站」
+        val routeStopped = targetStopRiding().copy(isBusArrivedAtStop = true, etaSeconds = 0)
+        assertEquals("目的站", liveNotifier.capsulePhaseWord(routeStopped))
+
+        // 站点追踪：站点详情「一起等」上车后只追坐上的那辆（ON_BOARD，无 groupId）→ 仍「目标站」
+        val watchStopped = watchWaitingState().copy(
+            legPhase = LegPhase.ON_BOARD,
+            lockedBusId = "b-L1",
+            targetStopName = "白石洲",
+            targetOrder = 12,
+            stopsRemaining = 0,
+            isBusArrivedAtStop = true,
+            etaSeconds = 0
+        )
+        assertEquals("目标站", liveNotifier.capsulePhaseWord(watchStopped))
+        assertEquals("已进站", liveNotifier.shortCriticalTextFor(watchStopped))
+
+        // 线路页追踪「追这辆车」（SINGLE + pinnedBus，无 groupId）到达 → 仍「目标站」
+        val pinnedStopped = TrackingSessionState(
+            isActive = true,
+            lineName = "614路",
+            legPhase = LegPhase.SINGLE,
+            pinnedBusId = "b1",
+            targetStopName = "长乐职专站",
+            targetOrder = 23,
+            startTrackingOrder = 20,
+            stopsRemaining = 0,
+            isBusArrivedAtStop = true,
+            etaSeconds = 0
+        )
+        assertEquals("目标站", liveNotifier.capsulePhaseWord(pinnedStopped))
+
+        // 线路页「追踪这班车」（非锁定单车的 SINGLE）到达不显示阶段词，和原来一致
+        val lineStopped = pinnedStopped.copy(pinnedBusId = null)
+        assertNull(liveNotifier.capsulePhaseWord(lineStopped))
+
+        // 页面画进 smallIcon 的也是同一套：站点追踪「目标站」
+        val painted = mutableListOf<String>()
+        val fakeIcon = androidx.core.graphics.drawable.IconCompat.createWithBitmap(
+            android.graphics.Bitmap.createBitmap(2, 2, android.graphics.Bitmap.Config.ARGB_8888)
+        )
+        liveNotifier.phaseIconPainter = { _, _, word -> painted.add(word); fakeIcon }
+        try {
+            liveNotifier.resetCapsuleInfoWindows()
+            liveNotifier.buildNotification(context, watchStopped, watch = threeLines)
             assertEquals(listOf("目标站"), painted)
         } finally {
             liveNotifier.resetPhaseIconPainter()
