@@ -168,7 +168,10 @@ fun SearchScreen(
             GlassSearchOverlayDefaults.BarHeight +
             GlassSearchOverlayDefaults.VerticalPadding * 2
     }
-    val contentTopPadding = pillBottomPadding + SearchModeBarTopGap + SearchModeBarHeight + resultTopGap
+    // 搜索浮层顶部渐进模糊带会从胶囊下方再向下探出一段（ProgressiveBlurOverhang），
+    // 模式切换条必须放在整条模糊带之下，否则滚动后会被顶部模糊效果盖住。
+    val blurBandBottom = pillBottomPadding + GlassSearchOverlayDefaults.ProgressiveBlurOverhang
+    val contentTopPadding = blurBandBottom + SearchModeBarTopGap + SearchModeBarHeight + resultTopGap
     val hintRes = if (state.searchMode == SearchMode.Places) SearchRes.string.search_places_hint else SearchRes.string.search_hint
 
     GlassSearchOverlay(
@@ -279,7 +282,7 @@ fun SearchScreen(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(
-                        top = pillBottomPadding + SearchModeBarTopGap,
+                        top = blurBandBottom + SearchModeBarTopGap,
                         start = 16.dp,
                         end = 16.dp
                     )
