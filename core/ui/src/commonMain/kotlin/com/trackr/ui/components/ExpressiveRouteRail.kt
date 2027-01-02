@@ -50,6 +50,8 @@ import com.trackr.core.model.sanitizePlateOrFleetNo
 import com.trackr.core.ui.resources.Res as UiRes
 import com.trackr.core.ui.resources.ui_line_arrived
 import com.trackr.core.ui.resources.ui_line_rail_bus
+import com.trackr.core.ui.resources.ui_line_rail_end
+import com.trackr.core.ui.resources.ui_line_rail_start
 import com.trackr.core.ui.resources.ui_line_rail_waiting
 import org.jetbrains.compose.resources.stringResource
 
@@ -100,7 +102,8 @@ fun ExpressiveRouteRail(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            // 行内自身再留 8dp：内容左缘落在标准 16dp 页面留白上，选中行高亮从 8dp 起
+            .padding(horizontal = 8.dp, vertical = 8.dp)
     ) {
         stops.indices.forEach { index ->
             val stop = stops[index]
@@ -157,9 +160,10 @@ fun LazyListScope.routeRailItems(
             onSelectStop = onSelectStop,
             onSelectBus = onSelectBus,
             stationTrailing = stationTrailing,
+            // 与 [ExpressiveRouteRail] 一致：外层 8dp + 行内 8dp = 标准 16dp 页面留白
             modifier = Modifier.padding(
-                start = 16.dp,
-                end = 16.dp,
+                start = 8.dp,
+                end = 8.dp,
                 top = if (index == 0) 8.dp else 0.dp,
                 bottom = if (index == stops.size - 1) 8.dp else 0.dp
             )
@@ -386,8 +390,27 @@ private fun VerticalTimelineRow(
                         isSelected -> TrackrTheme.colorScheme.primary
                         isPassed -> busColors.busPassedGray
                         else -> TrackrTheme.colorScheme.onSurface
-                    }
+                    },
+                    modifier = Modifier.weight(1f, fill = false)
                 )
+                if (isFirst || isLast) {
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Surface(
+                        shape = TrackrTheme.shapes.extraSmall,
+                        color = TrackrTheme.colorScheme.surfaceVariant
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (isFirst) UiRes.string.ui_line_rail_start else UiRes.string.ui_line_rail_end
+                            ),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = TrackrTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                        )
+                    }
+                }
                 if (isSelected) {
                     Spacer(modifier = Modifier.width(6.dp))
                     Surface(

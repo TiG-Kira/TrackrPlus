@@ -242,7 +242,7 @@ private fun LineDashboardMetaPill(
 internal fun TimelineLabel(horizontal: Boolean) {
     InstrumentLabel(
         text = if (horizontal) "ROUTE TIMELINE · HORIZONTAL" else "ROUTE TIMELINE · VERTICAL",
-        modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp),
+        modifier = Modifier.padding(horizontal = 16.dp).padding(top = 16.dp),
         size = 11,
     )
 }

@@ -6,6 +6,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.ui.Surface
@@ -342,6 +344,8 @@ fun HorizontalRouteRail(
                             nameLines = nameLines,
                             isSelected = stop.order == selectedStop?.order,
                             isPassed = stop.order < selectedOrder,
+                            isFirst = index == 0,
+                            isLast = index == stops.lastIndex,
                             dotted = dotted,
                             orderHeight = orderHeight,
                             metroTransfers = stop.metroTransfers,
@@ -390,6 +394,8 @@ private fun RailStopColumn(
     nameLines: Int,
     isSelected: Boolean,
     isPassed: Boolean,
+    isFirst: Boolean,
+    isLast: Boolean,
     dotted: Boolean,
     orderHeight: Dp,
     metroTransfers: List<MetroTransfer> = emptyList(),
@@ -404,6 +410,7 @@ private fun RailStopColumn(
         else -> TrackrTheme.colorScheme.onSurface
     }
     val isConditionStop = !stop.statusNote.isNullOrEmpty()
+    val isEndpoint = isFirst || isLast
 
     Column(
         modifier = modifier
@@ -416,6 +423,15 @@ private fun RailStopColumn(
                 if (isSelected) TrackrTheme.colorScheme.secondary else nameColor)
         } else Spacer(Modifier.height(laneHeight))
         Box(Modifier.height(RailTrackHeight), contentAlignment = Alignment.Center) {
+            // 始发 / 终点站加一圈柔光底环，和中间站区分开（选中站的脉冲环已自带强调）
+            if (!dotted && isEndpoint && !isSelected) {
+                Box(
+                    Modifier
+                        .size(18.dp)
+                        .background(TrackrTheme.colorScheme.primary.copy(alpha = 0.10f), CircleShape)
+                        .border(1.dp, TrackrTheme.colorScheme.primary.copy(alpha = 0.32f), CircleShape)
+                )
+            }
             StationNode(
                 isSelected = isSelected,
                 isPassed = isPassed,
@@ -444,7 +460,11 @@ private fun RailStopColumn(
             name = stop.name,
             maxLines = nameLines,
             color = nameColor,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+            fontWeight = when {
+                isSelected -> FontWeight.Bold
+                isEndpoint -> FontWeight.SemiBold
+                else -> FontWeight.Normal
+            }
         )
         if (dotted && isSelected) DashChip("候车", selected = true, size = 9)
         if (isConditionStop) {

@@ -2,6 +2,7 @@ package com.trackr.ui.screens.linedetail
 
 import com.trackr.core.designsystem.component.TrackrPanelTransition
 import com.trackr.core.designsystem.component.dashboard.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +57,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -63,8 +67,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigationevent.NavigationEventInfo
@@ -151,6 +158,9 @@ import com.trackr.core.designsystem.ui.TrackrSymbolIcons
 
 
 
+
+/** 页面统一左右留白：对齐标准 miuix 详情页 16dp 内容边距（横向走向条全宽，内部自带 16dp 侧距） */
+private val LinePageGutter = 16.dp
 
 /** 线路详情页发出的事件（无状态页面只发事件，见 [LineDetailRoute]） */
 sealed interface LineDetailEvent {
@@ -498,16 +508,24 @@ fun LineDetailScreen(
                                                     { onEvent(LineDetailEvent.FollowBus(bus)) },
                                                 )
                                             },
-                                            modifier = if (isHorizontalRail) Modifier else
-                                                Modifier.heightIn(max = cardMaxHeight),
+                                            modifier = Modifier
+                                                .padding(horizontal = LinePageGutter)
+                                                .then(
+                                                    if (isHorizontalRail) Modifier
+                                                    else Modifier.heightIn(max = cardMaxHeight)
+                                                ),
                                             useLazyList = !isHorizontalRail,
                                             busSharedOrigin = busSharedOrigin,
                                         )
 
                                         else -> LineDashboard(
                                             state, static, cardCollapsed, { cardCollapsed = !cardCollapsed }, onEvent,
-                                            modifier = if (isHorizontalRail) Modifier else
-                                                Modifier.heightIn(max = cardMaxHeight).verticalScroll(rememberScrollState()),
+                                            modifier = Modifier
+                                                .padding(horizontal = LinePageGutter)
+                                                .then(
+                                                    if (isHorizontalRail) Modifier
+                                                    else Modifier.heightIn(max = cardMaxHeight).verticalScroll(rememberScrollState())
+                                                ),
                                             pick = pickStop
                                         )
                                     }
@@ -553,9 +571,7 @@ fun LineDetailScreen(
                             if (renderedKey.mode == PanelMode.BUS_FOLLOW) {
                                 val followedBus = followedBusTransition.busFor(renderedKey)
                                 Column(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 16.dp),
+                                    modifier = Modifier.fillMaxSize(),
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     static.line.diversionNote?.let { DiversionBanner(note = it) }
@@ -571,6 +587,7 @@ fun LineDetailScreen(
                                         onBack = { onEvent(LineDetailEvent.BackFromPanel) },
                                         modifier = Modifier
                                             .weight(1f)
+                                            .padding(horizontal = LinePageGutter)
                                             .padding(bottom = innerPadding.calculateBottomPadding() + 12.dp),
                                         trackAction = followTrackAction(state, followedBus),
                                         onToggleTrackBus = { onEvent(LineDetailEvent.ToggleTrackFollowedBus) },
@@ -583,10 +600,13 @@ fun LineDetailScreen(
                                     )
                                 }
                             } else {
-                                Column(contentModifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Column(contentModifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     topBlock()
                                     if (isHorizontalRail) {
-                                        DashTile(padding = 0) {
+                                        DashTile(
+                                            Modifier.padding(horizontal = LinePageGutter),
+                                            padding = 0
+                                        ) {
                                             TimelineLabel(true)
                                             HorizontalRouteRail(
                                                 static.stops, live?.buses.orEmpty(), state.selectedStop, state.followedBusId,
@@ -598,6 +618,7 @@ fun LineDetailScreen(
                                         DashTile(
                                             Modifier
                                                 .weight(1f, fill = false)
+                                                .padding(horizontal = LinePageGutter)
                                                 .padding(bottom = innerPadding.calculateBottomPadding() + 12.dp),
                                             padding = 0,
                                         ) {
@@ -902,44 +923,85 @@ private fun LineTopBar(
     )
 }
 
-/** 「始发 → 终点」+「运营 05:30–23:30 · 票价 2元 · 共 24 站 · 时刻表 ›」。只读静态部分，轮询时不重组 */
+/** 「始发 → 终点」+「运营 05:30–23:30 · 票价 2元 · 共 24 站」+「时刻表 ›」。只读静态部分，轮询时不重组 */
 @Composable
 private fun DirectionHeader(
     static: LineStatic,
     onOpenTimetable: () -> Unit
 ) {
     val line = static.line
-    Column(
+    val primary = TrackrTheme.colorScheme.primary
+    val directionText = remember(line.startStop, line.endStop, primary) {
+        buildAnnotatedString {
+            append(line.startStop)
+            withStyle(SpanStyle(color = primary)) { append(" → ") }
+            append(line.endStop)
+        }
+    }
+    val meta = listOfNotNull(
+        stringResource(LineRes.string.line_detail_hours, line.firstTime.ifEmpty { "—" }, line.lastTime.ifEmpty { "—" }),
+        line.price.takeIf { it.isNotEmpty() }?.let { stringResource(LineRes.string.line_detail_fare, it) },
+        stringResource(LineRes.string.line_detail_stop_count, static.stops.size)
+    ).joinToString(" · ")
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = LinePageGutter),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        // 换向已经挪到底栏，方向行整行留给站名；站名太长时在行里滚，不打省略号
-        Text(
-            text = "${line.startStop} → ${line.endStop}",
-            style = TrackrTheme.typography.bodyLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = TrackrTheme.colorScheme.onSurface,
-            maxLines = 1,
-            softWrap = false,
-            modifier = Modifier.overflowMarquee()
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val meta = listOfNotNull(
-                stringResource(LineRes.string.line_detail_hours, line.firstTime.ifEmpty { "—" }, line.lastTime.ifEmpty { "—" }),
-                line.price.takeIf { it.isNotEmpty() }?.let { stringResource(LineRes.string.line_detail_fare, it) },
-                stringResource(LineRes.string.line_detail_stop_count, static.stops.size)
-            ).joinToString(" · ")
+        // 起终点竖向路线标记：实心点为始发、描边点为终点，和方向文字一起组成「起点 → 终点」语义
+        EndpointGlyph(modifier = Modifier.padding(end = 10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            // 换向已经挪到底栏，方向行整行留给站名；站名太长时在行里滚，不打省略号
+            Text(
+                text = directionText,
+                style = TrackrTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = TrackrTheme.colorScheme.onSurface,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.overflowMarquee()
+            )
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = meta,
                 fontSize = 13.sp,
-                color = TrackrTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f, fill = false)
+                lineHeight = 18.sp,
+                color = TrackrTheme.colorScheme.onSurfaceVariant
             )
-            TextButton(onClick = onOpenTimetable) {
-                Text(text = stringResource(LineRes.string.line_detail_timetable), fontSize = 13.sp)
-            }
         }
+        Spacer(modifier = Modifier.width(4.dp))
+        TextButton(onClick = onOpenTimetable) {
+            Text(text = stringResource(LineRes.string.line_detail_timetable), fontSize = 13.sp)
+        }
+    }
+}
+
+/** 起终点竖向路线标记：始发实心、终点描边，放在方向行左侧 */
+@Composable
+private fun EndpointGlyph(modifier: Modifier = Modifier) {
+    val primary = TrackrTheme.colorScheme.primary
+    val surface = TrackrTheme.colorScheme.surface
+    Canvas(modifier = modifier.size(width = 12.dp, height = 36.dp)) {
+        val cx = size.width / 2f
+        val radius = 3.dp.toPx()
+        val topY = radius + 2.dp.toPx()
+        val bottomY = size.height - radius - 2.dp.toPx()
+        drawLine(
+            color = primary.copy(alpha = 0.32f),
+            start = Offset(cx, topY),
+            end = Offset(cx, bottomY),
+            strokeWidth = 2.dp.toPx(),
+            cap = StrokeCap.Round
+        )
+        drawCircle(color = primary, radius = radius, center = Offset(cx, topY))
+        drawCircle(color = surface, radius = radius, center = Offset(cx, bottomY))
+        drawCircle(
+            color = primary,
+            radius = radius,
+            center = Offset(cx, bottomY),
+            style = Stroke(width = 1.8.dp.toPx())
+        )
     }
 }
 
@@ -948,13 +1010,13 @@ private fun DirectionHeader(
 private fun DiversionBanner(note: String) {
     Surface(
         color = TrackrTheme.colors.warn.copy(alpha = 0.14f),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(TrackrTheme.specs.surface.cardCornerRadius),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .padding(horizontal = LinePageGutter, vertical = 4.dp)
             .semantics(mergeDescendants = true) {}
     ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
             Text(
                 text = note,
                 color = TrackrTheme.colors.warn,
@@ -974,13 +1036,13 @@ private fun DiversionBanner(note: String) {
 private fun ErrorBanner(text: String, onRetry: () -> Unit) {
     Surface(
         color = TrackrTheme.colorScheme.errorContainer,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(TrackrTheme.specs.surface.cardCornerRadius),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .padding(horizontal = LinePageGutter, vertical = 4.dp)
     ) {
         Row(
-            modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -1040,7 +1102,7 @@ private fun HeroCard(
         contentPadding = PaddingValues(0.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = LinePageGutter, vertical = 8.dp)
             .then(modifier),
     ) {
         TrackrPanelTransition(

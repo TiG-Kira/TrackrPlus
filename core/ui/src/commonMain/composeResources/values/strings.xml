@@ -11,6 +11,8 @@
     <!-- 纵向走向条（线路详情、地铁详情共用） -->
     <string name="ui_line_rail_waiting">候车中</string>
     <string name="ui_line_rail_bus">车辆</string>
+    <string name="ui_line_rail_start">起点</string>
+    <string name="ui_line_rail_end">终点</string>
     <string name="ui_line_arrived">已进站</string>
     <!-- 定时提醒弹窗（线路页、路线/一起等详情页共用，issue #79） -->
     <string name="ui_reminder_title">新建定时提醒</string>
