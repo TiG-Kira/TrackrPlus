@@ -4,12 +4,18 @@ import com.trackr.core.domain.platform.BoardingTraceLog
 import com.trackr.core.domain.platform.LocationSource
 import com.trackr.core.model.CustomSourceConfig
 import com.trackr.core.model.CustomSourceMode
+import com.trackr.core.model.BusStop
 import com.trackr.core.model.EngineMode
+import com.trackr.core.model.FontScale
+import com.trackr.core.model.NearbyDirectionMode
+import com.trackr.core.model.RefreshInterval
 import com.trackr.core.model.RailMode
 import com.trackr.core.model.ScheduledReminder
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.core.model.UiMode
+import com.trackr.core.data.repository.ArrivalHistoryRepository
 import com.trackr.core.testing.FakeAmapKeyRepository
+import com.trackr.core.testing.FakeArrivalHistoryRepository
 import com.trackr.core.testing.FakeLocationSource
 import com.trackr.core.testing.FakeSettingsRepository
 import com.trackr.core.testing.MainDispatcherHolder
@@ -53,7 +59,8 @@ class MeViewModelTest {
         liveUpdateAccess: LiveUpdateAccess? = liveUpdate,
         versionName: String? = "0.0.3",
         boardingTrace: BoardingTraceLog? = null,
-        locationSource: LocationSource? = null
+        locationSource: LocationSource? = null,
+        arrivalHistory: ArrivalHistoryRepository? = null
     ) = MeViewModel(
         settings = settings,
         amapKeys = amapKeys,
@@ -61,7 +68,8 @@ class MeViewModelTest {
         liveUpdateAccess = liveUpdateAccess,
         versionName = versionName,
         boardingTrace = boardingTrace,
-        locationSource = locationSource
+        locationSource = locationSource,
+        arrivalHistory = arrivalHistory
     )
 
     /** 假的判定记录：[shareResult] 是分享面板开没开成 */
@@ -391,6 +399,45 @@ class MeViewModelTest {
         targetStopName = "南京东路",
         targetOrder = 5
     )
+
+    @Test
+    fun displaySettings_fontScaleRefreshIntervalAndNearbyDirection_followEvents() = runTest(main.dispatcher) {
+        val viewModel = createViewModel()
+        assertEquals(FontScale.Standard, viewModel.uiState.value.fontScale)
+        assertEquals(RefreshInterval.Three, viewModel.uiState.value.refreshInterval)
+        assertEquals(NearbyDirectionMode.Separate, viewModel.uiState.value.nearbyDirectionMode)
+
+        viewModel.onEvent(MeEvent.SetFontScale(FontScale.Huge))
+        viewModel.onEvent(MeEvent.SetRefreshInterval(RefreshInterval.Thirty))
+        viewModel.onEvent(MeEvent.SetNearbyDirectionMode(NearbyDirectionMode.Merged))
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(FontScale.Huge, settings.fontScale.value)
+        assertEquals(RefreshInterval.Thirty, settings.refreshInterval.value)
+        assertEquals(NearbyDirectionMode.Merged, settings.nearbyDirectionMode.value)
+        assertEquals(FontScale.Huge, viewModel.uiState.value.fontScale)
+        assertEquals(RefreshInterval.Thirty, viewModel.uiState.value.refreshInterval)
+        assertEquals(NearbyDirectionMode.Merged, viewModel.uiState.value.nearbyDirectionMode)
+    }
+
+    @Test
+    fun arrivalHistory_showsCount_andClearsOnConfirm() = runTest(main.dispatcher) {
+        val history = FakeArrivalHistoryRepository()
+        history.recordPassages(
+            lineId = "L1", direction = 0,
+            stops = listOf(BusStop("s1", "站1", 1), BusStop("s2", "站2", 2)),
+            fromOrder = 0, toOrder = 2, busId = "b1", clockMinute = 480, timestampMillis = 1L
+        )
+        val viewModel = createViewModel(arrivalHistory = history)
+        testScheduler.advanceUntilIdle()
+        assertEquals(2, viewModel.uiState.value.arrivalHistoryCount)
+
+        viewModel.onEvent(MeEvent.ClearArrivalHistory)
+        testScheduler.advanceUntilIdle()
+        assertEquals(0, viewModel.uiState.value.arrivalHistoryCount)
+        assertEquals(0, history.countAll())
+        assertEquals(listOf(ARRIVAL_HISTORY_CLEARED_MESSAGE), viewModel.uiState.value.userMessages.map { it.text })
+    }
 }
 
 /** 状态栏胶囊的 Fake：默认小米、没开权限 */

@@ -76,6 +76,15 @@ object SettingsKeys {
     /** 线路详情走向条样式（`RailMode` 的名字）；没有或认不出 = 横排 */
     val RAIL_MODE = stringPreferencesKey("rail_mode")
 
+    /** 应用内字号缩放（`FontScale` 的名字）；没有或认不出 = 标准（跟系统） */
+    val FONT_SCALE = stringPreferencesKey("font_scale")
+
+    /** 自动刷新间隔（`RefreshInterval` 的名字）；没有或认不出 = 3 秒 */
+    val REFRESH_INTERVAL = stringPreferencesKey("refresh_interval")
+
+    /** 附近站同线路上下行显示方式（`NearbyDirectionMode` 的名字）；没有或认不出 = 分开显示 */
+    val NEARBY_DIRECTION_MODE = stringPreferencesKey("nearby_direction_mode")
+
 
     /** 系统字体放大时的「试试长辈版」提示点过了（第 30 步新加）；没有 = 尚未点过 */
     val FONT_SCALE_PROMPT_DISMISSED = booleanPreferencesKey("font_scale_prompt_dismissed")

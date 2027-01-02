@@ -17,7 +17,10 @@ import com.trackr.core.data.local.RoomReminderStore
 import com.trackr.core.data.local.SerialWriter
 import com.trackr.core.data.local.TransitLocalSnapshot
 import com.trackr.core.data.local.TransitLocalStore
+import com.trackr.core.data.local.InMemoryArrivalHistoryRepository
+import com.trackr.core.data.local.RoomArrivalHistoryRepository
 import com.trackr.core.data.repository.AmapKeyDefaults
+import com.trackr.core.data.repository.ArrivalHistoryRepository
 import com.trackr.core.data.repository.AmapKeyRepository
 import com.trackr.core.data.repository.DataStoreTrackingSessionStore
 import com.trackr.core.data.repository.DefaultAmapKeyRepository
@@ -67,6 +70,8 @@ class StorageBackend private constructor(
     val trackingSessionStore: TrackingSessionStore,
     /** 线路站表磁盘缓存（第 20 步）：新存储落 Room `line_stops_cache`；旧存储没有 */
     val lineStopsCache: LineStopsCache,
+    /** 本机历史到站（1.2.20）：新存储落 Room `arrival_passage`；旧存储只在内存里 */
+    val arrivalHistory: ArrivalHistoryRepository,
     /** 新存储这次启动的迁移结果；旧存储为 null */
     val migrationReport: LegacyLibraryMigration.Report?,
     private val onClose: () -> Unit
@@ -173,6 +178,7 @@ class StorageBackend private constructor(
                 amapKeys = amapKeys,
                 trackingSessionStore = InMemoryTrackingSessionStore(),
                 lineStopsCache = NoLineStopsCache,
+                arrivalHistory = InMemoryArrivalHistoryRepository(),
                 migrationReport = null,
                 onClose = {}
             )
@@ -226,6 +232,7 @@ class StorageBackend private constructor(
                         amapKeys = DefaultAmapKeyRepository.create(DataStoreAmapKeyStore(keys), newWriter(writeScope), amapKeyDefaults()),
                         trackingSessionStore = DataStoreTrackingSessionStore(trackingSession),
                         lineStopsCache = RoomLineStopsCache(database.lineStopsCache()) { System.currentTimeMillis() },
+                        arrivalHistory = RoomArrivalHistoryRepository(database),
                         migrationReport = report,
                         onClose = {
                             dataStoreScope.cancel()

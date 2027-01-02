@@ -106,49 +106,64 @@ internal fun DashboardNearbyStop(
             }
         }
         stop.lines.forEach { line ->
-            val metric = line.arrival.readout()
-            val stacked = metric.length > 7 || line.lineName.length > 6
-            val sharedKey = line.open.lineId.takeIf { originRegistry?.denseListsEnabled == true && it.isNotBlank() }?.let { lineId ->
-                TrackrSharedKey.LineBadge(
-                    origin = SharedOrigin.HomeNearby,
-                    cityId = line.open.cityId,
-                    lineId = lineId,
-                    stopId = line.open.stopId,
-                    instanceKey = "${stop.key}:$lineId",
+            val rows = buildList {
+                add(line to true)
+                line.secondary?.let { add(it to false) }
+            }
+            rows.forEach { (rowLine, showBadge) ->
+                val metric = rowLine.arrival.readout()
+                val stacked = metric.length > 7 || (showBadge && rowLine.lineName.length > 6)
+                val sharedKey = rowLine.open.lineId.takeIf { showBadge && originRegistry?.denseListsEnabled == true && it.isNotBlank() }?.let { lineId ->
+                    TrackrSharedKey.LineBadge(
+                        origin = SharedOrigin.HomeNearby,
+                        cityId = rowLine.open.cityId,
+                        lineId = lineId,
+                        stopId = rowLine.open.stopId,
+                        instanceKey = "${stop.key}:$lineId",
+                    )
+                }
+                val badgeModifier = Modifier.trackrLineOriginSharedBounds(
+                    key = sharedKey,
+                    originRegistry = originRegistry,
+                    clipShape = CircleShape,
                 )
-            }
-            val badgeModifier = Modifier.trackrLineOriginSharedBounds(
-                key = sharedKey,
-                originRegistry = originRegistry,
-                clipShape = CircleShape,
-            )
-            val rowModifier = Modifier.fillMaxWidth().clip(NearbyLineRowShape).background(colors.background)
-                .clickable {
-                    onEvent(BusHomeEvent.OpenLine(line.open, sharedKey))
+                val rowModifier = Modifier.fillMaxWidth().clip(NearbyLineRowShape).background(colors.background)
+                    .clickable {
+                        onEvent(BusHomeEvent.OpenLine(rowLine.open, sharedKey))
+                    }
+                    .padding(
+                        start = if (showBadge) 14.dp else 30.dp,
+                        end = 14.dp,
+                        top = 7.5.dp,
+                        bottom = 7.5.dp
+                    )
+                val content: @Composable RowScope.() -> Unit = {
+                    if (showBadge) {
+                        TileBadge(rowLine.lineName, colors.inverseSurface, colors.inverseOnSurface, modifier = badgeModifier)
+                    }
+                    Text(rowLine.direction, Modifier.weight(1f), fontSize = 14.sp, lineHeight = 20.sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                .padding(horizontal = 14.dp, vertical = 7.5.dp)
-            val content: @Composable RowScope.() -> Unit = {
-                TileBadge(line.lineName, colors.inverseSurface, colors.inverseOnSurface, modifier = badgeModifier)
-                Text(line.direction, Modifier.weight(1f), fontSize = 14.sp, lineHeight = 20.sp,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            if (wideText || line.lineName.length > 12) {
-                Column(rowModifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    TileBadge(line.lineName, colors.inverseSurface, colors.inverseOnSurface, modifier = badgeModifier)
-                    Text(line.direction, fontSize = 14.sp, lineHeight = 20.sp)
-                    MatrixMetric(metric, 20, Modifier.align(Alignment.End), description = line.arrival.big)
-                }
-            } else if (stacked) {
-                Column(rowModifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp), content = content)
-                    MatrixMetric(metric, 20, description = line.arrival.big)
-                }
-            } else {
-                Row(rowModifier, verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    content()
-                    MatrixMetric(metric, 20, description = line.arrival.big)
+                if (wideText || (showBadge && rowLine.lineName.length > 12)) {
+                    Column(rowModifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (showBadge) {
+                            TileBadge(rowLine.lineName, colors.inverseSurface, colors.inverseOnSurface, modifier = badgeModifier)
+                        }
+                        Text(rowLine.direction, fontSize = 14.sp, lineHeight = 20.sp)
+                        MatrixMetric(metric, 20, Modifier.align(Alignment.End), description = rowLine.arrival.big)
+                    }
+                } else if (stacked) {
+                    Column(rowModifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp), content = content)
+                        MatrixMetric(metric, 20, description = rowLine.arrival.big)
+                    }
+                } else {
+                    Row(rowModifier, verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        content()
+                        MatrixMetric(metric, 20, description = rowLine.arrival.big)
+                    }
                 }
             }
         }

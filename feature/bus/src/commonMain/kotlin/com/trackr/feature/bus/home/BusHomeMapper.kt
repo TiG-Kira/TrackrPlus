@@ -8,6 +8,7 @@ import com.trackr.core.domain.math.RouteProjectionMath
 import com.trackr.core.model.FavoriteItem
 import com.trackr.core.model.FavoriteStationLine
 import com.trackr.core.model.LegPhase
+import com.trackr.core.model.NearbyDirectionMode
 import com.trackr.core.model.NearbyStop
 import com.trackr.core.model.NearbyStopLineStatus
 import com.trackr.core.model.ProvinceCityCatalog
@@ -42,7 +43,9 @@ internal object BusHomeMapper {
         ) old.favoriteRows else reuseList(old.favoriteRows, favoriteRows(new), FavoriteRowUi::key)
         val hasOtherCity = new.favoriteItems.any { !matchesCity(it, new.currentCity) }
         val nearby = if (old.nearbyCards.isNotEmpty() && old.currentCity.cityId == new.currentCity.cityId &&
-            old.sortNearbyByArrival == new.sortNearbyByArrival && old.nearbyStops == new.nearbyStops
+            old.sortNearbyByArrival == new.sortNearbyByArrival &&
+            old.nearbyDirectionMode == new.nearbyDirectionMode &&
+            old.nearbyStops == new.nearbyStops
         ) old.nearbyCards else reuseList(old.nearbyCards, nearbyCards(new), NearbyStopUi::key)
         return new.copy(
             trackingCards = cards,
@@ -463,23 +466,7 @@ internal object BusHomeMapper {
                     if (stop.lines.isNotEmpty()) "${stop.lines.size} 条线" else "",
                     stop.subwayLineNames.firstOrNull().orEmpty()
                 ),
-                lines = lines.mapIndexed { index, status ->
-                    NearbyLineUi(
-                        key = "${status.line.lineId}_${status.targetOrder}_$index",
-                        lineName = status.line.displayLineName,
-                        direction = terminalText(status.line.endStop, status.line.startStop),
-                        arrival = arrivalFor(status, nextDepartureIsFromStart = false),
-                        open = LineTarget(
-                            cityId = cityId,
-                            lineId = status.line.lineId,
-                            targetOrder = status.targetOrder,
-                            stopId = stop.stopId,
-                            source = status.line.source,
-                            // LineTarget 是导航数据层：用原始名，别带 UI 补的「路」
-                            lineName = status.line.rawLineName
-                        )
-                    )
-                },
+                lines = buildNearbyLines(lines, state.nearbyDirectionMode, cityId, stop.stopId),
                 open = StopTarget(
                     cityId = cityId,
                     stopId = stop.stopId,
@@ -490,6 +477,55 @@ internal object BusHomeMapper {
                     lng = stop.wgsLng
                 )
             )
+        }
+    }
+
+    /**
+     * 附近站卡片里的线路行：按「我的 → 附近线路方向」的设置把同线路上下行分开 / 只留最近方向 / 合并。
+     * 纯函数，单测直接测。
+     */
+    fun buildNearbyLines(
+        lines: List<NearbyStopLineStatus>,
+        mode: NearbyDirectionMode,
+        cityId: String,
+        stopId: String
+    ): List<NearbyLineUi> {
+        fun toUi(status: NearbyStopLineStatus, index: Int): NearbyLineUi = NearbyLineUi(
+            key = "${status.line.lineId}_${status.targetOrder}_$index",
+            lineName = status.line.displayLineName,
+            direction = terminalText(status.line.endStop, status.line.startStop),
+            arrival = arrivalFor(status, nextDepartureIsFromStart = false),
+            open = LineTarget(
+                cityId = cityId,
+                lineId = status.line.lineId,
+                targetOrder = status.targetOrder,
+                stopId = stopId,
+                source = status.line.source,
+                // LineTarget 是导航数据层：用原始名，别带 UI 补的「路」
+                lineName = status.line.rawLineName
+            )
+        )
+
+        if (mode == NearbyDirectionMode.Separate) {
+            return lines.mapIndexed { index, status -> toUi(status, index) }
+        }
+        val groups = NearbyLineGrouping.group(lines)
+        var uiIndex = 0
+        return when (mode) {
+            NearbyDirectionMode.Separate -> emptyList()
+            NearbyDirectionMode.SingleDirection -> groups.map { group ->
+                val best = group.minBy { arrivalRank(it) }
+                toUi(best, uiIndex++)
+            }
+            NearbyDirectionMode.Merged -> groups.map { group ->
+                if (group.size == 1) {
+                    toUi(group.first(), uiIndex++)
+                } else {
+                    val ordered = group.sortedBy { arrivalRank(it) }
+                    val primary = toUi(ordered.first(), uiIndex++)
+                    primary.copy(secondary = toUi(ordered[1], uiIndex++))
+                }
+            }
         }
     }
 

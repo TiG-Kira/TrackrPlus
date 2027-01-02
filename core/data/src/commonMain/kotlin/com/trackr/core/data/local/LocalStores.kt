@@ -55,6 +55,12 @@ data class TransitLocalSnapshot(
     val uiMode: String? = null,
     /** 走向条样式（`RailMode` 的名字）；没存过为 null，按横排 */
     val railMode: String? = null,
+    /** 应用内字号缩放（`FontScale` 的名字）；没存过为 null，按标准 */
+    val fontScale: String? = null,
+    /** 自动刷新间隔（`RefreshInterval` 的名字）；没存过为 null，按 3 秒 */
+    val refreshInterval: String? = null,
+    /** 附近站上下行显示方式（`NearbyDirectionMode` 的名字）；没存过为 null，按分开显示 */
+    val nearbyDirectionMode: String? = null,
     val fontScalePromptDismissed: Boolean? = null,
     val favorites: List<FavoriteStationLine> = emptyList(),
     val searchHistory: List<String> = emptyList()
@@ -79,6 +85,9 @@ interface TransitLocalStore {
     suspend fun saveAlertThresholdStops(stops: Int)
     suspend fun saveUiMode(name: String)
     suspend fun saveRailMode(name: String)
+    suspend fun saveFontScale(name: String)
+    suspend fun saveRefreshInterval(name: String)
+    suspend fun saveNearbyDirectionMode(name: String)
     suspend fun saveFontScalePromptDismissed(dismissed: Boolean)
     suspend fun saveSearchHistory(list: List<String>)
     suspend fun clearSearchHistory()

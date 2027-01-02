@@ -2,8 +2,10 @@ package com.trackr.ui.screens.linedetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.trackr.core.data.local.InMemoryArrivalHistoryRepository
 import com.trackr.core.data.local.LineStopsCache
 import com.trackr.core.data.local.NoLineStopsCache
+import com.trackr.core.data.repository.ArrivalHistoryRepository
 import com.trackr.core.data.repository.FavoritesRepository
 import com.trackr.core.data.repository.RealtimeRepository
 import com.trackr.core.data.repository.SettingsRepository
@@ -15,6 +17,8 @@ import com.trackr.core.domain.platform.NoAnnouncer
 import com.trackr.core.domain.platform.ProcessMonotonicClock
 import com.trackr.core.domain.platform.TrackingController
 import com.trackr.core.domain.tracking.WatchTogetherRoute
+import com.trackr.core.model.ArrivalHistoryBucket
+import com.trackr.core.model.ArrivalHistoryReference
 import com.trackr.core.model.BusLineDetail
 import com.trackr.core.model.BusLineDirection
 import com.trackr.core.model.BusStop
@@ -42,6 +46,7 @@ import com.trackr.ui.screens.linedetail.components.stationArrivalState
 import com.trackr.ui.util.FixedDelayPollingStrategy
 import com.trackr.ui.util.PollingCoordinator
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -162,7 +167,9 @@ data class LineDetailUiState(
     /** 当前选中的下车后自动追踪路线 id；null = 不衔接 */
     val selectedFollowUpRouteId: String? = null,
     val isFollowUpPickerOpen: Boolean = false,
-    val userMessages: List<LineUserMessage> = emptyList()
+    val userMessages: List<LineUserMessage> = emptyList(),
+    /** 无实时 / 候车信息时展示的本机历史到站参考（当前候车站，按 30 分钟桶聚合）；没有为 null */
+    val historyReference: ArrivalHistoryReference? = null
 ) {
     /** 当前选中的下车后自动追踪路线名；未选为 null */
     val selectedFollowUpRouteName: String?
@@ -224,7 +231,11 @@ class LineDetailViewModel(
     /** 单调时钟（毫秒），用于判断恢复页面时数据是否过期；测试可注入 */
     private val clockMillis: () -> Long = { ProcessMonotonicClock.elapsedMillis() },
     private val entryCityName: String = "",
-    private val entryCityCode: String = ""
+    private val entryCityCode: String = "",
+    /** 本机历史到站（1.2.20）：记录车辆跨站、查询历史参考 */
+    private val arrivalHistory: ArrivalHistoryRepository = InMemoryArrivalHistoryRepository(),
+    /** 墙钟（毫秒），历史记录时间戳与 14 天窗口用；测试可注入 */
+    private val wallClockMillis: () -> Long = { Clock.System.now().toEpochMilliseconds() }
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -270,6 +281,17 @@ class LineDetailViewModel(
     @Volatile
     private var lastRefreshAtMillis: Long? = null
 
+    /** 当前自动刷新间隔（毫秒），跟「我的 → 自动刷新间隔」联动 */
+    @Volatile
+    private var pollingIntervalMs: Long = settings.refreshInterval.value.millis
+
+    /** 上一轮看到车辆所在位置（busId -> order），用于判断这一轮有没有跨站；同一线路方向才有效 */
+    private var passageLineKey: Pair<String, Int>? = null
+    private var lastPassageOrders: Map<String, Int> = emptyMap()
+
+    /** 最近一次查询历史参考的 (线路, 方向, 站序)，避免每轮轮询重复查库 */
+    private var historyQueryKey: Triple<String, Int, Int>? = null
+
     /**
      * 每条线路方向的时刻表缓存，避免 3 秒轮询时反复拉取。
      * 必须在 [init] 之前初始化：`viewModelScope.launch` 跑在 `Dispatchers.Main.immediate` 上，
@@ -279,10 +301,10 @@ class LineDetailViewModel(
     /** 时刻表拉取失败退避时间（lineId -> 上次失败时间），避免 3 秒轮询持续撞击失败接口 */
     private val timetableFailureAtMillis = mutableMapOf<String, Long>()
 
-    // C1：不再每秒倒计时，固定 3 秒一轮；手动刷新 / 选站后用 restart() 从现在起重新计时（e683286）
+    // C1：不再每秒倒计时，固定延迟一轮；默认 3 秒，「我的」里可改 5/10/15/30 秒；手动刷新 / 选站后用 restart() 从现在起重新计时（e683286）
     internal val pollingCoordinator = PollingCoordinator(
         scope = viewModelScope,
-        strategy = FixedDelayPollingStrategy(delayMs = POLL_INTERVAL_SECONDS * 1000L),
+        strategy = FixedDelayPollingStrategy(delayMs = pollingIntervalMs),
         initialEnabled = enableAutoPolling
     ) {
         // 直接在轮询协程内挂起执行：暂停轮询时请求随之取消；上一轮未完成就跳过
@@ -345,6 +367,12 @@ class LineDetailViewModel(
                 _uiState.update { if (it.railMode == mode) it else it.copy(railMode = mode) }
             }
         }
+        viewModelScope.launch {
+            settings.refreshInterval.collectLatest { interval ->
+                pollingIntervalMs = interval.millis
+                pollingCoordinator.updateFixedDelay(interval.millis)
+            }
+        }
         // 同时可能追着好几项：只认这条线自己的那一份（一起等里含这条线也算）
         viewModelScope.launch {
             trackingRepository.sessions.collectLatest { publishTrackingState() }
@@ -352,6 +380,8 @@ class LineDetailViewModel(
 
         // 站表先读磁盘缓存：网络尚未回来时先画站序（只用来先显示，不挡请求）
         viewModelScope.launch { showCachedStops() }
+        // 历史到站只保留最近 30 天，避免库无限长大
+        viewModelScope.launch { arrivalHistory.pruneBefore(wallClockMillis() - HISTORY_RETENTION_MS) }
 
         loadLineDetail(isInitial = true)
     }
@@ -758,6 +788,90 @@ class LineDetailViewModel(
         checkFavoriteState(favorites.favorites.value)
         refreshFavoriteGroup(favorites.favoriteItems.value)
         writeStopsCache(newStatic)
+        val recorded = recordArrivalPassages(detail)
+        refreshHistoryReference(newStatic, targetStop, force = recorded != null, afterRecord = recorded)
+    }
+
+    /**
+     * 轮询看到车辆跨站：按上一轮同 busId 的 order 对比，把 (上一轮, 这一轮] 经过的站点记成本机历史到站。
+     * 首次见到某辆车不记；一次跳太多站（数据源刷新 / 线路改站）不记，避免污染历史。
+     * @return 这次有记录时的写入 Job（没有记下任何东西返回 null）
+     */
+    private fun recordArrivalPassages(detail: BusLineDetail): Job? {
+        val lineId = detail.line.lineId
+        val direction = detail.line.direction
+        val key = lineId to direction
+        if (key != passageLineKey) {
+            passageLineKey = key
+            lastPassageOrders = emptyMap()
+        }
+        val current = detail.buses.associate { it.busId to it.order }
+        if (current.isEmpty()) return null
+        val previous = lastPassageOrders
+        lastPassageOrders = current
+        if (lineId.isBlank() || detail.stops.isEmpty()) return null
+        val events = detail.buses.mapNotNull { bus ->
+            val prev = previous[bus.busId] ?: return@mapNotNull null
+            val jump = bus.order - prev
+            if (jump <= 0 || jump > MAX_PASSAGE_JUMP) return@mapNotNull null
+            Triple(bus.busId, prev, bus.order)
+        }
+        if (events.isEmpty()) return null
+        val clockMinute = parseClockMinute(nowHHmm()) ?: return null
+        val timestamp = wallClockMillis()
+        val stops = detail.stops
+        return viewModelScope.launch {
+            events.forEach { (busId, fromOrder, toOrder) ->
+                arrivalHistory.recordPassages(
+                    lineId = lineId,
+                    direction = direction,
+                    stops = stops,
+                    fromOrder = fromOrder,
+                    toOrder = toOrder,
+                    busId = busId,
+                    clockMinute = clockMinute,
+                    timestampMillis = timestamp
+                )
+            }
+        }
+    }
+
+    /**
+     * 查当前候车站最近 14 天的历史 30 分钟桶，取离现在最近的一桶做历史参考。
+     * 查询键（线路 + 方向 + 站序）没变就不重复查；[force] 表示刚记了新记录需要重算。
+     * [afterRecord] 是刚落库的任务：先等它写完再查，避免查到旧数据。
+     */
+    private fun refreshHistoryReference(
+        static: LineStatic,
+        stop: BusStop?,
+        force: Boolean,
+        afterRecord: Job? = null
+    ) {
+        if (stop == null) {
+            historyQueryKey = null
+            _uiState.update { if (it.historyReference == null) it else it.copy(historyReference = null) }
+            return
+        }
+        val line = static.line
+        val key = Triple(line.lineId, line.direction, stop.order)
+        if (!force && key == historyQueryKey) return
+        historyQueryKey = key
+        val nowMinute = parseClockMinute(nowHHmm())
+        if (line.lineId.isBlank() || nowMinute == null) {
+            _uiState.update { if (it.historyReference == null) it else it.copy(historyReference = null) }
+            return
+        }
+        val since = wallClockMillis() - HISTORY_WINDOW_MS
+        viewModelScope.launch {
+            afterRecord?.join()
+            val buckets = arrivalHistory.queryBuckets(line.lineId, line.direction, stop.order, since)
+            val reference = pickHistoryReference(buckets, nowMinute)
+            if (historyQueryKey == key) {
+                _uiState.update {
+                    if (it.historyReference == reference) it else it.copy(historyReference = reference)
+                }
+            }
+        }
     }
 
     private fun writeStopsCache(static: LineStatic) {
@@ -862,7 +976,7 @@ class LineDetailViewModel(
         if (!enableAutoPolling) return
         pollingCoordinator.setActive(true)
         val last = lastRefreshAtMillis ?: return
-        if (activeLoads.load() == 0 && clockMillis() - last >= POLL_INTERVAL_SECONDS * 1000L) {
+        if (activeLoads.load() == 0 && clockMillis() - last >= pollingIntervalMs) {
             pollingCoordinator.restart()
             loadLineDetail(isInitial = false)
         }
@@ -915,6 +1029,8 @@ class LineDetailViewModel(
         }
         checkFavoriteState(favorites.favorites.value)
         refreshFavoriteGroup(favorites.favoriteItems.value)
+        // 先把历史参考切到新站（没存过 / 查不到就消失），再等网络回来重算
+        _uiState.value.static?.let { refreshHistoryReference(it, stop, force = false) }
         // 选站即刷新，同时重新计时，避免紧接着轮询又发一次
         pollingCoordinator.restart()
         loadLineDetail(isInitial = false, targetOrderOverride = stop.order)
@@ -1257,7 +1373,58 @@ class LineDetailViewModel(
 
         /** 时刻表拉取失败后的退避时长，避免 3 秒轮询连续重撞失败接口 */
         const val TIMETABLE_FAILURE_BACKOFF_MS = 60_000L
+
+        /** 本机历史到站：一次跨站最多算几站（跳太多不记，防止数据源刷新 / 改站污染历史） */
+        const val MAX_PASSAGE_JUMP = 8
+
+        /** 历史参考统计最近多少天 */
+        const val HISTORY_WINDOW_DAYS = 14L
+
+        /** 历史记录保留多久（超过就清掉） */
+        const val HISTORY_RETENTION_DAYS = 30L
+
+        /** 历史参考只取离当前时刻不超过这么远的桶 */
+        const val HISTORY_MAX_DISTANCE_MINUTES = 180
+
+        internal const val HISTORY_WINDOW_MS = HISTORY_WINDOW_DAYS * 24L * 60 * 60 * 1000
+        internal const val HISTORY_RETENTION_MS = HISTORY_RETENTION_DAYS * 24L * 60 * 60 * 1000
     }
+}
+
+/** 「HH:mm」-> 当天第几分钟；格式不对返回 null */
+internal fun parseClockMinute(hhmm: String): Int? {
+    val parts = hhmm.trim().split(':')
+    if (parts.size != 2) return null
+    val hour = parts[0].toIntOrNull() ?: return null
+    val minute = parts[1].toIntOrNull() ?: return null
+    if (hour !in 0..23 || minute !in 0..59) return null
+    return hour * 60 + minute
+}
+
+/**
+ * 从某站最近 14 天的 30 分钟桶里挑离 [currentMinute]（当天第几分钟）最近的一桶做历史参考；
+ * 跨零点按环形距离算；超过 [LineDetailViewModel.HISTORY_MAX_DISTANCE_MINUTES] 或不存在的桶返回 null。
+ */
+internal fun pickHistoryReference(
+    buckets: List<ArrivalHistoryBucket>,
+    currentMinute: Int
+): ArrivalHistoryReference? {
+    if (buckets.isEmpty()) return null
+    fun distance(minute: Double): Double {
+        val diff = kotlin.math.abs(minute - currentMinute)
+        return minOf(diff, 24 * 60 - diff)
+    }
+    val best = buckets
+        .filter { it.samples > 0 }
+        .minWithOrNull(compareBy<ArrivalHistoryBucket> { distance(it.averageClockMinute) }.thenByDescending { it.samples })
+        ?: return null
+    if (distance(best.averageClockMinute) > LineDetailViewModel.HISTORY_MAX_DISTANCE_MINUTES) return null
+    return ArrivalHistoryReference(
+        stationOrder = best.stationOrder,
+        stationName = best.stationName,
+        averageClockMinute = best.averageClockMinute,
+        samples = best.samples
+    )
 }
 
 /** 上海时间的「HH:mm」 */

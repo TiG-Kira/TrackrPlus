@@ -5,6 +5,7 @@ import com.trackr.core.model.FavoriteGroup
 import com.trackr.core.model.FavoriteItem
 import com.trackr.core.model.FavoriteStationLine
 import com.trackr.core.model.GroupColor
+import com.trackr.core.model.NearbyDirectionMode
 import com.trackr.core.model.NearbyStop
 import com.trackr.core.model.ProvinceCityCatalog
 import com.trackr.core.model.TrackingSession
@@ -76,6 +77,8 @@ data class BusHomeUiState(
     val showTransitCodeButton: Boolean = true,
     /** 附近站卡片里的线按到站先后排（issue #56）；关时按数据源顺序。和站点页同一个开关，切了会记住 */
     val sortNearbyByArrival: Boolean = false,
+    /** 附近站同线路上下行显示方式（「我的」全局设置）；切了会记住 */
+    val nearbyDirectionMode: NearbyDirectionMode = NearbyDirectionMode.Separate,
     /** 收藏栏仅显示当前城市的收藏（issue #61）；切了会记住 */
     val favoritesCurrentCityOnly: Boolean = false,
     /** 收藏栏是否已展开全部（issue #61）；默认折叠，不持久化 */
@@ -274,5 +277,7 @@ data class NearbyLineUi(
     val lineName: String,
     val direction: String,
     val arrival: ArrivalUi,
-    val open: LineTarget
+    val open: LineTarget,
+    /** 合并上下行模式下同一线路的另一方向（主行是更快到的那一方向） */
+    val secondary: NearbyLineUi? = null
 )

@@ -1,5 +1,6 @@
 package com.trackr.core.testing
 
+import com.trackr.core.data.repository.ArrivalHistoryRepository
 import com.trackr.core.data.repository.FavoritesRepository
 import com.trackr.core.data.repository.LineDetailUpdate
 import com.trackr.core.data.repository.LocationRepository
@@ -17,9 +18,14 @@ import com.trackr.core.model.FavoriteGroup
 import com.trackr.core.model.GroupColor
 import com.trackr.core.model.FavoriteItem
 import com.trackr.core.model.FavoriteStation
+import com.trackr.core.model.ArrivalHistoryBucket
+import com.trackr.core.model.BusStop
 import com.trackr.core.model.FavoriteStationLine
+import com.trackr.core.model.FontScale
 import com.trackr.core.model.LineTimetable
+import com.trackr.core.model.NearbyDirectionMode
 import com.trackr.core.model.NearbyStop
+import com.trackr.core.model.RefreshInterval
 import com.trackr.core.model.TransitCity
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.core.model.TransitGroup
@@ -103,6 +109,15 @@ class FakeSettingsRepository(
     private val _railMode = MutableStateFlow(RailMode.Horizontal)
     override val railMode: StateFlow<RailMode> = _railMode.asStateFlow()
 
+    private val _fontScale = MutableStateFlow(FontScale.Standard)
+    override val fontScale: StateFlow<FontScale> = _fontScale.asStateFlow()
+
+    private val _refreshInterval = MutableStateFlow(RefreshInterval.Three)
+    override val refreshInterval: StateFlow<RefreshInterval> = _refreshInterval.asStateFlow()
+
+    private val _nearbyDirectionMode = MutableStateFlow(NearbyDirectionMode.Separate)
+    override val nearbyDirectionMode: StateFlow<NearbyDirectionMode> = _nearbyDirectionMode.asStateFlow()
+
     private val _fontScalePromptDismissed = MutableStateFlow(false)
     override val fontScalePromptDismissed: StateFlow<Boolean> = _fontScalePromptDismissed.asStateFlow()
 
@@ -112,6 +127,18 @@ class FakeSettingsRepository(
 
     override fun setRailMode(mode: RailMode) {
         _railMode.value = mode
+    }
+
+    override fun setFontScale(scale: FontScale) {
+        _fontScale.value = scale
+    }
+
+    override fun setRefreshInterval(interval: RefreshInterval) {
+        _refreshInterval.value = interval
+    }
+
+    override fun setNearbyDirectionMode(mode: NearbyDirectionMode) {
+        _nearbyDirectionMode.value = mode
     }
 
     override fun dismissFontScalePrompt() {
@@ -558,5 +585,83 @@ class FakeLocationRepository(
     fun emit(fix: UserFix) {
         _latest.value = fix
         live.tryEmit(fix)
+    }
+}
+
+
+/** 本机历史到站 Fake：在内存里按和 Room 版相同的口径记 / 查，方便 ViewModel 测试断言 */
+class FakeArrivalHistoryRepository : ArrivalHistoryRepository {
+    data class Recorded(
+        val lineId: String,
+        val direction: Int,
+        val stops: List<BusStop>,
+        val fromOrder: Int,
+        val toOrder: Int,
+        val busId: String,
+        val clockMinute: Int,
+        val timestampMillis: Long
+    )
+
+    private data class Passage(
+        val lineId: String,
+        val direction: Int,
+        val stationOrder: Int,
+        val stationName: String,
+        val clockMinute: Int,
+        val ts: Long
+    )
+
+    val recorded: MutableList<Recorded> = mutableListOf()
+    private val passages = mutableListOf<Passage>()
+
+    override suspend fun recordPassages(
+        lineId: String,
+        direction: Int,
+        stops: List<BusStop>,
+        fromOrder: Int,
+        toOrder: Int,
+        busId: String,
+        clockMinute: Int,
+        timestampMillis: Long
+    ) {
+        recorded += Recorded(lineId, direction, stops, fromOrder, toOrder, busId, clockMinute, timestampMillis)
+        if (lineId.isBlank() || toOrder <= fromOrder) return
+        val clock = clockMinute.coerceIn(0, 24 * 60 - 1)
+        stops.filter { it.order > fromOrder && it.order <= toOrder }.forEach { stop ->
+            passages += Passage(lineId, direction, stop.order, stop.name, clock, timestampMillis)
+        }
+    }
+
+    override suspend fun queryBuckets(
+        lineId: String,
+        direction: Int,
+        stationOrder: Int,
+        sinceMillis: Long
+    ): List<ArrivalHistoryBucket> =
+        passages
+            .filter {
+                it.lineId == lineId && it.direction == direction &&
+                    it.stationOrder == stationOrder && it.ts >= sinceMillis
+            }
+            .groupBy { (it.clockMinute / 30) * 30 }
+            .map { (bucket, rows) ->
+                ArrivalHistoryBucket(
+                    stationOrder = stationOrder,
+                    stationName = rows.last().stationName,
+                    bucketMinute = bucket,
+                    averageClockMinute = rows.map { it.clockMinute }.average(),
+                    samples = rows.size
+                )
+            }
+            .sortedBy { it.bucketMinute }
+
+    override suspend fun pruneBefore(beforeMillis: Long) {
+        passages.removeAll { it.ts < beforeMillis }
+    }
+
+    override suspend fun countAll(): Int = passages.size
+
+    override suspend fun clear() {
+        passages.clear()
     }
 }

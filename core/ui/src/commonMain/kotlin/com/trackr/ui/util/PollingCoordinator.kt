@@ -27,8 +27,17 @@ interface PollingStrategy {
  * 固定延迟轮询策略：每个周期等待固定的 [delayMs] 后触发 [onAction]
  */
 class FixedDelayPollingStrategy(
-    val delayMs: Long
+    delayMs: Long
 ) : PollingStrategy {
+    /** 当前轮询间隔（毫秒）；可通过 [updateDelayMs] 动态调整，正在等待的这一轮从下一次起生效 */
+    @Volatile
+    var delayMs: Long = delayMs
+        private set
+
+    fun updateDelayMs(delayMs: Long) {
+        this.delayMs = delayMs
+    }
+
     override suspend fun execute(onAction: suspend () -> Unit) {
         while (currentCoroutineContext().isActive) {
             delay(delayMs)
@@ -159,6 +168,22 @@ class PollingCoordinator(
                     pauseInternal()
                     resumeInternal()
                 }
+            }
+        }
+    }
+
+    /**
+     * 修改固定延迟策略的轮询间隔；轮询正在跑时立即按新间隔重新计时（下一轮从现在起算）。
+     * 对其它策略无效果。
+     */
+    fun updateFixedDelay(delayMs: Long) {
+        synchronized(lock) {
+            val fixed = strategy as? FixedDelayPollingStrategy ?: return
+            if (fixed.delayMs == delayMs) return
+            fixed.updateDelayMs(delayMs)
+            if (job?.isActive == true) {
+                pauseInternal()
+                resumeInternal()
             }
         }
     }

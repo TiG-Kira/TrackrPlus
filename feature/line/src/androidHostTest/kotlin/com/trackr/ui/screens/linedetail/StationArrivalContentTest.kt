@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.model.ArrivalHistoryReference
 import com.trackr.core.model.BusLineDetail
 import com.trackr.core.model.BusLineDirection
 import com.trackr.core.model.BusStop
@@ -71,7 +72,8 @@ class StationArrivalContentTest {
         fallbackNextDeparture: String? = null,
         isTracking: Boolean = false,
         onOpenBusList: () -> Unit = {},
-        onPickStop: () -> Unit = {}
+        onPickStop: () -> Unit = {},
+        historyReference: ArrivalHistoryReference? = null
     ) {
         composeTestRule.setContent {
             TrackrTheme {
@@ -82,7 +84,8 @@ class StationArrivalContentTest {
                     isTrackingActive = isTracking,
                     onPickStop = onPickStop,
                     onOpenBusList = onOpenBusList,
-                    now = now
+                    now = now,
+                    historyReference = historyReference
                 )
             }
         }
@@ -452,5 +455,51 @@ class StationArrivalContentTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("2").assertIsDisplayed()
         composeTestRule.onNodeWithText("4").assertDoesNotExist()
+    }
+
+    @Test
+    fun historyReference_shownWhenNoUpcomingBus_andOrderMatches() {
+        val reference = ArrivalHistoryReference(
+            stationOrder = 5, stationName = "陕西北路", averageClockMinute = 495.0, samples = 3
+        )
+        val detail = BusLineDetail(
+            line = lineDirection,
+            stops = stops,
+            buses = emptyList(),
+            operatingState = LineOperatingState.RUNNING
+        )
+        setContent(detail, stops[1], historyReference = reference)
+        composeTestRule.onNodeWithTag("line_history_reference").assertIsDisplayed()
+        composeTestRule.onNodeWithText("本机历史参考：通常 08:15 到站（近两周 3 次）").assertIsDisplayed()
+    }
+
+    @Test
+    fun historyReference_hiddenWhenUpcomingBusExists() {
+        val reference = ArrivalHistoryReference(
+            stationOrder = 5, stationName = "陕西北路", averageClockMinute = 495.0, samples = 3
+        )
+        val detail = BusLineDetail(
+            line = lineDirection,
+            stops = stops,
+            buses = listOf(LiveBus(busId = "b1", plateOrFleetNo = "沪A·D8866", order = 3, etaSeconds = 120)),
+            operatingState = LineOperatingState.RUNNING
+        )
+        setContent(detail, stops[1], historyReference = reference)
+        composeTestRule.onNodeWithTag("line_history_reference").assertDoesNotExist()
+    }
+
+    @Test
+    fun historyReference_hiddenWhenStationOrderDoesNotMatch() {
+        val reference = ArrivalHistoryReference(
+            stationOrder = 1, stationName = "延安东路外滩", averageClockMinute = 495.0, samples = 3
+        )
+        val detail = BusLineDetail(
+            line = lineDirection,
+            stops = stops,
+            buses = emptyList(),
+            operatingState = LineOperatingState.RUNNING
+        )
+        setContent(detail, stops[1], historyReference = reference)
+        composeTestRule.onNodeWithTag("line_history_reference").assertDoesNotExist()
     }
 }

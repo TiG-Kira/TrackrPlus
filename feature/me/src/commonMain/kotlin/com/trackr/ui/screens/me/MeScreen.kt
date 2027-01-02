@@ -39,13 +39,22 @@ import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_cancel
 import com.trackr.core.designsystem.resources.transit_code
 import com.trackr.core.model.EngineMode
+import com.trackr.core.model.FontScale
+import com.trackr.core.model.NearbyDirectionMode
 import com.trackr.core.model.RailMode
+import com.trackr.core.model.RefreshInterval
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.feature.me.resources.Res as MeRes
 import com.trackr.feature.me.resources.me_about_app
 import com.trackr.feature.me.resources.me_about_title
 import com.trackr.feature.me.resources.me_amap_title
 import com.trackr.feature.me.resources.me_arrival_alert
+import com.trackr.feature.me.resources.me_arrival_history
+import com.trackr.feature.me.resources.me_arrival_history_clear
+import com.trackr.feature.me.resources.me_arrival_history_clear_action
+import com.trackr.feature.me.resources.me_arrival_history_clear_desc
+import com.trackr.feature.me.resources.me_arrival_history_count
+import com.trackr.feature.me.resources.me_arrival_history_desc
 import com.trackr.feature.me.resources.me_auto_stop_after_boarding
 import com.trackr.feature.me.resources.me_auto_stop_after_boarding_desc
 import com.trackr.feature.me.resources.me_background_location
@@ -54,6 +63,11 @@ import com.trackr.feature.me.resources.me_data_source
 import com.trackr.feature.me.resources.me_elder_mode
 import com.trackr.feature.me.resources.me_export_boarding_trace
 import com.trackr.feature.me.resources.me_export_boarding_trace_desc
+import com.trackr.feature.me.resources.me_font_scale
+import com.trackr.feature.me.resources.me_font_scale_extralarge
+import com.trackr.feature.me.resources.me_font_scale_huge
+import com.trackr.feature.me.resources.me_font_scale_large
+import com.trackr.feature.me.resources.me_font_scale_standard
 import com.trackr.feature.me.resources.me_group_display
 import com.trackr.feature.me.resources.me_group_map
 import com.trackr.feature.me.resources.me_group_notify
@@ -65,8 +79,14 @@ import com.trackr.feature.me.resources.me_notify_broken
 import com.trackr.feature.me.resources.me_notify_broken_channel
 import com.trackr.feature.me.resources.me_notify_broken_live
 import com.trackr.feature.me.resources.me_notify_broken_permission
+import com.trackr.feature.me.resources.me_nearby_direction
+import com.trackr.feature.me.resources.me_nearby_direction_merged
+import com.trackr.feature.me.resources.me_nearby_direction_separate
+import com.trackr.feature.me.resources.me_nearby_direction_single
 import com.trackr.feature.me.resources.me_notify_fix
 import com.trackr.feature.me.resources.me_rail_mode
+import com.trackr.feature.me.resources.me_refresh_interval
+import com.trackr.feature.me.resources.me_refresh_interval_value
 import com.trackr.feature.me.resources.me_status_chip_off
 import com.trackr.feature.me.resources.me_status_chip_on
 import com.trackr.feature.me.resources.me_status_chip_settings
@@ -101,12 +121,18 @@ fun MeScreen(
     var showTransitCodeDialog by rememberSaveable { mutableStateOf(false) }
     var showAlertThresholdDialog by rememberSaveable { mutableStateOf(false) }
     var showRailModeDialog by rememberSaveable { mutableStateOf(false) }
+    var showFontScaleDialog by rememberSaveable { mutableStateOf(false) }
+    var showRefreshIntervalDialog by rememberSaveable { mutableStateOf(false) }
+    var showNearbyDirectionDialog by rememberSaveable { mutableStateOf(false) }
+    var showClearHistoryConfirm by rememberSaveable { mutableStateOf(false) }
     // 状态栏胶囊「去开启」的说明弹窗：只有用户自己点进来时才出现，开始追踪时不弹（issue #29）
     var showLiveUpdateGuide by rememberSaveable { mutableStateOf(false) }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val layoutDirection = LocalLayoutDirection.current
     val warn = TrackrTheme.colors.warn
+    val fontScaleLabels = FontScale.entries.associateWith { stringResource(fontScaleLabelRes(it)) }
+    val nearbyDirectionLabels = NearbyDirectionMode.entries.associateWith { stringResource(nearbyDirectionLabelRes(it)) }
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -151,6 +177,17 @@ fun MeScreen(
                     )
                     GroupDivider()
                     ArrowPreference(
+                        title = stringResource(MeRes.string.me_font_scale),
+                        endActions = {
+                            PreferenceValue(
+                                stringResource(fontScaleLabelRes(state.fontScale)),
+                                modifier = Modifier.testTag("text_font_scale")
+                            )
+                        },
+                        onClick = { showFontScaleDialog = true }
+                    )
+                    GroupDivider()
+                    ArrowPreference(
                         title = stringResource(MeRes.string.me_rail_mode),
                         endActions = { PreferenceValue(railModeLabel(state.railMode)) },
                         onClick = { showRailModeDialog = true }
@@ -169,6 +206,28 @@ fun MeScreen(
                         },
                         onClick = { onEvent(MeEvent.OpenDataSource) },
                         modifier = Modifier.testTag("row_data_source")
+                    )
+                    GroupDivider()
+                    ArrowPreference(
+                        title = stringResource(MeRes.string.me_nearby_direction),
+                        endActions = {
+                            PreferenceValue(
+                                stringResource(nearbyDirectionLabelRes(state.nearbyDirectionMode)),
+                                modifier = Modifier.testTag("text_nearby_direction")
+                            )
+                        },
+                        onClick = { showNearbyDirectionDialog = true }
+                    )
+                    GroupDivider()
+                    ArrowPreference(
+                        title = stringResource(MeRes.string.me_refresh_interval),
+                        endActions = {
+                            PreferenceValue(
+                                stringResource(MeRes.string.me_refresh_interval_value, state.refreshInterval.seconds),
+                                modifier = Modifier.testTag("text_refresh_interval")
+                            )
+                        },
+                        onClick = { showRefreshIntervalDialog = true }
                     )
                     GroupDivider()
                     SwitchPreference(
@@ -224,6 +283,19 @@ fun MeScreen(
                         title = stringResource(MeRes.string.me_voice_alerts),
                         checked = state.voiceAlerts,
                         onCheckedChange = { onEvent(MeEvent.SetVoiceAlerts(it)) }
+                    )
+                    GroupDivider()
+                    ArrowPreference(
+                        title = stringResource(MeRes.string.me_arrival_history),
+                        summary = stringResource(MeRes.string.me_arrival_history_desc),
+                        endActions = {
+                            PreferenceValue(
+                                stringResource(MeRes.string.me_arrival_history_count, state.arrivalHistoryCount),
+                                modifier = Modifier.testTag("text_arrival_history_count")
+                            )
+                        },
+                        onClick = { showClearHistoryConfirm = true },
+                        modifier = Modifier.testTag("row_arrival_history")
                     )
                 }
             }
@@ -373,6 +445,85 @@ fun MeScreen(
             onDismiss = { showRailModeDialog = false }
         )
     }
+
+    if (showFontScaleDialog) {
+        ChoiceDialog(
+            title = stringResource(MeRes.string.me_font_scale),
+            options = FontScale.entries,
+            selected = state.fontScale,
+            label = { fontScaleLabels.getValue(it) },
+            onSelect = {
+                onEvent(MeEvent.SetFontScale(it))
+                showFontScaleDialog = false
+            },
+            onDismiss = { showFontScaleDialog = false }
+        )
+    }
+
+    if (showRefreshIntervalDialog) {
+        ChoiceDialog(
+            title = stringResource(MeRes.string.me_refresh_interval),
+            options = RefreshInterval.entries,
+            selected = state.refreshInterval,
+            label = { "${it.seconds} 秒" },
+            onSelect = {
+                onEvent(MeEvent.SetRefreshInterval(it))
+                showRefreshIntervalDialog = false
+            },
+            onDismiss = { showRefreshIntervalDialog = false }
+        )
+    }
+
+    if (showNearbyDirectionDialog) {
+        ChoiceDialog(
+            title = stringResource(MeRes.string.me_nearby_direction),
+            options = NearbyDirectionMode.entries,
+            selected = state.nearbyDirectionMode,
+            label = { nearbyDirectionLabels.getValue(it) },
+            onSelect = {
+                onEvent(MeEvent.SetNearbyDirectionMode(it))
+                showNearbyDirectionDialog = false
+            },
+            onDismiss = { showNearbyDirectionDialog = false }
+        )
+    }
+
+    if (showClearHistoryConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearHistoryConfirm = false },
+            title = { Text(stringResource(MeRes.string.me_arrival_history_clear)) },
+            text = { Text(stringResource(MeRes.string.me_arrival_history_clear_desc)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showClearHistoryConfirm = false
+                    onEvent(MeEvent.ClearArrivalHistory)
+                }) {
+                    Text(
+                        stringResource(MeRes.string.me_arrival_history_clear_action),
+                        color = TrackrTheme.colorScheme.error
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearHistoryConfirm = false }) {
+                    Text(stringResource(Res.string.action_cancel))
+                }
+            }
+        )
+    }
+}
+
+private fun fontScaleLabelRes(scale: FontScale) = when (scale) {
+    FontScale.Standard -> MeRes.string.me_font_scale_standard
+    FontScale.Large -> MeRes.string.me_font_scale_large
+    FontScale.ExtraLarge -> MeRes.string.me_font_scale_extralarge
+    FontScale.Huge -> MeRes.string.me_font_scale_huge
+}
+
+private fun nearbyDirectionLabelRes(mode: NearbyDirectionMode) = when (mode) {
+    NearbyDirectionMode.Separate -> MeRes.string.me_nearby_direction_separate
+    NearbyDirectionMode.SingleDirection -> MeRes.string.me_nearby_direction_single
+    NearbyDirectionMode.Merged -> MeRes.string.me_nearby_direction_merged
 }
 
 private fun transitCodeLabel(provider: TransitCodeProvider): String = when (provider) {

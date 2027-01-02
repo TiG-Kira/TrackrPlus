@@ -10,6 +10,7 @@ import com.trackr.core.data.repository.DefaultFavoritesRepository
 import com.trackr.core.database.TrackrDatabase
 import com.trackr.core.database.TrackrDatabaseConstructor
 import com.trackr.core.database.buildTrackrDatabase
+import com.trackr.core.database.entity.ArrivalPassageEntity
 import com.trackr.core.database.entity.FavoriteItemEntity
 import com.trackr.core.model.FavoriteItem
 import com.trackr.core.model.FavoriteStation
@@ -422,5 +423,36 @@ class TrackrDatabaseMigrationTest {
         val reopened = RoomReminderStore(openMigrated()).load().single()
         assertEquals(8, reopened.endHour)
         assertEquals(30, reopened.endMinute)
+    }
+
+    // ---- 6 -> 7：本机历史到站（1.2.20） ----
+
+    @Test
+    fun migrate6To7_addsEmptyArrivalPassageTable_keepsOtherData() = runBlocking {
+        createDatabase(6) {
+            insertOrThrow("reminder", null, ContentValues().apply {
+                put("id", "rem-v6"); put("position", 0); put("enabled", true); put("hour", 7); put("minute", 30)
+                put("daysOfWeek", "1,2,3,4,5"); put("cityId", "051"); put("cityName", "莆田")
+                put("lineId", "7"); put("lineName", "7路"); put("direction", 0)
+                put("endStopName", "火车站"); put("targetStopId", "s2"); put("targetStopName", "站点x")
+                put("targetOrder", 5); put("totalStops", 20); put("dataSourceType", "CUSTOM")
+                putNull("mygolbsCityCode"); put("autoStartLiveTracking", true)
+                put("lastScheduledTriggerAt", 1_900_000_000_000L)
+                putNull("routeGroupId"); put( "endHour", 8); put("endMinute", 30)
+            })
+        }
+        val database = openMigrated()
+        assertEquals(TrackrDatabase.VERSION, database.openHelper.readableDatabase.version)
+        assertEquals(0, database.arrivalPassages().countAll())
+        assertEquals(listOf("rem-v6"), database.reminders().getAll().map { it.id })
+
+        database.arrivalPassages().insertAll(
+            listOf(ArrivalPassageEntity(lineId = "7", direction = 0, stationOrder = 2, stationName = "站点x", busId = "b1", ts = 1000L, clockMin = 450))
+        )
+        db?.close()
+        db = null
+        val reopened = openMigrated()
+        assertEquals(1, reopened.arrivalPassages().countAll())
+        assertEquals(450, reopened.arrivalPassages().buckets("7", 0, 2, 0L).single().bucketMinute)
     }
 }

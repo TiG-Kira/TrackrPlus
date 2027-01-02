@@ -44,6 +44,40 @@ class PollingCoordinatorTest {
     }
 
     @Test
+    fun testUpdateFixedDelay_restartsPollingWithNewInterval() = runTest {
+        var actionCount = 0
+        val strategy = FixedDelayPollingStrategy(delayMs = 1000L)
+        val coordinator = PollingCoordinator(
+            scope = this,
+            strategy = strategy,
+            initialEnabled = true,
+            onAction = { actionCount++ }
+        )
+
+        advanceTimeBy(600L)
+        runCurrent()
+        assertEquals(0, actionCount)
+
+        // 还没到 1 秒时改成 2 秒：从现在起按 2 秒重新计时
+        coordinator.updateFixedDelay(2000L)
+        runCurrent()
+        assertEquals(2000L, strategy.delayMs)
+        advanceTimeBy(1999L)
+        runCurrent()
+        assertEquals(0, actionCount)
+        advanceTimeBy(1L)
+        runCurrent()
+        assertEquals(1, actionCount)
+
+        advanceTimeBy(2000L)
+        runCurrent()
+        assertEquals(2, actionCount)
+
+        coordinator.pause()
+        assertFalse(coordinator.isPollingActive)
+    }
+
+    @Test
     fun testFixedDelayPollingStrategy_actionExceptionDoesNotBreakLoop() = runTest {
         var actionCount = 0
         val strategy = FixedDelayPollingStrategy(delayMs = 500L)

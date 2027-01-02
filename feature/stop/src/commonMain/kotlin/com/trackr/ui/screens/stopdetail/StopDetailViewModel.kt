@@ -88,6 +88,10 @@ class StopDetailViewModel(
     @Volatile
     private var lastRefreshAtMillis: Long? = null
 
+    /** 当前自动刷新间隔（毫秒），跟「我的 → 自动刷新间隔」联动 */
+    @Volatile
+    private var pollingIntervalMs: Long = settings.refreshInterval.value.millis
+
     /** 当前追踪会话（只用来判断是不是本站的一起等） */
     private var session: TrackingSession? = null
 
@@ -108,7 +112,7 @@ class StopDetailViewModel(
 
     internal val pollingCoordinator = PollingCoordinator(
         scope = viewModelScope,
-        strategy = FixedDelayPollingStrategy(delayMs = POLL_INTERVAL_SECONDS * 1000L),
+        strategy = FixedDelayPollingStrategy(delayMs = pollingIntervalMs),
         initialEnabled = enableAutoPolling
     ) {
         // 直接在轮询协程内挂起执行：暂停轮询时请求随之取消；上一轮未完成就跳过。
@@ -155,6 +159,13 @@ class StopDetailViewModel(
         viewModelScope.launch {
             settings.sortLinesByArrival.collectLatest { enabled ->
                 publish { it.copy(sortByArrival = enabled) }
+            }
+        }
+        // 自动刷新间隔（「我的」全局设置）：改完立即生效
+        viewModelScope.launch {
+            settings.refreshInterval.collectLatest { interval ->
+                pollingIntervalMs = interval.millis
+                pollingCoordinator.updateFixedDelay(interval.millis)
             }
         }
         // 同时可能追着好几项：只认这个站的那一份一起等（第 36 步）
@@ -788,7 +799,7 @@ class StopDetailViewModel(
         pollingCoordinator.setActive(true)
         val last = lastRefreshAtMillis ?: return
         if (activeLoads.load() == 0 && _uiState.value.watch == null &&
-            clockMillis() - last >= POLL_INTERVAL_SECONDS * 1000L
+            clockMillis() - last >= pollingIntervalMs
         ) {
             pollingCoordinator.restart()
             loadStopDetail(isInitial = false)

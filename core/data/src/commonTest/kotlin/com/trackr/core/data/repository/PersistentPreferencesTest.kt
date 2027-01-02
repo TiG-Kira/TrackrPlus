@@ -18,6 +18,9 @@ class PersistentPreferencesTest {
         first.selectCity(TransitCity(cityId = "001", cityName = "北京"))
         first.setUiMode(UiMode.Elder)
         first.setRailMode(RailMode.Vertical)
+        first.setFontScale(FontScale.ExtraLarge)
+        first.setRefreshInterval(RefreshInterval.Ten)
+        first.setNearbyDirectionMode(NearbyDirectionMode.Merged)
         first.setEngineMode(EngineMode.MYGOLBS)
         first.setNearbyStopsCount(100)
         first.setAlertThresholdStops(-5)
@@ -30,6 +33,9 @@ class PersistentPreferencesTest {
         assertEquals("北京", reopened.selectedCity.value.cityName)
         assertEquals(UiMode.Elder, reopened.uiMode.value)
         assertEquals(RailMode.Vertical, reopened.railMode.value)
+        assertEquals(FontScale.ExtraLarge, reopened.fontScale.value)
+        assertEquals(RefreshInterval.Ten, reopened.refreshInterval.value)
+        assertEquals(NearbyDirectionMode.Merged, reopened.nearbyDirectionMode.value)
         assertEquals(EngineMode.MYGOLBS, reopened.engineMode.value)
         assertEquals(16, reopened.nearbyStopsCount.value)
         assertEquals(AlertThreshold.MIN_STOPS, reopened.alertThresholdStops.value)
@@ -42,7 +48,8 @@ class PersistentPreferencesTest {
     fun malformedValuesFallBackToUsableDefaults() = runTest {
         val store = MemoryPreferencesStore(TransitLocalSnapshot(
             selectedCityJson = "{broken", engineMode = "unknown",
-            nearbyStopsCount = -2, alertThresholdStops = 99, uiMode = "unknown", railMode = "unknown"
+            nearbyStopsCount = -2, alertThresholdStops = 99, uiMode = "unknown", railMode = "unknown",
+            fontScale = "unknown", refreshInterval = "unknown", nearbyDirectionMode = "unknown"
         ))
         val settings = DefaultSettingsRepository.create(store, SerialWriter(backgroundScope))
         assertEquals("上海", settings.selectedCity.value.cityName)
@@ -50,6 +57,9 @@ class PersistentPreferencesTest {
         assertEquals(UiMode.Standard, settings.uiMode.value)
         assertEquals(1, settings.nearbyStopsCount.value)
         assertEquals(AlertThreshold.MAX_STOPS, settings.alertThresholdStops.value)
+        assertEquals(FontScale.Standard, settings.fontScale.value)
+        assertEquals(RefreshInterval.Three, settings.refreshInterval.value)
+        assertEquals(NearbyDirectionMode.Separate, settings.nearbyDirectionMode.value)
     }
 
     @Test
@@ -91,6 +101,9 @@ private class MemoryPreferencesStore(var snapshot: TransitLocalSnapshot = Transi
     override suspend fun saveAlertThresholdStops(stops: Int) { snapshot = snapshot.copy(alertThresholdStops = stops) }
     override suspend fun saveUiMode(name: String) { snapshot = snapshot.copy(uiMode = name) }
     override suspend fun saveRailMode(name: String) { snapshot = snapshot.copy(railMode = name) }
+    override suspend fun saveFontScale(name: String) { snapshot = snapshot.copy(fontScale = name) }
+    override suspend fun saveRefreshInterval(name: String) { snapshot = snapshot.copy(refreshInterval = name) }
+    override suspend fun saveNearbyDirectionMode(name: String) { snapshot = snapshot.copy(nearbyDirectionMode = name) }
     override suspend fun saveFontScalePromptDismissed(dismissed: Boolean) { snapshot = snapshot.copy(fontScalePromptDismissed = dismissed) }
     override suspend fun saveSearchHistory(list: List<String>) { snapshot = snapshot.copy(searchHistory = list) }
     override suspend fun clearSearchHistory() { snapshot = snapshot.copy(searchHistory = emptyList()) }

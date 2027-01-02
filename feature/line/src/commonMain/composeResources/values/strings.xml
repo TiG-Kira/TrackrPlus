@@ -101,6 +101,7 @@
     <string name="line_station_tracking">追踪中</string>
     <string name="line_station_collapse_card">收起卡片</string>
     <string name="line_station_expand_card">展开卡片</string>
+    <string name="line_history_reference">本机历史参考：通常 %1$s 到站（近两周 %2$d 次）</string>
     <string name="line_rail_condition">响应</string>
     <string name="line_rail_arrived">到站</string>
 </resources>

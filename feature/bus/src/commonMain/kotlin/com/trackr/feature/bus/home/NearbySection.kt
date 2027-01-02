@@ -188,6 +188,15 @@ private fun NearbyStopCard(
                         originRegistry = originRegistry,
                         onClick = { sharedKey -> onOpenLine(line, sharedKey) }
                     )
+                    line.secondary?.let { alt ->
+                        NearbyLineRow(
+                            stopKey = stop.key,
+                            line = alt,
+                            originRegistry = originRegistry,
+                            showBadge = false,
+                            onClick = { onOpenLine(alt, null) }
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.padding(bottom = dimens.spaceXs))
             }
@@ -201,10 +210,11 @@ private fun NearbyLineRow(
     stopKey: String,
     line: NearbyLineUi,
     originRegistry: SharedOriginRegistry? = null,
+    showBadge: Boolean = true,
     onClick: (TrackrSharedKey.LineBadge?) -> Unit,
 ) {
     val dimens = TrackrTheme.dimens
-    val sharedKey = line.open.lineId.takeIf { originRegistry?.denseListsEnabled == true && it.isNotBlank() }?.let { lineId ->
+    val sharedKey = line.open.lineId.takeIf { showBadge && originRegistry?.denseListsEnabled == true && it.isNotBlank() }?.let { lineId ->
         TrackrSharedKey.LineBadge(
             origin = SharedOrigin.HomeNearby,
             cityId = line.open.cityId,
@@ -217,20 +227,27 @@ private fun NearbyLineRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick(sharedKey) }
-            .padding(horizontal = dimens.cardPadding, vertical = dimens.spaceS)
+            .padding(
+                start = dimens.cardPadding + if (showBadge) 0.dp else 56.dp,
+                end = dimens.cardPadding,
+                top = dimens.spaceS,
+                bottom = dimens.spaceS
+            )
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            LineBadge(
-                name = line.lineName,
-                modifier = Modifier
-                    .widthIn(max = 200.dp)
-                    .trackrLineOriginSharedBounds(
-                        key = sharedKey,
-                        originRegistry = originRegistry,
-                        clipShape = TrackrTheme.shapes.small,
-                    ),
-            )
-            Spacer(modifier = Modifier.width(dimens.spaceS))
+            if (showBadge) {
+                LineBadge(
+                    name = line.lineName,
+                    modifier = Modifier
+                        .widthIn(max = 200.dp)
+                        .trackrLineOriginSharedBounds(
+                            key = sharedKey,
+                            originRegistry = originRegistry,
+                            clipShape = TrackrTheme.shapes.small,
+                        ),
+                )
+                Spacer(modifier = Modifier.width(dimens.spaceS))
+            }
             Text(
                 text = line.direction,
                 style = TrackrTheme.typography.bodyMedium,

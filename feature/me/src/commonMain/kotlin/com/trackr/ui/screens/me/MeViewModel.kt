@@ -3,11 +3,15 @@ package com.trackr.ui.screens.me
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.trackr.core.data.repository.AmapKeyRepository
+import com.trackr.core.data.repository.ArrivalHistoryRepository
 import com.trackr.core.data.repository.SettingsRepository
 import com.trackr.core.domain.platform.BoardingTraceLog
 import com.trackr.core.domain.platform.LocationSource
 import com.trackr.core.model.CustomSourceConfig
 import com.trackr.core.model.EngineMode
+import com.trackr.core.model.FontScale
+import com.trackr.core.model.NearbyDirectionMode
+import com.trackr.core.model.RefreshInterval
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.core.model.RailMode
 import com.trackr.core.model.UiMode
@@ -57,6 +61,14 @@ data class MeUiState(
     val versionName: String? = null,
     val elderMode: Boolean = false,
     val railMode: RailMode = RailMode.Horizontal,
+    /** 应用内字号缩放（在系统字体倍率上再乘一次） */
+    val fontScale: FontScale = FontScale.Standard,
+    /** 首页 / 站点 / 线路页自动刷新间隔 */
+    val refreshInterval: RefreshInterval = RefreshInterval.Three,
+    /** 首页附近站同线路上下行的显示方式 */
+    val nearbyDirectionMode: NearbyDirectionMode = NearbyDirectionMode.Separate,
+    /** 本机历史到站存了多少条记录（0 = 还没记过 / 已清空） */
+    val arrivalHistoryCount: Int = 0,
     /** 当前生效的数据源模式（内置车来了 / 掌公数据 / 灵致数据 / 自定义） */
     val engineMode: EngineMode = EngineMode.CHELAILE,
     val userMessages: List<UserMessage> = emptyList()
@@ -81,6 +93,11 @@ sealed interface MeEvent {
     data object OpenAlertChannelSettings : MeEvent
     data class SetElderMode(val enabled: Boolean) : MeEvent
     data class SetRailMode(val mode: RailMode) : MeEvent
+    data class SetFontScale(val scale: FontScale) : MeEvent
+    data class SetRefreshInterval(val interval: RefreshInterval) : MeEvent
+    data class SetNearbyDirectionMode(val mode: NearbyDirectionMode) : MeEvent
+    /** 清空本机历史到站记录 */
+    data object ClearArrivalHistory : MeEvent
     data class MessageShown(val id: Long) : MeEvent
 
     data object OpenAmapKey : MeEvent
@@ -90,6 +107,9 @@ sealed interface MeEvent {
 
 /** 点了「导出上车判定记录」但暂无记录（或分享面板打不开）时的提示 */
 const val NO_BOARDING_TRACE_MESSAGE = "暂无判定记录：开着「上车后自动结束追踪」追一次车之后再导出"
+
+/** 点了「清空本机历史到站」之后的提示 */
+const val ARRIVAL_HISTORY_CLEARED_MESSAGE = "已清空本机历史到站"
 
 /** 到站前提醒能选的站数（和通知上「切换」按钮的 1 → 2 → 3 一致） */
 val ALERT_THRESHOLD_CHOICES: List<Int> = listOf(1, 2, 3)
@@ -102,10 +122,13 @@ class MeViewModel(
     private val versionName: String? = null,
     private val notificationHealthAccess: NotificationHealthAccess? = null,
     private val boardingTrace: BoardingTraceLog? = null,
-    private val locationSource: LocationSource? = null
+    private val locationSource: LocationSource? = null,
+    private val arrivalHistory: ArrivalHistoryRepository? = null
 ) : ViewModel() {
 
     private val liveUpdateStatus = MutableStateFlow(liveUpdateAccess?.status())
+
+    private val arrivalHistoryCount = MutableStateFlow(0)
 
     private val notificationHealthStatus = MutableStateFlow(notificationHealthAccess?.status())
 
@@ -130,6 +153,9 @@ class MeViewModel(
         .combine(settings.voiceAlerts) { part, enabled -> part.copy(voiceAlerts = enabled) }
         .combine(settings.uiMode) { part, mode -> part.copy(elderMode = mode == UiMode.Elder) }
         .combine(settings.railMode) { part, mode -> part.copy(railMode = mode) }
+        .combine(settings.fontScale) { part, scale -> part.copy(fontScale = scale) }
+        .combine(settings.refreshInterval) { part, interval -> part.copy(refreshInterval = interval) }
+        .combine(settings.nearbyDirectionMode) { part, mode -> part.copy(nearbyDirectionMode = mode) }
         .combine(settings.engineMode) { part, mode -> part.copy(engineMode = mode) }
 
     private val mapKeyStatus = combine(amapKeys.hasMapKey, amapKeys.canShowMap) { has, canShow ->
@@ -140,9 +166,10 @@ class MeViewModel(
         settingsPart,
         platformStatus,
         mapKeyStatus,
-        notices.messages
-    ) { part, platform, keyStatus, messages ->
-        buildState(part, platform, keyStatus, messages)
+        notices.messages,
+        arrivalHistoryCount
+    ) { part, platform, keyStatus, messages, historyCount ->
+        buildState(part, platform, keyStatus, messages, historyCount)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
@@ -156,6 +183,9 @@ class MeViewModel(
                 settings.showTransitCodeButton.value,
                 settings.uiMode.value == UiMode.Elder,
                 settings.railMode.value,
+                settings.fontScale.value,
+                settings.refreshInterval.value,
+                settings.nearbyDirectionMode.value,
                 settings.autoStopAfterBoarding.value,
                 settings.voiceAlerts.value,
                 settings.engineMode.value
@@ -169,6 +199,10 @@ class MeViewModel(
     init {
         notificationHealthAccess?.changes?.let { changes ->
             viewModelScope.launch { changes.collect { notificationHealthStatus.value = it } }
+        }
+        // 历史到站条数：只在进「我的」时读一次，清空后归零（线路页后续记录会再累积）
+        viewModelScope.launch {
+            arrivalHistory?.let { arrivalHistoryCount.value = it.countAll() }
         }
     }
 
@@ -191,6 +225,14 @@ class MeViewModel(
             // 第 30 步只换主题；长辈版导航和页面在第 31–34 步
             is MeEvent.SetElderMode -> settings.setUiMode(if (event.enabled) UiMode.Elder else UiMode.Standard)
             is MeEvent.SetRailMode -> settings.setRailMode(event.mode)
+            is MeEvent.SetFontScale -> settings.setFontScale(event.scale)
+            is MeEvent.SetRefreshInterval -> settings.setRefreshInterval(event.interval)
+            is MeEvent.SetNearbyDirectionMode -> settings.setNearbyDirectionMode(event.mode)
+            MeEvent.ClearArrivalHistory -> viewModelScope.launch {
+                arrivalHistory?.clear()
+                arrivalHistoryCount.value = 0
+                notices.post(ARRIVAL_HISTORY_CLEARED_MESSAGE)
+            }
             is MeEvent.MessageShown -> notices.consume(event.id)
             // 导航与系统权限申请由 Route 处理
             MeEvent.OpenAmapKey,
@@ -211,7 +253,8 @@ class MeViewModel(
         part: SettingsPart,
         platform: PlatformStatus,
         keyStatus: String,
-        messages: List<UserMessage>
+        messages: List<UserMessage>,
+        historyCount: Int = 0
     ) = MeUiState(
         customSource = part.customSource,
         preferredTransitCode = part.transitCode,
@@ -225,6 +268,10 @@ class MeViewModel(
         showOnLockScreen = part.showOnLockScreen,
         elderMode = part.elderMode,
         railMode = part.railMode,
+        fontScale = part.fontScale,
+        refreshInterval = part.refreshInterval,
+        nearbyDirectionMode = part.nearbyDirectionMode,
+        arrivalHistoryCount = historyCount,
         engineMode = part.engineMode,
         // 和原来一样：实时通知关着时不显示胶囊权限
         liveUpdate = platform.liveUpdate?.takeIf { part.liveNotification },
@@ -250,6 +297,9 @@ class MeViewModel(
         val showTransitCodeButton: Boolean = true,
         val elderMode: Boolean = false,
         val railMode: RailMode = RailMode.Horizontal,
+        val fontScale: FontScale = FontScale.Standard,
+        val refreshInterval: RefreshInterval = RefreshInterval.Three,
+        val nearbyDirectionMode: NearbyDirectionMode = NearbyDirectionMode.Separate,
         val autoStopAfterBoarding: Boolean = true,
         val voiceAlerts: Boolean = false,
         val engineMode: EngineMode = EngineMode.CHELAILE

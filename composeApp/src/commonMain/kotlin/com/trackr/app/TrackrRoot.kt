@@ -59,6 +59,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import com.trackr.core.data.repository.AmapKeyRepository
+import com.trackr.core.data.repository.SettingsRepository
 import com.trackr.core.designsystem.component.LocalSharedAnimatedVisibilityScope
 import com.trackr.core.designsystem.component.LocalSharedTransitionScope
 import com.trackr.core.designsystem.theme.TrackrTheme
@@ -125,10 +126,17 @@ fun TrackrRoot(
     val shellViewModel = koinViewModel<AppShellViewModel>()
     val shell by shellViewModel.shell.collectAsStateWithLifecycle()
     val reducedMotion = rememberSystemReducedMotion()
+    val settings = koinInject<SettingsRepository>()
+    val fontScale by settings.fontScale.collectAsStateWithLifecycle()
+    val baseDensity = LocalDensity.current
+    val scaledDensity = remember(baseDensity, fontScale) {
+        Density(density = baseDensity.density, fontScale = baseDensity.fontScale * fontScale.scale)
+    }
     TrackrTheme(
         uiMode = shell.uiMode,
         reducedMotion = reducedMotion,
     ) {
+        CompositionLocalProvider(LocalDensity provides scaledDensity) {
         Surface(modifier = Modifier.fillMaxSize()) {
             // 原来在 NavDisplay 外取、跨页共享的 ViewModel（首页、搜索、规划 / 收藏）仍挂在这一层
             val appViewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current) {
@@ -168,6 +176,7 @@ fun TrackrRoot(
                     )
                 }
             }
+        }
         }
     }
 }

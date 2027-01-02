@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.trackr.core.database.entity.ArrivalPassageEntity
 import com.trackr.core.database.entity.CandidateLineEntity
 import com.trackr.core.database.entity.FavoriteGroupEntity
 import com.trackr.core.database.entity.FavoriteItemEntity
@@ -400,4 +401,47 @@ interface StoreMetaDao {
 
     @Upsert
     suspend fun put(entry: StoreMetaEntity)
+}
+
+
+/** 本机历史到站按 30 分钟时间桶聚合后的一行（[ArrivalPassageDao.buckets] 的查询结果） */
+data class ArrivalBucketRow(
+    val stationOrder: Int,
+    val stationName: String,
+    val bucketMinute: Int,
+    val averageClockMinute: Double,
+    val samples: Int
+)
+
+/** 本机历史到站（库版本 7）：轮询看到车辆跨站时记一条，按线路 / 方向 / 站序查询 30 分钟桶 */
+@Dao
+interface ArrivalPassageDao {
+    @Insert
+    suspend fun insertAll(items: List<ArrivalPassageEntity>)
+
+    @Query(
+        "SELECT stationOrder, stationName, (clockMin / 30) * 30 AS bucketMinute, " +
+            "AVG(clockMin) AS averageClockMinute, COUNT(*) AS samples " +
+            "FROM arrival_passage WHERE lineId = :lineId AND direction = :direction " +
+            "AND stationOrder = :stationOrder AND ts >= :sinceMillis " +
+            "GROUP BY stationOrder, bucketMinute ORDER BY bucketMinute"
+    )
+    suspend fun buckets(
+        lineId: String,
+        direction: Int,
+        stationOrder: Int,
+        sinceMillis: Long
+    ): List<ArrivalBucketRow>
+
+    @Query("SELECT COUNT(*) FROM arrival_passage WHERE lineId = :lineId AND direction = :direction")
+    suspend fun countFor(lineId: String, direction: Int): Int
+
+    @Query("SELECT COUNT(*) FROM arrival_passage")
+    suspend fun countAll(): Int
+
+    @Query("DELETE FROM arrival_passage WHERE ts < :beforeMillis")
+    suspend fun deleteOlderThan(beforeMillis: Long): Int
+
+    @Query("DELETE FROM arrival_passage")
+    suspend fun deleteAll(): Int
 }

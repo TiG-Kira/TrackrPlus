@@ -1,6 +1,7 @@
 package com.trackr.core.database
 
 import com.trackr.core.database.dao.RouteRows
+import com.trackr.core.database.entity.ArrivalPassageEntity
 import com.trackr.core.database.entity.CandidateLineEntity
 import com.trackr.core.database.entity.FavoriteGroupEntity
 import com.trackr.core.database.entity.FavoriteItemEntity
@@ -242,5 +243,35 @@ class DaoTest : PlatformDatabaseTest() {
         assertEquals(1, dao.getItems().size)
         dao.write(items = emptyList())
         assertTrue(dao.getItems().isEmpty())
+    }
+
+    @Test
+    fun arrivalPassages_aggregatesInto30MinuteBuckets_andPrunes() = runTest {
+        val dao = db.arrivalPassages()
+        dao.insertAll(
+            listOf(
+                ArrivalPassageEntity(lineId = "L1", direction = 0, stationOrder = 3, stationName = "科技园", busId = "b1", ts = 1_000L, clockMin = 482),
+                ArrivalPassageEntity(lineId = "L1", direction = 0, stationOrder = 3, stationName = "科技园", busId = "b2", ts = 2_000L, clockMin = 488),
+                ArrivalPassageEntity(lineId = "L1", direction = 0, stationOrder = 3, stationName = "科技园", busId = "b3", ts = 3_000L, clockMin = 515),
+                ArrivalPassageEntity(lineId = "L1", direction = 1, stationOrder = 3, stationName = "科技园", busId = "b4", ts = 3_000L, clockMin = 600),
+                ArrivalPassageEntity(lineId = "L2", direction = 0, stationOrder = 5, stationName = "人民广场", busId = "b5", ts = 4_000L, clockMin = 700)
+            )
+        )
+        assertEquals(5, dao.countAll())
+        assertEquals(2, dao.countFor("L1", 0))
+
+        val buckets = dao.buckets("L1", 0, 3, sinceMillis = 0L)
+        assertEquals(listOf(480, 510), buckets.map { it.bucketMinute })
+        assertEquals(listOf(2, 1), buckets.map { it.samples })
+        assertEquals(485.0, buckets[0].averageClockMinute)
+        assertEquals("科技园", buckets[0].stationName)
+
+        // 只留 ts >= 3000 的记录
+        assertEquals(2, dao.deleteOlderThan(3_000L))
+        assertEquals(3, dao.countAll())
+        assertEquals(1, dao.buckets("L1", 0, 3, sinceMillis = 0L).single().samples)
+
+        dao.deleteAll()
+        assertEquals(0, dao.countAll())
     }
 }

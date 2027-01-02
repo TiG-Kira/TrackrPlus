@@ -93,6 +93,10 @@ class BusHomeViewModel(
     /** 恢复轮询时补发的一次立即刷新 */
     private var catchUpPollJob: Job? = null
 
+    /** 当前自动刷新间隔（毫秒），跟「我的 → 自动刷新间隔」联动 */
+    @Volatile
+    private var pollingIntervalMs: Long = settings.refreshInterval.value.millis
+
     private var nextMessageId = 1L
 
     /** 「本城全部线路」加载的代际号：切城市 / 切数据源会并发触发多次加载，只让最新一次的结果落地 */
@@ -102,7 +106,7 @@ class BusHomeViewModel(
 
     internal val pollingCoordinator = PollingCoordinator(
         scope = viewModelScope,
-        strategy = FixedDelayPollingStrategy(POLLING_INTERVAL_MS),
+        strategy = FixedDelayPollingStrategy(pollingIntervalMs),
         initialEnabled = enableAutoPolling
     ) {
         pollRealtimeOnce()
@@ -279,10 +283,25 @@ class BusHomeViewModel(
             }
         }
 
+        // 附近站同线路上下行显示方式（分开 / 只看最近方向 / 合并上下行）
+        viewModelScope.launch {
+            settings.nearbyDirectionMode.collect { mode ->
+                edit { it.copy(nearbyDirectionMode = mode) }
+            }
+        }
+
         // 收藏栏仅显示当前城市（issue #61）
         viewModelScope.launch {
             settings.favoritesCurrentCityOnly.collect { enabled ->
                 edit { it.copy(favoritesCurrentCityOnly = enabled) }
+            }
+        }
+
+        // 自动刷新间隔（「我的」全局设置）：改完立即生效
+        viewModelScope.launch {
+            settings.refreshInterval.collect { interval ->
+                pollingIntervalMs = interval.millis
+                pollingCoordinator.updateFixedDelay(interval.millis)
             }
         }
 
@@ -585,7 +604,7 @@ class BusHomeViewModel(
         }
         val lastRefresh = lastRealtimeRefreshAtMs
         if (resuming && lastRefresh > 0L &&
-            elapsedRealtimeMillis() - lastRefresh >= POLLING_INTERVAL_MS &&
+            elapsedRealtimeMillis() - lastRefresh >= pollingIntervalMs &&
             catchUpPollJob?.isActive != true
         ) {
             catchUpPollJob = viewModelScope.launch { pollRealtimeOnce() }

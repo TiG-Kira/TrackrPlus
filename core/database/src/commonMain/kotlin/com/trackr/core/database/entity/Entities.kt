@@ -244,6 +244,25 @@ data class StoreMetaEntity(
     val value: String
 )
 
+/**
+ * 本机历史到站（库版本 7）：每次轮询看到车辆跨站时记一条「某线路某站某时刻有车」。
+ * 只存在本机，用于线路详情里无实时预测时给历史到站参考；清空入口在「我的」设置。
+ */
+@Entity(
+    tableName = "arrival_passage",
+    indices = [Index("lineId", "direction", "stationOrder", "ts"), Index("ts")]
+)
+data class ArrivalPassageEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val lineId: String,
+    val direction: Int,
+    val stationOrder: Int,
+    val stationName: String,
+    val busId: String,
+    val ts: Long,
+    val clockMin: Int
+)
+
 /** `store_meta` 里用到的键 */
 object StoreMetaKeys {
     /**

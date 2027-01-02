@@ -4,6 +4,7 @@ import com.trackr.core.data.local.CachedLineStops
 import com.trackr.core.data.local.LineStopsCache
 import com.trackr.core.data.repository.DefaultTrackingRepository
 import com.trackr.core.data.repository.InMemoryTrackingSessionStore
+import com.trackr.core.model.ArrivalHistoryBucket
 import com.trackr.core.model.BusLineDetail
 import com.trackr.core.model.BusLineDirection
 import com.trackr.core.model.BusStop
@@ -18,7 +19,9 @@ import com.trackr.core.model.TransitCity
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.core.model.WatchLine
 import com.trackr.core.model.ScheduledReminder
+import com.trackr.core.data.repository.ArrivalHistoryRepository
 import com.trackr.core.testing.FakeAnnouncer
+import com.trackr.core.testing.FakeArrivalHistoryRepository
 import com.trackr.core.testing.FakeTrackingController
 import com.trackr.core.data.repository.RealtimeRepository
 import com.trackr.core.testing.FakeFavoritesRepository
@@ -191,7 +194,10 @@ class LineDetailViewModelTest {
         boardStopName: String = "",
         alightStopName: String = "",
         cityName: String = "",
-        cityCode: String = ""
+        cityCode: String = "",
+        arrivalHistory: ArrivalHistoryRepository = FakeArrivalHistoryRepository(),
+        nowHHmm: () -> String = { "08:15" },
+        wallClockMillis: () -> Long = { 1_000_000L }
     ): LineDetailViewModel {
         return LineDetailViewModel(
             cityId = cityId,
@@ -211,7 +217,10 @@ class LineDetailViewModelTest {
             trackingController = trackingController,
             lineStopsCache = cache,
             announcer = announcer,
-            enableAutoPolling = false
+            enableAutoPolling = false,
+            nowHHmm = nowHHmm,
+            wallClockMillis = wallClockMillis,
+            arrivalHistory = arrivalHistory
         )
     }
 
@@ -1638,5 +1647,104 @@ class LineDetailViewModelTest {
         viewModel.switchOppositeDirection()
         testScheduler.runCurrent()
         assertTrue(counting.lineDetailCities.all { it.cityId == "051" })
+    }
+
+    // ---------- 本机历史到站（1.2.20） ----------
+
+    @Test
+    fun arrivalPassage_recordedOnlyWhenBusCrossesStopAfterFirstSighting() = runTest(main.dispatcher) {
+        val history = FakeArrivalHistoryRepository()
+        val viewModel = createViewModel(arrivalHistory = history, nowHHmm = { "08:15" }, wallClockMillis = { 123_456L })
+        testScheduler.runCurrent()
+        // 第一轮只记下车辆位置，不算跨站
+        assertTrue(history.recorded.isEmpty())
+
+        val moved = BusLineDetail(
+            line = forwardDirection,
+            reverseDirection = reverseDirection,
+            stops = stops,
+            buses = listOf(LiveBus(busId = "b1", plateOrFleetNo = "沪A1234", order = 3, etaSeconds = 60)),
+            targetOrder = 3
+        )
+        fakeRepository.lineDetailResult = Result.success(moved)
+        viewModel.refreshNow()
+        testScheduler.advanceUntilIdle()
+
+        val record = history.recorded.single()
+        assertEquals("line_001", record.lineId)
+        assertEquals(0, record.direction)
+        assertEquals(2, record.fromOrder)
+        assertEquals(3, record.toOrder)
+        assertEquals("b1", record.busId)
+        assertEquals(8 * 60 + 15, record.clockMinute)
+        assertEquals(123_456L, record.timestampMillis)
+    }
+
+    @Test
+    fun arrivalPassage_ignoresHugeJumpAndNewBus() = runTest(main.dispatcher) {
+        val history = FakeArrivalHistoryRepository()
+        val viewModel = createViewModel(arrivalHistory = history)
+        testScheduler.runCurrent()
+
+        // 新增一辆车（首次见到不记）+ b1 一下跳到 99（跳太多不记）
+        fakeRepository.lineDetailResult = Result.success(
+            BusLineDetail(
+                line = forwardDirection,
+                reverseDirection = reverseDirection,
+                stops = stops,
+                buses = listOf(
+                    LiveBus(busId = "b1", plateOrFleetNo = "沪A1234", order = 99, etaSeconds = 60),
+                    LiveBus(busId = "b2", plateOrFleetNo = "沪B9999", order = 1, etaSeconds = 300)
+                ),
+                targetOrder = 3
+            )
+        )
+        viewModel.refreshNow()
+        testScheduler.advanceUntilIdle()
+        assertTrue(history.recorded.isEmpty())
+    }
+
+    @Test
+    fun historyReference_shownFromNearest30MinuteBucket_whenNoUpcomingBus() = runTest(main.dispatcher) {
+        val history = FakeArrivalHistoryRepository()
+        history.recordPassages(
+            lineId = "line_001", direction = 0, stops = stops,
+            fromOrder = 2, toOrder = 3, busId = "old", clockMinute = 495, timestampMillis = 1_000L
+        )
+        fakeRepository.lineDetailResult = Result.success(
+            BusLineDetail(line = forwardDirection, reverseDirection = reverseDirection, stops = stops, buses = emptyList(), targetOrder = 3)
+        )
+        val viewModel = createViewModel(
+            targetOrder = 3,
+            arrivalHistory = history,
+            nowHHmm = { "08:15" },
+            wallClockMillis = { 2_000L }
+        )
+        testScheduler.advanceUntilIdle()
+
+        val reference = assertNotNull(viewModel.uiState.value.historyReference)
+        assertEquals(3, reference.stationOrder)
+        assertEquals(1, reference.samples)
+        assertEquals("08:15", reference.clockText)
+    }
+
+    @Test
+    fun pickHistoryReference_picksClosestBucket_andRejectsFarOnes() {
+        val buckets = listOf(
+            ArrivalHistoryBucket(3, "上海体育馆", 450, 455.0, 2),
+            ArrivalHistoryBucket(3, "上海体育馆", 510, 515.0, 5)
+        )
+        val near = assertNotNull(pickHistoryReference(buckets, currentMinute = 505))
+        assertEquals(515.0, near.averageClockMinute)
+        assertEquals(5, near.samples)
+        assertEquals("08:35", near.clockText)
+
+        // 超过 3 小时（180 分钟）不展示
+        assertNull(pickHistoryReference(buckets, currentMinute = 14 * 60))
+        // 跨零点按环形距离：23:55 离 00:05 只有 10 分钟
+        val midnight = listOf(ArrivalHistoryBucket(1, "首站", 0, 5.0, 1))
+        val cross = assertNotNull(pickHistoryReference(midnight, currentMinute = 23 * 60 + 55))
+        assertEquals("00:05", cross.clockText)
+        assertNull(pickHistoryReference(emptyList(), 480))
     }
 }

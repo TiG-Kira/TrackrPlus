@@ -43,6 +43,9 @@ class RoomDataStoreTransitStore(
             alertThresholdStops = prefs[SettingsKeys.ALERT_THRESHOLD_STOPS],
             uiMode = prefs[SettingsKeys.UI_MODE],
             railMode = prefs[SettingsKeys.RAIL_MODE],
+            fontScale = prefs[SettingsKeys.FONT_SCALE],
+            refreshInterval = prefs[SettingsKeys.REFRESH_INTERVAL],
+            nearbyDirectionMode = prefs[SettingsKeys.NEARBY_DIRECTION_MODE],
             fontScalePromptDismissed = prefs[SettingsKeys.FONT_SCALE_PROMPT_DISMISSED],
             searchHistory = historyTask.await()
         )
@@ -109,6 +112,18 @@ class RoomDataStoreTransitStore(
 
     override suspend fun saveRailMode(name: String) {
         settings.edit { it[SettingsKeys.RAIL_MODE] = name }
+    }
+
+    override suspend fun saveFontScale(name: String) {
+        settings.edit { it[SettingsKeys.FONT_SCALE] = name }
+    }
+
+    override suspend fun saveRefreshInterval(name: String) {
+        settings.edit { it[SettingsKeys.REFRESH_INTERVAL] = name }
+    }
+
+    override suspend fun saveNearbyDirectionMode(name: String) {
+        settings.edit { it[SettingsKeys.NEARBY_DIRECTION_MODE] = name }
     }
 
     override suspend fun saveFontScalePromptDismissed(dismissed: Boolean) {

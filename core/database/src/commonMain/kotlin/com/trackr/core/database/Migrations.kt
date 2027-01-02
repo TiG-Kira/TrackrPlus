@@ -98,5 +98,25 @@ val MIGRATION_5_6: Migration = object : Migration(5, 6) {
     }
 }
 
+/**
+ * 6 -> 7（1.2.20，本机历史到站）：加一张空的 `arrival_passage`（只存本机，旧数据没有历史），别的表不动。
+ */
+val MIGRATION_6_7: Migration = object : Migration(6, 7) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `arrival_passage` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`lineId` TEXT NOT NULL, `direction` INTEGER NOT NULL, `stationOrder` INTEGER NOT NULL, " +
+                "`stationName` TEXT NOT NULL, `busId` TEXT NOT NULL, `ts` INTEGER NOT NULL, `clockMin` INTEGER NOT NULL)"
+        )
+        connection.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_arrival_passage_lineId_direction_stationOrder_ts` " +
+                "ON `arrival_passage` (`lineId`, `direction`, `stationOrder`, `ts`)"
+        )
+        connection.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_arrival_passage_ts` ON `arrival_passage` (`ts`)"
+        )
+    }
+}
+
 /** 全部迁移，按版本顺序。建库的地方统一加（[buildTrackrDatabase]） */
-val TRACKR_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+val TRACKR_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)

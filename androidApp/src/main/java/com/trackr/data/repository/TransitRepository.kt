@@ -20,8 +20,11 @@ import com.trackr.core.model.CustomSourceConfig
 import com.trackr.core.model.DataSourceType
 import com.trackr.core.model.EngineMode
 import com.trackr.core.model.LineTimetable
+import com.trackr.core.model.FontScale
+import com.trackr.core.model.NearbyDirectionMode
 import com.trackr.core.model.NearbyStop
 import com.trackr.core.model.ProvinceCityCatalog
+import com.trackr.core.model.RefreshInterval
 import com.trackr.core.model.TransitCity
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.core.model.TransitSearchResult
@@ -145,6 +148,19 @@ class TransitRepository(
     private val _railMode = MutableStateFlow(RailMode.entries.firstOrNull { it.name == initial.railMode } ?: RailMode.Horizontal)
     override val railMode: StateFlow<RailMode> = _railMode.asStateFlow()
 
+    private val _fontScale = MutableStateFlow(FontScale.entries.firstOrNull { it.name == initial.fontScale } ?: FontScale.Standard)
+    override val fontScale: StateFlow<FontScale> = _fontScale.asStateFlow()
+
+    private val _refreshInterval = MutableStateFlow(
+        RefreshInterval.entries.firstOrNull { it.name == initial.refreshInterval } ?: RefreshInterval.Three
+    )
+    override val refreshInterval: StateFlow<RefreshInterval> = _refreshInterval.asStateFlow()
+
+    private val _nearbyDirectionMode = MutableStateFlow(
+        NearbyDirectionMode.entries.firstOrNull { it.name == initial.nearbyDirectionMode } ?: NearbyDirectionMode.Separate
+    )
+    override val nearbyDirectionMode: StateFlow<NearbyDirectionMode> = _nearbyDirectionMode.asStateFlow()
+
     private val _fontScalePromptDismissed = MutableStateFlow(initial.fontScalePromptDismissed ?: false)
     override val fontScalePromptDismissed: StateFlow<Boolean> = _fontScalePromptDismissed.asStateFlow()
 
@@ -241,6 +257,21 @@ class TransitRepository(
     override fun setRailMode(mode: RailMode) {
         _railMode.value = mode
         writer.enqueue { store.saveRailMode(mode.name) }
+    }
+
+    override fun setFontScale(scale: FontScale) {
+        _fontScale.value = scale
+        writer.enqueue { store.saveFontScale(scale.name) }
+    }
+
+    override fun setRefreshInterval(interval: RefreshInterval) {
+        _refreshInterval.value = interval
+        writer.enqueue { store.saveRefreshInterval(interval.name) }
+    }
+
+    override fun setNearbyDirectionMode(mode: NearbyDirectionMode) {
+        _nearbyDirectionMode.value = mode
+        writer.enqueue { store.saveNearbyDirectionMode(mode.name) }
     }
 
     override fun dismissFontScalePrompt() {

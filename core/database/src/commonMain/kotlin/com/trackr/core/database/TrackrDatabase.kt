@@ -4,6 +4,7 @@ import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
+import com.trackr.core.database.dao.ArrivalPassageDao
 import com.trackr.core.database.dao.FavoriteGroupDao
 import com.trackr.core.database.dao.FavoriteLineDao
 import com.trackr.core.database.dao.FavoritesDao
@@ -13,6 +14,7 @@ import com.trackr.core.database.dao.ReminderDao
 import com.trackr.core.database.dao.RouteDao
 import com.trackr.core.database.dao.SearchHistoryDao
 import com.trackr.core.database.dao.StoreMetaDao
+import com.trackr.core.database.entity.ArrivalPassageEntity
 import com.trackr.core.database.entity.CandidateLineEntity
 import com.trackr.core.database.entity.FavoriteGroupEntity
 import com.trackr.core.database.entity.FavoriteItemEntity
@@ -38,6 +40,7 @@ import kotlinx.coroutines.IO
  * - 版本 4（issue #47）：加 `favorite_station`（收藏的站），见 [MIGRATION_3_4]。
  * - 版本 5（issue #79）：`reminder` 加 `routeGroupId`（一起等 / 路线定时提醒），见 [MIGRATION_4_5]。
  * - 版本 6（issue #82）：`reminder` 加 `endHour`、`endMinute`（定时提醒自动结束时间），见 [MIGRATION_5_6]。
+ * - 版本 7（1.2.20）：加 `arrival_passage`（本机历史到站记录），见 [MIGRATION_6_7]。
  *
  * 新版本的包装到手机上之后，不能再装库版本更低的包（Room 不认更高的版本，会打不开库）。
  */
@@ -53,7 +56,8 @@ import kotlinx.coroutines.IO
         LineStopsCacheEntity::class,
         StoreMetaEntity::class,
         FavoriteItemEntity::class,
-        FavoriteStationEntity::class
+        FavoriteStationEntity::class,
+        ArrivalPassageEntity::class
     ],
     version = TrackrDatabase.VERSION,
     exportSchema = true
@@ -69,13 +73,14 @@ abstract class TrackrDatabase : RoomDatabase() {
     abstract fun lineStopsCache(): LineStopsCacheDao
     abstract fun storeMeta(): StoreMetaDao
     abstract fun legacyImport(): LegacyImportDao
+    abstract fun arrivalPassages(): ArrivalPassageDao
 
     companion object {
         /** Android 上的库文件名（`databases/` 下），备份规则按这个名字写 */
         const val FILE_NAME = "trackr.db"
 
-        /** 当前库版本（issue #82：6） */
-        const val VERSION = 6
+        /** 当前库版本（1.2.20：7） */
+        const val VERSION = 7
     }
 }
 

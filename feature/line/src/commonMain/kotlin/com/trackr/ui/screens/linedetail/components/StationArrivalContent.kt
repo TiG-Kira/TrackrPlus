@@ -54,6 +54,7 @@ import com.trackr.core.domain.arrival.ArrivalTone
 import com.trackr.core.domain.arrival.ArrivalState
 import com.trackr.core.domain.arrival.ArrivalText
 import com.trackr.core.domain.math.RouteProjectionMath
+import com.trackr.core.model.ArrivalHistoryReference
 import com.trackr.core.model.BusStop
 import com.trackr.core.model.LiveBus
 import com.trackr.core.model.sanitizePlateOrFleetNo
@@ -61,6 +62,7 @@ import com.trackr.feature.line.resources.Res as LineRes
 import com.trackr.feature.line.resources.line_station_buses_on_line
 import com.trackr.feature.line.resources.line_station_collapse_card
 import com.trackr.feature.line.resources.line_station_expand_card
+import com.trackr.feature.line.resources.line_history_reference
 import com.trackr.feature.line.resources.line_station_no_buses
 import com.trackr.feature.line.resources.line_station_order
 import com.trackr.feature.line.resources.line_station_pick_stop
@@ -100,7 +102,9 @@ fun StationArrivalContent(
     modifier: Modifier = Modifier,
     now: LocalTime? = null,
     collapsed: Boolean = false,
-    onToggleCollapsed: (() -> Unit)? = null
+    onToggleCollapsed: (() -> Unit)? = null,
+    /** 本机历史到站参考：仅在当前候车站没有候车 / 实时车辆时展示 */
+    historyReference: ArrivalHistoryReference? = null
 ) {
     val currentOrder = selectedStop?.order ?: 1
     val buses = live?.buses.orEmpty()
@@ -264,6 +268,22 @@ fun StationArrivalContent(
 
         Spacer(modifier = Modifier.height(12.dp))
         HorizontalDivider(color = TrackrTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+
+        // 没有候车 / 实时车辆时，用本机历史到站给个参考（不估当前到站，只说明平时这个点大概几点有车）
+        if (upcomingBus == null && historyReference != null && historyReference.stationOrder == currentOrder) {
+            Text(
+                text = stringResource(
+                    LineRes.string.line_history_reference,
+                    historyReference.clockText,
+                    historyReference.samples
+                ),
+                fontSize = 13.sp,
+                color = TrackrTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .testTag("line_history_reference")
+            )
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),

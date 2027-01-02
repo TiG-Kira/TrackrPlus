@@ -1066,7 +1066,8 @@ private fun HeroCard(
                     onOpenBusList = { onEvent(LineDetailEvent.OpenBusList) },
                     modifier = innerScrollModifier,
                     collapsed = renderedKey.collapsed,
-                    onToggleCollapsed = onToggleCollapsed
+                    onToggleCollapsed = onToggleCollapsed,
+                    historyReference = state.historyReference
                 )
 
                 PanelMode.BUS_LIST -> BusListContent(

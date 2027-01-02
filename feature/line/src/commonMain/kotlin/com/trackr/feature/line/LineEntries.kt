@@ -83,7 +83,8 @@ val lineModule = module {
             trackingRepository = get(),
             trackingController = get(),
             lineStopsCache = get(),
-            announcer = get()
+            announcer = get(),
+            arrivalHistory = get()
         )
     }
 }
