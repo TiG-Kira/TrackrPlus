@@ -1,13 +1,17 @@
 {
-  "versionCode": 57,
-  "versionName": "1.2.21",
+  "versionCode": 58,
+  "versionName": "1.3.0",
   "minSupportedVersionCode": 1,
-  "changelog": "feat: 线路详情页对齐 miuix 标准布局，优化起终点方向与走向条端点样式（1.2.21）",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.21",
+  "changelog": "feat: 高对比度与无障碍入口、地点搜索与直达推荐、搜索切城竞态修复、更新包校验与去 AI 味文案清理（1.3.0）",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.3.0",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.21/trackrplus-1.2.21-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.21/trackrplus-1.2.21-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.3.0/trackrplus-1.3.0-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.3.0/trackrplus-1.3.0-armeabi-v7a.apk"
   },
+  "sizeBytes": 0,
+  "sha256": "",
+  "downloadSizes": {},
+  "downloadSha256": {},
   "publishTime": "2027-01-02",
   "forceUpdate": false
 }
