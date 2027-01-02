@@ -10,8 +10,14 @@
   },
   "sizeBytes": 0,
   "sha256": "",
-  "downloadSizes": {},
-  "downloadSha256": {},
+  "downloadSizes": {
+    "arm64-v8a": 50805674,
+    "armeabi-v7a": 39564330
+  },
+  "downloadSha256": {
+    "arm64-v8a": "2c9020695d9fc9e7b35d888785530609092f59166910a9dd54e648042e1598c2",
+    "armeabi-v7a": "76230790476f0d6763d440913beee374771bc4fef91e8337f4deb8e42430d73c"
+  },
   "publishTime": "2027-01-02",
   "forceUpdate": false
 }
