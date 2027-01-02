@@ -1,9 +1,11 @@
 name: Update Branch Release Sync
 
 on:
-  push:
-    tags:
-      - 'v*'
+  # Release APK 会先编译并上传 APK，再创建 Release；由它完成后触发本工作流，
+  # 这样读取到的 release 资产已经有大小与 SHA-256，不会被 tag push 并发时写成空值。
+  workflow_run:
+    workflows: ["Release APK"]
+    types: [completed]
   release:
     types: [published]
   workflow_dispatch:
@@ -22,12 +24,14 @@ concurrency:
 
 jobs:
   sync-update-branch:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
 
       - name: Checkout Update Branch
         uses: actions/checkout@v4
@@ -40,9 +44,23 @@ jobs:
         with:
           python-version: '3.x'
 
+      - name: Resolve Tag
+        id: tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_TAG: ${{ github.event.inputs.tag_name || github.event.release.tag_name || github.event.workflow_run.head_branch || github.ref_name }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          TAG="$EVENT_TAG"
+          if [ "$EVENT_NAME" = "workflow_run" ] && [ -n "$HEAD_SHA" ]; then
+            MATCH=$(git tag --points-at "$HEAD_SHA" | grep '^v' | head -n1 || true)
+            if [ -n "$MATCH" ]; then TAG="$MATCH"; fi
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
       - name: Update Metadata
         env:
-          TAG_NAME: ${{ github.event.inputs.tag_name || github.event.release.tag_name || github.ref_name }}
+          TAG_NAME: ${{ steps.tag.outputs.tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_BODY: ${{ github.event.release.body }}
           OUTPUT_DIR: update-branch
@@ -51,6 +69,8 @@ jobs:
           python3 .github/scripts/update_metadata.py
 
       - name: Commit and Push to update branch
+        env:
+          TARGET_TAG: ${{ steps.tag.outputs.tag }}
         run: |
           cd update-branch
           git config user.name "github-actions[bot]"
@@ -59,7 +79,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to commit in update branch."
           else
-            TARGET_TAG="${{ github.event.inputs.tag_name || github.event.release.tag_name || github.ref_name }}"
             git commit -m "chore(release): auto-update version metadata for ${TARGET_TAG}"
             git push origin update-v2
           fi

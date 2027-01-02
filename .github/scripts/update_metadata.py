@@ -156,6 +156,13 @@ def main():
         except Exception as e:
             print(f"Warning: Failed to read existing {out_json_path}: {e}")
 
+    # 同一版本重跑（如手动补写资产校验信息）时，若没有新的发布说明，保留原有 changelog，
+    # 避免被最近一次提交（可能是文档修改）覆盖。
+    if not release_body and old_data.get("versionCode") == version_code and old_data.get("versionName") == version_name:
+        old_changelog = (old_data.get("changelog") or "").strip()
+        if old_changelog:
+            changelog = old_changelog
+
     publish_time = datetime.date.today().isoformat()
     download_url = (
         f"https://github.com/{repo}/releases/tag/{tag}"
