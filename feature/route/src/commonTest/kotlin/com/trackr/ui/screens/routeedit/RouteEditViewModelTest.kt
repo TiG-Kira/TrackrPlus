@@ -262,7 +262,7 @@ class RouteEditViewModelTest {
 
         val initialPicker = assertIs<RouteEditSheet.LinePicker>(vm.uiState.value.sheet)
         assertEquals(2, initialPicker.platforms.size)
-        assertEquals(listOf("站台 1 · 往 北站 方向", "站台 2"), initialPicker.platformLabels)
+        assertEquals(listOf("站台 1，往 北站 方向", "站台 2"), initialPicker.platformLabels)
         assertEquals(0, initialPicker.selectedPlatformIndex)
 
         // 切换到南向站台：应重新请求该站台详情，补齐南向线路，同时保留北向线路与方向名
@@ -273,7 +273,7 @@ class RouteEditViewModelTest {
         val switchedPicker = assertIs<RouteEditSheet.LinePicker>(vm.uiState.value.sheet)
         assertEquals(1, switchedPicker.selectedPlatformIndex)
         assertFalse(switchedPicker.isSwitchingPlatform)
-        assertEquals(listOf("站台 1 · 往 北站 方向", "站台 2 · 往 南站 方向"), switchedPicker.platformLabels)
+        assertEquals(listOf("站台 1，往 北站 方向", "站台 2，往 南站 方向"), switchedPicker.platformLabels)
         assertEquals(listOf("L7_N"), switchedPicker.platforms[0].lines.map { it.line.lineId })
         assertEquals(listOf("L7_S"), switchedPicker.platforms[1].lines.map { it.line.lineId })
         assertEquals("st_a_s", vm.uiState.value.legs[0].fromStop?.stopId)
@@ -469,7 +469,7 @@ class RouteEditViewModelTest {
 
         val picker = assertIs<RouteEditSheet.LinePicker>(vm.uiState.value.sheet)
         assertEquals(2, picker.platforms.size)
-        assertEquals(listOf("站台 1 · 往 北站 方向", "站台 2 · 往 南站 方向"), picker.platformLabels)
+        assertEquals(listOf("站台 1，往 北站 方向", "站台 2，往 南站 方向"), picker.platformLabels)
     }
 
     @Test

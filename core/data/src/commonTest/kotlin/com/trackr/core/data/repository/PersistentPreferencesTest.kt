@@ -17,6 +17,7 @@ class PersistentPreferencesTest {
         assertFalse(first.hasSavedCity.value)
         first.selectCity(TransitCity(cityId = "001", cityName = "北京"))
         first.setUiMode(UiMode.Elder)
+        first.setHighContrast(true)
         first.setRailMode(RailMode.Vertical)
         first.setFontScale(FontScale.ExtraLarge)
         first.setRefreshInterval(RefreshInterval.Ten)
@@ -32,6 +33,7 @@ class PersistentPreferencesTest {
         assertTrue(reopened.hasSavedCity.value)
         assertEquals("北京", reopened.selectedCity.value.cityName)
         assertEquals(UiMode.Elder, reopened.uiMode.value)
+        assertTrue(reopened.highContrast.value)
         assertEquals(RailMode.Vertical, reopened.railMode.value)
         assertEquals(FontScale.ExtraLarge, reopened.fontScale.value)
         assertEquals(RefreshInterval.Ten, reopened.refreshInterval.value)
@@ -100,6 +102,7 @@ private class MemoryPreferencesStore(var snapshot: TransitLocalSnapshot = Transi
     override suspend fun saveShowOnLockScreen(enabled: Boolean) { snapshot = snapshot.copy(showOnLockScreen = enabled) }
     override suspend fun saveAlertThresholdStops(stops: Int) { snapshot = snapshot.copy(alertThresholdStops = stops) }
     override suspend fun saveUiMode(name: String) { snapshot = snapshot.copy(uiMode = name) }
+    override suspend fun saveHighContrast(enabled: Boolean) { snapshot = snapshot.copy(highContrast = enabled) }
     override suspend fun saveRailMode(name: String) { snapshot = snapshot.copy(railMode = name) }
     override suspend fun saveFontScale(name: String) { snapshot = snapshot.copy(fontScale = name) }
     override suspend fun saveRefreshInterval(name: String) { snapshot = snapshot.copy(refreshInterval = name) }

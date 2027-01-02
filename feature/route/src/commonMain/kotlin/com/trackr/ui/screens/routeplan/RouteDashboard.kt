@@ -51,18 +51,18 @@ internal fun RouteResultTiles(
                             state.schemeTabs.forEachIndexed { i, tab ->
                                 val s = tab.scheme
                                 val label = when (tab.label) {
-                                    TAG_FASTEST -> "FASTEST"
-                                    TAG_FEWEST_TRANSFERS -> if (s.transferCount == 0) "DIRECT" else "FEW CHANGES"
-                                    TAG_LEAST_WALK -> "LESS WALK"
+                                    TAG_FASTEST -> "最快"
+                                    TAG_FEWEST_TRANSFERS -> if (s.transferCount == 0) "直达" else "少换乘"
+                                    TAG_LEAST_WALK -> "少走路"
                                     else -> tab.label
                                 }
                                 DashTile(Modifier.weight(1f).testTag("scheme_tab_$i"), inverse = pager.currentPage == i,
                                     padding = 12, gap = 6, onClick = { select(i) }) {
                                     val muted = LocalContentColor.current.copy(alpha = .72f)
                                     InstrumentLabel(label, color = muted)
-                                    MatrixMetric("${s.durationMinutes}M", 24)
+                                    MatrixMetric("${s.durationMinutes}分", 24)
                                     val changes = if (s.transferCount == 0) "直达" else "${s.transferCount} 换乘"
-                                    InstrumentLabel("$changes · ${s.walkingMeters}M", color = muted)
+                                    InstrumentLabel("$changes，步行 ${s.walkingMeters} 米", color = muted)
                                 }
                             }
                         }

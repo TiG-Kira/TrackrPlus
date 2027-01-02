@@ -16,7 +16,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="车在路上 · 实时候车卡"
+            android:text="车在路上，实时候车卡"
             android:textColor="#1D1B20"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -102,7 +102,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text=" · "
+                android:text="，"
                 android:textColor="#79747E"
                 android:textSize="12sp" />
 
@@ -122,7 +122,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="还有 2 站 · 约 4 分钟"
+            android:text="还有 2 站，约 4 分钟"
             android:textColor="#006688"
             android:textSize="17sp"
             android:textStyle="bold" />

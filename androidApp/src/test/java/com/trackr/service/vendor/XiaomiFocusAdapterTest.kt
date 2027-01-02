@@ -252,7 +252,7 @@ class XiaomiFocusAdapterTest {
         assertEquals("等车2站", waitingV2.getJSONObject("capsule").getString("text"))
         // 等车标题和常驻通知同一套 ArrivalText：分钟为主；UI 层给纯数字路号补「路」
         assertEquals("B612路 4 分钟到 科技园", waitingV2.getJSONObject("baseInfo").getString("title"))
-        assertEquals("第 1/2 程 · 等车", waitingV2.getJSONObject("baseInfo").getString("subTitle"))
+        assertEquals("第 1/2 程，等车", waitingV2.getJSONObject("baseInfo").getString("subTitle"))
         // 等车区间 2 → 5
         assertEquals(300, waitingV2.getJSONObject("progress").getInt("max"))
 

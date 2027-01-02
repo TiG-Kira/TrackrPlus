@@ -68,7 +68,7 @@ class AmapTransitApiClientTest {
 
         assertEquals(1, schemes.size)
         val scheme = schemes[0]
-        assertEquals("101路 ➔ 52路 · 1次换乘", scheme.title)
+        assertEquals("101路 → 52路，换乘 1 次", scheme.title)
         assertEquals(40, scheme.durationMinutes) // (2400 + 59) / 60 = 40
         assertEquals(350, scheme.walkingMeters)
         assertEquals("3.0", scheme.costYuan)

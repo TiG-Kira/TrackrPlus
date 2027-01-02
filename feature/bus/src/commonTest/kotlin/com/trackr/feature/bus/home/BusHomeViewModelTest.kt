@@ -767,7 +767,7 @@ class BusHomeViewModelTest {
         assertEquals("→ 科技园", first.direction)
         val routeRow = rows[2] as FavoriteRowUi.Route
         assertEquals("家 → 公司", routeRow.title)
-        assertEquals("325 › 19 · 换乘 1 次", routeRow.linesText)
+        assertEquals("325 → 19，换乘 1 次", routeRow.linesText)
 
         viewModel.onEvent(BusHomeEvent.SelectGroup("g_work"))
         assertEquals(listOf("stop_f2", "route_r1"), viewModel.uiState.value.favoriteRows.map { it.key })
@@ -922,7 +922,7 @@ class BusHomeViewModelTest {
         testScheduler.runCurrent()
 
         val card = viewModel.uiState.value.trackingCards.single()
-        assertEquals("追踪 71路 · 人民广场", card.title)
+        assertEquals("追踪 71路，人民广场", card.title)
         // 长辈版「读给我听」：尚未选到车时读「正在查车」
         assertEquals("71路，正在查车", card.spoken)
         assertEquals("line_71", card.open.lineId)
@@ -957,7 +957,7 @@ class BusHomeViewModelTest {
 
         // 两项同时追：两张卡，各写自己的线路、各点进自己的线路页
         val cards = viewModel.uiState.value.trackingCards
-        assertEquals(listOf("追踪 71路 · 人民广场", "追踪 59路 · 人民广场"), cards.map { it.title })
+        assertEquals(listOf("追踪 71路，人民广场", "追踪 59路，人民广场"), cards.map { it.title })
         assertEquals(listOf("line_71", "line_59"), cards.map { it.open.lineId })
 
         // 结束第一张：只停那一项，第二项还在

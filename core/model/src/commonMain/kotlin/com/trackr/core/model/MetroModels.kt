@@ -131,10 +131,10 @@ data class MetroPrediction(
     val predictionText: String
         get() = buildString {
             if (firstTrain.isNotBlank() && lastTrain.isNotBlank()) {
-                append("首班 $firstTrain · 末班 $lastTrain")
+                append("首班 $firstTrain，末班 $lastTrain")
             }
             rideMinutes?.let {
-                if (isNotEmpty()) append(" · ")
+                if (isNotEmpty()) append("，")
                 append("到此约 $it 分钟")
             }
             if (isEmpty()) append("暂无法追踪")

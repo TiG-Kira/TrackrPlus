@@ -307,8 +307,8 @@ object ArrivalText {
                 ArrivalDisplay(
                     value = "已进站",
                     unit = null,
-                    detail = listOfNotNull("快去上车", nextPart).joinToString(" · "),
-                    short = listOfNotNull("已进站", nextPart).joinToString(" · "),
+                    detail = listOfNotNull("快去上车", nextPart).joinToString("，"),
+                    short = listOfNotNull("已进站", nextPart).joinToString("，"),
                     tone = ArrivalTone.Go,
                     spoken = "${who}车${toStop.ifEmpty { "到站" }}了，快去上车" +
                         (nextPart?.let { "，$it" } ?: "")
@@ -321,8 +321,8 @@ object ArrivalText {
                 ArrivalDisplay(
                     value = "即将进站",
                     unit = null,
-                    detail = listOfNotNull("快去上车", nextPart).joinToString(" · "),
-                    short = listOfNotNull("即将进站", nextPart).joinToString(" · "),
+                    detail = listOfNotNull("快去上车", nextPart).joinToString("，"),
+                    short = listOfNotNull("即将进站", nextPart).joinToString("，"),
                     tone = ArrivalTone.Go,
                     spoken = "${who}车即将${toStop.ifEmpty { "进站" }}，快去上车" +
                         (nextPart?.let { "，$it" } ?: "")
@@ -343,12 +343,12 @@ object ArrivalText {
                     )
                 } else {
                     val last = state.lastTime.takeIf { it.isNotBlank() }?.let(::clockText)
-                    val detail = listOfNotNull("暂无下一班发车时间", last?.let { "末班 $it" }).joinToString(" · ")
+                    val detail = listOfNotNull("暂无下一班发车时间", last?.let { "末班 $it" }).joinToString("，")
                     ArrivalDisplay(
                         value = "车辆已过站",
                         unit = null,
                         detail = detail,
-                        short = listOfNotNull("车辆已过站", last?.let { "末班 $it" }).joinToString(" · "),
+                        short = listOfNotNull("车辆已过站", last?.let { "末班 $it" }).joinToString("，"),
                         tone = ArrivalTone.Mute,
                         spoken = "${who}车辆已过站，暂无下一班发车时间" +
                             (state.lastTime.takeIf { it.isNotBlank() }?.let { "，末班 ${spokenClock(it)}" } ?: "")
@@ -397,7 +397,7 @@ object ArrivalText {
                     value = "今天没车了",
                     unit = null,
                     detail = detail,
-                    short = "今天没车了 · $detail",
+                    short = "今天没车了，$detail",
                     tone = ArrivalTone.Warn,
                     spoken = "${who}今天没车了，$spokenDetail"
                 )
@@ -407,7 +407,7 @@ object ArrivalText {
                 value = state.headline,
                 unit = null,
                 detail = state.detail,
-                short = listOf(state.headline, state.detail).filter { it.isNotBlank() }.joinToString(" · "),
+                short = listOf(state.headline, state.detail).filter { it.isNotBlank() }.joinToString("，"),
                 tone = ArrivalTone.Warn,
                 spoken = "$who${state.headline}"
             )
@@ -418,7 +418,7 @@ object ArrivalText {
                     value = state.lastMinutes?.toString() ?: "—",
                     unit = "分钟",
                     detail = detail,
-                    short = state.lastMinutes?.let { "$it 分钟 · $detail" } ?: detail,
+                    short = state.lastMinutes?.let { "$it 分钟，$detail" } ?: detail,
                     tone = ArrivalTone.Mute,
                     detailIsWarning = true,
                     spoken = state.lastMinutes?.let { "${who}没网，上次查到大约 $it 分钟${toStop.ifEmpty { "到站" }}" }
@@ -444,7 +444,7 @@ object ArrivalText {
                 value = minutes.toString(),
                 unit = "分钟",
                 detail = stopsText.orEmpty(),
-                short = listOfNotNull("$minutes 分钟", stopsText).joinToString(" · "),
+                short = listOfNotNull("$minutes 分钟", stopsText).joinToString("，"),
                 tone = tone,
                 spoken = "$who${spokenStops}大约 $minutes 分钟${toStop.ifEmpty { "到站" }}"
             )
@@ -452,7 +452,7 @@ object ArrivalText {
                 value = stops.toString(),
                 unit = "站",
                 detail = "暂无到站时间",
-                short = "还有 $stops 站 · 暂无到站时间",
+                short = "还有 $stops 站，暂无到站时间",
                 tone = tone,
                 spoken = "${who}还有 $stops 站${toStop.ifEmpty { "到站" }}"
             )
@@ -468,7 +468,7 @@ object ArrivalText {
                 value = "在路上",
                 unit = null,
                 detail = "暂无到站时间",
-                short = "在路上 · 暂无到站时间",
+                short = "在路上，暂无到站时间",
                 tone = tone,
                 spoken = "${who}车在路上，暂无到站时间"
             )

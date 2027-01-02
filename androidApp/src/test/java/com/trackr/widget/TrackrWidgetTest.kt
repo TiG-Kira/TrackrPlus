@@ -215,7 +215,7 @@ class TrackrWidgetTest {
             )
         }
         onNode(hasText("71路")).assertExists()
-        onNode(hasText("上海 · ${fav.source.displayName}")).assertExists()
+        onNode(hasText("上海，${fav.source.displayName}")).assertExists()
         onNode(hasText("开往 申昆路枢纽站")).assertExists()
         onNode(hasText("候车站: 人民广场")).assertExists()
         onNode(hasText(BusStopWidgetUpdater.ETA_TIMEOUT)).assertExists()

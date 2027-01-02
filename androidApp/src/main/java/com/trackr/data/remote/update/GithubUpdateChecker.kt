@@ -3,6 +3,7 @@ package com.trackr.data.remote.update
 import android.os.Build
 import com.trackr.core.domain.platform.UpdateChecker
 import com.trackr.core.model.AppUpdateInfo
+import com.trackr.core.model.SelectedUpdateDownload
 import com.trackr.core.model.UpdateCheckResult
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -128,13 +129,22 @@ class GithubUpdateChecker(
         }
 
         val updateInfo = json.decodeFromString<AppUpdateInfo>(bodyString)
-        // 按 ABI 选包；细分地址不合规时回退到通用地址，两者均不合规则排除该源。
-        val pickedUrl = updateInfo.pickDownloadUrl(supportedAbis)
-        val downloadUrl = when {
-            isAllowedDownloadUrl(pickedUrl) -> pickedUrl
-            isAllowedDownloadUrl(updateInfo.downloadUrl) -> updateInfo.downloadUrl
-            else -> throw IOException("更新下载地址不合规：$pickedUrl")
+        // 按 ABI 选包并同时选出该包的大小 / SHA-256；细分地址不合规时回退到通用地址（元数据一起回退），
+        // 两者均不合规则排除该源。
+        val picked = updateInfo.pickDownload(supportedAbis)
+        val selected = when {
+            isAllowedDownloadUrl(picked.url) -> picked
+            isAllowedDownloadUrl(updateInfo.downloadUrl) -> SelectedUpdateDownload(
+                url = updateInfo.downloadUrl,
+                sizeBytes = updateInfo.sizeBytes.coerceAtLeast(0L),
+                sha256 = updateInfo.sha256.trim().lowercase()
+            )
+            else -> throw IOException("更新下载地址不合规：${picked.url}")
         }
-        return updateInfo.copy(downloadUrl = downloadUrl)
+        return updateInfo.copy(
+            downloadUrl = selected.url,
+            sizeBytes = selected.sizeBytes,
+            sha256 = selected.sha256
+        )
     }
 }

@@ -46,6 +46,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_BODY: ${{ github.event.release.body }}
           OUTPUT_DIR: update-branch
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 .github/scripts/update_metadata.py
 

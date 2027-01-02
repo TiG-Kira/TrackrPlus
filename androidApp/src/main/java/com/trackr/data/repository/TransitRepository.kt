@@ -145,6 +145,9 @@ class TransitRepository(
     private val _uiMode = MutableStateFlow(UiMode.entries.firstOrNull { it.name == initial.uiMode } ?: UiMode.Standard)
     override val uiMode: StateFlow<UiMode> = _uiMode.asStateFlow()
 
+    private val _highContrast = MutableStateFlow(initial.highContrast ?: false)
+    override val highContrast: StateFlow<Boolean> = _highContrast.asStateFlow()
+
     private val _railMode = MutableStateFlow(RailMode.entries.firstOrNull { it.name == initial.railMode } ?: RailMode.Horizontal)
     override val railMode: StateFlow<RailMode> = _railMode.asStateFlow()
 
@@ -252,6 +255,11 @@ class TransitRepository(
     override fun setUiMode(mode: UiMode) {
         _uiMode.value = mode
         writer.enqueue { store.saveUiMode(mode.name) }
+    }
+
+    override fun setHighContrast(enabled: Boolean) {
+        _highContrast.value = enabled
+        writer.enqueue { store.saveHighContrast(enabled) }
     }
 
     override fun setRailMode(mode: RailMode) {

@@ -410,7 +410,7 @@ class RoutePlanScreenTest {
         // 点第 3 个标签（少走路 = s2）切到对应详情
         composeTestRule.onNodeWithTag("scheme_tab_2").tap()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("scheme_summary_2").assertTextEquals("步行 260 米 · 换乘 1 次 · ¥4.0")
+        composeTestRule.onNodeWithTag("scheme_summary_2").assertTextEquals("步行 260 米，换乘 1 次，¥4.0")
         assertEquals(RoutePlanEvent.SelectScheme(2), events.last { it is RoutePlanEvent.SelectScheme })
 
         // 线路胶囊 → 打开线路
@@ -443,7 +443,7 @@ class RoutePlanScreenTest {
         )
         setScreen(RoutePlanUiState(schemeTabs = demoTabs, trackingSession = session))
 
-        composeTestRule.onNodeWithTag("tracking_status_text").assertTextEquals("第 1/2 程 · 等车 · 4 分钟")
+        composeTestRule.onNodeWithTag("tracking_status_text").assertTextEquals("第 1/2 程，等车，4 分钟")
         composeTestRule.onNodeWithTag("btn_plan_confirm_boarded").tap()
         assertEquals(RoutePlanEvent.ConfirmBoarded, lastAction())
         composeTestRule.onNodeWithTag("btn_start_monitor").assertDoesNotExist()

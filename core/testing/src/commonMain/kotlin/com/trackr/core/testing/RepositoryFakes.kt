@@ -106,6 +106,9 @@ class FakeSettingsRepository(
     private val _uiMode = MutableStateFlow(UiMode.Standard)
     override val uiMode: StateFlow<UiMode> = _uiMode.asStateFlow()
 
+    private val _highContrast = MutableStateFlow(false)
+    override val highContrast: StateFlow<Boolean> = _highContrast.asStateFlow()
+
     private val _railMode = MutableStateFlow(RailMode.Horizontal)
     override val railMode: StateFlow<RailMode> = _railMode.asStateFlow()
 
@@ -123,6 +126,10 @@ class FakeSettingsRepository(
 
     override fun setUiMode(mode: UiMode) {
         _uiMode.value = mode
+    }
+
+    override fun setHighContrast(enabled: Boolean) {
+        _highContrast.value = enabled
     }
 
     override fun setRailMode(mode: RailMode) {

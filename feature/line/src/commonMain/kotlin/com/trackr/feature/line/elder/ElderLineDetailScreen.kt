@@ -321,7 +321,7 @@ private fun ElderArrivalCard(state: LineDetailUiState, static: LineStatic, onPic
         } else {
             null
         }
-        listOf(display.detail, following.orEmpty()).filter { it.isNotBlank() }.joinToString(" · ")
+        listOf(display.detail, following.orEmpty()).filter { it.isNotBlank() }.joinToString("，")
     }
 
     Surface(

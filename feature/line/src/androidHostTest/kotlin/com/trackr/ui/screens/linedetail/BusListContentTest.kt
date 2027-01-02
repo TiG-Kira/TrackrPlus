@@ -119,10 +119,10 @@ class BusListContentTest {
             }
         }
 
-        composeTestRule.onNodeWithText("ALL BUSES · 共 2 辆").assertIsDisplayed()
+        composeTestRule.onNodeWithText("全部车辆，共 2 辆").assertIsDisplayed()
         composeTestRule.onNodeWithText("闽B06919D").assertIsDisplayed()
-        composeTestRule.onNodeWithText("4 MIN").assertIsDisplayed()
-        composeTestRule.onNodeWithText("PASSED · 已过本站").assertIsDisplayed()
+        composeTestRule.onNodeWithText("4 分钟").assertIsDisplayed()
+        composeTestRule.onNodeWithText("已过本站").assertIsDisplayed()
         composeTestRule.onNodeWithText("闽B03039D").assertIsDisplayed()
 
         composeTestRule.onNodeWithText("闽B06919D").performClick()

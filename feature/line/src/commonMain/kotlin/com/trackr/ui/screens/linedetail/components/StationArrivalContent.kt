@@ -253,7 +253,7 @@ fun StationArrivalContent(
                 }
                 busFacts.forEachIndexed { index, fact ->
                     if (index > 0 || arrival.detail.isNotBlank()) {
-                        Text(text = "·", fontSize = 13.sp, color = TrackrTheme.colorScheme.onSurfaceVariant)
+                        Text(text = "，", fontSize = 13.sp, color = TrackrTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(
                         text = fact,
@@ -496,7 +496,7 @@ internal fun followingBusText(targetOrder: Int, bus: LiveBus): String {
     val minutes = ArrivalText.minutesOf(bus.etaSeconds)
     val stops = (targetOrder - bus.order).takeIf { bus.order > 0 && it >= 0 }
     return when {
-        minutes != null && stops != null -> "下一辆 $minutes 分钟 · $stops 站"
+        minutes != null && stops != null -> "下一辆 $minutes 分钟，$stops 站"
         minutes != null -> "下一辆 $minutes 分钟"
         stops != null -> "下一辆还有 $stops 站"
         else -> "后面还有车"

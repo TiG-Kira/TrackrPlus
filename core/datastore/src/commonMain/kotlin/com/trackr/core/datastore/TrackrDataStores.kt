@@ -73,6 +73,9 @@ object SettingsKeys {
     /** 界面模式（`UiMode` 的名字，第 30 步新加，旧存储没有这个键）；没有或认不出 = 标准版 */
     val UI_MODE = stringPreferencesKey("ui_mode")
 
+    /** 标准模式高对比度（独立开关，不改布局）；没有 = 关 */
+    val HIGH_CONTRAST = booleanPreferencesKey("high_contrast")
+
     /** 线路详情走向条样式（`RailMode` 的名字）；没有或认不出 = 横排 */
     val RAIL_MODE = stringPreferencesKey("rail_mode")
 

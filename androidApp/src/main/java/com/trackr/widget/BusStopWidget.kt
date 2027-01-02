@@ -179,7 +179,7 @@ private fun EmptyContent() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "车在路上 · 实时候车卡",
+            text = "车在路上，实时候车卡",
             style = TextStyle(color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         )
         Spacer(GlanceModifier.height(6.dp))
@@ -206,7 +206,7 @@ private fun FavoriteContent(
             )
             Spacer(GlanceModifier.width(6.dp))
             Text(
-                text = "${favorite.cityName} · ${favorite.source.displayName}",
+                text = "${favorite.cityName}，${favorite.source.displayName}",
                 style = TextStyle(color = TextSecondary, fontSize = 11.sp)
             )
             Spacer(GlanceModifier.defaultWeight())
@@ -234,7 +234,7 @@ private fun FavoriteContent(
                 style = TextStyle(color = TextSecondary, fontSize = 12.sp),
                 maxLines = 1
             )
-            Text(text = " · ", style = TextStyle(color = TextTertiary, fontSize = 12.sp))
+            Text(text = "，", style = TextStyle(color = TextTertiary, fontSize = 12.sp))
             Text(
                 text = "候车站: ${favorite.targetStopName}",
                 style = TextStyle(color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold),

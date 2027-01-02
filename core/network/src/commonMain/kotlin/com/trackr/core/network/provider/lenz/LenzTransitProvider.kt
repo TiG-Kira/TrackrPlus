@@ -146,7 +146,7 @@ class LenzTransitProvider(
                     intervalTips = listOf(
                         first.takeIf { it.isNotBlank() }?.let { "首班 $it" }.orEmpty(),
                         last.takeIf { it.isNotBlank() }?.let { "末班 $it" }.orEmpty()
-                    ).filter { it.isNotBlank() }.joinToString(" · ")
+                    ).filter { it.isNotBlank() }.joinToString("，")
                 )
             )
         } else {

@@ -280,7 +280,7 @@ class StopDetailViewModelTest {
         assertEquals("034", saved.cityId)
         assertEquals("上海", saved.cityName)
         assertEquals(31.23, saved.wgsLat)
-        assertEquals("已收藏 人民广场（广东路） · ${state.platformLabels[0]}", viewModel.userMessages.first())
+        assertEquals("已收藏 人民广场（广东路），${state.platformLabels[0]}", viewModel.userMessages.first())
         // 刚收藏：当前站台就是默认，切站台也不问
         viewModel.selectStopIndex(1)
         testScheduler.runCurrent()
@@ -516,10 +516,10 @@ class StopDetailViewModelTest {
 
         // 站台 1 有 49/71 两路都开往上海体育馆（去重后一个方向）；站台 2 开往世博会博物馆
         assertEquals(
-            listOf("站台 1 · 往 上海体育馆 方向", "站台 2 · 往 世博会博物馆 方向"),
+            listOf("站台 1，往 上海体育馆 方向", "站台 2，往 世博会博物馆 方向"),
             viewModel.uiState.value.platformLabels
         )
-        assertEquals("站台 1 · 往 上海体育馆 方向", viewModel.uiState.value.selectedPlatformLabel)
+        assertEquals("站台 1，往 上海体育馆 方向", viewModel.uiState.value.selectedPlatformLabel)
     }
 
     @Test
@@ -533,7 +533,7 @@ class StopDetailViewModelTest {
                 sampleStop2.lines.first().copy(line = line("", "空号线", "丙")) // lineId 空，忽略
             )
         )
-        assertEquals(listOf("站台 1 · 往 甲、乙 方向"), platformLabels(listOf(multi)))
+        assertEquals(listOf("站台 1，往 甲、乙 方向"), platformLabels(listOf(multi)))
     }
 
     @Test
@@ -541,13 +541,13 @@ class StopDetailViewModelTest {
         // 有站台尚未拿到线路（补全失败）：该站台只显示编号
         val shell = sampleStop2.copy(lines = listOf(sampleStop2.lines.first().copy(line = line("", "", ""))))
         assertEquals(
-            listOf("站台 1 · 往 上海体育馆 方向", "站台 2"),
+            listOf("站台 1，往 上海体育馆 方向", "站台 2"),
             platformLabels(listOf(sampleStop1, shell))
         )
         // 两个站台都往同一个终点：各自带编号，不会重名，不再退回纯编号
         val same = sampleStop2.copy(lines = listOf(sampleStop2.lines.first().copy(line = line("line_x", "x路", "上海体育馆"))))
         assertEquals(
-            listOf("站台 1 · 往 上海体育馆 方向", "站台 2 · 往 上海体育馆 方向"),
+            listOf("站台 1，往 上海体育馆 方向", "站台 2，往 上海体育馆 方向"),
             platformLabels(listOf(sampleStop1, same))
         )
     }
@@ -919,7 +919,7 @@ class StopDetailViewModelTest {
         assertEquals(listOf("71路", "49路"), watch.lines.map { it.lineName })
         val first = watch.lines.first()
         assertEquals("1", first.arrival.value)
-        assertEquals("还有 1 站 · 沪A·71001", first.detail)
+        assertEquals("还有 1 站，沪A·71001", first.detail)
         assertEquals("上海体育馆", first.endStop)
     }
 

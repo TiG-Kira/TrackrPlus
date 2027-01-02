@@ -90,6 +90,90 @@ class AndroidAppUpdateInstallerTest {
     }
 
     @Test
+    fun downloadAndInstall_whenContentLengthDiffersFromExpectedSize_failsBeforeSaving() = runBlocking {
+        val installer = AndroidAppUpdateInstaller(
+            context = context,
+            httpClient = HttpClient(MockEngine { _ ->
+                respond(
+                    ByteArray(4) { 1 },
+                    HttpStatusCode.OK,
+                    headersOf(HttpHeaders.ContentLength, "4")
+                )
+            })
+        )
+
+        val result = installer.downloadAndInstall(updateInfo(APK_URL).copy(sizeBytes = 8))
+
+        assertTrue(result is AppUpdateInstallState.Failed)
+        assertTrue((result as AppUpdateInstallState.Failed).message.contains("大小"))
+    }
+
+    @Test
+    fun downloadAndInstall_whenFileSizeDiffersFromMetadata_failsVerification() = runBlocking {
+        val installer = AndroidAppUpdateInstaller(
+            context = context,
+            httpClient = HttpClient(MockEngine { _ ->
+                respond(
+                    ByteArray(4) { 1 },
+                    HttpStatusCode.OK,
+                    headersOf(HttpHeaders.ContentLength, "4")
+                )
+            })
+        )
+
+        val result = installer.downloadAndInstall(updateInfo(APK_URL).copy(sizeBytes = 5))
+
+        assertTrue(result is AppUpdateInstallState.Failed)
+        assertTrue((result as AppUpdateInstallState.Failed).message.contains("大小"))
+    }
+
+    @Test
+    fun downloadAndInstall_whenSha256DiffersFromMetadata_failsVerification() = runBlocking {
+        val installer = AndroidAppUpdateInstaller(
+            context = context,
+            httpClient = HttpClient(MockEngine { _ ->
+                respond(
+                    ByteArray(4) { 1 },
+                    HttpStatusCode.OK,
+                    headersOf(HttpHeaders.ContentLength, "4")
+                )
+            })
+        )
+
+        val result = installer.downloadAndInstall(
+            updateInfo(APK_URL).copy(sizeBytes = 4, sha256 = "0".repeat(64))
+        )
+
+        assertTrue(result is AppUpdateInstallState.Failed)
+        assertTrue((result as AppUpdateInstallState.Failed).message.contains("校验失败"))
+    }
+
+    @Test
+    fun downloadAndInstall_whenSizeAndSha256Match_reachesPackageVerification() = runBlocking {
+        val bytes = ByteArray(4) { 1 }
+        val expectedSha = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(bytes)
+            .joinToString("") { "%02x".format(it) }
+        val installer = AndroidAppUpdateInstaller(
+            context = context,
+            httpClient = HttpClient(MockEngine { _ ->
+                respond(
+                    bytes,
+                    HttpStatusCode.OK,
+                    headersOf(HttpHeaders.ContentLength, "4")
+                )
+            })
+        )
+
+        val result = installer.downloadAndInstall(
+            updateInfo(APK_URL).copy(sizeBytes = 4, sha256 = expectedSha.uppercase())
+        )
+
+        assertTrue(result is AppUpdateInstallState.Failed)
+        assertTrue((result as AppUpdateInstallState.Failed).message.contains("安装包不完整"))
+    }
+
+    @Test
     fun retryPendingInstall_whenNothingDownloaded_fails() {
         val installer = AndroidAppUpdateInstaller(context)
 

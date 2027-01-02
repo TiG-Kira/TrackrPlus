@@ -33,7 +33,7 @@ class PlatformLabelTest {
             status("c", "甲"), // 重复终点去重
             status("d", "丙")
         )
-        assertEquals(listOf("站台 1 · 往 甲、乙、丙 方向"), platformLabels(listOf(s)))
+        assertEquals(listOf("站台 1，往 甲、乙、丙 方向"), platformLabels(listOf(s)))
     }
 
     @Test
@@ -44,7 +44,7 @@ class PlatformLabelTest {
             status("b", "  "),
             status("c", " 乙 ")
         )
-        assertEquals(listOf("站台 1 · 往 甲、乙 方向"), platformLabels(listOf(s)))
+        assertEquals(listOf("站台 1，往 甲、乙 方向"), platformLabels(listOf(s)))
     }
 
     @Test
@@ -57,7 +57,7 @@ class PlatformLabelTest {
         val a = stop(status("a", "甲"))
         val b = stop(status("b", "甲"))
         assertEquals(
-            listOf("站台 1 · 往 甲 方向", "站台 2 · 往 甲 方向"),
+            listOf("站台 1，往 甲 方向", "站台 2，往 甲 方向"),
             platformLabels(listOf(a, b))
         )
     }

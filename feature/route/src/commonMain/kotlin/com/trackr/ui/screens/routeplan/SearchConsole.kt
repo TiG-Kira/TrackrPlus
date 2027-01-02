@@ -535,7 +535,7 @@ private fun TipRow(tip: AmapTipItem, onClick: () -> Unit) {
             val detail = listOfNotNull(
                 tip.district.takeIf { it.isNotBlank() },
                 tip.address.takeIf { it.isNotBlank() }
-            ).joinToString(" · ")
+            ).joinToString("，")
             if (detail.isNotBlank()) {
                 Text(
                     text = detail,

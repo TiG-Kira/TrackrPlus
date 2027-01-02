@@ -12,4 +12,26 @@
     <string name="search_elder_speak">按这里说话</string>
     <string name="search_elder_lines">找到的线路</string>
     <string name="search_elder_stops">找到的车站</string>
+    <!-- 地点搜索与直达推荐（1.3.0） -->
+    <string name="search_mode_lines">线路</string>
+    <string name="search_mode_places">地点</string>
+    <string name="search_places_hint">搜索 %1$s 地点、公交站</string>
+    <string name="search_places_empty">未找到与「%1$s」相关的地点或公交站</string>
+    <string name="search_places_empty_hint">可以输入更完整的地点、地标或公交站名再试</string>
+    <string name="search_places_section_lines">相关线路</string>
+    <string name="search_places_section_pois">地点</string>
+    <string name="search_places_section_stops">公交站</string>
+    <string name="search_place_kind_poi">地点</string>
+    <string name="search_place_kind_stop">公交站</string>
+    <string name="search_direct_title">从当前位置到「%1$s」的直达方案</string>
+    <string name="search_direct_empty">没有找到从当前位置到「%1$s」的直达方案</string>
+    <string name="search_direct_empty_hint">可以换一个更具体的地点名，或先到「附近」看看当前站点的线路</string>
+    <string name="search_direct_loading">正在查找直达方案…</string>
+    <string name="search_direct_back">返回地点列表</string>
+    <string name="search_direct_badge">直达</string>
+    <string name="search_direct_walk_board">步行 %1$s 到 %2$s 上车</string>
+    <string name="search_direct_ride">乘 %1$d 站到 %2$s 下车</string>
+    <string name="search_direct_walk_alight">步行 %1$s 到达 %2$s</string>
+    <string name="search_direct_open">查看实时到站</string>
+    <string name="search_direct_note">推荐按步行距离和乘坐站数排序，仅供参考；实时到站以线路页为准</string>
 </resources>

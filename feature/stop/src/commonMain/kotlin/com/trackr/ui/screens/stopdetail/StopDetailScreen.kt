@@ -229,7 +229,7 @@ private fun StopDetailTopBar(
                 } else {
                     state.selectedPlatformLabel.takeIf { it.isNotBlank() }
                 }
-            ).joinToString(" · ")
+            ).joinToString("，")
         watch != null -> state.stopName to stringResource(StopRes.string.stop_watch_count, watch.lineCount)
         else -> state.stopName to state.subtitle
     }
@@ -446,7 +446,7 @@ private fun PlatformChips(
             FilterChip(
                 selected = index == selected,
                 onClick = { onEvent(StopDetailEvent.SelectPlatform(index)) },
-                label = { Text(if (count > 0) "$label · $count" else label) }
+                label = { Text(if (count > 0) "$label（$count）" else label) }
             )
         }
     }

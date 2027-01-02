@@ -104,7 +104,7 @@ fun AmapKeyScreen(
             val title = stringResource(MeRes.string.me_amap_title)
             val back = { onEvent(AmapKeyEvent.Back) }
             TrackrTheme.kit.topBar.Render(bento = {
-                DashTop(title, subtitle = "AMAP KEY", back = back) { Spacer(Modifier.size(44.dp)) }
+                DashTop(title, subtitle = "高德地图 Key", back = back) { Spacer(Modifier.size(44.dp)) }
             }, classic = {
                 TopAppBar(
                     title = title,

@@ -61,7 +61,7 @@ class ArrivalTextTest {
         assertEquals("分钟", d.unit)
         assertEquals("8 分钟", d.headline)
         assertEquals("还有 4 站", d.detail)
-        assertEquals("8 分钟 · 还有 4 站", d.short)
+        assertEquals("8 分钟，还有 4 站", d.short)
         assertEquals(ArrivalTone.Normal, d.tone)
         assertEquals("325路，还有 4 站，大约 8 分钟到科技园站", d.spoken)
     }
@@ -80,7 +80,7 @@ class ArrivalTextTest {
         assertEquals("1", d.value)
         assertEquals("站", d.unit)
         assertEquals("暂无到站时间", d.detail)
-        assertEquals("还有 1 站 · 暂无到站时间", d.short)
+        assertEquals("还有 1 站，暂无到站时间", d.short)
         assertEquals(ArrivalTone.Go, d.tone)
     }
 
@@ -90,7 +90,7 @@ class ArrivalTextTest {
         val state = runningLine(target = 5, buses = listOf(bus(order = 5, etaSeconds = 90)))
         assertEquals(ArrivalState.OnTheWay(stopsAway = 0, minutes = 2), state)
         val d = ArrivalText.format(state)
-        assertEquals("2 分钟 · 即将进站", d.short)
+        assertEquals("2 分钟，即将进站", d.short)
         assertEquals(ArrivalTone.Go, d.tone)
 
         val noEta = ArrivalText.format(runningLine(5, listOf(bus(order = 5, etaSeconds = -1))))
@@ -105,7 +105,7 @@ class ArrivalTextTest {
         assertEquals("5 分钟", ArrivalText.format(withEta).short)
 
         val nothing = ArrivalText.format(ArrivalText.stateForBus(0, bus(order = 0)))
-        assertEquals("在路上 · 暂无到站时间", nothing.short)
+        assertEquals("在路上，暂无到站时间", nothing.short)
     }
 
     // ---------- 2. 快到 / 已到 ----------
@@ -140,8 +140,8 @@ class ArrivalTextTest {
         val d = ArrivalText.format(state, lineName = "325路", stopName = "科技园")
         assertEquals("已进站", d.headline)
         assertNull(d.unit)
-        assertEquals("快去上车 · 下一辆 9 分钟", d.detail)
-        assertEquals("已进站 · 下一辆 9 分钟", d.short)
+        assertEquals("快去上车，下一辆 9 分钟", d.detail)
+        assertEquals("已进站，下一辆 9 分钟", d.short)
         assertEquals(ArrivalTone.Go, d.tone)
         assertEquals("325路，车到科技园站了，快去上车，下一辆 9 分钟", d.spoken)
 
@@ -150,7 +150,7 @@ class ArrivalTextTest {
         assertEquals("已进站", noNext.short)
 
         val nextByStops = ArrivalText.format(ArrivalState.Arriving(nextBusStops = 4))
-        assertEquals("快去上车 · 下一辆还有 4 站", nextByStops.detail)
+        assertEquals("快去上车，下一辆还有 4 站", nextByStops.detail)
     }
 
     // ---------- 3. 车都过了 ----------
@@ -173,8 +173,8 @@ class ArrivalTextTest {
         val state = runningLine(target = 5, buses = listOf(bus(order = 6)), now = LocalTime(21, 0))
         val d = ArrivalText.format(state)
         assertEquals("车辆已过站", d.value)
-        assertEquals("暂无下一班发车时间 · 末班 22:30", d.detail)
-        assertEquals("车辆已过站 · 末班 22:30", d.short)
+        assertEquals("暂无下一班发车时间，末班 22:30", d.detail)
+        assertEquals("车辆已过站，末班 22:30", d.short)
         assertEquals(ArrivalTone.Mute, d.tone)
     }
 
@@ -267,7 +267,7 @@ class ArrivalTextTest {
         val noBus = ArrivalText.format(runningLine(target = 5, buses = emptyList()))
         assertEquals("暂无在途车辆", noBus.headline)
         assertEquals("运营 06:30–22:30", noBus.detail)
-        assertEquals("暂无在途车辆 · 运营 06:30–22:30", noBus.short)
+        assertEquals("暂无在途车辆，运营 06:30–22:30", noBus.short)
 
         val noRealtime = ArrivalText.format(
             ArrivalText.stateFor(5, emptyList(), LineOperatingState.NO_REALTIME)

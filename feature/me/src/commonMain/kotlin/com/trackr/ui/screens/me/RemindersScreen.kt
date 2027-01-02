@@ -156,7 +156,7 @@ fun RemindersScreen(
         },
         topBar = {
             TrackrTheme.kit.topBar.Render(bento = {
-                DashTop("定时", badge = "${state.enabledCount} ACTIVE")
+                DashTop("定时", badge = "${state.enabledCount} 个已开启")
             }, classic = {
                 LargeTopAppBar(
                     largeTitle = stringResource(MeRes.string.reminders_title),
@@ -249,7 +249,7 @@ fun RemindersScreen(
 
                 item(key = "section_header", contentType = "section_header") {
                     schedule.Render(bento = {
-                        InstrumentLabel("ALL SCHEDULES", Modifier.padding(top = 4.dp), size = 11)
+                        InstrumentLabel("全部提醒", Modifier.padding(top = 4.dp), size = 11)
                     }, classic = {
                         Text(
                             text = stringResource(MeRes.string.reminders_section_all),
@@ -810,7 +810,7 @@ private fun formatCountdown(minutesUntil: Int): String = when {
 private fun buildReminderLineTitle(reminder: ScheduledReminder): String =
     if (reminder.isRouteReminder) {
         if (reminder.endStopName.isNotBlank() && !reminder.lineName.contains(reminder.endStopName)) {
-            "${reminder.lineName} · ${reminder.endStopName}"
+            "${reminder.lineName}，${reminder.endStopName}"
         } else {
             reminder.lineName
         }
@@ -823,10 +823,10 @@ private fun buildReminderLineTitle(reminder: ScheduledReminder): String =
 private fun buildReminderTargetSummary(reminder: ScheduledReminder): String = buildString {
     append(buildReminderLineTitle(reminder))
     if (reminder.targetStopName.isNotBlank()) {
-        append(" · ")
+        append("，")
         append(if (reminder.isRouteReminder) "${reminder.targetStopName} 候车" else "${reminder.targetStopName} 上车")
     }
     if (reminder.autoStartLiveTracking) {
-        append(" · 到点自动追踪")
+        append("，到点自动追踪")
     }
 }

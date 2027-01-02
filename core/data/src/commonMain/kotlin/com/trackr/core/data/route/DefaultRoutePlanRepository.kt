@@ -186,7 +186,7 @@ class DefaultRoutePlanRepository(
                     AmapTipItem(
                         name = dir.name,
                         district = city.cityName,
-                        address = "${dir.startStop} ➔ ${dir.endStop}",
+                        address = "${dir.startStop} → ${dir.endStop}",
                         location = ""
                     )
                 }
@@ -363,10 +363,10 @@ class DefaultRoutePlanRepository(
                             candidateLines = listOf(primaryLine),
                             walkingDistanceMeters = 0
                         )
-                        val title = "${origLine.line.name} 直达 · 共${stopCount}站"
+                        val title = "${origLine.line.name} 直达，共 ${stopCount} 站"
                         val group = TransitGroup(
                             id = Uuid.random().toString(),
-                            name = "${origin.name} ➔ ${destination.name} ($title)",
+                            name = "${origin.name} → ${destination.name}（$title）",
                             category = GroupCategory.TEMPORARY,
                             legs = listOf(leg),
                             isTemporary = true,
@@ -467,10 +467,10 @@ class DefaultRoutePlanRepository(
                                     )
                                     val stopsTotal = (s1.order - fromStopInD1.order) + (toStopInD2.order - s2.order)
                                     val durationMinutes = (stopsTotal * 3 + 6).coerceAtLeast(15)
-                                    val title = "${d1.line.name} ➔ ${d2.line.name} · 1次换乘(${s1.name})"
+                                    val title = "${d1.line.name} → ${d2.line.name}，换乘 1 次（${s1.name}）"
                                     val group = TransitGroup(
                                         id = Uuid.random().toString(),
-                                        name = "${origin.name} ➔ ${destination.name} ($title)",
+                                        name = "${origin.name} → ${destination.name}（$title）",
                                         category = GroupCategory.TEMPORARY,
                                         legs = listOf(leg1, leg2),
                                         isTemporary = true,

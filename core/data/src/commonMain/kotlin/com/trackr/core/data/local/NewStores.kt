@@ -42,6 +42,7 @@ class RoomDataStoreTransitStore(
             showOnLockScreen = prefs[SettingsKeys.SHOW_ON_LOCK_SCREEN],
             alertThresholdStops = prefs[SettingsKeys.ALERT_THRESHOLD_STOPS],
             uiMode = prefs[SettingsKeys.UI_MODE],
+            highContrast = prefs[SettingsKeys.HIGH_CONTRAST],
             railMode = prefs[SettingsKeys.RAIL_MODE],
             fontScale = prefs[SettingsKeys.FONT_SCALE],
             refreshInterval = prefs[SettingsKeys.REFRESH_INTERVAL],
@@ -108,6 +109,10 @@ class RoomDataStoreTransitStore(
 
     override suspend fun saveUiMode(name: String) {
         settings.edit { it[SettingsKeys.UI_MODE] = name }
+    }
+
+    override suspend fun saveHighContrast(enabled: Boolean) {
+        settings.edit { it[SettingsKeys.HIGH_CONTRAST] = enabled }
     }
 
     override suspend fun saveRailMode(name: String) {

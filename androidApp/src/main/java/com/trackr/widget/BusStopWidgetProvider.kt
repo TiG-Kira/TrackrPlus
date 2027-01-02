@@ -64,7 +64,7 @@ class BusStopWidgetProvider : GlanceAppWidgetReceiver() {
                     }
                     val lineName = fav.displayLineName
                     ShortcutInfoCompat.Builder(context, "shortcut_${fav.id}")
-                        .setShortLabel("$lineName·${fav.targetStopName}")
+                        .setShortLabel("$lineName $fav.targetStopName")
                         .setLongLabel("$lineName 开往 ${fav.endStop} (${fav.targetStopName})")
                         .setIcon(IconCompat.createWithResource(context, android.R.drawable.ic_dialog_map))
                         .setIntent(intent)

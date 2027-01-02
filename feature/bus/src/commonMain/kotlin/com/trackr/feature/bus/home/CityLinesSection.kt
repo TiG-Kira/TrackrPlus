@@ -52,7 +52,7 @@ internal fun LazyGridScope.cityLinesSection(
     fullWidthItem(key = "city_lines_header", contentType = "section_header") {
         SectionHeader(
             title = stringResource(BusRes.string.bus_city_lines_title) +
-                " · " + stringResource(BusRes.string.bus_city_lines_count, state.cityLines.size)
+                "，" + stringResource(BusRes.string.bus_city_lines_count, state.cityLines.size)
         )
     }
 
@@ -123,7 +123,7 @@ private fun CityLineRow(line: CityLineUi, onClick: () -> Unit) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = if (line.isBidirectional) {
-                            "${line.startStop} ⇄ ${line.endStop}"
+                            "${line.startStop} ↔ ${line.endStop}"
                         } else {
                             "${line.startStop} → ${line.endStop}"
                         },

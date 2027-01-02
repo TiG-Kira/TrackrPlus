@@ -13,8 +13,8 @@ import com.trackr.core.network.provider.rule.RuleInspection
 
 /** 「我的 → 数据源」那一行右侧的状态：内置源显示「内置 · 车来了」等，自定义源显示主机名 / 规则名 */
 internal fun activeSourceLabel(mode: EngineMode, config: CustomSourceConfig): String = when (mode) {
-    EngineMode.CUSTOM -> if (config.isConfigured) customSourceLabel(config) else "内置 · 车来了"
-    else -> "内置 · ${mode.displayName}"
+    EngineMode.CUSTOM -> if (config.isConfigured) customSourceLabel(config) else "内置，车来了"
+    else -> "内置，${mode.displayName}"
 }
 
 /** 「数据源」那一行右侧的状态文字：没接入写「未接入」，接入了显示服务主机名或规则名称 */

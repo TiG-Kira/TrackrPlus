@@ -19,7 +19,7 @@ internal fun shortRepeatText(daysOfWeek: Set<Int>): String = when {
 
 /** 「工作日 07:50 · 325」 */
 internal fun reminderSummary(reminder: ScheduledReminder): String =
-    "${shortRepeatText(reminder.daysOfWeek)} ${reminder.formatTime()} · ${reminder.lineName}"
+    "${shortRepeatText(reminder.daysOfWeek)} ${reminder.formatTime()}，${reminder.lineName}"
 
 /** 「定时提醒」那一行的副标题：最早一条开着的提醒；都关着时说一声；没有提醒为 null */
 internal fun remindersRowSubtitle(reminders: List<ScheduledReminder>): String? {

@@ -2,7 +2,7 @@
 <!-- feature/line 的页面文案（第 28 步从代码里搬出来）。 -->
 <resources>
     <string name="line_reminder_title">新建定时提醒</string>
-    <string name="line_reminder_subtitle">%1$s (开往 %2$s) · %3$s</string>
+    <string name="line_reminder_subtitle">%1$s（开往 %2$s），%3$s</string>
     <string name="line_reminder_repeat">重复周期</string>
     <string name="line_reminder_workdays">工作日</string>
     <string name="line_reminder_everyday">每天</string>
@@ -31,7 +31,7 @@
     <string name="line_detail_hours">运营 %1$s–%2$s</string>
     <string name="line_detail_fare">票价 %1$s</string>
     <string name="line_detail_stop_count">共 %1$s 站</string>
-    <string name="line_detail_timetable">时刻表 ›</string>
+    <string name="line_detail_timetable">时刻表</string>
     <!-- 临时改道提示（部分数据源只在线路名里写「（临时改道）」） -->
     <string name="line_detail_diversion_body">这条线正在%1$s，走向和站点可能和平时不同，以下面的站点为准</string>
     <string name="line_detail_track_this">追踪这班车</string>
@@ -52,7 +52,7 @@
     <string name="line_elder_favorite">收藏</string>
     <string name="line_elder_unfavorite">取消收藏</string>
     <string name="line_elder_no_stop">请先点击「换站」选择上车站点</string>
-    <string name="line_follow_title">单车跟随 · %1$s</string>
+    <string name="line_follow_title">单车跟随 %1$s</string>
     <string name="line_follow_unknown_plate">指定车辆</string>
     <string name="line_follow_heading">开往  %1$s</string>
     <string name="line_follow_gone">这辆车已不在线上（可能已收班或已到达终点）。</string>
@@ -66,9 +66,9 @@
     <string name="line_follow_approaching">即将进站</string>
     <string name="line_follow_next">下一站</string>
     <string name="line_follow_passed">已过</string>
-    <string name="line_follow_track_bus">追这辆车 · 到「%1$s」提醒</string>
+    <string name="line_follow_track_bus">追这辆车，到「%1$s」提醒</string>
     <string name="line_follow_track_bus_hint">仅提醒这辆车，过「%1$s」后自动结束</string>
-    <string name="line_follow_tracking_bus">正在追这辆车 · 结束</string>
+    <string name="line_follow_tracking_bus">正在追这辆车，结束</string>
     <string name="line_follow_tracking_bus_hint">这辆车快到「%1$s」、到站时提醒你</string>
     <string name="line_follow_track_passed">这辆车已开过「%1$s」，换一站或换一辆再追</string>
     <string name="line_follow_next_label">下车后自动追踪</string>
@@ -84,7 +84,7 @@
     <string name="line_list_kind_at_stop">已到站车辆</string>
     <string name="line_list_kind_moving">在途车辆</string>
     <string name="line_list_passed_stop">已过该站</string>
-    <string name="line_list_approaching">还有 %1$s 站 · 正在接近第 %2$s 站</string>
+    <string name="line_list_approaching">还有 %1$s 站，正在接近第 %2$s 站</string>
     <string name="line_list_entering">正在进站</string>
     <string name="line_list_passed">已过站</string>
     <string name="line_list_arrive_at">%1$s 到</string>
@@ -94,7 +94,7 @@
     <string name="line_group_pick_title">放进哪个分组</string>
     <string name="line_group_current">当前分组</string>
     <string name="line_station_order">第 %1$s 站</string>
-    <string name="line_station_buses_on_line">全线 %1$s 辆车在途 · 查看</string>
+    <string name="line_station_buses_on_line">全线 %1$s 辆车在途，查看</string>
     <string name="line_station_no_buses">全线暂无在途车辆</string>
     <string name="line_station_pick_stop">选择候车站</string>
     <string name="line_station_change_stop">换上车站</string>

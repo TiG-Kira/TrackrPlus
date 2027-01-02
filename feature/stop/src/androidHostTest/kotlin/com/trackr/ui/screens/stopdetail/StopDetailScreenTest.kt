@@ -117,9 +117,9 @@ class StopDetailScreenTest {
         }
         composeTestRule.onNodeWithText("FIRST TO ARRIVE").performClick()
         composeTestRule.onNodeWithText("+ 加一条").performClick()
-        composeTestRule.onNodeWithText("I BOARDED · 我上车了").performClick()
+        composeTestRule.onNodeWithText("我上车了").performClick()
         composeTestRule.onNodeWithText("结束").performClick()
-        composeTestRule.onNodeWithText("ALL LINES · 本站全部线路").assertIsDisplayed()
+        composeTestRule.onNodeWithText("本站全部线路").assertIsDisplayed()
         assertEquals(listOf(StopDetailEvent.OpenLine(row19), StopDetailEvent.AddLine,
             StopDetailEvent.ConfirmBoarded, StopDetailEvent.StopWatching), events)
     }
@@ -134,7 +134,7 @@ class StopDetailScreenTest {
                 StopDetailScreen(state.value, { events += it })
             }
         }
-        composeTestRule.onNodeWithText("LINES · 3 条线路").assertIsDisplayed()
+        composeTestRule.onNodeWithText("3 条线路").assertIsDisplayed()
         composeTestRule.onNodeWithTag(LineSortToggleTags.TRIGGER).assertIsDisplayed()
         composeTestRule.onNodeWithText("TRANSFER").assertIsDisplayed()
         composeTestRule.onNodeWithText("→ 蛇口港").performClick()
@@ -144,8 +144,8 @@ class StopDetailScreenTest {
         composeTestRule.runOnIdle {
             state.value = state.value.copy(selecting = true, selectedLineKeys = setOf(row325.key))
         }
-        composeTestRule.onNodeWithText("PICK LINES · 点击勾选").assertIsDisplayed()
-        composeTestRule.onNodeWithText("缺站序 · 暂不可一起等").assertIsDisplayed()
+        composeTestRule.onNodeWithText("点击勾选线路").assertIsDisplayed()
+        composeTestRule.onNodeWithText("缺站序，暂不可一起等").assertIsDisplayed()
         composeTestRule.onNodeWithText("→ 蛇口港").performClick()
         assertEquals(StopDetailEvent.ToggleLine(row19.key), events.last())
     }
@@ -277,7 +277,7 @@ class StopDetailScreenTest {
     fun selectingMode_countsAndActions() {
         setContent(base.copy(selecting = true, selectedLineKeys = setOf("r325", "r19")))
         composeTestRule.onAllNodesWithText("已选 2 条")[0].assertIsDisplayed()
-        composeTestRule.onAllNodesWithText("科技园站 · 往 科技园")[0].assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("科技园站，往 科技园")[0].assertIsDisplayed()
         composeTestRule.onNodeWithText("一起等这 2 条").assertIsEnabled().performClick()
         composeTestRule.onNodeWithText("收藏").performClick()
         composeTestRule.onNodeWithText("→ 科技园").performClick()

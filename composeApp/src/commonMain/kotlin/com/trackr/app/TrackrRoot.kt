@@ -135,6 +135,7 @@ fun TrackrRoot(
     TrackrTheme(
         uiMode = shell.uiMode,
         reducedMotion = reducedMotion,
+        highContrast = shell.highContrast,
     ) {
         CompositionLocalProvider(LocalDensity provides scaledDensity) {
         Surface(modifier = Modifier.fillMaxSize()) {

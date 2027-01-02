@@ -267,7 +267,7 @@ internal object GroupLegTracker {
                 )
                 val next = selectWaitingBus(released, buses.filter { it.busId != candidateId }, boarding, nowMillis)
                 next.copy(
-                    state = next.state.copy(statusSummary = "似乎没赶上这班车，已改为等下一班 · ${next.state.statusSummary}"),
+                    state = next.state.copy(statusSummary = "似乎没赶上这班车，已改为等下一班，${next.state.statusSummary}"),
                     missedBoarding = true
                 )
             }
@@ -408,7 +408,7 @@ internal object GroupLegTracker {
 
         val etaText = formatEtaSeconds(best.etaSeconds)
         val summary = if (etaText.isNotEmpty()) {
-            "${session.lineName} 距上车站 ${session.boardStopName} 还有 $stopsRemaining 站 · $etaText"
+            "${session.lineName} 距上车站 ${session.boardStopName} 还有 $stopsRemaining 站，$etaText"
         } else {
             "${session.lineName} 距上车站 ${session.boardStopName} 还有 $stopsRemaining 站"
         }
@@ -457,7 +457,7 @@ internal object GroupLegTracker {
                         isSignalLost = false,
                         isVirtualBus = true,
                         gpsAssistActive = true,
-                        statusSummary = "GPS 追踪 · 等待定位…",
+                        statusSummary = "定位追踪，等待定位…",
                         updatedAtMillis = nowMillis
                     )
                 )
@@ -496,7 +496,7 @@ internal object GroupLegTracker {
             if (relockId != null) {
                 val relocked = processOnBoard(session.copy(lockedBusId = relockId), buses, null, nowMillis, gpsAssist)
                 return relocked.copy(
-                    state = relocked.state.copy(statusSummary = "已根据定位更正所乘车辆 · ${relocked.state.statusSummary}"),
+                    state = relocked.state.copy(statusSummary = "已根据定位更正所乘车辆，${relocked.state.statusSummary}"),
                     relocked = true
                 )
             }
@@ -530,7 +530,7 @@ internal object GroupLegTracker {
         }
         val summary = when {
             arrivedDrop -> "已到达下车站 ${session.targetStopName}$gpsNote"
-            etaText.isNotEmpty() -> "距下车站 ${session.targetStopName} 还有 $stopsRemaining 站 · $etaText$gpsNote"
+            etaText.isNotEmpty() -> "距下车站 ${session.targetStopName} 还有 $stopsRemaining 站，$etaText$gpsNote"
             else -> "距下车站 ${session.targetStopName} 还有 $stopsRemaining 站$gpsNote"
         }
 
@@ -571,11 +571,11 @@ internal object GroupLegTracker {
         val distanceText = gps.remainingMeters?.takeIf { it > 0 }?.let { RouteProjectionMath.formatDistanceText(it) }
         val lostNote = if (signalLost) "（车辆信号丢失）" else ""
         val summary = when {
-            gps.reachedTarget -> "GPS 追踪$lostNote · 已到达下车站 ${session.targetStopName}"
+            gps.reachedTarget -> "定位追踪$lostNote，已到达下车站 ${session.targetStopName}"
             else -> buildString {
-                append("GPS 追踪$lostNote · 距 ${session.targetStopName} 还有 ${gps.stopsRemaining} 站")
-                if (distanceText != null) append(" · $distanceText")
-                if (etaText.isNotEmpty()) append(" · $etaText")
+                append("定位追踪$lostNote，距 ${session.targetStopName} 还有 ${gps.stopsRemaining} 站")
+                if (distanceText != null) append("，$distanceText")
+                if (etaText.isNotEmpty()) append("，$etaText")
             }
         }
         return LegUpdate(

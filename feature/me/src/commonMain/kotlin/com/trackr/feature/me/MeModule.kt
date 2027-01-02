@@ -2,6 +2,8 @@ package com.trackr.feature.me
 
 import com.trackr.core.data.repository.PendingRuleImportHolder
 import com.trackr.core.domain.platform.AppVersionInfo
+import com.trackr.core.domain.platform.NoSystemSettingsLauncher
+import com.trackr.core.domain.platform.SystemSettingsLauncher
 import com.trackr.core.navigation.ScreenKey
 import com.trackr.ui.screens.me.AboutViewModel
 import com.trackr.ui.screens.me.AmapKeyViewModel
@@ -44,7 +46,8 @@ val meModule = module {
             notificationHealthAccess = getOrNull(),
             boardingTrace = getOrNull(),
             locationSource = getOrNull(),
-            arrivalHistory = getOrNull()
+            arrivalHistory = getOrNull(),
+            systemSettings = getOrNull<SystemSettingsLauncher>() ?: NoSystemSettingsLauncher
         )
     }
     // 换数据源后对城市要等网络，不跟页面走（页面已关闭也要做完）

@@ -440,7 +440,7 @@ private fun MetroEntry(onClick: () -> Unit) {
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = "全国 43 城 · 线路图与站点（静态数据）",
+                    text = "全国 43 城，线路图与站点（静态数据）",
                     style = TrackrTheme.typography.bodySmall,
                     color = TrackrTheme.colorScheme.onSurfaceVariant
                 )

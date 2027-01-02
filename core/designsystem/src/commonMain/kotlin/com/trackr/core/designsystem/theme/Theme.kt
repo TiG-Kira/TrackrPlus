@@ -43,10 +43,11 @@ fun TrackrTheme(
     uiMode: UiMode = UiMode.Standard,
     darkTheme: Boolean = isSystemInDarkTheme(),
     reducedMotion: Boolean = rememberSystemReducedMotion(),
+    highContrast: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val resolved = remember(uiMode, reducedMotion) {
-        ThemeResolver.resolve(uiMode, reducedMotion)
+    val resolved = remember(uiMode, reducedMotion, highContrast) {
+        ThemeResolver.resolve(uiMode, reducedMotion, highContrast)
     }
     val tokens = resolved.tokens
     val trackrColors = tokens.colors(darkTheme)
@@ -67,13 +68,17 @@ fun TrackrTheme(
     ) {
         // 全局唯一视觉底座：miuix 主题（控件颜色 / 字体 / 深色模式均来自 miuix）。
         // 标准版：miuix 默认调色板（页面语义色由 toTrackrColorScheme 同源适配）；
-        // 长辈版：把高对比色板灌进 miuix（toMiuixColors），miuix 控件跟随黑/白高对比。
-        if (uiMode == UiMode.Elder) {
-            val elderScheme = if (darkTheme) ElderDarkColorScheme else ElderLightColorScheme
+        // 长辈版 / 高对比度：把高对比色板灌进 miuix（toMiuixColors），miuix 控件跟随黑/白高对比。
+        if (uiMode == UiMode.Elder || highContrast) {
+            val highContrastScheme = if (uiMode == UiMode.Elder) {
+                if (darkTheme) ElderDarkColorScheme else ElderLightColorScheme
+            } else {
+                if (darkTheme) HighContrastDarkColorScheme else HighContrastLightColorScheme
+            }
             MiuixTheme(
-                colors = remember(darkTheme) { elderScheme.toMiuixColors() },
+                colors = remember(highContrastScheme) { highContrastScheme.toMiuixColors() },
             ) {
-                MiuixThemeContent(colorScheme = elderScheme) { content() }
+                MiuixThemeContent(colorScheme = highContrastScheme) { content() }
             }
         } else {
             MiuixTheme(

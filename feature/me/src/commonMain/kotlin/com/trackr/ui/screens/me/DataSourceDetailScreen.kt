@@ -91,9 +91,9 @@ fun DataSourceDetailScreen(
         else -> "数据源详情"
     }
     val pageSubtitle = when {
-        rule != null -> "JSON RULE · SCHEMA V1"
-        isProtocol -> "SELF-HOSTED · PROTOCOL V1"
-        else -> "DATA SOURCE"
+        rule != null -> "JSON 规则，结构版本 1"
+        isProtocol -> "自建服务，协议版本 1"
+        else -> "数据源"
     }
     val isActive = when {
         rule != null -> rule.active
@@ -172,7 +172,7 @@ fun DataSourceDetailScreen(
             if (rule == null && !isProtocol) {
                 item(key = "not_found") {
                     SettingsFormGroup(padding = 20, gap = 6) {
-                        InstrumentLabel("NOT FOUND", size = 11)
+                        InstrumentLabel("未找到", size = 11)
                         Text("这份规则已不存在或已被删除。", fontSize = 14.sp, color = colors.onSurfaceVariant)
                     }
                 }
@@ -209,7 +209,7 @@ fun DataSourceDetailScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         SignalDot()
-                                        InstrumentLabel("ACTIVE · 使用中", color = ink, size = 11)
+                                        InstrumentLabel("使用中", color = ink, size = 11)
                                     }
                                     InstrumentLabel(
                                         text = "当前正用于全部实时公交查询",
@@ -238,7 +238,7 @@ fun DataSourceDetailScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         SignalDot(colors.outline)
-                                        InstrumentLabel("INACTIVE · 未启用", color = colors.onSurface, size = 11)
+                                        InstrumentLabel("未启用", color = colors.onSurface, size = 11)
                                     }
                                     InstrumentLabel("点击右侧按钮切换为当前数据源", size = 10)
                                 }
@@ -265,7 +265,7 @@ fun DataSourceDetailScreen(
                         val summary = rule.summary
                         if (summary != null && summary.capabilities.isNotEmpty()) {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                InstrumentLabel("CAPABILITIES · 支持能力", size = 10)
+                                InstrumentLabel("支持能力", size = 10)
                                 FlowRow(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -284,7 +284,7 @@ fun DataSourceDetailScreen(
                         }
 
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            InstrumentLabel("DOMAINS · 允许访问的域名", size = 10)
+                            InstrumentLabel("允许访问的域名", size = 10)
                             if (summary != null && summary.hosts.isNotEmpty()) {
                                 summary.hosts.forEach { host ->
                                     DomainAuditRow(host = host.host, receivesLocation = host.receivesLocation)
@@ -303,7 +303,7 @@ fun DataSourceDetailScreen(
                     val tokenChanged = ruleTokenInput.trim() != rule.token
                     SettingsFormGroup(padding = 18, gap = 12) {
                         DashRow {
-                            InstrumentLabel("ACCESS TOKEN · 访问令牌", Modifier.weight(1f), size = 10)
+                            InstrumentLabel("访问令牌", Modifier.weight(1f), size = 10)
                             if (rule.token.isNotBlank()) {
                                 InstrumentLabel("已配置", color = TrackrTheme.colors.go, size = 10)
                             }
@@ -346,7 +346,7 @@ fun DataSourceDetailScreen(
                 item(key = "protocol_edit") {
                     SettingsFormGroup(padding = 18, gap = 14) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            InstrumentLabel("ENDPOINT URL · 服务地址", size = 10)
+                            InstrumentLabel("服务地址", size = 10)
                             SettingsInputField(
                                 value = state.baseUrlInput,
                                 onValueChange = { onEvent(DataSourceEvent.EditBaseUrl(it)) },
@@ -363,7 +363,7 @@ fun DataSourceDetailScreen(
                             }
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            InstrumentLabel("ACCESS TOKEN · 访问令牌（可选）", size = 10)
+                            InstrumentLabel("访问令牌（可选）", size = 10)
                             SettingsInputField(
                                 value = state.protocolTokenInput,
                                 onValueChange = { onEvent(DataSourceEvent.EditProtocolToken(it)) },

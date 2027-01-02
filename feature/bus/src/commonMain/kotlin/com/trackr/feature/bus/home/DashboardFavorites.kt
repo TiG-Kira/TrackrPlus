@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.trackr.core.designsystem.theme.TrackrColorScheme
 import com.trackr.core.designsystem.theme.TrackrTheme
+import com.trackr.core.designsystem.ui.Icon
 import com.trackr.core.designsystem.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.trackr.core.designsystem.resources.Res
 import com.trackr.core.designsystem.resources.action_edit
+import com.trackr.core.designsystem.resources.ic_chevron_right
 import com.trackr.core.designsystem.theme.groupAccentColor
 import com.trackr.core.model.FavoriteGroup
 import com.trackr.feature.bus.resources.Res as BusRes
@@ -57,6 +59,7 @@ import com.trackr.ui.motion.TrackrSharedKey
 import com.trackr.ui.motion.trackrLineOriginSharedBounds
 import com.trackr.ui.motion.trackrPreActivateLineAnchor
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 internal fun DashboardFavoritesHeader(state: BusHomeUiState, hasAny: Boolean, onEvent: (BusHomeEvent) -> Unit, showCreate: Boolean) {
@@ -95,7 +98,7 @@ internal fun DashboardFavoritesHeader(state: BusHomeUiState, hasAny: Boolean, on
         }
         if (hasAny) {
             val edit = stringResource(Res.string.action_edit)
-            InstrumentLabel("EDIT", Modifier.clickable { onEvent(BusHomeEvent.EditFavorites) }
+            InstrumentLabel(edit, Modifier.clickable { onEvent(BusHomeEvent.EditFavorites) }
                 .semantics { contentDescription = edit }.testTag(BusHomeTags.EDIT_FAVORITES)
                 .padding(vertical = 4.dp), size = 11)
         }
@@ -167,7 +170,7 @@ internal fun LazyGridScope.dashboardFavorites(
                     is FavoriteRowUi.Route -> {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            InstrumentLabel("ROUTE", Modifier.weight(1f))
+                            InstrumentLabel("路线", Modifier.weight(1f))
                             row.groupColor?.let { SignalDot(groupAccentColor(it)) }
                             if (row.legCount > 1) InstrumentLabel("${row.legCount - 1} 换乘")
                         }
@@ -179,14 +182,21 @@ internal fun LazyGridScope.dashboardFavorites(
                                 Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     row.lines.forEachIndexed { index, name ->
-                                        if (index > 0) InstrumentLabel("••")
+                                        if (index > 0) {
+                                            Icon(
+                                                imageVector = vectorResource(Res.drawable.ic_chevron_right),
+                                                contentDescription = null,
+                                                modifier = Modifier.size(14.dp),
+                                                tint = TrackrTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
                                         TileBadge(name)
                                     }
                                 }
                             }
                         }
                         // 收藏路线不带规划耗时，展示真实程数。
-                        if (row.legCount > 0) MatrixMetric(if (row.legCount == 1) "1 LEG" else "${row.legCount} LEGS", 22)
+                        if (row.legCount > 0) MatrixMetric("${row.legCount} 程", 22)
                     }
                     is FavoriteRowUi.Station -> Unit
                 }
@@ -210,7 +220,7 @@ private fun StationTile(row: FavoriteRowUi.Station, modifier: Modifier) {
                 StationStatus.Ready -> Row(Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     row.lines.forEachIndexed { index, line ->
-                        TileBadge("${line.lineName} · ${line.arrival.readout(short = true)}",
+                        TileBadge("${line.lineName}，${line.arrival.readout(short = true)}",
                             ink = if (index == 0) TrackrTheme.colorScheme.onSurface else TrackrTheme.colorScheme.onSurfaceVariant)
                     }
                 }

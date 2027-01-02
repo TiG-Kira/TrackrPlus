@@ -68,7 +68,7 @@ class BusFollowContentTest {
         }
 
         // 验证标题与车牌
-        composeTestRule.onNodeWithText("单车跟随 · 沪A1234").assertIsDisplayed()
+        composeTestRule.onNodeWithText("单车跟随 沪A1234").assertIsDisplayed()
         composeTestRule.onNodeWithText("开往  上海体育馆").assertIsDisplayed()
 
         // 验证统计概要卡
@@ -166,13 +166,13 @@ class BusFollowContentTest {
             }
         }
 
-        composeTestRule.onNodeWithText("BUS FOLLOW · 闽B03379D").assertIsDisplayed()
-        composeTestRule.onNodeWithText("3 MIN").assertIsDisplayed()
+        composeTestRule.onNodeWithText("单车跟随 闽B03379D").assertIsDisplayed()
+        composeTestRule.onNodeWithText("3 分钟").assertIsDisplayed()
         composeTestRule.onNodeWithText("已进站停靠").assertIsDisplayed()
         composeTestRule.onNodeWithText("下一站").assertIsDisplayed()
         composeTestRule.onNodeWithText("返回").performClick()
         org.junit.Assert.assertTrue(backClicked)
-        composeTestRule.onNodeWithText("追这辆车 · 到「上海体育馆」提醒").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("追这辆车，到「上海体育馆」提醒").performScrollTo().performClick()
         org.junit.Assert.assertTrue(trackClicked)
     }
 

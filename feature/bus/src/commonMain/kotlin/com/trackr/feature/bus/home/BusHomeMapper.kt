@@ -89,7 +89,7 @@ internal object BusHomeMapper {
         // GPS 虚拟「当前车辆」：卡片上标注来源（车载信号丢失 / 剩 -1 站 / 车队外调无数据时靠定位报站）
         val loadingDetail = when {
             state.stopsRemaining < 0 -> state.statusSummary.ifBlank { display.detail }
-            state.isVirtualBus -> joinDot(display.detail, "当前车辆 · GPS 追踪中")
+            state.isVirtualBus -> joinDot(display.detail, "当前车辆，定位追踪中")
             else -> display.detail
         }
         val group = session.group
@@ -100,7 +100,7 @@ internal object BusHomeMapper {
                     key = key,
                     sessionId = session.sessionId,
                     // 一起等上车后只追坐上的那辆，到终点结束
-                    title = joinDot("一起等 · 已上 ${state.lineName}", watch.stopName),
+                    title = joinDot("一起等，已上 ${state.lineName}", watch.stopName),
                     arrival = ArrivalUi.of(display),
                     detail = joinDot("坐到 ${state.targetStopName}", loadingDetail),
                     open = open,
@@ -116,14 +116,14 @@ internal object BusHomeMapper {
                     "一起等 ${watched.size} 条"
                 } else ""
                 val phaseText = when {
-                    state.isPausedAtMetro -> "${state.pausedAtMetro} 地铁段 · 暂无法追踪，点通知「继续」追踪下一程公交"
-                    state.isPausedAtWaypoint -> "已到途经点 ${state.pausedAtWaypoint} · 点通知「继续」前往下一程"
-                    state.legPhase == LegPhase.ON_BOARD -> "已上 ${state.lineName} · 到 ${state.targetStopName}下车"
+                    state.isPausedAtMetro -> "${state.pausedAtMetro} 地铁段暂无法追踪，点通知「继续」追踪下一程公交"
+                    state.isPausedAtWaypoint -> "已到途经点 ${state.pausedAtWaypoint}，点通知「继续」前往下一程"
+                    state.legPhase == LegPhase.ON_BOARD -> "已上 ${state.lineName}，到 ${state.targetStopName}下车"
                     session.isMultiLineWaiting -> {
                         val names = watched.joinToString("、") { it.line.lineName }
-                        "${state.boardStopName.ifBlank { state.targetStopName }}上车 · $names"
+                        "${state.boardStopName.ifBlank { state.targetStopName }}上车，$names"
                     }
-                    else -> "${state.lineName} · ${state.boardStopName.ifBlank { state.targetStopName }}上车"
+                    else -> "${state.lineName}，${state.boardStopName.ifBlank { state.targetStopName }}上车"
                 }
                 listOf(
                     TrackingCardUi(
@@ -420,7 +420,7 @@ internal object BusHomeMapper {
         val lines = route.legs.mapNotNull { it.primaryLine?.lineName?.takeIf(String::isNotBlank) }
         val transfers = route.legs.size - 1
         val linesText = joinDot(
-            lines.joinToString(" › "),
+            lines.joinToString(" → "),
             if (transfers > 0) "换乘 $transfers 次" else ""
         )
         return FavoriteRowUi.Route(
@@ -613,8 +613,8 @@ internal object BusHomeMapper {
         }
     }
 
-    /** 用「 · 」连起非空的几段 */
-    fun joinDot(vararg parts: String): String = parts.filter { it.isNotBlank() }.joinToString(" · ")
+    /** 用逗号连起非空的几段 */
+    fun joinDot(vararg parts: String): String = parts.filter { it.isNotBlank() }.joinToString("，")
 
     private fun <T : Any> reuseList(old: List<T>, new: List<T>, key: (T) -> String): List<T> {
         if (old == new) return old

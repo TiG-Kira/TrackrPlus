@@ -44,4 +44,22 @@ class EntryStopResolverTest {
         assertNull(resolveEntryStop(stops, ""))
         assertNull(resolveEntryStop(stops, "外滩"))
     }
+
+    @Test
+    fun resolveAlight_prefersMatchingStopAfterBoard() {
+        // 上车站 2（人民广场）：下车站取 3 上海体育馆
+        assertEquals(3, resolveAlightStopOrder(stops, "上海体育馆", boardOrder = 2))
+        // 同名「人民广场」有 2 和 4，取在上车站之后的 4
+        assertEquals(4, resolveAlightStopOrder(stops, "人民广场", boardOrder = 2))
+        // 下车站全在上车站前面：方向不对，不高亮
+        assertNull(resolveAlightStopOrder(stops, "汉口路", boardOrder = 2))
+    }
+
+    @Test
+    fun resolveAlight_canResolveBoardFromName_andMatchCoreName() {
+        assertEquals(3, resolveAlightStopOrder(stops, "上海体育馆(公交站)", boardStopName = "人民广场"))
+        assertEquals(4, resolveAlightStopOrder(stops, "人民广场", boardStopName = "汉口路"))
+        assertNull(resolveAlightStopOrder(stops, "外滩", boardStopName = "汉口路"))
+        assertNull(resolveAlightStopOrder(stops, "上海体育馆"))
+    }
 }

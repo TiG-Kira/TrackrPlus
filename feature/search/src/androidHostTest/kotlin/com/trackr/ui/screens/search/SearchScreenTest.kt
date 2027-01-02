@@ -149,7 +149,7 @@ class SearchScreenTest {
     fun stopRow_showsLinesAndDistance_clickOpensStop() {
         show(SearchUiState(currentCity = city, searchQuery = "人民", searchResult = result))
 
-        composeTestRule.onNodeWithText("49路 · 71路").assertExists()
+        composeTestRule.onNodeWithText("49路，71路").assertExists()
         composeTestRule.onNodeWithText("350米").assertExists()
         composeTestRule.onNodeWithText("人民广场").performClick()
 

@@ -28,6 +28,7 @@ object LegacyPrefs {
     const val KEY_SHOW_ON_LOCK_SCREEN = "show_on_lock_screen"
     const val KEY_ALERT_THRESHOLD_STOPS = "alert_threshold_stops"
     const val KEY_UI_MODE = "ui_mode"
+    const val KEY_HIGH_CONTRAST = "high_contrast"
     const val KEY_THEME_MODE = "theme_mode"
     const val KEY_THEME_COLORS = "theme_colors"
     const val KEY_UX_PROFILE = "ux_profile"

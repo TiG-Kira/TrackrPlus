@@ -58,7 +58,7 @@ class BusHomeMapperStationTest {
         val row = rowOf(platform)
 
         assertEquals("station_034_LEGACY_SOURCE_科技园", row.key)
-        assertEquals("科技园 · 往北", row.title)
+        assertEquals("科技园，往北", row.title)
         assertEquals(StationStatus.Ready, row.status)
         // 纯数字/字母+数字路号按显示规范补「路」字
         assertEquals(listOf("19路", "325路", "M194路"), row.lines.map { it.lineName })

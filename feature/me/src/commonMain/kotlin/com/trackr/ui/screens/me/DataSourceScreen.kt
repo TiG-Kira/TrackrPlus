@@ -108,7 +108,7 @@ fun DataSourceScreen(
             TrackrTheme.kit.topBar.Render(bento = {
                 DashTop(
                     title = stringResource(MeRes.string.me_data_source),
-                    subtitle = if (totalCount > 0) "DATA SOURCES · $totalCount" else "DATA SOURCES",
+                    subtitle = if (totalCount > 0) "共 $totalCount 个数据源" else "数据源",
                     back = { onEvent(DataSourceEvent.Back) },
                     actions = { Spacer(Modifier.size(44.dp)) }
                 )
@@ -152,7 +152,7 @@ fun DataSourceScreen(
                     ActiveSourceHeroTile(
                         title = activeRule.name,
                         subtitle = if (activeRule.hostCount > 1) {
-                            "${activeRule.hosts.substringBefore("、")} · ${activeRule.hostCount} HOSTS"
+                            "${activeRule.hosts.substringBefore("、")}，${activeRule.hostCount} 个域名"
                         } else {
                             activeRule.hosts
                         },
@@ -167,7 +167,7 @@ fun DataSourceScreen(
                     ActiveSourceHeroTile(
                         title = state.protocolHost.ifBlank { "自建服务" },
                         subtitle = state.protocolBaseUrl,
-                        typeBadge = "PROTOCOL V1",
+                        typeBadge = "协议 1",
                         testTag = "saved_protocol",
                         onDisconnect = { confirmDisconnect = true },
                         onOpenDetail = { onEvent(DataSourceEvent.OpenProtocolDetail) }
@@ -187,7 +187,7 @@ fun DataSourceScreen(
                 item(key = "other_header") {
                     TrackrTheme.kit.settingsRows.Render(classic = {
                         Text(
-                            "已添加 · 点圆点切换，点卡片看详情",
+                            "已添加，点圆点切换，点卡片看详情",
                             modifier = Modifier.padding(start = 4.dp, top = 8.dp),
                             style = TrackrTheme.typography.labelLarge,
                             color = colors.onSurfaceVariant
@@ -199,10 +199,10 @@ fun DataSourceScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             InstrumentLabel(
-                                text = if (state.active != null) "OTHER SOURCES · 已添加" else "SOURCES · 已添加",
+                                text = if (state.active != null) "其他数据源，已添加" else "数据源，已添加",
                                 size = 11
                             )
-                            InstrumentLabel("点圆点切换 · 点卡片看详情", size = 10)
+                            InstrumentLabel("点圆点切换，点卡片看详情", size = 10)
                         }
                     })
                 }
@@ -224,7 +224,7 @@ fun DataSourceScreen(
                         InactiveSourceTile(
                             title = state.protocolHost.ifBlank { "自建服务" },
                             subtitle = state.protocolBaseUrl,
-                            typeBadge = "PROTOCOL V1",
+                            typeBadge = "协议 1",
                             rowTag = "saved_protocol",
                             switchTag = "switch_protocol",
                             onSwitch = { onEvent(DataSourceEvent.UseProtocol) },
@@ -293,7 +293,7 @@ private fun BuiltinSourceHeroTile(
             ) {
                 Icon(vectorResource(Res.drawable.ic_check), null, Modifier.size(16.dp), tint = colors.onPrimaryContainer)
                 Text(
-                    "使用中 · 内置数据源",
+                    "使用中，内置数据源",
                     style = TrackrTheme.typography.labelMedium,
                     color = colors.onPrimaryContainer
                 )
@@ -316,9 +316,9 @@ private fun BuiltinSourceHeroTile(
 
 /** 内置源展示顺序与说明（车来了 / 掌公数据 / 灵致数据） */
 private val BUILTIN_SOURCES = listOf(
-    Triple(EngineMode.CHELAILE, "车来了", "全国 400+ 城市实时公交 · 自动按定位选城"),
-    Triple(EngineMode.MYGOLBS, "掌公数据", "掌上公交全国实时数据 · 县级城市覆盖广"),
-    Triple(EngineMode.LENZ, "灵致数据", "朗斯掌上出行 · 县级线路与掌上出行时刻表"),
+    Triple(EngineMode.CHELAILE, "车来了", "全国 400+ 城市实时公交，自动按定位选城"),
+    Triple(EngineMode.MYGOLBS, "掌公数据", "掌上公交全国实时数据，县级城市覆盖广"),
+    Triple(EngineMode.LENZ, "灵致数据", "朗斯掌上出行，县级线路与掌上出行时刻表"),
 )
 
 @Composable
@@ -394,7 +394,7 @@ private fun ActiveSourceHeroTile(
                 ) {
                     Icon(vectorResource(Res.drawable.ic_check), null, Modifier.size(16.dp), tint = colors.onPrimaryContainer)
                     Text(
-                        "使用中 · $typeBadge",
+                        "使用中，$typeBadge",
                         style = TrackrTheme.typography.labelMedium,
                         color = colors.onPrimaryContainer
                     )
@@ -434,7 +434,7 @@ private fun ActiveSourceHeroTile(
         ) {
             DashRow {
                 SignalDot()
-                InstrumentLabel("ACTIVE · 使用中", Modifier.weight(1f), color = ink.copy(alpha = 0.85f), size = 10)
+                InstrumentLabel("使用中", Modifier.weight(1f), color = ink.copy(alpha = 0.85f), size = 10)
                 DashChip(label = typeBadge, background = chipBg, ink = ink, size = 10)
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

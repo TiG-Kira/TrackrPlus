@@ -132,7 +132,7 @@ fun CityPickerItemRow(
                             color = TrackrTheme.colorScheme.surfaceVariant
                         ) {
                             Text(
-                                text = listOf(prov, trail).filter { it.isNotBlank() }.joinToString(" · "),
+                                text = listOf(prov, trail).filter { it.isNotBlank() }.joinToString("，"),
                                 fontSize = 11.sp,
                                 color = TrackrTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -392,7 +392,7 @@ fun CityPickerBottomSheet(
                                 Spacer(modifier = Modifier.width(4.dp))
                                 val locatedLabel = locatedCity?.let { loc ->
                                     val trail = loc.prefectureTrail()
-                                    if (trail.isNotBlank()) "${loc.cityName} · $trail" else loc.cityName
+                                    if (trail.isNotBlank()) "${loc.cityName}，$trail" else loc.cityName
                                 }
                                 Text(
                                     text = if (locatedLabel != null) {

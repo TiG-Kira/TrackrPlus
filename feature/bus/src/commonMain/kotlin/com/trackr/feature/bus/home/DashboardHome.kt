@@ -67,9 +67,10 @@ import org.jetbrains.compose.resources.vectorResource
 internal fun ArrivalUi.readout(short: Boolean = false): String {
     val minutes = big.removeSuffix(" 分钟").toIntOrNull()
     return when {
-        big == "已进站" || big == "即将进站" -> "NOW"
+        big == "已进站" -> "到站"
+        big == "即将进站" -> "即到"
         big == "— 分钟" -> "正在查车…"
-        minutes != null && big.endsWith(" 分钟") -> if (short) "${minutes}M" else "$minutes MIN"
+        minutes != null && big.endsWith(" 分钟") -> if (short) "${minutes}分" else "$minutes 分钟"
         else -> big
     }
 }
@@ -176,11 +177,11 @@ private fun DashboardWatchHeroCard(
     val end = stringResource(Res.string.action_end)
     val large = LocalDensity.current.fontScale > 1.25f
     val readout = card.arrival.readout()
-    val headerLabel = if (card.stopName.isNotBlank()) "WATCHING $watchCount · ${card.stopName}" else "WATCHING $watchCount LINES"
+    val headerLabel = if (card.stopName.isNotBlank()) "在 ${card.stopName} 等 $watchCount 条" else "一起等 $watchCount 条线路"
     val stopsDetail = when {
-        stops == 0 -> card.arrival.small.ifBlank { "NOW" }
-        stops == 1 -> "1 STOP AWAY"
-        stops > 1 -> "$stops STOPS AWAY"
+        stops == 0 -> card.arrival.small.ifBlank { "到站" }
+        stops == 1 -> "还有 1 站"
+        stops > 1 -> "还有 $stops 站"
         else -> card.detail
     }
     Surface(
@@ -249,7 +250,7 @@ private fun DashboardWatchHeroCard(
                     )
                     InstrumentLabel(stopsDetail, Modifier.weight(1f), muted)
                     InstrumentLabel(
-                        "END",
+                        end,
                         Modifier.clip(CircleShape)
                             .background(ink.copy(alpha = 0.09f))
                             .clickable { onEvent(BusHomeEvent.StopTracking(card.sessionId, null)) }
@@ -275,9 +276,9 @@ private fun DashboardWatchMiniTile(
     val end = stringResource(Res.string.action_end)
     val readout = card.arrival.readout()
     val stopsText = when {
-        card.stopsRemaining == 0 -> "NOW"
-        card.stopsRemaining == 1 -> "1 STOP"
-        card.stopsRemaining > 1 -> "${card.stopsRemaining} STOPS"
+        card.stopsRemaining == 0 -> "到站"
+        card.stopsRemaining == 1 -> "还有 1 站"
+        card.stopsRemaining > 1 -> "还有 ${card.stopsRemaining} 站"
         else -> card.arrival.small.ifBlank { card.detail }
     }
     Column(
@@ -320,7 +321,7 @@ private fun DashboardWatchMiniTile(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                if (readout == "NOW") SignalDot()
+                if (readout == "到站" || readout == "即到") SignalDot()
                 MatrixMetric(readout, 22, description = card.arrival.big)
             }
             Box(
@@ -362,7 +363,7 @@ internal fun DashboardTrackingCard(card: TrackingCardUi, onEvent: (BusHomeEvent)
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SignalDot()
-                InstrumentLabel("LIVE TRACKING", color = ink.copy(alpha = .85f), size = 11)
+                InstrumentLabel("实时追踪", color = ink.copy(alpha = .85f), size = 11)
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                     InstrumentLabel(BusHomeMapper.joinDot(card.open.lineName, card.plate),
                         color = muted, size = 11)
@@ -378,8 +379,8 @@ internal fun DashboardTrackingCard(card: TrackingCardUi, onEvent: (BusHomeEvent)
                     val detail = when {
                         context || stops < 0 -> card.detail
                         stops == 0 -> card.arrival.small
-                        stops == 1 -> "1 STOP AWAY"
-                        else -> "$stops STOPS AWAY"
+                        stops == 1 -> "还有 1 站"
+                        else -> "还有 $stops 站"
                     }
                     if (detail.isNotBlank()) Text(detail, color = muted, fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp, lineHeight = 15.sp)
@@ -403,7 +404,7 @@ internal fun DashboardTrackingCard(card: TrackingCardUi, onEvent: (BusHomeEvent)
                         dotSize = 8.dp, accentColor = colors.secondary, activeColor = ink
                     )
                     InstrumentLabel(card.direction, Modifier.weight(1f), muted)
-                    InstrumentLabel("END", Modifier.clip(CircleShape).background(ink.copy(alpha = .09f))
+                    InstrumentLabel(end, Modifier.clip(CircleShape).background(ink.copy(alpha = .09f))
                         .clickable { onEvent(BusHomeEvent.StopTracking(card.sessionId, card.watchLineId)) }
                         .semantics { contentDescription = end }.testTag(BusHomeTags.STOP_TRACKING)
                         .padding(horizontal = 12.dp, vertical = 4.dp), ink)
@@ -413,8 +414,8 @@ internal fun DashboardTrackingCard(card: TrackingCardUi, onEvent: (BusHomeEvent)
     }
 }
 
-internal fun distanceLabel(meters: Int): String = if (meters < 1000) "${meters}M" else
-    "${meters / 1000}.${meters / 100 % 10}KM"
+internal fun distanceLabel(meters: Int): String = if (meters < 1000) "${meters} 米" else
+    "${meters / 1000}.${meters / 100 % 10} 公里"
 
 @Composable
 internal fun DashboardShortcuts(
@@ -441,7 +442,7 @@ internal fun DashboardShortcuts(
                 Column {
                     Text(stringResource(Res.string.transit_code), fontWeight = FontWeight.Medium,
                         fontSize = 14.sp, lineHeight = 20.sp)
-                    InstrumentLabel("QUICK PAY")
+                    InstrumentLabel("乘车码")
                 }
             }
         }
@@ -453,7 +454,7 @@ internal fun DashboardShortcuts(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Column(Modifier.weight(1f)) {
-                    InstrumentLabel("NEAREST")
+                    InstrumentLabel("最近站点")
                     Text(nearest.name, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 19.sp,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }

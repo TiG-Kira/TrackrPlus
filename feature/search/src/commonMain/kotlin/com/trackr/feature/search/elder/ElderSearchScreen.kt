@@ -211,7 +211,7 @@ fun ElderSearchScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(text = row.stop.name, style = TrackrTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                val sub = listOf(row.distance, row.lineNames).filter { it.isNotBlank() }.joinToString(" · ")
+                                val sub = listOf(row.distance, row.lineNames).filter { it.isNotBlank() }.joinToString("，")
                                 if (sub.isNotBlank()) {
                                     Text(text = sub, style = TrackrTheme.typography.bodyLarge, color = TrackrTheme.colorScheme.onSurfaceVariant)
                                 }

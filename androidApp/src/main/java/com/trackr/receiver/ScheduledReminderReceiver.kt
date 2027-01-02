@@ -189,7 +189,7 @@ class ScheduledReminderReceiver : BroadcastReceiver(), KoinComponent {
                         LineOperatingState.SUSPENDED -> "线路临时停运"
                         else -> "暂无在途车辆"
                     }
-                    val contentText = "开往 ${reminder.endStopName} · 目标站：${reminder.targetStopName}"
+                    val contentText = "开往 ${reminder.endStopName}，目标站：${reminder.targetStopName}"
                     return summaryText to contentText
                 }
             }
@@ -322,7 +322,7 @@ class ScheduledReminderReceiver : BroadcastReceiver(), KoinComponent {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID_SCHEDULED)
             .setSmallIcon(theme.icon)
             .setColor(theme.accent)
-            .setContentTitle("${reminder.lineName} · $titleSummary")
+            .setContentTitle("${reminder.lineName}，$titleSummary")
             .setContentText(content)
             .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

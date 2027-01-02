@@ -1552,6 +1552,7 @@ class LineDetailViewModelTest {
         val state = viewModel.uiState.value
         assertEquals("人民广场", state.selectedStop?.name)
         assertEquals(2, state.entryStopOrder)
+        assertEquals(3, state.entryAlightStopOrder)
         assertEquals("line_001", state.static?.line?.lineId)
         assertEquals(listOf<Int?>(1, 2), fakeRepository.realtime.lineDetailTargetOrders)
     }
@@ -1578,9 +1579,27 @@ class LineDetailViewModelTest {
         assertEquals("line_002", state.static?.line?.lineId)
         assertEquals("r2", state.selectedStop?.stopId)
         assertEquals(2, state.entryStopOrder)
+        assertEquals(3, state.entryAlightStopOrder)
         // 之后的请求（含轮询）都走反向
         assertEquals("line_002", fakeRepository.realtime.lineDetailCalls.last())
         assertEquals(2, fakeRepository.realtime.lineDetailTargetOrders.last())
+    }
+
+    /** 换向后下车站跑到上车站前面：清掉下车站高亮，不误导 */
+    @Test
+    fun switchDirection_clearsAlightHighlightWhenAlightIsNowBeforeBoard() = runTest(main.dispatcher) {
+        val viewModel = createViewModel(targetOrder = 1, boardStopName = "人民广场", alightStopName = "上海体育馆")
+        testScheduler.runCurrent()
+        assertEquals(3, viewModel.uiState.value.entryAlightStopOrder)
+
+        fakeRepository.lineDetailResult = Result.success(reverseDetail())
+        viewModel.switchOppositeDirection()
+        testScheduler.runCurrent()
+
+        val state = viewModel.uiState.value
+        assertEquals("line_002", state.static?.line?.lineId)
+        assertEquals("人民广场", state.selectedStop?.name)
+        assertNull(state.entryAlightStopOrder)
     }
 
     /** 两个方向都未找到这个站名：退回原来的站序逻辑 */
@@ -1591,6 +1610,7 @@ class LineDetailViewModelTest {
 
         assertEquals("上海体育馆", viewModel.uiState.value.selectedStop?.name)
         assertEquals("line_001", viewModel.uiState.value.static?.line?.lineId)
+        assertNull(viewModel.uiState.value.entryAlightStopOrder)
     }
 
     /**

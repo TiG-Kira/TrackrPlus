@@ -191,7 +191,7 @@ class LiveProgressNotificationHelperTest {
         val title = notifApproaching.extras.getCharSequence("android.title")?.toString().orEmpty()
         val text = notifApproaching.extras.getCharSequence("android.text")?.toString().orEmpty()
         assertTrue("标题应包含线路名", title.contains("49路"))
-        assertEquals("上海体育馆：2 分钟 · 即将进站", text)
+        assertEquals("上海体育馆：2 分钟，即将进站", text)
         assertTrue("正文不应包含剩 0 站", !text.contains("剩 0 站"))
         assertFalse("未停靠不写已进站", text.contains("已进站"))
         assertEquals("即将进站", liveNotifier.shortCriticalTextFor(stateApproaching))
@@ -257,7 +257,7 @@ class LiveProgressNotificationHelperTest {
         val texts = liveNotifier.buildTexts(waitingState(), nextLineName = "M492")
         assertEquals("B612路 4 分钟到 科技园", texts.title)
         assertEquals("还有 2 站", texts.content)
-        assertEquals("第 1/2 程 · 等车", texts.subText)
+        assertEquals("第 1/2 程，等车", texts.subText)
 
         val noEta = liveNotifier.buildTexts(waitingState().copy(etaSeconds = -1))
         assertEquals("B612路 还有 2 站到 科技园", noEta.title)
@@ -271,7 +271,7 @@ class LiveProgressNotificationHelperTest {
         // 真正停靠才算「已进站」；只有 ETA 进站但未停靠是「即将进站」（见 ArrivalText.stateForSession）
         val arrived = waitingState().copy(stopsRemaining = 0, etaSeconds = 30, isBusArrivedAtStop = true)
         val arrivedTexts = liveNotifier.buildTexts(arrived)
-        assertEquals("B612路 已进站 · 科技园", arrivedTexts.title)
+        assertEquals("B612路 已进站，科技园", arrivedTexts.title)
         assertEquals("快去上车，上车后点「我已上车」", arrivedTexts.content)
         assertEquals("已进站", liveNotifier.shortCriticalTextFor(arrived))
     }
@@ -291,12 +291,12 @@ class LiveProgressNotificationHelperTest {
             pinnedBusId = "bus-2",
             pinnedPlate = "闽A06303D"
         )
-        assertEquals("只追 闽A06303D · 第23站", liveNotifier.buildTexts(pinned).subText)
+        assertEquals("只追 闽A06303D，第23站", liveNotifier.buildTexts(pinned).subText)
         val arrived = liveNotifier.buildTexts(pinned.copy(stopsRemaining = 0, isBusArrivedAtStop = true, etaSeconds = 0))
         // 实时下一站就是下车站（stopsRemaining=0）→ 不追加实时站行，标题已经写了「请下车」
         assertEquals("长乐职专站：已进站，请下车", arrived.content)
         // 不指定车时照旧
-        assertEquals("候车追踪 · 第23站", liveNotifier.buildTexts(pinned.copy(pinnedBusId = null)).subText)
+        assertEquals("候车追踪，第23站", liveNotifier.buildTexts(pinned.copy(pinnedBusId = null)).subText)
     }
 
     @Test
@@ -304,13 +304,13 @@ class LiveProgressNotificationHelperTest {
         // 没锁到实时站名（数据源没给）时不追加实时站行
         val texts = liveNotifier.buildTexts(onBoardState(), nextLineName = "M492")
         assertEquals("还有 2 站在 深大北门 下车", texts.title)
-        assertEquals("约 5 分钟 · 下车后换乘 M492路 · 科技园 → 深大北门", texts.content)
-        assertEquals("第 1/2 程 · 乘车", texts.subText)
+        assertEquals("约 5 分钟，下车后换乘 M492路，科技园 → 深大北门", texts.content)
+        assertEquals("第 1/2 程，乘车", texts.subText)
 
         // 最后一程不写换乘
         val last = liveNotifier.buildTexts(onBoardState().copy(currentLegIndex = 1), nextLineName = null)
         assertFalse(last.content.contains("换乘"))
-        assertEquals("第 2/2 程 · 乘车", last.subText)
+        assertEquals("第 2/2 程，乘车", last.subText)
     }
 
     @Test
@@ -322,34 +322,34 @@ class LiveProgressNotificationHelperTest {
             currentBusNextStopName = "站点2",
             currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY
         )
-        assertEquals("下一站: 站点2", liveNotifier.currentStopLine(riding))
-        assertTrue(liveNotifier.buildTexts(riding).content.endsWith("\n下一站: 站点2"))
+        assertEquals("下一站：站点2", liveNotifier.currentStopLine(riding))
+        assertTrue(liveNotifier.buildTexts(riding).content.endsWith("\n下一站：站点2"))
 
         // 逼近站点 2 但没停靠：即将到达（哪怕 ETA 不在进站区间，只要是实时站 IMMINENT）
         val imminent = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT)
-        assertEquals("即将到达: 站点2", liveNotifier.currentStopLine(imminent))
-        assertTrue(liveNotifier.buildTexts(imminent).content.endsWith("\n即将到达: 站点2"))
+        assertEquals("即将到达：站点2", liveNotifier.currentStopLine(imminent))
+        assertTrue(liveNotifier.buildTexts(imminent).content.endsWith("\n即将到达：站点2"))
 
         // 已停靠站点 2：本站
         val stopped = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_STOPPED)
-        assertEquals("本站: 站点2", liveNotifier.currentStopLine(stopped))
-        assertTrue(liveNotifier.buildTexts(stopped).content.endsWith("\n本站: 站点2"))
+        assertEquals("本站：站点2", liveNotifier.currentStopLine(stopped))
+        assertTrue(liveNotifier.buildTexts(stopped).content.endsWith("\n本站：站点2"))
 
         // 过了站点 2：实时下一站换成站点 3
         val passed = riding.copy(currentBusNextStopName = "站点3")
-        assertEquals("下一站: 站点3", liveNotifier.currentStopLine(passed))
+        assertEquals("下一站：站点3", liveNotifier.currentStopLine(passed))
     }
 
     @Test
     fun currentStopLine_appendsDistanceForOnWayAndImminentButNotStopped() {
-        // 「下一站 / 即将到达」站名后用 · 带出剩余距离；「本站」已停靠不带距离
+        // 「下一站 / 即将到达」站名后用，带出剩余距离；「本站」已停靠不带距离
         val riding = onBoardState().copy(
             stopsRemaining = 2,
             currentBusNextStopName = "站点2",
             currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_ON_WAY,
             currentBusNextStopDistanceMeters = 320
         )
-        assertEquals("下一站: 站点2 · 320米", liveNotifier.currentStopLine(riding))
+        assertEquals("下一站：站点2，320米", liveNotifier.currentStopLine(riding))
         // 首帧即点亮信息段；阶段词进左侧图标，胶囊文字位只留纯站名，不带距离
         liveNotifier.resetCapsuleInfoWindows()
         liveNotifier.capsuleClock = { 1_000L }
@@ -357,17 +357,17 @@ class LiveProgressNotificationHelperTest {
 
         val imminent = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT,
             currentBusNextStopDistanceMeters = 80)
-        assertEquals("即将到达: 站点2 · 80米", liveNotifier.currentStopLine(imminent))
+        assertEquals("即将到达：站点2，80米", liveNotifier.currentStopLine(imminent))
 
         // 本站：距离字段即使有值也不显示
         val stopped = riding.copy(currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_STOPPED,
             currentBusNextStopDistanceMeters = 5)
-        assertEquals("本站: 站点2", liveNotifier.currentStopLine(stopped))
+        assertEquals("本站：站点2", liveNotifier.currentStopLine(stopped))
 
         // 数据源没给距离：只显示站名，不带分隔符
-        assertEquals("下一站: 站点2",
+        assertEquals("下一站：站点2",
             liveNotifier.currentStopLine(riding.copy(currentBusNextStopDistanceMeters = null)))
-        assertEquals("下一站: 站点2",
+        assertEquals("下一站：站点2",
             liveNotifier.currentStopLine(riding.copy(currentBusNextStopDistanceMeters = 0)))
     }
 
@@ -543,7 +543,7 @@ class LiveProgressNotificationHelperTest {
             currentBusNextStopPhase = TrackingSessionState.NEXT_STOP_IMMINENT
         )
         assertNull(liveNotifier.currentStopLine(atDrop))
-        assertFalse(liveNotifier.buildTexts(atDrop).content.contains("即将到达: 深大北门"))
+        assertFalse(liveNotifier.buildTexts(atDrop).content.contains("即将到达：深大北门"))
 
         // 已到站停靠：同样隐藏
         val arrived = atDrop.copy(stopsRemaining = 0, isBusArrivedAtStop = true, etaSeconds = 0,
@@ -657,7 +657,7 @@ class LiveProgressNotificationHelperTest {
         assertEquals(TrackingActionReceiver.ACTION_CONTINUE_VIA, actions.first().intentAction)
 
         val texts = liveNotifier.buildTexts(paused)
-        assertEquals("地铁1号线 地铁段 · 暂无法追踪", texts.title)
+        assertEquals("地铁1号线 地铁段，暂无法追踪", texts.title)
         assertTrue(texts.content.contains("继续"))
         assertEquals("地铁段", texts.shortCriticalText)
         assertEquals("地铁段", liveNotifier.shortCriticalTextFor(paused))
@@ -677,7 +677,7 @@ class LiveProgressNotificationHelperTest {
     fun buildNotification_onBoard_keepsProgressStyleAndPhaseActions() {
         val notification = liveNotifier.buildNotification(context, onBoardState(), nextLineName = "M492")
         assertEquals("还有 2 站在 深大北门 下车", notification.extras.getCharSequence("android.title")?.toString())
-        assertEquals("第 1/2 程 · 乘车", notification.extras.getCharSequence("android.subText")?.toString())
+        assertEquals("第 1/2 程，乘车", notification.extras.getCharSequence("android.subText")?.toString())
         assertEquals(listOf("跳到下一程", "结束"), notification.actions.map { it.title.toString() })
         assertEquals(400, notification.extras.getInt("android.progressMax"))
         assertEquals(200, notification.extras.getInt("android.progress"))
@@ -836,7 +836,7 @@ class LiveProgressNotificationHelperTest {
         val public = notification.publicVersion
         assertNotNull(public)
         val title = public!!.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
-        assertEquals("追客 · 追踪中", title)
+        assertEquals("追客，追踪中", title)
         assertNull(public.extras.getCharSequence(Notification.EXTRA_TEXT))
         assertTrue(public.actions.isNullOrEmpty())
         // 完整版照旧
@@ -1053,7 +1053,7 @@ class LiveProgressNotificationHelperTest {
         // 原大标题退居正文第一行
         assertTrue(text.startsWith("还有 2 站在 深大北门 下车"))
         // 末尾实时站点行被裁掉（已在标题+icon 表达），正文不再重复
-        assertFalse(text.contains("下一站:"))
+        assertFalse(text.contains("下一站："))
         assertFalse(text.contains("320米"))
 
         // 窗口结束：smallIcon 恢复纯图标，正文一并恢复原样
@@ -1063,7 +1063,7 @@ class LiveProgressNotificationHelperTest {
         assertEquals("还有 2 站在 深大北门 下车",
             restored.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
         val restoredText = restored.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
-        assertTrue(restoredText.contains("下一站: 站点2"))
+        assertTrue(restoredText.contains("下一站：站点2"))
     }
 
     @Test

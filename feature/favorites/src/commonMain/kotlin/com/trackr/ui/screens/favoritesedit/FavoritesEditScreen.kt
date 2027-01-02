@@ -193,7 +193,7 @@ fun FavoritesEditScreen(
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TrackrTheme.kit.topBar.Render(bento = {
-                DashTop("编辑收藏", "GROUPS · LONG-PRESS TO REORDER", { onEvent(FavoritesEditEvent.Back) }) {
+                DashTop("编辑收藏", "长按拖动可调整顺序", { onEvent(FavoritesEditEvent.Back) }) {
                     DashIcon(Res.drawable.ic_check, "完成", inverse = true) { onEvent(FavoritesEditEvent.Done) }
                 }
             }, classic = {
@@ -234,7 +234,7 @@ fun FavoritesEditScreen(
             item(key = "groups_title") {
                 favoriteEditor.Render(bento = {
                     DashRow {
-                        InstrumentLabel("GROUPS · 收藏分组", Modifier.weight(1f), size = 11)
+                        InstrumentLabel("收藏分组", Modifier.weight(1f), size = 11)
                         DashChip("+ 新建分组", Modifier.testTag("btn_create_favorite_group"), selected = true) {
                             showCreateGroup = true
                         }
@@ -265,7 +265,7 @@ fun FavoritesEditScreen(
                                 }
                                 DashRow(Modifier.weight(1f)) {
                                     DashTitle(group.name, Modifier.weight(1f, fill = false))
-                                    InstrumentLabel("${itemCountByGroupId[id] ?: 0} ITEMS")
+                                    InstrumentLabel("${itemCountByGroupId[id] ?: 0} 项")
                                 }
                                 DashIcon(Res.drawable.ic_edit, "编辑分组", Modifier.testTag("btn_edit_group_$id"),
                                     size = 34, color = TrackrTheme.colorScheme.background,
@@ -326,8 +326,8 @@ fun FavoritesEditScreen(
             item(key = "favorites_title") {
                 favoriteEditor.Render(bento = {
                     DashRow(Modifier.padding(top = 10.dp)) {
-                        InstrumentLabel("ALL ITEMS · 长按拖拽排序", Modifier.weight(1f), size = 11)
-                        InstrumentLabel("${items.size} TOTAL")
+                        InstrumentLabel("全部收藏，长按拖动排序", Modifier.weight(1f), size = 11)
+                        InstrumentLabel("共 ${items.size} 项")
                     }
                 }, classic = {
                     SectionTitle(stringResource(FavoritesRes.string.fav_edit_section_favorites))
@@ -562,12 +562,12 @@ private fun FavoriteRow(
                 text = buildString {
                     if (item is FavoriteItem.Route) {
                         append("${item.route.originStopName} → ${item.route.destinationStopName}")
-                        append(" · ")
+                        append("，")
                     }
                     // 站：默认方向（只有一个站台时没有）
                     if (item is FavoriteItem.Station && item.station.platformLabel.isNotBlank()) {
                         append(item.station.platformLabel)
-                        append(" · ")
+                        append("，")
                     }
                     append(groupName ?: stringResource(Res.string.group_none))
                 },
@@ -598,10 +598,10 @@ private fun DashboardFavoriteRow(
     val (badge, title, detail) = when (item) {
         is FavoriteItem.Stop -> Triple(item.stop.displayLineName, item.stop.targetStopName, "→ ${item.stop.endStop}")
         is FavoriteItem.Station -> Triple("站台", listOf(item.station.stopName, item.station.platformLabel)
-            .filter { it.isNotBlank() }.joinToString(" · "), "整站实时来车")
+            .filter { it.isNotBlank() }.joinToString("，"), "整站实时来车")
         is FavoriteItem.Route -> Triple("路线", item.title(), item.route.legs
-            .mapNotNull { it.primaryLine?.lineName }.joinToString(" › ") +
-            if (item.route.legs.size > 1) " · 换乘 ${item.route.legs.size - 1} 次" else "")
+            .mapNotNull { it.primaryLine?.lineName }.joinToString(" → ") +
+            if (item.route.legs.size > 1) "，换乘 ${item.route.legs.size - 1} 次" else "")
     }
     DashRow(Modifier.padding(vertical = 5.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp))
         .background(if (lifted) colors.inverseSurface else colors.surfaceContainer)

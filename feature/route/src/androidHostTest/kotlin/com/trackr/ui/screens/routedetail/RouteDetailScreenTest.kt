@@ -256,7 +256,7 @@ class RouteDetailScreenTest {
         )
         setContent(target = watchGroup)
 
-        composeTestRule.onNodeWithText("一起等 · 3 条线").assertIsDisplayed()
+        composeTestRule.onNodeWithText("一起等，3 条线").assertIsDisplayed()
         composeTestRule.onNodeWithTag("btn_route_reminder").assertIsDisplayed().performClick()
         composeTestRule.onNodeWithText("新建定时提醒").assertIsDisplayed()
         composeTestRule.onNodeWithText("保存提醒").performClick()

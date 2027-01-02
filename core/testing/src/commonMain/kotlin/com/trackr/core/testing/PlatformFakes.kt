@@ -157,6 +157,8 @@ class FakeSystemSettingsLauncher(
 
     override fun openAppSettings(): Boolean = record("app")
 
+    override fun openAccessibilitySettings(): Boolean = record("accessibility")
+
     private fun record(target: String): Boolean {
         if (!canOpen) return false
         opened += target

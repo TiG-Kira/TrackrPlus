@@ -22,10 +22,10 @@ internal fun DisplayTiles(state: MeUiState, send: (MeEvent) -> Unit) {
     val vertical = state.railMode == RailMode.Vertical
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         DashRow(gap = 12) {
-            SwitchTile("VERTICAL RAIL", "竖向走向条", vertical, Modifier.weight(1f).testTag("me_rail_tile")) {
+            SwitchTile("竖向走向条", "竖排显示线路站点", vertical, Modifier.weight(1f).testTag("me_rail_tile")) {
                 send(MeEvent.SetRailMode(if (it) RailMode.Vertical else RailMode.Horizontal))
             }
-            SwitchTile("ELDER MODE", "长辈版", state.elderMode, Modifier.weight(1f).testTag("me_elder_tile")) {
+            SwitchTile("长辈版", "大字大按钮，简化操作", state.elderMode, Modifier.weight(1f).testTag("me_elder_tile")) {
                 send(MeEvent.SetElderMode(it))
             }
         }

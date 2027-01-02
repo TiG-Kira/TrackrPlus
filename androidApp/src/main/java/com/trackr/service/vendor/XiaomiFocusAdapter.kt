@@ -198,7 +198,7 @@ object XiaomiFocusAdapter {
                 state.stopsRemaining > 0 -> "目标站 ${state.targetStopName}：剩 ${state.stopsRemaining} 站（$etaFormatted）"
                 else -> "目标站 ${state.targetStopName}：${state.statusSummary}"
             }
-            subTitle = "候车追踪 · 第${state.targetOrder}站"
+            subTitle = "候车追踪，第${state.targetOrder}站"
         } else {
             // 分组换乘两阶段：与系统通知共用同一套文案
             val texts = notifierTexts.buildTexts(state, nextLineName)

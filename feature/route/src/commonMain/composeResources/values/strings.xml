@@ -19,7 +19,7 @@
     <string name="route_detail_name">路线名称</string>
     <string name="route_detail_pick_group">放到哪个分组</string>
     <string name="route_detail_next_leg">下一程</string>
-    <string name="route_detail_leg_tracking">第 %1$s 程 · 追踪中</string>
+    <string name="route_detail_leg_tracking">第 %1$s 程，追踪中</string>
     <string name="route_minutes">%1$s 分钟</string>
     <string name="route_detail_waiting">等车中</string>
     <string name="route_detail_connecting">正在连接实时公交数据…</string>

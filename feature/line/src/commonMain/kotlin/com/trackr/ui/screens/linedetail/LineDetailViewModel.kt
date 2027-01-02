@@ -129,6 +129,8 @@ data class LineDetailUiState(
     val lineNameHint: String = "",
     /** 进页面时带来的站序（从某个站点点进来才有）；页面据此把走向条直接滚到那一站 */
     val entryStopOrder: Int? = null,
+    /** 进页面时带来的下车站站序（路线规划 / 直达推荐进来才有）；走向条据此高亮下车站 */
+    val entryAlightStopOrder: Int? = null,
     /** 第一次网络请求尚未回来 */
     val isLoading: Boolean = true,
     /** 有请求在进行（轮询、选站、手动刷新）；不用来画下拉圈 */
@@ -455,14 +457,16 @@ class LineDetailViewModel(
             if (state.static != null) {
                 state
             } else {
+                val targetStop = state.selectedStop
+                    ?: if (hasEntryStopName) {
+                        resolveEntryStop(cached.stops, entryBoardStopName, entryAlightStopName, initialTargetOrder)
+                    } else {
+                        initialTargetOrder?.takeIf { it > 0 }?.let { order -> entryStopIn(cached.stops, order) }
+                    }
                 state.copy(
                     static = static,
-                    selectedStop = state.selectedStop
-                        ?: if (hasEntryStopName) {
-                            resolveEntryStop(cached.stops, entryBoardStopName, entryAlightStopName, initialTargetOrder)
-                        } else {
-                            initialTargetOrder?.takeIf { it > 0 }?.let { order -> entryStopIn(cached.stops, order) }
-                        }
+                    selectedStop = targetStop,
+                    entryAlightStopOrder = alightOrderIn(cached.stops, targetStop)
                 )
             }
         }
@@ -580,10 +584,10 @@ class LineDetailViewModel(
         val firstLeg = group.legs.firstOrNull()
         val subtitle = if (isWatch) {
             val lines = firstLeg?.candidateLines.orEmpty().joinToString("、") { it.lineName }
-            listOf(firstLeg?.fromStopName.orEmpty(), "一起等 $lines").filter { it.isNotBlank() }.joinToString(" · ")
+            listOf(firstLeg?.fromStopName.orEmpty(), "一起等 $lines").filter { it.isNotBlank() }.joinToString("，")
         } else {
-            val lines = group.legs.mapNotNull { it.primaryLine?.lineName?.takeIf(String::isNotBlank) }.joinToString(" › ")
-            listOf("${group.legs.size} 程", lines).filter { it.isNotBlank() }.joinToString(" · ")
+            val lines = group.legs.mapNotNull { it.primaryLine?.lineName?.takeIf(String::isNotBlank) }.joinToString(" → ")
+            listOf("${group.legs.size} 程", lines).filter { it.isNotBlank() }.joinToString("，")
         }
         return FollowUpRouteOption(
             id = group.id,
@@ -743,6 +747,18 @@ class LineDetailViewModel(
         return revDetail to stop
     }
 
+    /** 当前方向站表里的下车站站序：只在入口带了上 / 下车站名时高亮，换向后按新方向重算 */
+    private fun alightOrderIn(stops: List<BusStop>, boardStop: BusStop?): Int? {
+        if (entryAlightStopName.isBlank()) return null
+        val boardOrder = boardStop?.order ?: _uiState.value.entryStopOrder
+        return resolveAlightStopOrder(
+            stops = stops,
+            alightStopName = entryAlightStopName,
+            boardOrder = boardOrder,
+            boardStopName = entryBoardStopName
+        )
+    }
+
     /** 入口指定的那一站：个别数据源站序会重复，能用站 id 区分时优先用站 id */
     private fun entryStopIn(stops: List<BusStop>, order: Int): BusStop? {
         val sameOrder = stops.filter { it.order == order }
@@ -782,6 +798,7 @@ class LineDetailViewModel(
                 static = static,
                 live = if (it.live == live) it.live else live,
                 selectedStop = targetStop,
+                entryAlightStopOrder = alightOrderIn(detail.stops, targetStop),
                 errorMessage = null
             )
         }

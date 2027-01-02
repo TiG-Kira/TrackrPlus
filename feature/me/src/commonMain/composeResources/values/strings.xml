@@ -54,6 +54,11 @@
     <string name="me_title">设置</string>
     <string name="me_group_display">显示</string>
     <string name="me_elder_mode">长辈版</string>
+    <string name="me_high_contrast">高对比度</string>
+    <string name="me_high_contrast_desc">加深文字与背景对比，保留标准布局</string>
+    <string name="me_accessibility_settings">无障碍设置</string>
+    <string name="me_accessibility_settings_desc">系统字体、显示大小、朗读等</string>
+    <string name="me_system_settings">系统设置</string>
     <string name="me_font_scale">字体大小</string>
     <string name="me_font_scale_standard">标准</string>
     <string name="me_font_scale_large">大</string>
@@ -144,7 +149,7 @@
     <string name="reminders_countdown_soon">即将触发</string>
     <string name="reminders_countdown_days">%1$d 天后</string>
     <string name="reminders_auto_track_chip">自动追踪</string>
-    <string name="reminders_auto_track_end_chip">自动追踪 · %1$s 结束</string>
+    <string name="reminders_auto_track_end_chip">自动追踪，%1$s 结束</string>
     <string name="reminders_notify_only_chip">仅通知</string>
     <string name="reminders_section_all">全部定时</string>
     <string name="reminders_fab_add">新建定时</string>

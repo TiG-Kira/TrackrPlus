@@ -73,13 +73,13 @@ import org.jetbrains.compose.resources.vectorResource
 internal fun routeDetailDashboardSubtitle(group: TransitGroup): String {
     if (WatchTogetherRoute.isWatchRoute(group)) {
         val count = group.legs.single().candidateLines.size
-        return "WATCH TOGETHER · $count LINES"
+        return "一起等，$count 条线"
     }
     val legs = group.legs.size
     val transfers = (legs - 1).coerceAtLeast(0)
     return buildString {
-        append(if (legs == 1) "1 LEG" else "$legs LEGS")
-        if (transfers > 0) append(" · $transfers TRANSFER")
+        append("$legs 程")
+        if (transfers > 0) append("，换乘 $transfers 次")
     }
 }
 
@@ -134,8 +134,8 @@ internal fun RouteDetailDashboard(
                 )
                 val rightTag = buildList {
                     if (group.category.displayName.isNotBlank()) add(group.category.displayName)
-                    if (totalStops > 0) add("$totalStops STOPS")
-                }.joinToString(" · ")
+                    if (totalStops > 0) add("共 $totalStops 站")
+                }.joinToString("，")
                 if (rightTag.isNotBlank()) {
                     InstrumentLabel(text = rightTag, size = 10)
                 }
@@ -196,8 +196,8 @@ private fun RouteTrackingHeroTile(
     val state = session.trackingSessionState
     val etaMinutes = state?.etaSeconds?.takeIf { it > 0 }?.let { (it + 59) / 60 }
     val metric = when {
-        etaMinutes != null -> "$etaMinutes MIN"
-        state?.stopsRemaining == 0 -> "NOW"
+        etaMinutes != null -> "$etaMinutes 分钟"
+        state?.stopsRemaining == 0 -> "到站"
         else -> stringResource(RouteRes.string.route_detail_waiting)
     }
 
@@ -205,7 +205,7 @@ private fun RouteTrackingHeroTile(
         DashRow {
             SignalDot(TrackrTheme.colors.inverseAccent)
             InstrumentLabel(
-                text = "LEG ${(session.activeLegIndex + 1).toString().padStart(2, '0')} · TRACKING",
+                text = "第 ${session.activeLegIndex + 1} 程，追踪中",
                 color = ink,
                 size = 11
             )
@@ -267,7 +267,7 @@ private fun DashLegTile(
 ) {
     val colors = TrackrTheme.colorScheme
     val stopsCount = legStopCount(leg, selectedLineId)
-    val legCode = "LEG ${(index + 1).toString().padStart(2, '0')}"
+    val legCode = "第 ${index + 1} 程"
 
     DashTile(padding = 16, gap = 12) {
         // 顶部段号点阵胶囊 + 角色 + 站数
@@ -286,15 +286,15 @@ private fun DashLegTile(
             }
             InstrumentLabel(
                 text = when {
-                    isWatchLeg -> "WATCH · 一起等"
-                    index == 0 -> "BOARDING · 上车站"
-                    else -> "TRANSFER · 换乘上车"
+                    isWatchLeg -> "一起等"
+                    index == 0 -> "上车站"
+                    else -> "换乘上车"
                 },
                 modifier = Modifier.weight(1f),
                 size = 10
             )
             if (stopsCount > 0) {
-                InstrumentLabel(text = "$stopsCount STOPS", size = 10)
+                InstrumentLabel(text = "共 $stopsCount 站", size = 10)
             }
         }
 
@@ -365,9 +365,9 @@ private fun DashLegTile(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 val alightHeader = when {
-                    isWatchLeg -> "WATCH · 一起等"
-                    stopsCount > 0 -> "ALIGHT · 坐 $stopsCount 站下车"
-                    else -> "ALIGHT · 下车站"
+                    isWatchLeg -> "一起等"
+                    stopsCount > 0 -> "坐 $stopsCount 站下车"
+                    else -> "下车站"
                 }
                 InstrumentLabel(text = alightHeader, size = 9)
                 Spacer(Modifier.height(2.dp))
@@ -422,8 +422,8 @@ private fun DashCandidateRow(
         ?: fallbackEta
         ?: stringResource(RouteRes.string.route_detail_no_realtime)
     val matrixMetric = when {
-        stopsAway == 0 -> "NOW"
-        etaMinutes != null -> "$etaMinutes MIN"
+        stopsAway == 0 -> "到站"
+        etaMinutes != null -> "$etaMinutes 分钟"
         else -> null
     }
     val subStatus = when {
@@ -517,7 +517,7 @@ private fun DashCandidateRow(
 private fun DashTransferDivider(nextLeg: TransitLeg) {
     val colors = TrackrTheme.colorScheme
     val meters = nextLeg.walkingDistanceMeters
-    val label = if (meters > 0) "TRANSFER · 步行 ${meters}M 换乘" else "TRANSFER · 同站换乘"
+    val label = if (meters > 0) "步行 ${meters} 米换乘" else "同站换乘"
 
     Row(
         modifier = Modifier

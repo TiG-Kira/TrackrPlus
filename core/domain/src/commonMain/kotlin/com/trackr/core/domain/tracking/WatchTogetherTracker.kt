@@ -723,14 +723,14 @@ internal object WatchTogetherTracker {
         val primary = lines.first()
         val name = primary.line.lineName
         return when {
-            primary.busId == null && lines.none { it.hasData } -> "一起等 ${lines.size} 条线 · 正在获取实时数据…"
-            primary.busId == null -> "一起等 ${lines.size} 条线 · 暂无开往 ${target.stopName} 的车"
+            primary.busId == null && lines.none { it.hasData } -> "一起等 ${lines.size} 条线，正在获取实时数据…"
+            primary.busId == null -> "一起等 ${lines.size} 条线，暂无开往 ${target.stopName} 的车"
             primary.candidateBusId != null -> "$name 已进站，正在确认你是否上车…"
-            primary.isArrived -> "$name 已进站 · ${target.stopName}"
+            primary.isArrived -> "$name 已进站，${target.stopName}"
             else -> {
                 val eta = primary.etaSeconds.takeIf { it > 0 }
-                    ?.let { " · 约 ${(it / 60.0).roundToInt().coerceAtLeast(1)} 分钟" }.orEmpty()
-                "$name 先到 · 还有 ${primary.stopsRemaining} 站$eta"
+                    ?.let { "，约 ${(it / 60.0).roundToInt().coerceAtLeast(1)} 分钟" }.orEmpty()
+                "$name 先到，还有 ${primary.stopsRemaining} 站$eta"
             }
         }
     }

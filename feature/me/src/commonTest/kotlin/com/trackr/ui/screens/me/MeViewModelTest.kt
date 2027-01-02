@@ -169,8 +169,8 @@ class MeViewModelTest {
         // 内置车来了 / 掌公数据 / 灵致数据 + 用户自行接入
         assertTrue(EngineMode.entries.containsAll(listOf(EngineMode.CHELAILE, EngineMode.MYGOLBS, EngineMode.LENZ, EngineMode.CUSTOM)))
         assertEquals("未接入", customSourceLabel(CustomSourceConfig()))
-        assertEquals("内置 · 车来了", activeSourceLabel(EngineMode.CHELAILE, CustomSourceConfig()))
-        assertEquals("内置 · 掌公数据", activeSourceLabel(EngineMode.MYGOLBS, CustomSourceConfig()))
+        assertEquals("内置，车来了", activeSourceLabel(EngineMode.CHELAILE, CustomSourceConfig()))
+        assertEquals("内置，掌公数据", activeSourceLabel(EngineMode.MYGOLBS, CustomSourceConfig()))
 
         // 数据源在「数据源」子页改，「我的」那一行跟着设置走
         val config = CustomSourceConfig(baseUrl = "https://my-source.test/trackr", token = "t")
@@ -357,11 +357,11 @@ class MeViewModelTest {
     @Test
     fun noticesFromChildPages_showOnceThenConsumed() = runTest(main.dispatcher) {
         val viewModel = createViewModel()
-        notices.post("提醒已保存：工作日 07:50 · 325")
+        notices.post("提醒已保存：工作日 07:50，325")
         testScheduler.advanceUntilIdle()
 
         val message = viewModel.uiState.value.userMessages.single()
-        assertEquals("提醒已保存：工作日 07:50 · 325", message.text)
+        assertEquals("提醒已保存：工作日 07:50，325", message.text)
 
         viewModel.onEvent(MeEvent.MessageShown(message.id))
         testScheduler.advanceUntilIdle()
@@ -375,7 +375,7 @@ class MeViewModelTest {
         assertEquals("每天", shortRepeatText((1..7).toSet()))
         assertEquals("周末", shortRepeatText(setOf(6, 7)))
         assertEquals("周一、三", shortRepeatText(setOf(3, 1)))
-        assertEquals("工作日 07:05 · 325", reminderSummary(reminder("a", hour = 7, minute = 5, lineName = "325")))
+        assertEquals("工作日 07:05，325", reminderSummary(reminder("a", hour = 7, minute = 5, lineName = "325")))
     }
 
     @Test

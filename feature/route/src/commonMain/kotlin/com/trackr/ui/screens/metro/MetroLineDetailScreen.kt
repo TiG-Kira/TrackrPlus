@@ -226,7 +226,7 @@ private fun MetroDirectionHeader(line: MetroLine, schedule: MetroLineSchedule?) 
         val meta = listOfNotNull(
             metroOperatingHours(line, schedule)?.let { stringResource(RouteRes.string.metro_hours, it) },
             stringResource(RouteRes.string.metro_stop_count, line.stations.size)
-        ).joinToString(" · ")
+        ).joinToString("，")
         Text(
             text = meta,
             fontSize = 13.sp,
@@ -323,8 +323,8 @@ private fun cardPredictionOf(schedule: MetroLineSchedule, line: MetroLine): Stri
     val totalSec = schedule.rideSecondsByStop.lastOrNull() ?: 0
     val mins = if (totalSec > 0) (totalSec + 59) / 60 else null
     return buildString {
-        if (first.isNotBlank() && last.isNotBlank()) append("首班 $first · 末班 $last")
-        mins?.let { if (isNotEmpty()) append(" · "); append("全程约 $it 分钟") }
+        if (first.isNotBlank() && last.isNotBlank()) append("首班 $first，末班 $last")
+        mins?.let { if (isNotEmpty()) append("，"); append("全程约 $it 分钟") }
     }
 }
 

@@ -105,6 +105,8 @@ class AndroidSystemSettingsLauncher(context: Context) : SystemSettingsLauncher {
         data = Uri.fromParts("package", appContext.packageName, null)
     )
 
+    override fun openAccessibilitySettings(): Boolean = open(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+
     private fun open(action: String, data: Uri? = null): Boolean = try {
         appContext.startActivity(
             Intent(action).apply {

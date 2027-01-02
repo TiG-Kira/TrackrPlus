@@ -23,10 +23,10 @@ fun reliableRideStops(line: CandidateLine?): Int? {
     return line.toStopOrder - line.fromStopOrder
 }
 
-/** 追踪徽章："第 1/2 程 · 等车" / "第 1/2 程 · 乘车" */
+/** 追踪徽章："第 1/2 程，等车" / "第 1/2 程，乘车" */
 fun trackingPhaseLabel(activeLegIndex: Int, totalLegs: Int, phase: LegPhase?): String {
     val phaseText = if (phase == LegPhase.ON_BOARD) "乘车" else "等车"
-    return "第 ${activeLegIndex + 1}/${totalLegs.coerceAtLeast(1)} 程 · $phaseText"
+    return "第 ${activeLegIndex + 1}/${totalLegs.coerceAtLeast(1)} 程，$phaseText"
 }
 
 /** 由 ETA 秒数（优先，取整规则同 [ArrivalText.minutesOf]）或剩余站数粗估的分钟数；都没有时返回 null */

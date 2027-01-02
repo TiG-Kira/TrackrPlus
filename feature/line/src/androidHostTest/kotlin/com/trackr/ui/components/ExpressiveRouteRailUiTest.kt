@@ -99,6 +99,34 @@ class ExpressiveRouteRailUiTest {
     }
 
     @Test
+    fun testRouteRailItems_highlightsAlightStop() {
+        val stops = listOf(
+            BusStop(stopId = "1", name = "汉口路", order = 1),
+            BusStop(stopId = "2", name = "人民广场", order = 2),
+            BusStop(stopId = "3", name = "上海体育馆", order = 3)
+        )
+
+        composeTestRule.setContent {
+            TrackrTheme {
+                LazyColumn {
+                    routeRailItems(
+                        stops = stops,
+                        busesByOrder = emptyMap(),
+                        selectedOrder = 1,
+                        selectedBusId = null,
+                        onSelectStop = {},
+                        onSelectBus = {},
+                        alightOrder = 3
+                    )
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithText("下车站").assertIsDisplayed()
+        composeTestRule.onNodeWithText("上海体育馆").assertIsDisplayed()
+    }
+
+    @Test
     fun testVerticalRouteRail_rendersStopsInVerticalMode() {
         val stops = listOf(
             BusStop(stopId = "1", name = "汉口路", order = 1),

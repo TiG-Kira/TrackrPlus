@@ -62,7 +62,7 @@ fun ColumnScope.FavoriteBusTileContent(
             )
         }
         accent?.let { SignalDot(it) }
-        InstrumentLabel("BUS")
+        InstrumentLabel("公交")
     }
     Column(Modifier.padding(vertical = 6.dp)) {
         TileName(stopName)
@@ -70,7 +70,7 @@ fun ColumnScope.FavoriteBusTileContent(
             maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (metric == "NOW") SignalDot()
+        if (metric == "到站") SignalDot()
         MatrixMetric(metric, 22, description = arrival.big)
     }
 }

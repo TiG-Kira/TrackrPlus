@@ -100,7 +100,7 @@ class ReminderEditViewModelTest {
         assertEquals(existing.lineId, saved.lineId)
         assertEquals(existing.targetStopId, saved.targetStopId)
         assertTrue(viewModel.uiState.value.closed)
-        assertEquals("提醒已保存：周一、二、三、四、六 08:05 · 325", notices.messages.value.single().text)
+        assertEquals("提醒已保存：周一、二、三、四、六 08:05，325", notices.messages.value.single().text)
     }
 
     @Test

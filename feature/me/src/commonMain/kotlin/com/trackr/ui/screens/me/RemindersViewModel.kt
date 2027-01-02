@@ -42,12 +42,12 @@ sealed interface QuickReminderTarget {
             get() = buildString {
                 if (stop.endStop.isNotBlank()) append("开往 ${stop.endStop}")
                 if (stop.targetStopName.isNotBlank()) {
-                    if (isNotEmpty()) append(" · ")
+                    if (isNotEmpty()) append("，")
                     append("${stop.targetStopName} 上车")
                 }
             }
         override val dialogSubtitle: String
-            get() = "${stop.lineName}（开往 ${stop.endStop}）· ${stop.targetStopName} 上车"
+            get() = "${stop.lineName}（开往 ${stop.endStop}），${stop.targetStopName} 上车"
         override val isRoute: Boolean get() = false
     }
 
@@ -64,15 +64,15 @@ sealed interface QuickReminderTarget {
                     val lines = firstLeg?.candidateLines.orEmpty().joinToString("、") { it.lineName }
                     listOf(firstLeg?.fromStopName.orEmpty(), if (lines.isNotBlank()) "一起等 $lines" else "")
                         .filter { it.isNotBlank() }
-                        .joinToString(" · ")
+                        .joinToString("，")
                 } else {
                     val board = firstLeg?.fromStopName?.takeIf { it.isNotBlank() }?.let { "$it 出发" }.orEmpty()
                     val dest = group.destinationStopName.takeIf { it.isNotBlank() }?.let { "去往 $it" }.orEmpty()
-                    listOf(board, dest).filter { it.isNotBlank() }.joinToString(" · ")
+                    listOf(board, dest).filter { it.isNotBlank() }.joinToString("，")
                 }
             }
         override val dialogSubtitle: String
-            get() = if (subtitle.isNotBlank()) "$title · $subtitle" else title
+            get() = if (subtitle.isNotBlank()) "$title，$subtitle" else title
         override val isRoute: Boolean get() = true
     }
 }

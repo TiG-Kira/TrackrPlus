@@ -317,6 +317,65 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun selectedCityChange_cancelsInFlightSearch_andIgnoresOldResult() = runTest(main.dispatcher) {
+        val viewModel = createViewModel()
+        val request = CompletableDeferred<Unit>()
+        realtime.pendingSearch = request
+
+        searchAndWait(viewModel, "49")
+        assertEquals(listOf(shanghai), realtime.searchCalls.map { it.city })
+        assertTrue(viewModel.uiState.value.isSearching)
+
+        settings.selectCity(beijing)
+        testScheduler.runCurrent()
+
+        assertEquals(beijing, viewModel.uiState.value.currentCity)
+        assertNull(viewModel.uiState.value.searchResult)
+        assertFalse(viewModel.uiState.value.isSearching, "换城市后旧请求取消，不再显示搜索中")
+
+        // 旧请求即使晚到也不能把旧城市结果回填到新城市
+        request.complete(Unit)
+        testScheduler.advanceTimeBy(1_000L)
+        testScheduler.runCurrent()
+
+        assertNull(viewModel.uiState.value.searchResult)
+        assertFalse(viewModel.uiState.value.isSearching)
+        assertEquals(1, realtime.searchCalls.size, "换城市本身不触发重搜")
+        assertEquals("49", viewModel.uiState.value.searchQuery)
+    }
+
+    @Test
+    fun selectedCityChange_duringDebounce_cancelsPendingSearch() = runTest(main.dispatcher) {
+        val viewModel = createViewModel()
+
+        viewModel.updateSearchQuery("49")
+        testScheduler.advanceTimeBy(100L)
+        settings.selectCity(beijing)
+        testScheduler.runCurrent()
+        testScheduler.advanceTimeBy(1_000L)
+        testScheduler.runCurrent()
+
+        assertEquals(beijing, viewModel.uiState.value.currentCity)
+        assertTrue(realtime.searchCalls.isEmpty())
+        assertNull(viewModel.uiState.value.searchResult)
+        assertFalse(viewModel.uiState.value.isSearching)
+    }
+
+    @Test
+    fun selectedCityChange_thenNewQuery_searchesNewCity() = runTest(main.dispatcher) {
+        val viewModel = createViewModel()
+        searchAndWait(viewModel, "49")
+        assertNotNull(viewModel.uiState.value.searchResult)
+
+        settings.selectCity(beijing)
+        testScheduler.runCurrent()
+        searchAndWait(viewModel, "1路")
+
+        assertEquals(beijing, realtime.searchCalls.last().city)
+        assertEquals("1路", viewModel.uiState.value.searchResult?.keyword)
+    }
+
+    @Test
     fun customSourceChange_withQuery_researches() = runTest(main.dispatcher) {
         val viewModel = createViewModel()
         searchAndWait(viewModel, "49")

@@ -309,16 +309,16 @@ class AmapSdkTransitService(
             if (legs.isEmpty()) return null
 
             val transferCount = (legs.size - 1).coerceAtLeast(0)
-            val lineNamesSummary = legs.mapNotNull { it.primaryLine?.lineName }.joinToString(" ➔ ")
+            val lineNamesSummary = legs.mapNotNull { it.primaryLine?.lineName }.joinToString(" → ")
             val title = if (transferCount == 0) {
                 "$lineNamesSummary 直达"
             } else {
-                "$lineNamesSummary · ${transferCount}次换乘"
+                "$lineNamesSummary，${transferCount} 次换乘"
             }
 
             val group = TransitGroup(
                 id = UUID.randomUUID().toString(),
-                name = "$originName ➔ $destName ($title)",
+                name = "$originName → $destName（$title）",
                 category = GroupCategory.TEMPORARY,
                 legs = legs,
                 isTemporary = true,

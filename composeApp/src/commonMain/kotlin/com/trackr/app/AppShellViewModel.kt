@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 data class AppShellState(
     val uiMode: UiMode = UiMode.Standard,
     val fontScalePromptDismissed: Boolean = false,
+    val highContrast: Boolean = false,
 )
 
 /**
@@ -31,12 +32,14 @@ class AppShellViewModel(private val settings: SettingsRepository) : ViewModel() 
     val shell: StateFlow<AppShellState> = combine(
         settings.uiMode,
         settings.fontScalePromptDismissed,
-    ) { mode, dismissed -> AppShellState(mode, dismissed) }.stateIn(
+        settings.highContrast,
+    ) { mode, dismissed, highContrast -> AppShellState(mode, dismissed, highContrast) }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
         initialValue = AppShellState(
             uiMode = settings.uiMode.value,
             fontScalePromptDismissed = settings.fontScalePromptDismissed.value,
+            highContrast = settings.highContrast.value,
         )
     )
 

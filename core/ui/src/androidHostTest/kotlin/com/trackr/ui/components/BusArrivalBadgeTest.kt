@@ -59,7 +59,7 @@ class BusArrivalBadgeTest {
             etaSeconds = 600
         )
         val status = computeArrivalStatus(targetOrder = 5, approachingBus = bus)
-        assertEquals("10 分钟 · 还有 2 站", status.text)
+        assertEquals("10 分钟，还有 2 站", status.text)
         assertFalse(status.isHighlighted)
     }
 
@@ -72,7 +72,7 @@ class BusArrivalBadgeTest {
             etaSeconds = 180
         )
         val status = computeArrivalStatus(targetOrder = 5, approachingBus = bus)
-        assertEquals("3 分钟 · 还有 2 站", status.text)
+        assertEquals("3 分钟，还有 2 站", status.text)
         assertTrue(status.isHighlighted)
     }
 
@@ -85,7 +85,7 @@ class BusArrivalBadgeTest {
             etaSeconds = -1
         )
         val status = computeArrivalStatus(targetOrder = 5, approachingBus = bus)
-        assertEquals("还有 2 站 · 暂无到站时间", status.text)
+        assertEquals("还有 2 站，暂无到站时间", status.text)
         assertFalse(status.isHighlighted)
     }
 
@@ -98,7 +98,7 @@ class BusArrivalBadgeTest {
             etaSeconds = -1
         )
         val status = computeArrivalStatus(targetOrder = 0, approachingBus = bus)
-        assertEquals("在路上 · 暂无到站时间", status.text)
+        assertEquals("在路上，暂无到站时间", status.text)
         assertFalse(status.isHighlighted)
     }
 

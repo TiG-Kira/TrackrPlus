@@ -105,7 +105,7 @@ class StationArrivalContentTest {
         // 车都过了：只给下一班始发发车时间，不估到站
         composeTestRule.onNodeWithText("下一班 21:05").assertIsDisplayed()
         composeTestRule.onNodeWithText("从 延安东路外滩 发车").assertIsDisplayed()
-        composeTestRule.onNodeWithText("全线 1 辆车在途 · 查看").assertIsDisplayed()
+        composeTestRule.onNodeWithText("全线 1 辆车在途，查看").assertIsDisplayed()
     }
 
     @Test
@@ -120,7 +120,7 @@ class StationArrivalContentTest {
         setContent(detail, stops[1])
 
         composeTestRule.onNodeWithText("车辆已过站").assertIsDisplayed()
-        composeTestRule.onNodeWithText("暂无下一班发车时间 · 末班 23:30").assertIsDisplayed()
+        composeTestRule.onNodeWithText("暂无下一班发车时间，末班 23:30").assertIsDisplayed()
     }
 
     @Test
@@ -246,7 +246,7 @@ class StationArrivalContentTest {
         setContent(detail, stops[1])
 
         composeTestRule.onNodeWithText("已进站").assertIsDisplayed()
-        composeTestRule.onNodeWithText("快去上车 · 下一辆 9 分钟").assertIsDisplayed()
+        composeTestRule.onNodeWithText("快去上车，下一辆 9 分钟").assertIsDisplayed()
     }
 
     @Test
@@ -297,8 +297,8 @@ class StationArrivalContentTest {
         composeTestRule.onNodeWithText("还有 2 站").assertIsDisplayed()
         composeTestRule.onNodeWithText("沪A·D8866").assertIsDisplayed()
         composeTestRule.onNodeWithText("12:04 到").assertDoesNotExist()
-        composeTestRule.onNodeWithText("下一辆 12 分钟 · 4 站").assertIsDisplayed()
-        composeTestRule.onNodeWithText("全线 2 辆车在途 · 查看").assertIsDisplayed()
+        composeTestRule.onNodeWithText("下一辆 12 分钟，4 站").assertIsDisplayed()
+        composeTestRule.onNodeWithText("全线 2 辆车在途，查看").assertIsDisplayed()
     }
 
     @Test
@@ -348,7 +348,7 @@ class StationArrivalContentTest {
         )
         setContent(detail, stops[1], onOpenBusList = { openedList++ }, onPickStop = { picked++ })
 
-        composeTestRule.onNodeWithText("全线 1 辆车在途 · 查看").performClick()
+        composeTestRule.onNodeWithText("全线 1 辆车在途，查看").performClick()
         composeTestRule.onNodeWithTag(StationArrivalTags.PICK_STOP).performClick()
         assertEquals(1, openedList)
         assertTrue(picked >= 1)

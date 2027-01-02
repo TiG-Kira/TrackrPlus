@@ -43,9 +43,9 @@ class SearchRowsTest {
     @Test
     fun directionDetail_listsOnlyWhatIsKnown() {
         val subway = line49.copy(isSubway = true)
-        assertEquals("05:30-23:00 · 2元", directionDetail(line49, line49.directions[0]))
+        assertEquals("05:30-23:00，2元", directionDetail(line49, line49.directions[0]))
         assertEquals("", directionDetail(line49, line49.directions[1]))
-        assertEquals("地铁 · 05:30-23:00 · 2元", directionDetail(subway, subway.directions[0]))
+        assertEquals("地铁，05:30-23:00，2元", directionDetail(subway, subway.directions[0]))
         assertEquals("地铁", directionDetail(subway, subway.directions[1]))
     }
 
@@ -75,14 +75,14 @@ class SearchRowsTest {
         val rows = searchRows(TransitSearchResult(keyword = "人民", stops = listOf(busStop, subwayOnly, bare)))
             .filterIsInstance<SearchRow.Stop>()
 
-        assertEquals(listOf("49路 · 71路", "1号线 · 2号线", ""), rows.map { it.lineNames })
+        assertEquals(listOf("49路，71路", "1号线，2号线", ""), rows.map { it.lineNames })
         assertEquals("350米", rows[0].distance)
         assertEquals("", rows[2].distance)
         assertEquals(listOf(RowPosition.First, RowPosition.Middle, RowPosition.Last), rows.map { it.position })
 
         // 公交和地铁都有：公交线在前，地铁线名接在后面
         val both = busStop.copy(subwayLineNames = listOf("1号线"))
-        assertEquals("49路 · 71路 · 1号线", stopLineNames(both))
+        assertEquals("49路，71路，1号线", stopLineNames(both))
     }
 
     @Test
@@ -117,7 +117,7 @@ class SearchRowsTest {
             lines = listOf(status("388"), status("呼兰5"), status("旅游专线2")),
             subwayLineNames = listOf("1号线")
         )
-        assertEquals("388路 · 呼兰5路 · 旅游专线2 · 1号线", stopLineNames(stop))
+        assertEquals("388路，呼兰5路，旅游专线2，1号线", stopLineNames(stop))
     }
 
     @Test

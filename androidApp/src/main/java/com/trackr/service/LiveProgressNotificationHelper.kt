@@ -578,10 +578,10 @@ class LiveProgressNotifier(
         val word = nextStopPhaseWord(state.currentBusNextStopPhase)
         // 胶囊不显示距离（只留阶段词+站名）；「本站」车已停靠，距离无意义，也不带
         if (!includeDistance || state.currentBusNextStopPhase == TrackingSessionState.NEXT_STOP_STOPPED) {
-            return "$word: $name"
+            return "$word：$name"
         }
         val distance = RouteProjectionMath.formatDistanceText(state.currentBusNextStopDistanceMeters)
-        return if (distance.isEmpty()) "$word: $name" else "$word: $name · $distance"
+        return if (distance.isEmpty()) "$word：$name" else "$word：$name，$distance"
     }
 
     /** 胶囊是否可显示实时站信息：已上车且实时下一站还没到下车站、且拿到了实时站名 */
@@ -816,9 +816,9 @@ class LiveProgressNotifier(
             val name = state.pausedAtMetro
             val legLabel = "第 ${state.currentLegIndex + 1}/${state.totalLegs.coerceAtLeast(1)} 程"
             return NotificationTexts(
-                "$name 地铁段 · 暂无法追踪",
-                "请乘坐地铁，到站后点「继续」追踪下一程公交 · 点「结束」停止",
-                "$legLabel · 地铁段暂停",
+                "$name 地铁段，暂无法追踪",
+                "请乘坐地铁，到站后点「继续」追踪下一程公交，点「结束」停止",
+                "$legLabel，地铁段暂停",
                 "地铁段"
             )
         }
@@ -828,8 +828,8 @@ class LiveProgressNotifier(
             val legLabel = "第 ${state.currentLegIndex + 1}/${state.totalLegs.coerceAtLeast(1)} 程"
             return NotificationTexts(
                 "已到途经点 $name",
-                "点击「继续」前往下一程 · 点「结束」停止追踪",
-                "$legLabel · 途经点暂停",
+                "点击「继续」前往下一程，点「结束」停止追踪",
+                "$legLabel，途经点暂停",
                 "途经点"
             )
         }
@@ -849,8 +849,8 @@ class LiveProgressNotifier(
                 val display = ArrivalText.format(arrival)
                 val lineName = displayLineName(state.lineName)
                 val title = when {
-                    arrival is ArrivalState.Loading -> "$lineName 等车 · $boardName"
-                    arrival is ArrivalState.Arriving -> "$lineName 已进站 · $boardName"
+                    arrival is ArrivalState.Loading -> "$lineName 等车，$boardName"
+                    arrival is ArrivalState.Arriving -> "$lineName 已进站，$boardName"
                     arrival is ArrivalState.OnTheWay && arrival.minutes != null ->
                         "$lineName ${display.headline}到 $boardName"
                     state.stopsRemaining == 0 -> "$lineName 即将进站 $boardName"
@@ -862,7 +862,7 @@ class LiveProgressNotifier(
                     else -> display.detail.ifBlank { "等车中" }
                 }
                 // 等车区间起点站名拿不到，只写目标站（已在标题中）
-                NotificationTexts(title, content, "$legLabel · 等车", shortText)
+                NotificationTexts(title, content, "$legLabel，等车", shortText)
             }
 
             LegPhase.ON_BOARD -> {
@@ -875,12 +875,12 @@ class LiveProgressNotifier(
                     ?.let { "下车后换乘 ${displayLineName(it)}" }
                 val range = state.boardStopName.takeIf { it.isNotBlank() }?.let { "$it → $dropName" }
                 val content = if (state.isSignalLost) {
-                    listOfNotNull("信号丢失，显示的是上次位置", transfer).joinToString(" · ")
+                    listOfNotNull("信号丢失，显示的是上次位置", transfer).joinToString("，")
                 } else {
                     // ProgressStyle 没有展开大文本，区间两头站名放在内容末尾
-                    listOfNotNull(eta, transfer, range).joinToString(" · ").ifEmpty { "乘车中" }
+                    listOfNotNull(eta, transfer, range).joinToString("，").ifEmpty { "乘车中" }
                 }
-                NotificationTexts(title, contentWithCurrentStop(content, state), "$legLabel · 乘车", shortText)
+                NotificationTexts(title, contentWithCurrentStop(content, state), "$legLabel，乘车", shortText)
             }
 
             LegPhase.SINGLE -> buildSingleTexts(state, shortText, isArrived, nextLineName)
@@ -927,16 +927,16 @@ class LiveProgressNotifier(
         }
 
         val subText = if (isMultiLeg) {
-            "换乘追踪 · 第$currentLegNum/${state.totalLegs}程"
+            "换乘追踪，第$currentLegNum/${state.totalLegs}程"
         } else if (state.isPinnedBus) {
             val plate = state.pinnedPlate.ifBlank { "这辆车" }
             if (!nextLineName.isNullOrBlank()) {
-                "只追 $plate · 下车后追踪 ${displayLineName(nextLineName)}"
+                "只追 $plate，下车后追踪 ${displayLineName(nextLineName)}"
             } else {
-                "只追 $plate · 第${state.targetOrder}站"
+                "只追 $plate，第${state.targetOrder}站"
             }
         } else {
-            "候车追踪 · 第${state.targetOrder}站"
+            "候车追踪，第${state.targetOrder}站"
         }
 
         // 追踪车辆（只追这一辆）的已上车阶段也把当前站点名单独一行写进正文
@@ -1007,12 +1007,12 @@ class LiveProgressNotifier(
                 else -> listOfNotNull(
                     "还有 ${state.stopsRemaining} 站到终点 ${state.targetStopName}",
                     etaMinutesText(state.etaSeconds)
-                ).joinToString(" · ")
+                ).joinToString("，")
             }
-            return NotificationTexts(title, contentWithCurrentStop(content, state), "一起等 · 乘车", shortText)
+            return NotificationTexts(title, contentWithCurrentStop(content, state), "一起等，乘车", shortText)
         }
         val subText = if (state.totalLegs > 1) {
-            "第 ${state.currentLegIndex + 1}/${state.totalLegs} 程 · 一起等 ${watch.lines.size.coerceAtLeast(1)} 条"
+            "第 ${state.currentLegIndex + 1}/${state.totalLegs} 程，一起等 ${watch.lines.size.coerceAtLeast(1)} 条"
         } else {
             "一起等 ${watch.lines.size.coerceAtLeast(1)} 条"
         }
@@ -1029,7 +1029,7 @@ class LiveProgressNotifier(
             else -> primaryTexts.content
         }
         val second = watch.lines.drop(1).firstOrNull()?.let(::watchLineShort)
-        return NotificationTexts(title, listOfNotNull(primaryDetail, second).joinToString(" · "), subText, shortText)
+        return NotificationTexts(title, listOfNotNull(primaryDetail, second).joinToString("，"), subText, shortText)
     }
 
     /** 一起等列表里一条线的短文字：「M194 9 分钟」「M194 3 站」「M194 到站了」「M194 暂无来车」 */
@@ -1319,7 +1319,7 @@ class LiveProgressNotifier(
         internal const val LIVE_NOTIFICATION_ENABLED_FALLBACK = true
 
         /** 锁屏开关关掉时锁屏上的标题（D3） */
-        internal const val LOCK_SCREEN_PUBLIC_TITLE = "追客 · 追踪中"
+        internal const val LOCK_SCREEN_PUBLIC_TITLE = "追客，追踪中"
 
         /**
          * 「乘车码」按钮在 [NotificationAction] 里的标识。第 18 步起按钮发的是 `trackr://transit-code` 链接，

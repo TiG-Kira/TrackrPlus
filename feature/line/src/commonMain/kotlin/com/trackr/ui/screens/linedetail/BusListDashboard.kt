@@ -106,7 +106,7 @@ internal fun BusListDashboard(
                 DashRow(gap = 6) {
                     if (incoming.isNotEmpty()) SignalDot(colors.secondary)
                     InstrumentLabel(
-                        text = "ALL BUSES · ${stringResource(LineRes.string.line_list_count, lineDetail.buses.size)}",
+                        text = "全部车辆，${stringResource(LineRes.string.line_list_count, lineDetail.buses.size)}",
                         size = 10
                     )
                 }
@@ -177,12 +177,12 @@ internal fun BusListDashboard(
                     item(key = "passed_header", contentType = "dash_bus_passed_header") {
                         DashRow(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp)) {
                             InstrumentLabel(
-                                text = "PASSED · 已过本站",
+                                text = "已过本站",
                                 modifier = Modifier.weight(1f),
                                 size = 10
                             )
                             InstrumentLabel(
-                                text = "${passed.size} BUSES",
+                                text = "${passed.size} 辆",
                                 color = colors.onSurfaceVariant.copy(alpha = 0.7f),
                                 size = 10
                             )
@@ -231,12 +231,12 @@ internal fun BusListDashboard(
             if (passed.isNotEmpty()) {
                 DashRow(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
                     InstrumentLabel(
-                        text = "PASSED · 已过本站",
+                        text = "已过本站",
                         modifier = Modifier.weight(1f),
                         size = 10
                     )
                     InstrumentLabel(
-                        text = "${passed.size} BUSES",
+                        text = "${passed.size} 辆",
                         color = colors.onSurfaceVariant.copy(alpha = 0.7f),
                         size = 10
                     )
@@ -313,8 +313,8 @@ private fun DashBusRow(
     val distanceText = RouteProjectionMath.formatDistanceText(if (isPassed) null else bus.distanceToTargetMeters)
     val matrixMetric = when {
         isPassed -> null
-        isAtStop -> "NOW"
-        etaMinutes != null -> "$etaMinutes MIN"
+        isAtStop -> "到站"
+        etaMinutes != null -> "$etaMinutes 分钟"
         else -> null
     }
     val fallbackBadge = when {

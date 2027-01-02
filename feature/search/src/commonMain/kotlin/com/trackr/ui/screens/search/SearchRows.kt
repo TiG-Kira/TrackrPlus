@@ -118,16 +118,16 @@ internal fun directionDetail(summary: BusLineSummary, direction: BusLineDirectio
         direction.firstTime.isNotBlank() && direction.lastTime.isNotBlank()
     },
     direction.price.takeIf { it.isNotBlank() }
-).joinToString(" · ")
+).joinToString("，")
 
 internal fun stopLineNames(stop: NearbyStop): String {
     val busLines = stop.lines.map { it.line.name.withRouteNumberSuffix() }.filter { it.isNotBlank() }
     val subwayLines = stop.subwayLineNames.filter { it.isNotBlank() }
     // 公交线在前，地铁线名接在后面（旧卡片有地铁线时总会显示）
-    return (busLines + subwayLines).distinct().joinToString(" · ")
+    return (busLines + subwayLines).distinct().joinToString("，")
 }
 
-private fun positionOf(index: Int, size: Int): RowPosition = when {
+internal fun positionOf(index: Int, size: Int): RowPosition = when {
     size == 1 -> RowPosition.Single
     index == 0 -> RowPosition.First
     index == size - 1 -> RowPosition.Last

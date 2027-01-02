@@ -31,6 +31,32 @@ internal fun resolveEntryStop(
     return exact.firstOrNull { it.order == preferredOrder } ?: exact.first()
 }
 
+/**
+ * 按站名找下车站站序（路线规划 / 直达推荐进来时高亮下车站）。
+ *
+ * 优先取在 [boardOrder]（或按 [boardStopName] 解析出的上车站）之后的同名站；
+ * 同一站名出现多次时全名相同的排前面；方向反了（下车站都在上车站前面）返回 null。
+ */
+internal fun resolveAlightStopOrder(
+    stops: List<BusStop>,
+    alightStopName: String,
+    boardOrder: Int? = null,
+    boardStopName: String = ""
+): Int? {
+    if (alightStopName.isBlank()) return null
+    val alights = stops.filter { matchesStopName(it.name, alightStopName) }
+    if (alights.isEmpty()) return null
+    val preferred = alights.filter { it.name == alightStopName }.ifEmpty { alights }
+    val board = boardOrder
+        ?: if (boardStopName.isNotBlank()) {
+            resolveEntryStop(stops, boardStopName, alightStopName)?.order
+        } else {
+            null
+        }
+        ?: return null
+    return (preferred.firstOrNull { it.order > board } ?: alights.firstOrNull { it.order > board })?.order
+}
+
 private fun matchesStopName(stopName: String, wanted: String): Boolean {
     val wantedCore = RouteProjectionMath.coreStopName(wanted)
     if (wantedCore.isBlank()) return false

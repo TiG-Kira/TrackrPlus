@@ -606,7 +606,7 @@ private fun DashBottomBar(
                 )
             }
             DashButton(
-                text = "START TRACKING · ${stringResource(Res.string.action_start_tracking)}",
+                text = stringResource(Res.string.action_start_tracking),
                 modifier = Modifier.weight(1f),
                 onClick = { onEvent(RouteDetailEvent.StartTracking) }
             )
@@ -614,7 +614,7 @@ private fun DashBottomBar(
             val waiting = session.trackingSessionState?.legPhase != LegPhase.ON_BOARD
             when {
                 waiting -> DashButton(
-                    text = "I BOARDED · ${stringResource(Res.string.action_boarded)}",
+                    text = stringResource(Res.string.action_boarded),
                     modifier = Modifier.weight(1f),
                     onClick = { onEvent(RouteDetailEvent.ConfirmBoarded) }
                 )
@@ -760,7 +760,7 @@ private fun TrackingCard(
         if (gpsDistance != null) {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "当前车辆 · GPS 追踪中 · ${RouteProjectionMath.formatDistanceText(gpsDistance)}",
+                text = "当前车辆，定位追踪中，${RouteProjectionMath.formatDistanceText(gpsDistance)}",
                 style = TrackrTheme.typography.labelMedium,
                 color = contentColor.copy(alpha = 0.8f)
             )
@@ -1027,14 +1027,14 @@ private fun WalkBlock(legs: List<TransitLeg>) {
 private fun metaText(group: TransitGroup): String {
     if (WatchTogetherRoute.isWatchRoute(group)) {
         val count = group.legs.single().candidateLines.size
-        return "一起等 · $count 条线"
+        return "一起等，$count 条线"
     }
     val walk = group.legs.sumOf { it.walkingDistanceMeters }
     return buildString {
         append("${group.legs.size} 程")
-        if (group.legs.size > 1) append(" · 换乘 ${group.legs.size - 1} 次")
-        if (walk > 0) append(" · 步行 $walk 米")
-        if (group.category.displayName.isNotBlank()) append(" · ${group.category.displayName}")
+        if (group.legs.size > 1) append("，换乘 ${group.legs.size - 1} 次")
+        if (walk > 0) append("，步行 $walk 米")
+        if (group.category.displayName.isNotBlank()) append("，${group.category.displayName}")
     }
 }
 
@@ -1132,7 +1132,7 @@ private fun AddLineDialog(
                                     if (suggestion.rideStops > 0) {
                                         add("坐 ${suggestion.rideStops} 站")
                                     }
-                                }.joinToString(" · ")
+                                }.joinToString("，")
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()

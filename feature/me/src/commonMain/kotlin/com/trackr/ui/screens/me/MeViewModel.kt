@@ -7,6 +7,8 @@ import com.trackr.core.data.repository.ArrivalHistoryRepository
 import com.trackr.core.data.repository.SettingsRepository
 import com.trackr.core.domain.platform.BoardingTraceLog
 import com.trackr.core.domain.platform.LocationSource
+import com.trackr.core.domain.platform.NoSystemSettingsLauncher
+import com.trackr.core.domain.platform.SystemSettingsLauncher
 import com.trackr.core.model.CustomSourceConfig
 import com.trackr.core.model.EngineMode
 import com.trackr.core.model.FontScale
@@ -60,6 +62,7 @@ data class MeUiState(
     val amapKeyStatus: String = amapKeyStatusText(hasMapKey = false, canShowMap = false),
     val versionName: String? = null,
     val elderMode: Boolean = false,
+    val highContrast: Boolean = false,
     val railMode: RailMode = RailMode.Horizontal,
     /** 应用内字号缩放（在系统字体倍率上再乘一次） */
     val fontScale: FontScale = FontScale.Standard,
@@ -92,6 +95,9 @@ sealed interface MeEvent {
     /** 到站强提醒被系统降级 / 关掉时，那一行的「去开启」 */
     data object OpenAlertChannelSettings : MeEvent
     data class SetElderMode(val enabled: Boolean) : MeEvent
+    data class SetHighContrast(val enabled: Boolean) : MeEvent
+    /** 打开系统「无障碍」设置页 */
+    data object OpenAccessibilitySettings : MeEvent
     data class SetRailMode(val mode: RailMode) : MeEvent
     data class SetFontScale(val scale: FontScale) : MeEvent
     data class SetRefreshInterval(val interval: RefreshInterval) : MeEvent
@@ -111,6 +117,9 @@ const val NO_BOARDING_TRACE_MESSAGE = "暂无判定记录：开着「上车后�
 /** 点了「清空本机历史到站」之后的提示 */
 const val ARRIVAL_HISTORY_CLEARED_MESSAGE = "已清空本机历史到站"
 
+/** 系统没有可打开的无障碍设置页时的提示 */
+const val ACCESSIBILITY_SETTINGS_UNAVAILABLE_MESSAGE = "这台设备没有可打开的无障碍设置页"
+
 /** 到站前提醒能选的站数（和通知上「切换」按钮的 1 → 2 → 3 一致） */
 val ALERT_THRESHOLD_CHOICES: List<Int> = listOf(1, 2, 3)
 
@@ -123,7 +132,8 @@ class MeViewModel(
     private val notificationHealthAccess: NotificationHealthAccess? = null,
     private val boardingTrace: BoardingTraceLog? = null,
     private val locationSource: LocationSource? = null,
-    private val arrivalHistory: ArrivalHistoryRepository? = null
+    private val arrivalHistory: ArrivalHistoryRepository? = null,
+    private val systemSettings: SystemSettingsLauncher = NoSystemSettingsLauncher
 ) : ViewModel() {
 
     private val liveUpdateStatus = MutableStateFlow(liveUpdateAccess?.status())
@@ -152,6 +162,7 @@ class MeViewModel(
         .combine(settings.autoStopAfterBoarding) { part, enabled -> part.copy(autoStopAfterBoarding = enabled) }
         .combine(settings.voiceAlerts) { part, enabled -> part.copy(voiceAlerts = enabled) }
         .combine(settings.uiMode) { part, mode -> part.copy(elderMode = mode == UiMode.Elder) }
+        .combine(settings.highContrast) { part, enabled -> part.copy(highContrast = enabled) }
         .combine(settings.railMode) { part, mode -> part.copy(railMode = mode) }
         .combine(settings.fontScale) { part, scale -> part.copy(fontScale = scale) }
         .combine(settings.refreshInterval) { part, interval -> part.copy(refreshInterval = interval) }
@@ -182,6 +193,7 @@ class MeViewModel(
                 settings.showOnLockScreen.value,
                 settings.showTransitCodeButton.value,
                 settings.uiMode.value == UiMode.Elder,
+                settings.highContrast.value,
                 settings.railMode.value,
                 settings.fontScale.value,
                 settings.refreshInterval.value,
@@ -224,6 +236,12 @@ class MeViewModel(
             MeEvent.OpenAlertChannelSettings -> notificationHealthAccess?.openAlertChannelSettings()
             // 第 30 步只换主题；长辈版导航和页面在第 31–34 步
             is MeEvent.SetElderMode -> settings.setUiMode(if (event.enabled) UiMode.Elder else UiMode.Standard)
+            is MeEvent.SetHighContrast -> settings.setHighContrast(event.enabled)
+            MeEvent.OpenAccessibilitySettings -> {
+                if (!systemSettings.openAccessibilitySettings()) {
+                    notices.post(ACCESSIBILITY_SETTINGS_UNAVAILABLE_MESSAGE)
+                }
+            }
             is MeEvent.SetRailMode -> settings.setRailMode(event.mode)
             is MeEvent.SetFontScale -> settings.setFontScale(event.scale)
             is MeEvent.SetRefreshInterval -> settings.setRefreshInterval(event.interval)
@@ -267,6 +285,7 @@ class MeViewModel(
         isLiveNotificationEnabled = part.liveNotification,
         showOnLockScreen = part.showOnLockScreen,
         elderMode = part.elderMode,
+        highContrast = part.highContrast,
         railMode = part.railMode,
         fontScale = part.fontScale,
         refreshInterval = part.refreshInterval,
@@ -296,6 +315,7 @@ class MeViewModel(
         val showOnLockScreen: Boolean,
         val showTransitCodeButton: Boolean = true,
         val elderMode: Boolean = false,
+        val highContrast: Boolean = false,
         val railMode: RailMode = RailMode.Horizontal,
         val fontScale: FontScale = FontScale.Standard,
         val refreshInterval: RefreshInterval = RefreshInterval.Three,

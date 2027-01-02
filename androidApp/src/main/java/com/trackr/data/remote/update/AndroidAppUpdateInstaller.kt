@@ -28,7 +28,7 @@ import java.io.IOException
 import java.security.MessageDigest
 
 /**
- * 应用内更新：把安装包下到应用缓存，校验包名 / 版本 / 签名，再交给系统安装器。
+ * 应用内更新：把安装包下到应用缓存，校验大小 / SHA-256 / 包名 / 版本 / 签名，再交给系统安装器。
  *
  * 安装包下载到 `cacheDir/updates/trackr-<versionCode>.apk`，下了一半的文件用完就删。
  * 校验签名是为了在装错的包（比如自己签的 debug 包）时给一句人话，而不是让系统弹「应用未安装」。
@@ -70,7 +70,7 @@ class AndroidAppUpdateInstaller(
         }
 
         pendingFile = file
-        val problem = withContext(Dispatchers.IO) { verifyPackage(file) }
+        val problem = withContext(Dispatchers.IO) { verifyPackage(file, updateInfo) }
         if (problem != null) {
             file.delete()
             pendingFile = null
@@ -127,6 +127,10 @@ class AndroidAppUpdateInstaller(
                     throw IOException("下载失败（HTTP ${response.status.value}）")
                 }
                 val totalBytes = response.headers[HttpHeaders.ContentLength]?.toLongOrNull() ?: 0L
+                val expectedSize = updateInfo.sizeBytes
+                if (expectedSize > 0L && totalBytes > 0L && totalBytes != expectedSize) {
+                    throw IOException("服务器返回的安装包大小不正确，请重新下载")
+                }
                 val channel = response.bodyAsChannel()
                 part.outputStream().use { out ->
                     val buffer = ByteArray(BUFFER_BYTES)
@@ -134,8 +138,11 @@ class AndroidAppUpdateInstaller(
                     while (true) {
                         val read = channel.readAvailable(buffer, 0, buffer.size)
                         if (read <= 0) break
-                        out.write(buffer, 0, read)
                         downloaded += read
+                        if (expectedSize > 0L && downloaded > expectedSize) {
+                            throw IOException("下载的安装包大小不正确，请重新下载")
+                        }
+                        out.write(buffer, 0, read)
                         onProgress(downloaded, totalBytes)
                     }
                 }
@@ -154,10 +161,21 @@ class AndroidAppUpdateInstaller(
     }
 
     /**
-     * 校验下载到的安装包：是追客、版本比现在新、签名和现在装的一致。
+     * 校验下载到的安装包：大小、SHA-256、是追客、版本比现在新、签名和现在装的一致。
      * 没问题返回 null，有问题返回给用户看的一句话。
+     * 大小 / 哈希在元数据里没给时跳过对应项（兼容旧版 update.json）。
      */
-    private fun verifyPackage(file: File): String? {
+    private fun verifyPackage(file: File, updateInfo: AppUpdateInfo): String? {
+        if (updateInfo.sizeBytes > 0L && file.length() != updateInfo.sizeBytes) {
+            return "安装包大小不正确，请重新下载"
+        }
+        val expectedSha = updateInfo.sha256.trim().lowercase()
+        if (expectedSha.isNotEmpty()) {
+            val actualSha = sha256Of(file) ?: return "安装包校验失败，请重新下载"
+            if (actualSha != expectedSha) {
+                return "安装包校验失败，请重新下载"
+            }
+        }
         val archive = archiveInfo(file) ?: return "安装包不完整，请重新下载"
         if (archive.packageName != appContext.packageName) {
             return "下载到的不是追客的安装包，已停止安装"
@@ -176,6 +194,20 @@ class AndroidAppUpdateInstaller(
         }
         return null
     }
+
+    /** 流式计算文件 SHA-256（64 位小写十六进制）；读失败返回 null */
+    private fun sha256Of(file: File): String? = runCatching {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(BUFFER_BYTES)
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        digest.digest().joinToString(separator = "") { byte -> "%02x".format(byte) }
+    }.getOrNull()
 
     private fun tryInstall(file: File): AppUpdateInstallState {
         if (!packageManager.canRequestPackageInstalls()) {

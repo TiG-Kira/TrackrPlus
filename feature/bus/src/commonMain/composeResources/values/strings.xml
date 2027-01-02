@@ -10,7 +10,7 @@
     <string name="bus_city_match_count">找到 %1$s 个相关城市</string>
     <string name="bus_city_located_name">定位: %1$s</string>
     <string name="bus_city_selected_name">已选: %1$s</string>
-    <string name="bus_city_province_count">%1$s · 共 %2$s 城</string>
+    <string name="bus_city_province_count">%1$s，共 %2$s 城</string>
     <string name="bus_home_switch_city">换城市</string>
     <string name="bus_home_settings">设置</string>
     <string name="bus_home_search_hint">搜线路、车站</string>
@@ -22,7 +22,7 @@
     <string name="bus_home_location_action_grant">去授权</string>
     <string name="bus_home_location_action_enable">去开启</string>
     <string name="bus_favorites_title">收藏</string>
-    <string name="bus_favorites_empty">在线路页点 ☆，常坐的车会出现在这里</string>
+    <string name="bus_favorites_empty">在线路页收藏线路后，常坐的车会出现在这里</string>
     <!-- 收藏的站（issue #47） -->
     <string name="bus_station_loading">正在查车…</string>
     <string name="bus_station_not_found">这个站暂时查不到，可能临时改道</string>

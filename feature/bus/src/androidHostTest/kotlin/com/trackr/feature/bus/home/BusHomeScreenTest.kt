@@ -174,7 +174,7 @@ class BusHomeScreenTest {
         )
         setContent(BusHomeMapper.derive(BusHomeUiState(), raw))
 
-        composeTestRule.onNodeWithText("科技园站 · 往北").assertIsDisplayed()
+        composeTestRule.onNodeWithText("科技园站，往北").assertIsDisplayed()
         composeTestRule.onNodeWithText("19路 2 分", substring = true).assertIsDisplayed()
         composeTestRule.onNodeWithText("2 条线").assertIsDisplayed()
 
@@ -291,7 +291,7 @@ class BusHomeScreenTest {
     fun noFavorites_showsOneLineHint_noEditButton() {
         setContent(stateOf(withFavorites = false))
 
-        composeTestRule.onNodeWithText("在线路页点 ☆，常坐的车会出现在这里").assertIsDisplayed()
+        composeTestRule.onNodeWithText("在线路页收藏线路后，常坐的车会出现在这里").assertIsDisplayed()
         composeTestRule.onNodeWithTag(BusHomeTags.EDIT_FAVORITES).assertDoesNotExist()
         composeTestRule.onNodeWithText("全部").assertDoesNotExist()
     }
@@ -301,8 +301,8 @@ class BusHomeScreenTest {
     fun watchTogether_oneCardPerLine_eachOpensItsOwnLine() {
         setContent(stateOf(session = watchSession(lineCount = 3)))
 
-        composeTestRule.onNodeWithText("追踪 L1 · 科技园站").assertIsDisplayed()
-        composeTestRule.onNodeWithText("追踪 L3 · 科技园站").assertIsDisplayed()
+        composeTestRule.onNodeWithText("追踪 L1，科技园站").assertIsDisplayed()
+        composeTestRule.onNodeWithText("追踪 L3，科技园站").assertIsDisplayed()
 
         // 第二张卡点进去是 L2 的线路页
         composeTestRule.onAllNodesWithTag(BusHomeTags.TRACKING_CARD)[1].performClick()
@@ -350,7 +350,7 @@ class BusHomeScreenTest {
         setContent(stateOf())
 
         composeTestRule.onNodeWithTag(BusHomeTags.LIST).performScrollToNode(hasText("→ 蛇口港"))
-        composeTestRule.onNodeWithText("120米 · 1 条线").assertIsDisplayed()
+        composeTestRule.onNodeWithText("120米，1 条线").assertIsDisplayed()
         composeTestRule.onNodeWithText("→ 蛇口港").performClick()
         val line = events.last() as BusHomeEvent.OpenLine
         assertEquals("l19", line.target.lineId)

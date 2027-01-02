@@ -113,7 +113,7 @@ fun ReminderEditScreen(
         snackbarHost = { MeMessageHost(state.userMessages) { onEvent(ReminderEditEvent.MessageShown(it)) } },
         topBar = {
             TrackrTheme.kit.topBar.Render(bento = {
-                DashTop("编辑定时提醒", "SCHEDULE EDITOR", { onEvent(ReminderEditEvent.Back) }) {
+                DashTop("编辑定时提醒", "调整触发时间和重复周期", { onEvent(ReminderEditEvent.Back) }) {
                     if (draft != null) DashIcon(Res.drawable.ic_delete, "删除提醒", Modifier.testTag("btn_delete_reminder"),
                         tint = TrackrTheme.colorScheme.error) { onEvent(ReminderEditEvent.AskDelete) }
                 }
@@ -150,7 +150,7 @@ fun ReminderEditScreen(
             if (draft != null) {
                 TrackrTheme.kit.actionBar.Render(bento = {
                     DashFooter {
-                        DashButton("SAVE SCHEDULE · 保存定时", Modifier.weight(1f).testTag("btn_save_reminder"),
+                        DashButton("保存定时", Modifier.weight(1f).testTag("btn_save_reminder"),
                             enabled = state.changed && !state.saving) { onEvent(ReminderEditEvent.Save) }
                     }
                 }, classic = {

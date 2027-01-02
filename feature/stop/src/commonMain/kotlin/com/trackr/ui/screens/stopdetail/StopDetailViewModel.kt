@@ -496,7 +496,7 @@ class StopDetailViewModel(
     }
 
     private fun stationTitle(fav: FavoriteStation): String =
-        listOf(fav.stopName, fav.platformLabel).filter { it.isNotBlank() }.joinToString(" · ")
+        listOf(fav.stopName, fav.platformLabel).filter { it.isNotBlank() }.joinToString("，")
 
     private fun toggleStationFavorite() {
         val state = _uiState.value

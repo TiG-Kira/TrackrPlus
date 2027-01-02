@@ -96,7 +96,7 @@ internal fun StopTop(state: StopDetailUiState, send: (StopDetailEvent) -> Unit) 
             } else {
                 state.selectedPlatformLabel.takeIf { it.isNotBlank() }
             }
-        ).joinToString(" · ")
+        ).joinToString("，")
         DashRow(
             Modifier.fillMaxWidth()
                 .background(colors.background)
@@ -130,10 +130,10 @@ internal fun StopTop(state: StopDetailUiState, send: (StopDetailEvent) -> Unit) 
     }
     val stop = state.stops.getOrNull(state.selectedStopIndex)
     val info = listOfNotNull(
-        stop?.distanceMeters?.takeIf { it >= 0 }?.let { "${it}M" },
-        stop?.lines?.let { "${it.size} LINES" },
+        stop?.distanceMeters?.takeIf { it >= 0 }?.let { "${it} 米" },
+        stop?.lines?.let { "${it.size} 条线" },
         stop?.subwayLineNames?.firstOrNull()
-    ).joinToString(" · ")
+    ).joinToString("，")
     DashTop(state.stopName, info, { send(StopDetailEvent.Back) }) {
         if (stop != null) {
             Box(
@@ -182,7 +182,7 @@ internal fun StopFooter(state: StopDetailUiState, watch: WatchTogetherUi?, send:
                 DashButton("一起等 $count 条", Modifier.weight(1f), enabled = count > 0) { send(StopDetailEvent.StartWatching) }
             }
             watch != null && !watch.isOnBoard -> {
-                DashButton("I BOARDED · 我上车了", Modifier.weight(1f), dot = false) { send(StopDetailEvent.ConfirmBoarded) }
+                DashButton("我上车了", Modifier.weight(1f), dot = false) { send(StopDetailEvent.ConfirmBoarded) }
                 DashButton("结束", Modifier.widthIn(min = 72.dp), primary = false) { send(StopDetailEvent.StopWatching) }
             }
             watch != null -> DashButton("结束追踪", Modifier.weight(1f)) { send(StopDetailEvent.StopWatching) }
@@ -221,7 +221,7 @@ internal fun LazyListScope.dashboardStopItems(
                     Alignment.Center
                 ) {
                     InstrumentLabel(
-                        if (selectedCount > 0) "$label · $selectedCount" else label,
+                        if (selectedCount > 0) "$label（$selectedCount）" else label,
                         color = if (active) TrackrTheme.colorScheme.inverseOnSurface
                         else TrackrTheme.colorScheme.onSurfaceVariant,
                         size = 13
@@ -235,7 +235,7 @@ internal fun LazyListScope.dashboardStopItems(
             DashTile(inverse = true, padding = 20, gap = 8) {
                 DashRow {
                     SignalDot()
-                    InstrumentLabel("ON BOARD · 已上车", color = LocalContentColor.current.copy(alpha = 0.85f), size = 11)
+                    InstrumentLabel("已上车", color = LocalContentColor.current.copy(alpha = 0.85f), size = 11)
                 }
                 DashTitle(watch.boardedTitle, size = 20)
                 if (watch.boardedDetail.isNotBlank()) {
@@ -253,7 +253,7 @@ internal fun LazyListScope.dashboardStopItems(
     item(key = "watch_count", contentType = "watch_header") {
         DashRow(Modifier.padding(vertical = 6.dp)) {
             SignalDot()
-            InstrumentLabel("WATCHING ${watch.lineCount} LINES", Modifier.weight(1f), LocalContentColor.current, 12)
+            InstrumentLabel("一起等 ${watch.lineCount} 条", Modifier.weight(1f), LocalContentColor.current, 12)
             DashChip("+ 加一条", background = TrackrTheme.colorScheme.surface) { send(StopDetailEvent.AddLine) }
         }
     }
@@ -267,7 +267,7 @@ internal fun LazyListScope.dashboardStopItems(
                 val muted = LocalContentColor.current.copy(alpha = .7f)
                 DashRow {
                     SignalDot()
-                    InstrumentLabel("FIRST TO ARRIVE", Modifier.weight(1f), LocalContentColor.current, 11)
+                    InstrumentLabel("最先到", Modifier.weight(1f), LocalContentColor.current, 11)
                     InstrumentLabel(first.plate, color = muted, size = 11)
                 }
                 DashRow {
@@ -311,7 +311,7 @@ internal fun LazyListScope.dashboardStopItems(
                 .padding(horizontal = 14.dp, vertical = 6.dp)
         ) {
             TrackrTheme.icons.Bus(null, size = 18.dp)
-            InstrumentLabel("自动判定上车 · 也可手动确认", Modifier.weight(1f), TrackrTheme.colorScheme.onSurface, 12)
+            InstrumentLabel("自动判定上车，也可手动确认", Modifier.weight(1f), TrackrTheme.colorScheme.onSurface, 12)
             if (state.showTransitCodeButton) DashIcon(Res.drawable.ic_qr_code, "乘车码", size = 36) {
                 send(StopDetailEvent.OpenTransitCode)
             }
@@ -340,7 +340,7 @@ private fun LazyListScope.dashboardLineItems(
     if (state.rows.isEmpty()) {
         item(key = "empty", contentType = "empty") {
             DashTile(padding = 20, gap = 6) {
-                InstrumentLabel("NO LINES · 暂无线路", size = 11)
+                InstrumentLabel("暂无线路", size = 11)
                 Text(
                     stringResource(StopRes.string.stop_no_lines),
                     style = TrackrTheme.typography.bodyMedium,
@@ -382,14 +382,14 @@ private fun DashboardStopLinesHeader(
         if (selecting) {
             SignalDot()
             InstrumentLabel(
-                "PICK LINES · 点击勾选",
+                "点击勾选线路",
                 Modifier.weight(1f),
                 TrackrTheme.colorScheme.onSurface,
                 size = 11
             )
         } else {
             InstrumentLabel(
-                if (underWatch) "ALL LINES · 本站全部线路" else "LINES · $rowCount 条线路",
+                if (underWatch) "本站全部线路" else "$rowCount 条线路",
                 Modifier.weight(1f),
                 TrackrTheme.colorScheme.onSurfaceVariant,
                 size = 11
@@ -398,7 +398,7 @@ private fun DashboardStopLinesHeader(
         if (rowCount > 1) {
             LineSortToggle(sortByArrival, onSortChange) { label, openMenu ->
                 InstrumentLabel(
-                    if (sortByArrival) "SORT · ARRIVAL" else "SORT · DEFAULT",
+                    if (sortByArrival) "按到站排序" else "默认排序",
                     Modifier.clip(CircleShape)
                         .background(TrackrTheme.colorScheme.surface)
                         .clickable(onClick = openMenu)
@@ -471,7 +471,7 @@ private fun DashboardStopLineRow(
     }
 
     val metricText = row.arrival.dashReadout()
-    val isNow = metricText == "NOW"
+    val isNow = metricText == "到站"
     val metricColor = when {
         inverted -> colors.inverseOnSurface
         isNow -> colors.onSurface
@@ -588,7 +588,7 @@ private fun DashboardStopLineRow(
                             InstrumentLabel(row.hours, color = secondaryColor, size = 10)
                         }
                         val sub = when {
-                            disabledSelect -> "缺站序 · 暂不可一起等"
+                            disabledSelect -> "缺站序，暂不可一起等"
                             row.arrival.detail.isNotBlank() -> row.arrival.detail
                             else -> ""
                         }
@@ -660,7 +660,7 @@ private fun DashboardTransferTile(text: String) {
         gap = 10,
     ) {
         DashChip(
-            label = "TRANSFER",
+            label = "换乘",
             selected = true,
             size = 9,
         )
@@ -676,9 +676,9 @@ private fun DashboardTransferTile(text: String) {
 }
 
 private fun ArrivalDisplay.dashReadout(): String = when {
-    value == "到站了" -> "NOW"
+    value == "到站了" -> "到站"
     value == "—" -> detail.ifBlank { headline }
-    unit == "分钟" -> "$value MIN"
+    unit == "分钟" -> "$value 分钟"
     else -> headline
 }
 
@@ -686,7 +686,7 @@ private fun WatchLineUi.eta() = arrival.dashReadout()
 
 private fun WatchLineUi.remaining() = when (stopsAway) {
     null -> arrival.detail
-    0 -> "NOW"
-    1 -> "1 STOP AWAY"
-    else -> "$stopsAway STOPS"
+    0 -> "到站"
+    1 -> "还有 1 站"
+    else -> "还有 $stopsAway 站"
 }

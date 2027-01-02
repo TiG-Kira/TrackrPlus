@@ -365,6 +365,62 @@ class GithubUpdateCheckerTest {
     }
 
     @Test
+    fun checkForUpdates_whenDeviceIsArm64_picksMatchingSizeAndSha256() = runTest {
+        val payload = """
+            {
+                "versionCode": 3,
+                "versionName": "0.0.3",
+                "changelog": "更新说明",
+                "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v0.0.3",
+                "downloadUrls": {
+                    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v0.0.3/arm64.apk",
+                    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v0.0.3/v7a.apk"
+                },
+                "downloadSizes": { "arm64-v8a": 12345, "armeabi-v7a": 6789 },
+                "downloadSha256": {
+                    "arm64-v8a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                    "armeabi-v7a": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+                }
+            }
+        """.trimIndent()
+        val result = GithubUpdateChecker(
+            httpClient = clientReturning(payload),
+            endpointUrls = listOf("https://example.com/update.json"),
+            supportedAbis = listOf("arm64-v8a")
+        ).checkForUpdates(currentVersionCode = 2, currentVersionName = "0.0.2") as UpdateCheckResult.HasUpdate
+
+        assertEquals("https://github.com/TiG-Kira/TrackrPlus/releases/download/v0.0.3/arm64.apk", result.updateInfo.downloadUrl)
+        assertEquals(12345L, result.updateInfo.sizeBytes)
+        assertEquals("a".repeat(64), result.updateInfo.sha256)
+    }
+
+    @Test
+    fun checkForUpdates_whenInvalidAbiFallsBack_picksCommonUrlAndMetadata() = runTest {
+        val payload = """
+            {
+                "versionCode": 3,
+                "versionName": "0.0.3",
+                "changelog": "更新说明",
+                "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v0.0.3/common.apk",
+                "sizeBytes": 4321,
+                "sha256": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "downloadUrls": { "arm64-v8a": "https://evil.example.com/arm64.apk" },
+                "downloadSizes": { "arm64-v8a": 999 },
+                "downloadSha256": { "arm64-v8a": "${"D".repeat(64)}" }
+            }
+        """.trimIndent()
+        val result = GithubUpdateChecker(
+            httpClient = clientReturning(payload),
+            endpointUrls = listOf("https://example.com/update.json"),
+            supportedAbis = listOf("arm64-v8a")
+        ).checkForUpdates(currentVersionCode = 2, currentVersionName = "0.0.2") as UpdateCheckResult.HasUpdate
+
+        assertEquals("https://github.com/TiG-Kira/TrackrPlus/releases/download/v0.0.3/common.apk", result.updateInfo.downloadUrl)
+        assertEquals(4321L, result.updateInfo.sizeBytes)
+        assertEquals("c".repeat(64), result.updateInfo.sha256)
+    }
+
+    @Test
     fun checkForUpdates_whenNoAbiEntryMatches_fallsBackToCommonUrl() = runTest {
         val checker = GithubUpdateChecker(
             httpClient = clientReturning(payloadWithAbiUrls()),

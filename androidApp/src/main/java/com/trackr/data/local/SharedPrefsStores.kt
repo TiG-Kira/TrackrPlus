@@ -70,6 +70,7 @@ class SharedPrefsTransitStore(private val prefs: SharedPreferences) : TransitLoc
         showOnLockScreen = if (prefs.contains(KEY_SHOW_ON_LOCK_SCREEN)) prefs.getBoolean(KEY_SHOW_ON_LOCK_SCREEN, true) else null,
         alertThresholdStops = if (prefs.contains(KEY_ALERT_THRESHOLD_STOPS)) prefs.getInt(KEY_ALERT_THRESHOLD_STOPS, 2) else null,
         uiMode = prefs.getString(KEY_UI_MODE, null),
+        highContrast = if (prefs.contains(KEY_HIGH_CONTRAST)) prefs.getBoolean(KEY_HIGH_CONTRAST, false) else null,
         railMode = prefs.getString(KEY_RAIL_MODE, null),
         fontScale = prefs.getString(KEY_FONT_SCALE, null),
         refreshInterval = prefs.getString(KEY_REFRESH_INTERVAL, null),
@@ -138,6 +139,10 @@ class SharedPrefsTransitStore(private val prefs: SharedPreferences) : TransitLoc
         prefs.edit().putString(KEY_UI_MODE, name).apply()
     }
 
+    override suspend fun saveHighContrast(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_HIGH_CONTRAST, enabled).apply()
+    }
+
     override suspend fun saveRailMode(name: String) {
         prefs.edit().putString(KEY_RAIL_MODE, name).apply()
     }
@@ -190,6 +195,7 @@ class SharedPrefsTransitStore(private val prefs: SharedPreferences) : TransitLoc
         private const val KEY_SHOW_ON_LOCK_SCREEN = "show_on_lock_screen"
         private const val KEY_ALERT_THRESHOLD_STOPS = "alert_threshold_stops"
         private const val KEY_UI_MODE = "ui_mode"
+        private const val KEY_HIGH_CONTRAST = "high_contrast"
         private const val KEY_RAIL_MODE = "rail_mode"
         private const val KEY_FONT_SCALE = "font_scale"
         private const val KEY_REFRESH_INTERVAL = "refresh_interval"

@@ -426,14 +426,14 @@ class RouteAlignmentService(
         val newOrigin = newLegs.firstOrNull()?.fromStopName.orEmpty()
         val newDest = newLegs.lastOrNull()?.toStopName.orEmpty()
         val newName = when {
-            forwardGroup.name.contains("➔") || forwardGroup.name.contains("->") -> {
+            forwardGroup.name.contains("➔") || forwardGroup.name.contains("→") || forwardGroup.name.contains("->") -> {
                 if (newOrigin.isNotBlank() && newDest.isNotBlank()) {
-                    "$newOrigin ➔ $newDest"
+                    "$newOrigin → $newDest"
                 } else {
                     "${forwardGroup.name} (返程)"
                 }
             }
-            newOrigin.isNotBlank() && newDest.isNotBlank() -> "$newOrigin ➔ $newDest (${forwardGroup.name}·返程)"
+            newOrigin.isNotBlank() && newDest.isNotBlank() -> "$newOrigin → $newDest（${forwardGroup.name}，返程）"
             else -> "${forwardGroup.name} (返程)"
         }
 

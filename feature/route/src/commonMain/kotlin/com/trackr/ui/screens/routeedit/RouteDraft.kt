@@ -39,7 +39,7 @@ internal fun RouteDraft(state: RouteEditUiState, padding: PaddingValues, inlineA
     ) {
         item {
             DashTile {
-                InstrumentLabel("ROUTE NAME · 路线名称", size = 11)
+                InstrumentLabel("路线名称", size = 11)
                 DashRow(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.background)
                     .heightIn(min = 44.dp).padding(horizontal = 14.dp)) {
                     BasicTextField(state.routeName, { send(RouteEditEvent.UpdateName(it)) },
@@ -53,7 +53,7 @@ internal fun RouteDraft(state: RouteEditUiState, padding: PaddingValues, inlineA
                         send(RouteEditEvent.UpdateName(""))
                     }
                 }
-                InstrumentLabel("FAVORITE GROUP · 所属分组", size = 11)
+                InstrumentLabel("所属分组", size = 11)
                 DashRow(Modifier.horizontalScroll(rememberScrollState())) {
                     DashChip("不分组", selected = state.selectedFavoriteGroupId == null) { send(RouteEditEvent.SelectFavoriteGroup(null)) }
                     state.favoriteGroups.forEach { group ->
@@ -68,9 +68,9 @@ internal fun RouteDraft(state: RouteEditUiState, padding: PaddingValues, inlineA
             val reversing = i == state.reversingLegIndex
             DashTile(Modifier.testTag("draft_leg_$i"), gap = 12) {
                 DashRow(gap = 5) {
-                    DashChip("LEG ${(i + 1).toString().padStart(2, '0')}", selected = i == 0)
-                    InstrumentLabel(if (reversing) "换向中…" else if (i > 0) "TRANSFER · 换乘段"
-                        else "${leg.candidateLines.size} CANDIDATE LINES", Modifier.weight(1f), size = 9)
+                    DashChip("第 ${i + 1} 程", selected = i == 0)
+                    InstrumentLabel(if (reversing) "换向中…" else if (i > 0) "换乘段"
+                        else "候选 ${leg.candidateLines.size} 条线", Modifier.weight(1f), size = 9)
                     if (leg.candidateLines.isNotEmpty() && !reversing) {
                         DashIcon(Res.drawable.ic_swap, "换向", Modifier.testTag("btn_reverse_direction_$i"),
                             size = 28, color = colors.background) { send(RouteEditEvent.ReverseLegDirection(i)) }
@@ -83,7 +83,7 @@ internal fun RouteDraft(state: RouteEditUiState, padding: PaddingValues, inlineA
                         send(RouteEditEvent.RemoveLeg(i))
                     }
                 }
-                DraftField("BOARDING · 上车站", leg.fromStop?.name ?: "选择上车站", "btn_pick_board_$i") {
+                DraftField("上车站", leg.fromStop?.name ?: "选择上车站", "btn_pick_board_$i") {
                     send(RouteEditEvent.OpenStopPicker(i))
                 }
                 DashRow(Modifier.horizontalScroll(rememberScrollState())) {
@@ -95,7 +95,7 @@ internal fun RouteDraft(state: RouteEditUiState, padding: PaddingValues, inlineA
                         background = colors.surfaceVariant) { send(RouteEditEvent.OpenLinePicker(i)) }
                     else InstrumentLabel(if (reversing) "换向中…" else "请先选上车站")
                 }
-                DraftField(if (last) "ALIGHT · 下车站（可选）" else "ALIGHT · 换乘下车站",
+                DraftField(if (last) "下车站（可选）" else "换乘下车站",
                     leg.toStop?.name ?: "选择下车站", "btn_pick_alight_$i", leg.candidateLines.isNotEmpty()) {
                     send(RouteEditEvent.OpenAlightPicker(i))
                 }
@@ -123,7 +123,7 @@ internal fun LazyListScope.addTransferLeg(send: (RouteEditEvent) -> Unit) {
         val colors = TrackrTheme.colorScheme
         Box(Modifier.fillMaxWidth().clip(CircleShape).background(colors.surfaceVariant)
             .clickable { send(RouteEditEvent.AddLeg) }.testTag("btn_add_leg").heightIn(min = 48.dp), Alignment.Center) {
-            InstrumentLabel("+ ADD TRANSFER LEG · 添加换乘段", color = colors.onSurface, size = 12)
+            InstrumentLabel("添加换乘段", color = colors.onSurface, size = 12)
         }
     }
 }

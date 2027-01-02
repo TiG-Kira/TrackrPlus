@@ -133,7 +133,7 @@ private fun ElderStopRow(stop: BusStop, selected: Boolean, mark: String?, onClic
         if (tags.isNotEmpty()) {
             Spacer(modifier = Modifier.width(dimens.spaceS))
             Text(
-                text = tags.joinToString(" · "),
+                text = tags.joinToString("，"),
                 style = TrackrTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
                 color = if (mark != null) TrackrTheme.colors.go else TrackrTheme.colorScheme.primary

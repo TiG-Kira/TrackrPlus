@@ -881,7 +881,7 @@ object TrackingEngine {
                         currentBusNextStopPhase = ArrivalRules.nextStopPhaseOf(candidate),
                         isSignalLost = false,
                         isVirtualBus = false,
-                        statusSummary = "已根据反馈更换车辆 · 正在跟踪",
+                        statusSummary = "已根据反馈更换车辆，正在跟踪",
                         updatedAtMillis = nowMillis
                     )
                 )

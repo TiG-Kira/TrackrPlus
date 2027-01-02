@@ -134,12 +134,16 @@ interface SystemSettingsLauncher {
 
     /** 打开本应用的系统设置页（权限在那里）；打不开返回 false */
     fun openAppSettings(): Boolean
+
+    /** 打开系统「无障碍」设置页（TalkBack、显示大小等）；打不开返回 false */
+    fun openAccessibilitySettings(): Boolean
 }
 
 /** 没有跳转能力（iOS 尚未做、测试里不关心跳转时的默认值）：都不打开 */
 object NoSystemSettingsLauncher : SystemSettingsLauncher {
     override fun openLocationSettings(): Boolean = false
     override fun openAppSettings(): Boolean = false
+    override fun openAccessibilitySettings(): Boolean = false
 }
 
 /**

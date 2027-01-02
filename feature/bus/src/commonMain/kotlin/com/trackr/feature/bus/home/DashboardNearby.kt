@@ -51,7 +51,7 @@ internal fun DashboardNearbyHeader(state: BusHomeUiState, onEvent: (BusHomeEvent
             val sorted = state.sortNearbyByArrival
             LineSortToggle(sorted, { onEvent(BusHomeEvent.SetNearbySortByArrival(it)) }) { label, openMenu ->
                 InstrumentLabel(
-                    if (sorted) "SORT · ARRIVAL" else "SORT · DEFAULT",
+                    if (sorted) "按到站排序" else "默认排序",
                     Modifier.clip(CircleShape).background(TrackrTheme.colorScheme.surface)
                         .clickable(onClick = openMenu).testTag(LineSortToggleTags.TRIGGER)
                         .semantics { contentDescription = label }
@@ -87,8 +87,8 @@ internal fun DashboardNearbyStop(
                 stop.distanceMeters?.let(::distanceLabel).orEmpty(),
                 when (stop.lines.size) {
                     0 -> ""
-                    1 -> "1 LINE"
-                    else -> "${stop.lines.size} LINES"
+                    1 -> "1 条线"
+                    else -> "${stop.lines.size} 条线"
                 },
                 stop.subway
             )

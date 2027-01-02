@@ -43,6 +43,7 @@ data class ResolvedTheme(
     val tabBar: TabBarStyle,
     val supportsDynamicColor: Boolean,
     val kit: TrackrComponentKit = TrackrComponentKit(),
+    val highContrast: Boolean = false,
 )
 
 /**
@@ -50,6 +51,7 @@ data class ResolvedTheme(
  *
  * 优先级：
  * - 视觉与布局：`UiMode.Elder > 标准 miuix 方案`
+ * - 高对比度：标准模式下只替换颜色 Token，保留标准布局 / 字号 / 触控 / 动效；长辈版本身已是高对比，不重复覆盖
  * - 动效：`系统弱动效 (reducedMotion) > UiMode.Elder > 标准动效`
  */
 object ThemeResolver {
@@ -117,12 +119,18 @@ object ThemeResolver {
     fun resolve(
         uiMode: UiMode,
         reducedMotion: Boolean = false,
+        highContrast: Boolean = false,
     ): ResolvedTheme {
         val base = if (uiMode == UiMode.Elder) elderResolvedTheme else standardResolvedTheme
+        val contrasted = when {
+            !highContrast -> base
+            uiMode == UiMode.Elder -> base.copy(highContrast = true)
+            else -> base.copy(tokens = HighContrastTokens, highContrast = true)
+        }
         return if (reducedMotion) {
-            base.copy(specs = base.specs.copy(motion = TrackrMotionSpec.Reduced))
+            contrasted.copy(specs = contrasted.specs.copy(motion = TrackrMotionSpec.Reduced))
         } else {
-            base
+            contrasted
         }
     }
 }

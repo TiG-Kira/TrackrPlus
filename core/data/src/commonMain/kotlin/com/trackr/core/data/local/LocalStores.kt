@@ -53,6 +53,8 @@ data class TransitLocalSnapshot(
     val alertThresholdStops: Int? = null,
     /** 界面模式（`UiMode` 的名字）；没存过为 null，按标准版 */
     val uiMode: String? = null,
+    /** 标准模式高对比度；没存过为 null，按关 */
+    val highContrast: Boolean? = null,
     /** 走向条样式（`RailMode` 的名字）；没存过为 null，按横排 */
     val railMode: String? = null,
     /** 应用内字号缩放（`FontScale` 的名字）；没存过为 null，按标准 */
@@ -84,6 +86,7 @@ interface TransitLocalStore {
     suspend fun saveShowOnLockScreen(enabled: Boolean)
     suspend fun saveAlertThresholdStops(stops: Int)
     suspend fun saveUiMode(name: String)
+    suspend fun saveHighContrast(enabled: Boolean)
     suspend fun saveRailMode(name: String)
     suspend fun saveFontScale(name: String)
     suspend fun saveRefreshInterval(name: String)

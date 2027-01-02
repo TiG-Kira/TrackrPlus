@@ -24,7 +24,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.coroutines.delay
 
-private fun countdown(minutes: Int) = if (minutes < 60) "IN ${minutes}M" else "IN ${minutes / 60}H ${minutes % 60}M"
+private fun countdown(minutes: Int) = if (minutes < 60) "${minutes} 分钟后" else "${minutes / 60} 小时 ${minutes % 60} 分后"
 
 @Composable
 private fun AlarmTarget(alarm: ScheduledReminder, inverse: Boolean = false) {
@@ -35,7 +35,7 @@ private fun AlarmTarget(alarm: ScheduledReminder, inverse: Boolean = false) {
             DashTitle(if (route) alarm.lineName else alarm.targetStopName, Modifier.weight(1f), 14)
         }
         val detail = if (route) listOf(alarm.targetStopName, alarm.endStopName).filter { it.isNotBlank() }
-            .joinToString(" · ") else alarm.endStopName.takeIf { it.isNotBlank() }?.let { "开往 $it" }.orEmpty()
+            .joinToString("，") else alarm.endStopName.takeIf { it.isNotBlank() }?.let { "开往 $it" }.orEmpty()
         if (detail.isNotEmpty()) InstrumentLabel(detail, color = LocalContentColor.current.copy(alpha = .7f), size = 12)
     }
 }
@@ -48,7 +48,7 @@ internal fun NextAlarm(info: NextTriggerInfo, supportsAutoStart: Boolean, click:
         val muted = ink.copy(alpha = .72f)
         DashRow {
             SignalDot()
-            InstrumentLabel("NEXT ALERT", Modifier.weight(1f), ink, 11)
+            InstrumentLabel("下次提醒", Modifier.weight(1f), ink, 11)
             InstrumentLabel(countdown(info.minutesUntil), color = muted, size = 11)
         }
         MatrixMetric(alarm.formatTime(), 42)
@@ -56,12 +56,12 @@ internal fun NextAlarm(info: NextTriggerInfo, supportsAutoStart: Boolean, click:
         HorizontalDivider(color = ink.copy(alpha = .12f))
         DashRow {
             val mode = when {
-                !supportsAutoStart || !alarm.autoStartLiveTracking -> "NOTIFY ONLY"
-                alarm.hasEndTime -> "AUTO-TRACK · END ${alarm.formatEndTime()}"
-                else -> "AUTO-TRACK"
+                !supportsAutoStart || !alarm.autoStartLiveTracking -> "仅提醒"
+                alarm.hasEndTime -> "到点自动追踪，${alarm.formatEndTime()} 结束"
+                else -> "到点自动追踪"
             }
             InstrumentLabel(mode, Modifier.weight(1f), muted, 11)
-            DashChip(if (alarm.daysOfWeek == (1..5).toSet()) "MON–FRI" else shortRepeatText(alarm.daysOfWeek),
+            DashChip(shortRepeatText(alarm.daysOfWeek),
                 background = ink.copy(alpha = .09f), ink = ink)
         }
     }
@@ -135,22 +135,22 @@ internal fun AlarmEditor(
                 val muted = ink.copy(alpha = .7f)
                 DashRow {
                     SignalDot()
-                    InstrumentLabel("TRIGGER TIME", Modifier.weight(1f), ink, 12)
+                    InstrumentLabel("提醒时间", Modifier.weight(1f), ink, 12)
                     DashChip("点击修改", background = ink.copy(alpha = .09f), ink = muted)
                 }
                 DashRow {
                     MatrixMetric(alarm.formatTime(), 48, Modifier.weight(1f))
-                    InstrumentLabel(if (alarm.hour < 12) "AM · 上午" else "PM · 下午", color = muted, size = 12)
+                    InstrumentLabel(if (alarm.hour < 12) "上午" else "下午", color = muted, size = 12)
                 }
                 HorizontalDivider(color = ink.copy(alpha = .14f))
                 DashRow {
                     val day = when (next?.dayOffset) {
                         null -> "提醒已关闭"
-                        0 -> "TODAY"
-                        1 -> "TOMORROW"
+                        0 -> "今天"
+                        1 -> "明天"
                         else -> "周${"一二三四五六日"[next.triggerDayOfWeek - 1]}"
                     }
-                    InstrumentLabel("NEXT · $day ${alarm.formatTime()}", Modifier.weight(1f), muted, 11)
+                    InstrumentLabel("下次 $day ${alarm.formatTime()}", Modifier.weight(1f), muted, 11)
                     if (next != null) InstrumentLabel(countdown(next.minutesUntil), color = ink, size = 11)
                 }
             }
@@ -158,7 +158,7 @@ internal fun AlarmEditor(
         item {
             DashTile(gap = 14) {
                 DashRow(gap = 4) {
-                    InstrumentLabel("REPEAT · 重复周期", Modifier.weight(1f))
+                    InstrumentLabel("重复周期", Modifier.weight(1f))
                     listOf("工作日" to (1..5).toSet(), "每天" to (1..7).toSet(), "仅一次" to emptySet()).forEach { (title, days) ->
                         DashChip(title, selected = days == alarm.daysOfWeek, size = 10) { send(ReminderEditEvent.SetDays(days)) }
                     }

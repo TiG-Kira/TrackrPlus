@@ -127,7 +127,7 @@ fun pickSchemeTabs(
 
     val tabs = mutableListOf<SchemeTabUi>()
     labelsByIndex.forEach { (index, labels) ->
-        tabs += SchemeTabUi(labels.joinToString(" · "), candidates[index])
+        tabs += SchemeTabUi(labels.joinToString("，"), candidates[index])
     }
     // 剩下的公交方案补「备选」，填满公交主力名额
     busIndices.filter { it !in labelsByIndex }.forEach { index ->
@@ -144,11 +144,11 @@ fun pickSchemeTabs(
 internal fun schemeTransferText(scheme: AmapTransitSchemeResult): String =
     if (scheme.transferCount == 0) "直达" else "换 ${scheme.transferCount} 次"
 
-/** "步行 820 米 · 换乘 1 次 · ¥4.0" */
+/** "步行 820 米，换乘 1 次，¥4.0" */
 internal fun schemeSummaryText(scheme: AmapTransitSchemeResult): String {
     val transfer = if (scheme.transferCount == 0) "不用换乘" else "换乘 ${scheme.transferCount} 次"
     val cost = scheme.costYuan.trim().takeIf { it.isNotEmpty() && it != "0" && it != "0.0" }?.let { "¥$it" }
-    return listOfNotNull("步行 ${scheme.walkingMeters} 米", transfer, cost).joinToString(" · ")
+    return listOfNotNull("步行 ${scheme.walkingMeters} 米", transfer, cost).joinToString("，")
 }
 
 /** 毫秒时间戳 → "HH:mm" */
@@ -157,14 +157,14 @@ internal fun formatHourMinute(millis: Long, timeZone: TimeZone): String {
     return "${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}"
 }
 
-/** "07:42 出发 · 08:14 到"（按当前时间估算） */
+/** "07:42 出发，08:14 到"（按当前时间估算） */
 internal fun departArriveText(
     nowMillis: Long,
     durationMinutes: Int,
     timeZone: TimeZone = TimeZone.currentSystemDefault()
 ): String {
     val arrive = nowMillis + durationMinutes.coerceAtLeast(0) * 60_000L
-    return "${formatHourMinute(nowMillis, timeZone)} 出发 · ${formatHourMinute(arrive, timeZone)} 到"
+    return "${formatHourMinute(nowMillis, timeZone)} 出发，${formatHourMinute(arrive, timeZone)} 到"
 }
 
 /** 分段条的一段 */
@@ -220,7 +220,7 @@ internal fun trackingPhaseOf(session: GroupTrackingSessionState): LegPhase =
 
 /**
  * 规划页追踪状态条文字：
- * 等车 "第 1/2 程 · 等车 · 4 分钟"；乘车 "第 1/2 程 · 乘车 · 2 站后下车"。
+ * 等车 "第 1/2 程，等车，4 分钟"；乘车 "第 1/2 程，乘车，2 站后下车"。
  */
 internal fun trackingStatusText(session: GroupTrackingSessionState): String {
     val legSession = session.trackingSessionState?.takeIf {
@@ -233,5 +233,5 @@ internal fun trackingStatusText(session: GroupTrackingSessionState): String {
         phase == LegPhase.ON_BOARD -> "${legSession.stopsRemaining} 站后下车"
         else -> etaMinutesOf(legSession.etaSeconds, legSession.stopsRemaining)?.let { "$it 分钟" }
     }
-    return if (detail != null) "$label · $detail" else label
+    return if (detail != null) "$label，$detail" else label
 }

@@ -70,7 +70,7 @@ class SchemeTextsTest {
                 scheme("d", 50, 2, 900)
             )
         )
-        assertEquals(listOf("最快 · 少换乘", "少走路", "备选"), tabs.map { it.label })
+        assertEquals(listOf("最快，少换乘", "少走路", "备选"), tabs.map { it.label })
         assertEquals(listOf("a", "c", "b"), tabs.map { it.scheme.group.id })
     }
 
@@ -83,7 +83,7 @@ class SchemeTextsTest {
                 scheme("b", 28, 1, 300)
             )
         )
-        assertEquals(listOf("最快 · 少换乘 · 少走路", "备选"), tabs.map { it.label })
+        assertEquals(listOf("最快，少换乘，少走路", "备选"), tabs.map { it.label })
         assertEquals(listOf("b", "a"), tabs.map { it.scheme.group.id })
     }
 
@@ -178,14 +178,14 @@ class SchemeTextsTest {
 
     @Test
     fun schemeTexts_summaryTimesAndSegments() {
-        assertEquals("步行 820 米 · 换乘 1 次 · ¥4.0", schemeSummaryText(scheme("s0", 32, 1, 820)))
-        assertEquals("步行 640 米 · 不用换乘 · ¥4.0", schemeSummaryText(scheme("s1", 38, 0, 640)))
+        assertEquals("步行 820 米，换乘 1 次，¥4.0", schemeSummaryText(scheme("s0", 32, 1, 820)))
+        assertEquals("步行 640 米，不用换乘，¥4.0", schemeSummaryText(scheme("s1", 38, 0, 640)))
         assertEquals("直达", schemeTransferText(scheme("s1", 38, 0, 640)))
         assertEquals("换 1 次", schemeTransferText(scheme("s0", 32, 1, 820)))
 
         val zone = TimeZone.of("Asia/Shanghai")
         val now = LocalDateTime(2026, 10, 31, 7, 42).toInstant(zone).toEpochMilliseconds()
-        assertEquals("07:42 出发 · 08:14 到", departArriveText(now, 32, zone))
+        assertEquals("07:42 出发，08:14 到", departArriveText(now, 32, zone))
 
         // 步行 240 米：第 2 程前 80 米 + 末段 160 米；站序不可信，两程平分剩余时长
         val segments = planSegments(scheme("x", 30, 1, 240, listOf("B612", "M492")))
@@ -212,8 +212,8 @@ class SchemeTextsTest {
 
     @Test
     fun trackingStatusText_byPhase() {
-        assertEquals("第 1/2 程 · 等车 · 4 分钟", trackingStatusText(trackingSession(LegPhase.WAITING_BOARD, 2, 240)))
-        assertEquals("第 1/2 程 · 乘车 · 2 站后下车", trackingStatusText(trackingSession(LegPhase.ON_BOARD, 2, 300)))
+        assertEquals("第 1/2 程，等车，4 分钟", trackingStatusText(trackingSession(LegPhase.WAITING_BOARD, 2, 240)))
+        assertEquals("第 1/2 程，乘车，2 站后下车", trackingStatusText(trackingSession(LegPhase.ON_BOARD, 2, 300)))
         assertEquals(LegPhase.ON_BOARD, trackingPhaseOf(trackingSession(LegPhase.ON_BOARD, 2, 300)))
     }
 }

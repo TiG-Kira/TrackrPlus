@@ -1062,10 +1062,10 @@ class BusTrackingService : LifecycleService() {
         private const val LOCATION_UPGRADE_RETRY_MILLIS = 60_000L
 
         /** 通知副标题：前台服务没带上 location 类型（从后台开始的追踪），打开一次 App 就能补上 */
-        const val BOARDING_NOTICE_OPEN_APP = "自动判上车已暂停 · 打开 App 恢复"
+        const val BOARDING_NOTICE_OPEN_APP = "自动判上车已暂停，打开 App 恢复"
 
         /** 通知副标题：要了一分钟定位一个都没收到（系统 / 省电不给后台定位） */
-        const val BOARDING_NOTICE_NO_FIX = "收不到定位 · 自动判上车可能不生效"
+        const val BOARDING_NOTICE_NO_FIX = "收不到定位，自动判上车可能不生效"
 
         /** 要定位这么久尚未收到新定位，就在通知上说 */
         private const val NO_FIX_NOTICE_AFTER_MILLIS = 60_000L

@@ -60,7 +60,7 @@ internal fun CityDirectory(
             if (selected) SignalDot()
             Text(city.cityName, Modifier.weight(1f), color = fg, fontWeight = FontWeight.Medium,
                 fontSize = 15.sp, lineHeight = 19.sp)
-            if (unreachable) DashChip("OFFLINE", size = 9, ink = colors.error)
+            if (unreachable) DashChip("离线", size = 9, ink = colors.error)
             if (selected || gps) {
                 if (selected) DashChip("当前", size = 9, background = fg.copy(alpha = .1f), ink = fg)
                 if (gps) DashChip("定位", size = 9, background = fg.copy(alpha = .1f), ink = fg)
@@ -76,7 +76,7 @@ internal fun CityDirectory(
             DashRow {
                 Column(Modifier.weight(1f)) {
                     DashTitle("选择城市", size = 22)
-                    InstrumentLabel("CITY DIRECTORY · ${cities.size} CITIES", Modifier.padding(top = 4.dp))
+                    InstrumentLabel("共 ${cities.size} 个城市", Modifier.padding(top = 4.dp))
                 }
                 DashIcon(Res.drawable.ic_close, "关闭", onClick = dismiss)
             }
@@ -94,7 +94,7 @@ internal fun CityDirectory(
                 }
             }
             if (query.isNotBlank()) {
-                InstrumentLabel("RESULTS · ${results.size} 个结果")
+                InstrumentLabel("${results.size} 个结果")
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(results, key = { it.uniqueKey }) { City(it, true) }
                 }
@@ -106,7 +106,7 @@ internal fun CityDirectory(
                             Column(Modifier.weight(1f)) {
                                 DashRow(gap = 4) {
                                     SignalDot()
-                                    InstrumentLabel("GPS LOCATED", color = colors.inverseOnSurface.copy(alpha = .75f), size = 9)
+                                    InstrumentLabel("当前定位", color = colors.inverseOnSurface.copy(alpha = .75f), size = 9)
                                 }
                                 DashTitle(located?.cityName ?: "重新定位", Modifier.padding(top = 4.dp), 18)
                             }
@@ -115,7 +115,7 @@ internal fun CityDirectory(
                         }
                     }
                     DashTile(Modifier.weight(1f), padding = 14, gap = 4) {
-                        InstrumentLabel("CURRENTLY ACTIVE", size = 9)
+                        InstrumentLabel("当前城市", size = 9)
                         DashRow {
                             DashTitle(current.cityName, Modifier.weight(1f), 18)
                             MatrixMetric(current.cityId, 14, Modifier.widthIn(max = 65.dp), color = colors.onSurfaceVariant)
@@ -147,7 +147,7 @@ internal fun CityDirectory(
                             }
                             val more = history.ifEmpty { (hot ?: cities.filter { it.isHot }).filterNot { it in groups[active].orEmpty() }.take(8) }
                             if (more.isNotEmpty()) {
-                                item { InstrumentLabel(if (history.isEmpty()) "HOT · 热门城市" else "RECENT · 最近切换",
+                                item { InstrumentLabel(if (history.isEmpty()) "热门城市" else "最近使用",
                                     Modifier.padding(top = 10.dp)) }
                                 items(more) { City(it, true) }
                             }

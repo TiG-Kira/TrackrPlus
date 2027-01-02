@@ -59,8 +59,8 @@ internal fun LineDashboard(
     val onOpenTimetable = remember(onEvent) { { onEvent(LineDetailEvent.OpenTimetable) } }
     val onOpenBusList = remember(onEvent) { { onEvent(LineDetailEvent.OpenBusList) } }
     val eta = when (arrival) {
-        is ArrivalState.Arriving -> "NOW"
-        is ArrivalState.OnTheWay -> arrival.minutes?.let { "$it MIN" } ?: display.headline
+        is ArrivalState.Arriving -> "到站"
+        is ArrivalState.OnTheWay -> arrival.minutes?.let { "$it 分钟" } ?: display.headline
         ArrivalState.Loading -> display.detail
         else -> display.headline
     }
@@ -70,7 +70,7 @@ internal fun LineDashboard(
     val plateDistance = remember(nearest) {
         listOfNotNull(nearest?.friendlyPlate, nearest?.distanceLabel())
             .filter { it.isNotBlank() }
-            .joinToString(" · ")
+            .joinToString("，")
     }
     val liveBusCount = live?.buses?.size ?: 0
 
@@ -78,7 +78,7 @@ internal fun LineDashboard(
         LineDashboardHeroTile(
             statusLabel = when {
                 state.errorMessage != null -> "更新失败"
-                showLive -> "LIVE ARRIVAL"
+                showLive -> "实时到站"
                 else -> status.label
             },
             showLive = showLive,
@@ -159,7 +159,7 @@ private fun LineDashboardHeroTile(
                             Text(detail, fontSize = 11.sp, lineHeight = 15.sp, color = muted)
                         } else {
                             InstrumentLabel(
-                                text = if (stopsAway == 1) "1 STOP AWAY" else "$stopsAway STOPS AWAY",
+                                text = if (stopsAway == 1) "还有 1 站" else "还有 $stopsAway 站",
                                 modifier = Modifier.padding(top = 4.dp),
                                 color = muted,
                                 size = 11,
@@ -182,14 +182,14 @@ private fun LineDashboardHeroTile(
                             ) {
                                 nextMinutes.forEachIndexed { i, minutes ->
                                     DashChip(
-                                        label = if (i == 0) "NEXT ${minutes}M" else "${minutes}M",
+                                        label = if (i == 0) "下一班 ${minutes} 分" else "${minutes} 分",
                                         background = chipBg,
                                         ink = muted,
                                     )
                                 }
                             }
                             InstrumentLabel(
-                                text = "ALL $liveBusCount BUSES →",
+                                text = "全部 $liveBusCount 辆",
                                 modifier = Modifier.clickable(onClick = onOpenBusList).padding(vertical = 5.dp),
                                 color = ink,
                                 size = 11,
@@ -223,25 +223,20 @@ private fun LineDashboardMetaPill(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Row(
+        InstrumentLabel(
+            text = "$hoursText，$fareText，$stopCount 站",
             modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            InstrumentLabel(hoursText, color = colors.onSurface, size = 11)
-            InstrumentLabel("·", color = colors.onSurfaceVariant, size = 11)
-            InstrumentLabel(fareText, color = colors.onSurfaceVariant, size = 11)
-            InstrumentLabel("·", color = colors.onSurfaceVariant, size = 11)
-            InstrumentLabel("$stopCount 站", color = colors.onSurfaceVariant, size = 11)
-        }
-        InstrumentLabel("时刻表 →", color = colors.onSurfaceVariant, size = 10)
+            color = colors.onSurfaceVariant,
+            size = 11,
+        )
+        InstrumentLabel("时刻表", color = colors.onSurfaceVariant, size = 10)
     }
 }
 
 @Composable
 internal fun TimelineLabel(horizontal: Boolean) {
     InstrumentLabel(
-        text = if (horizontal) "ROUTE TIMELINE · HORIZONTAL" else "ROUTE TIMELINE · VERTICAL",
+        text = if (horizontal) "线路走向（横排）" else "线路走向（竖排）",
         modifier = Modifier.padding(horizontal = 16.dp).padding(top = 16.dp),
         size = 11,
     )

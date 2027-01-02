@@ -107,7 +107,7 @@ fun RuleImportScreen(
             TrackrTheme.kit.topBar.Render(bento = {
                 DashTop(
                     title = "添加数据源",
-                    subtitle = "ADD DATA SOURCE",
+                    subtitle = "导入 JSON 规则或连接自建服务",
                     back = { onEvent(RuleImportEvent.Back) },
                     actions = { Spacer(Modifier.size(44.dp)) }
                 )
@@ -183,7 +183,7 @@ fun RuleImportScreen(
                 // 获取方式卡：大胶囊分段（链接 / 文件 / 粘贴）+ 当前输入区
                 item(key = "rule_input") {
                     SettingsFormGroup(padding = 18, gap = 12) {
-                        InstrumentLabel("IMPORT METHOD · 获取方式", size = 10)
+                        InstrumentLabel("获取方式", size = 10)
 
                         if (availableMethods.size > 1) {
                             Row(
@@ -347,7 +347,7 @@ fun RuleImportScreen(
                 if (state.summary != null) {
                     item(key = "token") {
                         SettingsFormGroup(padding = 18, gap = 10) {
-                            InstrumentLabel("ACCESS TOKEN · 访问令牌（可选）", size = 10)
+                            InstrumentLabel("访问令牌（可选）", size = 10)
                             SettingsInputField(
                                 value = state.token,
                                 onValueChange = { onEvent(RuleImportEvent.EditToken(it)) },
@@ -367,9 +367,9 @@ fun RuleImportScreen(
                 // 自建服务表单（统一添加页内）
                 item(key = "protocol_add") {
                     SettingsFormGroup(padding = 18, gap = 14) {
-                        InstrumentLabel("SELF-HOSTED · TRACKR PROTOCOL V1", size = 10)
+                        InstrumentLabel("自建服务，Trackr 协议 1", size = 10)
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            InstrumentLabel("ENDPOINT URL · 服务地址", size = 10)
+                            InstrumentLabel("服务地址", size = 10)
                             SettingsInputField(
                                 value = state.protocolBaseUrl,
                                 onValueChange = { onEvent(RuleImportEvent.EditProtocolBaseUrl(it)) },
@@ -386,7 +386,7 @@ fun RuleImportScreen(
                             }
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            InstrumentLabel("ACCESS TOKEN · 访问令牌（可选）", size = 10)
+                            InstrumentLabel("访问令牌（可选）", size = 10)
                             SettingsInputField(
                                 value = state.protocolToken,
                                 onValueChange = { onEvent(RuleImportEvent.EditProtocolToken(it)) },
@@ -501,7 +501,7 @@ private fun RuleSummaryCard(summary: RuleSummaryUi, libraryFull: Boolean) {
 
         HorizontalDivider(color = colors.background)
 
-        InstrumentLabel("DOMAINS · 将访问 ${summary.hosts.size} 个域名", size = 10)
+        InstrumentLabel("将访问 ${summary.hosts.size} 个域名", size = 10)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             summary.hosts.forEach { host ->
                 DomainAuditRow(host = host.host, receivesLocation = host.receivesLocation)
@@ -549,7 +549,7 @@ private fun RulePrivacyConfirmDialog(
                         Text(
                             text = buildString {
                                 append(host.endpoints)
-                                if (host.receivesLocation) append(" · 会发送定位坐标")
+                                if (host.receivesLocation) append("，会发送定位坐标")
                             },
                             style = TrackrTheme.typography.bodySmall,
                             color = if (host.receivesLocation) TrackrTheme.colors.warn else TrackrTheme.colorScheme.onSurfaceVariant

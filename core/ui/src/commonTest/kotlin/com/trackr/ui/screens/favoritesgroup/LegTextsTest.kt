@@ -28,8 +28,8 @@ class LegTextsTest {
 
     @Test
     fun trackingPhaseLabel_legAndPhase() {
-        assertEquals("第 1/2 程 · 等车", trackingPhaseLabel(0, 2, LegPhase.WAITING_BOARD))
-        assertEquals("第 2/2 程 · 乘车", trackingPhaseLabel(1, 2, LegPhase.ON_BOARD))
+        assertEquals("第 1/2 程，等车", trackingPhaseLabel(0, 2, LegPhase.WAITING_BOARD))
+        assertEquals("第 2/2 程，乘车", trackingPhaseLabel(1, 2, LegPhase.ON_BOARD))
     }
 
     @Test

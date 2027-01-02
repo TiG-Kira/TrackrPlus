@@ -2,6 +2,7 @@ package com.trackr.ui.components
 
 import com.trackr.core.designsystem.component.dashboard.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.trackr.core.designsystem.theme.TrackrTheme
 import com.trackr.core.designsystem.ui.Surface
@@ -49,6 +51,7 @@ import com.trackr.core.model.RouteRailStyle
 import com.trackr.core.model.sanitizePlateOrFleetNo
 import com.trackr.core.ui.resources.Res as UiRes
 import com.trackr.core.ui.resources.ui_line_arrived
+import com.trackr.core.ui.resources.ui_line_rail_alight
 import com.trackr.core.ui.resources.ui_line_rail_bus
 import com.trackr.core.ui.resources.ui_line_rail_end
 import com.trackr.core.ui.resources.ui_line_rail_start
@@ -90,7 +93,9 @@ fun ExpressiveRouteRail(
     selectedBusId: String? = null,
     onSelectStop: (BusStop) -> Unit,
     onSelectBus: (LiveBus) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** 下车站站序（路线规划 / 直达推荐进来时有）；走向条据此高亮下车站 */
+    alightStopOrder: Int? = null
 ) {
     if (stops.isEmpty()) return
 
@@ -116,6 +121,7 @@ fun ExpressiveRouteRail(
                 hasArrow = index % 3 == 0,
                 stationBuses = busesByOrder[stop.order].orEmpty(),
                 selectedOrder = selectedStop?.order,
+                alightOrder = alightStopOrder,
                 onSelectStop = onSelectStop,
                 onSelectBus = onSelectBus
             )
@@ -139,7 +145,9 @@ fun LazyListScope.routeRailItems(
     onSelectStop: ((BusStop) -> Unit)?,
     onSelectBus: (LiveBus) -> Unit,
     /** 站行右侧、车辆标签位置的附加内容（地铁详情放到站预测胶囊）；默认不画 */
-    stationTrailing: @Composable (BusStop) -> Unit = {}
+    stationTrailing: @Composable (BusStop) -> Unit = {},
+    /** 下车站站序（路线规划 / 直达推荐进来时有）；走向条据此高亮下车站 */
+    alightOrder: Int? = null
 ) {
     items(
         count = stops.size,
@@ -157,6 +165,7 @@ fun LazyListScope.routeRailItems(
             hasArrow = index % 3 == 0,
             stationBuses = busesByOrder[stop.order].orEmpty(),
             selectedOrder = selectedOrder,
+            alightOrder = alightOrder,
             onSelectStop = onSelectStop,
             onSelectBus = onSelectBus,
             stationTrailing = stationTrailing,
@@ -194,6 +203,7 @@ private fun RouteRailStopItem(
     hasArrow: Boolean,
     stationBuses: List<LiveBus>,
     selectedOrder: Int? = null,
+    alightOrder: Int? = null,
     onSelectStop: ((BusStop) -> Unit)?,
     onSelectBus: (LiveBus) -> Unit,
     /** 站行右侧的附加内容（地铁详情放预测胶囊） */
@@ -203,6 +213,7 @@ private fun RouteRailStopItem(
     val busColors = TrackrTheme.busColors
     val currentSelectedOrder = selectedOrder ?: 1
     val isSelected = stop.order == selectedOrder
+    val isAlight = alightOrder != null && stop.order == alightOrder
     val isPassed = stop.order < currentSelectedOrder
 
     // 计算该站点上方和下方轨道的连贯颜色，保证相邻站点接缝处颜色严格一致
@@ -218,13 +229,14 @@ private fun RouteRailStopItem(
     }
 
     if (TrackrTheme.layout.routeRail == com.trackr.core.model.RouteRailStyle.DottedMatrix) {
-        DashboardStation(stop, isSelected, stationBuses, isLast, onSelectStop, onSelectBus, stationTrailing)
+        DashboardStation(stop, isSelected, stationBuses, isLast, onSelectStop, onSelectBus, stationTrailing, alight = isAlight)
         return
     }
     Column(modifier = modifier.fillMaxWidth()) {
         VerticalTimelineRow(
             stop = stop,
             isSelected = isSelected,
+            isAlight = isAlight,
             isPassed = isPassed,
             isFirst = isFirst,
             isLast = isLast,
@@ -318,6 +330,7 @@ fun Modifier.drawVerticalTrackLine(
 private fun VerticalTimelineRow(
     stop: BusStop,
     isSelected: Boolean,
+    isAlight: Boolean,
     isPassed: Boolean,
     isFirst: Boolean,
     isLast: Boolean,
@@ -331,7 +344,11 @@ private fun VerticalTimelineRow(
     val busColors = TrackrTheme.busColors
     val railStyle = TrackrTheme.specs.layout.routeRail
     val selectStop = onSelectStop
-    val rowBg = if (isSelected) TrackrTheme.colorScheme.primaryContainer.copy(alpha = 0.25f) else Color.Transparent
+    val rowBg = when {
+        isSelected -> TrackrTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+        isAlight -> TrackrTheme.colors.warnContainer.copy(alpha = 0.55f)
+        else -> Color.Transparent
+    }
 
     Row(
         modifier = Modifier
@@ -354,7 +371,11 @@ private fun VerticalTimelineRow(
         Text(
             text = stop.order.toString().padStart(2, '0'),
             style = TrackrTheme.typography.monoLabel,
-            color = if (isSelected) TrackrTheme.colorScheme.primary else busColors.busPassedGray,
+            color = when {
+                isSelected -> TrackrTheme.colorScheme.primary
+                isAlight -> TrackrTheme.colors.warn
+                else -> busColors.busPassedGray
+            },
             modifier = Modifier.width(26.dp)
         )
 
@@ -363,6 +384,14 @@ private fun VerticalTimelineRow(
             modifier = Modifier.width(28.dp),
             contentAlignment = Alignment.Center
         ) {
+            if (isAlight && !isSelected) {
+                Box(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .background(TrackrTheme.colors.warnContainer, CircleShape)
+                        .border(2.dp, TrackrTheme.colors.warn, CircleShape)
+                )
+            }
             StationNode(
                 isSelected = isSelected,
                 isPassed = isPassed,
@@ -384,10 +413,11 @@ private fun VerticalTimelineRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stop.name,
-                    fontSize = if (isSelected) 15.sp else 14.sp,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                    fontSize = if (isSelected || isAlight) 15.sp else 14.sp,
+                    fontWeight = if (isSelected || isAlight) FontWeight.Bold else FontWeight.Normal,
                     color = when {
                         isSelected -> TrackrTheme.colorScheme.primary
+                        isAlight -> TrackrTheme.colors.warn
                         isPassed -> busColors.busPassedGray
                         else -> TrackrTheme.colorScheme.onSurface
                     },
@@ -422,6 +452,21 @@ private fun VerticalTimelineRow(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = TrackrTheme.colorScheme.onPrimary,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                        )
+                    }
+                }
+                if (isAlight) {
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Surface(
+                        shape = TrackrTheme.shapes.extraSmall,
+                        color = TrackrTheme.colors.warnContainer
+                    ) {
+                        Text(
+                            text = stringResource(UiRes.string.ui_line_rail_alight),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TrackrTheme.colors.warn,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                         )
                     }

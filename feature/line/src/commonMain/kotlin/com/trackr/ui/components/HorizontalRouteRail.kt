@@ -62,6 +62,8 @@ import com.trackr.core.model.BusStop
 import com.trackr.core.model.LiveBus
 import com.trackr.core.model.MetroTransfer
 import com.trackr.ui.perf.trackrLayoutTrace
+import com.trackr.core.ui.resources.Res as UiRes
+import com.trackr.core.ui.resources.ui_line_rail_alight
 import com.trackr.feature.line.resources.Res as LineRes
 import com.trackr.feature.line.resources.line_rail_arrived
 import com.trackr.feature.line.resources.line_rail_condition
@@ -210,7 +212,9 @@ fun HorizontalRouteRail(
     scrollState: ScrollState,
     onSelectStop: (BusStop) -> Unit,
     onSelectBus: (LiveBus) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** 下车站站序（路线规划 / 直达推荐进来时有）；走向条据此高亮下车站 */
+    alightStopOrder: Int? = null
 ) {
     if (stops.isEmpty()) return
 
@@ -242,10 +246,12 @@ fun HorizontalRouteRail(
     // 预留 Android Text includeFontPadding 导致的上下字形余量（随字体缩放等比增长），避免虚拟化滚出后回缩
     val textMetricsSlack = with(density) { 8.sp.toDp() }
     val selectedStopOrder = selectedStop?.order
-    val minDashboardHeight = remember(stops, selectedStopOrder, laneHeight, charHeight, selectedChipHeight, conditionLabelHeight, textMetricsSlack) {
+    val minDashboardHeight = remember(stops, selectedStopOrder, alightStopOrder, laneHeight, charHeight, selectedChipHeight, conditionLabelHeight, textMetricsSlack) {
         val maxContentBelowTrack = stops.maxOfOrNull { stop ->
             val nameHeight = charHeight * stop.name.length.coerceAtLeast(1)
-            val chipH = if (stop.order == selectedStopOrder) selectedChipHeight else 0.dp
+            val chipCount = (if (stop.order == selectedStopOrder) 1 else 0) +
+                (if (stop.order == alightStopOrder) 1 else 0)
+            val chipH = selectedChipHeight * chipCount
             val condH = if (!stop.statusNote.isNullOrEmpty()) conditionLabelHeight else 0.dp
             nameHeight + chipH + condH
         } ?: (charHeight * nameLines)
@@ -343,6 +349,7 @@ fun HorizontalRouteRail(
                             laneHeight = laneHeight,
                             nameLines = nameLines,
                             isSelected = stop.order == selectedStop?.order,
+                            isAlight = stop.order == alightStopOrder,
                             isPassed = stop.order < selectedOrder,
                             isFirst = index == 0,
                             isLast = index == stops.lastIndex,
@@ -393,6 +400,7 @@ private fun RailStopColumn(
     stop: BusStop,
     nameLines: Int,
     isSelected: Boolean,
+    isAlight: Boolean = false,
     isPassed: Boolean,
     isFirst: Boolean,
     isLast: Boolean,
@@ -404,8 +412,10 @@ private fun RailStopColumn(
 ) {
     val onSelect = remember(stop, onSelectStop) { { onSelectStop(stop) } }
     val busColors = TrackrTheme.busColors
+    val alightColor = TrackrTheme.colors.warn
     val nameColor = when {
         isSelected -> TrackrTheme.colorScheme.primary
+        isAlight -> alightColor
         isPassed -> busColors.busPassedGray
         else -> TrackrTheme.colorScheme.onSurface
     }
@@ -420,16 +430,28 @@ private fun RailStopColumn(
     ) {
         if (dotted) {
             InstrumentLabel(stop.order.toString(), Modifier.height(laneHeight).padding(top = (laneHeight - orderHeight).coerceAtLeast(0.dp)),
-                if (isSelected) TrackrTheme.colorScheme.secondary else nameColor)
+                when {
+                    isSelected -> TrackrTheme.colorScheme.secondary
+                    isAlight -> alightColor
+                    else -> nameColor
+                })
         } else Spacer(Modifier.height(laneHeight))
         Box(Modifier.height(RailTrackHeight), contentAlignment = Alignment.Center) {
-            // 始发 / 终点站加一圈柔光底环，和中间站区分开（选中站的脉冲环已自带强调）
-            if (!dotted && isEndpoint && !isSelected) {
+            // 始发 / 终点站加一圈柔光底环，和中间站区分开（选中站的脉冲环和下车站环已自带强调）
+            if (!dotted && isEndpoint && !isSelected && !isAlight) {
                 Box(
                     Modifier
                         .size(18.dp)
                         .background(TrackrTheme.colorScheme.primary.copy(alpha = 0.10f), CircleShape)
                         .border(1.dp, TrackrTheme.colorScheme.primary.copy(alpha = 0.32f), CircleShape)
+                )
+            }
+            if (isAlight && !isSelected) {
+                Box(
+                    Modifier
+                        .size(20.dp)
+                        .background(TrackrTheme.colors.warnContainer, CircleShape)
+                        .border(2.dp, alightColor, CircleShape)
                 )
             }
             StationNode(
@@ -461,12 +483,21 @@ private fun RailStopColumn(
             maxLines = nameLines,
             color = nameColor,
             fontWeight = when {
-                isSelected -> FontWeight.Bold
+                isSelected || isAlight -> FontWeight.Bold
                 isEndpoint -> FontWeight.SemiBold
                 else -> FontWeight.Normal
             }
         )
         if (dotted && isSelected) DashChip("候车", selected = true, size = 9)
+        if (dotted && isAlight) {
+            DashChip(
+                stringResource(UiRes.string.ui_line_rail_alight),
+                selected = false,
+                size = 9,
+                background = TrackrTheme.colors.warnContainer,
+                ink = alightColor
+            )
+        }
         if (isConditionStop) {
             Text(
                 text = stringResource(LineRes.string.line_rail_condition),

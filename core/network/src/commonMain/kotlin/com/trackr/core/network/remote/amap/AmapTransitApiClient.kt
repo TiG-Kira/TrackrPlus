@@ -360,16 +360,16 @@ class AmapTransitApiClient(
 
             if (legs.isNotEmpty()) {
                 val transferCount = (legs.size - 1).coerceAtLeast(0)
-                val lineNamesSummary = legs.mapNotNull { it.primaryLine?.lineName }.joinToString(" ➔ ")
+                val lineNamesSummary = legs.mapNotNull { it.primaryLine?.lineName }.joinToString(" → ")
                 val title = if (transferCount == 0) {
                     "$lineNamesSummary 直达"
                 } else {
-                    "$lineNamesSummary · ${transferCount}次换乘"
+                    "$lineNamesSummary，换乘 ${transferCount} 次"
                 }
 
                 val group = TransitGroup(
                     id = Uuid.random().toString(),
-                    name = "$originName ➔ $destName ($title)",
+                    name = "$originName → $destName（$title）",
                     category = GroupCategory.TEMPORARY,
                     legs = legs,
                     isTemporary = true,

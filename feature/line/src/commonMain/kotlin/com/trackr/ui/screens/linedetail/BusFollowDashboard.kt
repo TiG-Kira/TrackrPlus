@@ -106,7 +106,7 @@ internal fun BusFollowDashboard(
             DashTile(inverse = true, padding = 18, gap = 12) {
                 DashRow {
                     SignalDot(muted)
-                    InstrumentLabel("BUS FOLLOW", Modifier.weight(1f), color = ink, size = 11)
+                    InstrumentLabel("单车跟随", Modifier.weight(1f), color = ink, size = 11)
                     FollowBackPill(onBack = onBack)
                 }
                 Text(
@@ -123,12 +123,10 @@ internal fun BusFollowDashboard(
             .ifBlank { stringResource(LineRes.string.line_follow_unknown_plate) }
         val stopsLeft = (lineDetail.stops.size - followedBus.order).coerceAtLeast(0)
         val etaMinutes = followedBus.etaSeconds.takeIf { it > 0 }?.let { (it + 59) / 60 }
-        val etaMetric = etaMinutes?.let { "$it MIN" } ?: stringResource(LineRes.string.line_no_prediction)
+        val etaMetric = etaMinutes?.let { "$it 分钟" } ?: stringResource(LineRes.string.line_no_prediction)
         val currentStop = lineDetail.stops.firstOrNull { it.order == followedBus.order }
         val nextStop = lineDetail.stops.firstOrNull { it.order == followedBus.order + 1 }
         val distanceText = RouteProjectionMath.formatDistanceText(followedBus.distanceToTargetMeters)
-            .replace("公里", "KM")
-            .replace("米", "M")
 
         // 1. 单车遥测反色 Hero 磁贴
         val busSharedKey = followedBus.busId.takeIf { it.isNotBlank() }?.let {
@@ -142,7 +140,7 @@ internal fun BusFollowDashboard(
             DashRow(gap = 8) {
                 SignalDot(TrackrTheme.colors.inverseAccent)
                 InstrumentLabel(
-                    text = "BUS FOLLOW · $plate",
+                    text = "单车跟随 $plate",
                     modifier = Modifier.weight(1f).trackrSharedBounds(busSharedKey),
                     color = ink,
                     size = 11
@@ -158,7 +156,7 @@ internal fun BusFollowDashboard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     InstrumentLabel(
-                        text = "ETA TO TERMINUS · 到终点预测",
+                        text = "到终点预测",
                         color = muted,
                         size = 10
                     )
@@ -166,25 +164,25 @@ internal fun BusFollowDashboard(
                     MatrixMetric(value = etaMetric, size = 38, color = ink)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    InstrumentLabel(text = "REMAINING", color = muted, size = 10)
+                    InstrumentLabel(text = "还有", color = muted, size = 10)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         MatrixMetric(value = "$stopsLeft", size = 26, color = ink)
-                        InstrumentLabel(text = "STOPS", color = muted, size = 10)
+                        InstrumentLabel(text = "站", color = muted, size = 10)
                     }
                 }
             }
 
             // 速度 / 距离补充遥测（有时才画，保留 #58 约束）
             val extraFacts = buildList {
-                if (followedBus.speedKmh > 0) add("${followedBus.speedKmh.toInt()} KM/H")
+                if (followedBus.speedKmh > 0) add("${followedBus.speedKmh.toInt()} km/h")
                 if (distanceText.isNotBlank()) add("距候车站 $distanceText")
             }
             if (extraFacts.isNotEmpty()) {
-                InstrumentLabel(text = extraFacts.joinToString(" · "), color = muted, size = 10)
+                InstrumentLabel(text = extraFacts.joinToString("，"), color = muted, size = 10)
             }
 
             HorizontalDivider(color = ink.copy(alpha = 0.14f))
@@ -198,14 +196,14 @@ internal fun BusFollowDashboard(
                 )
                 val statusPrefix = if (followedBus.isArrived) "停靠" else "接近"
                 InstrumentLabel(
-                    text = currentStop?.let { "$statusPrefix · ${it.name}" } ?: statusPrefix,
+                    text = currentStop?.let { "$statusPrefix ${it.name}" } ?: statusPrefix,
                     modifier = Modifier.weight(1f),
                     color = ink,
                     size = 11
                 )
                 if (nextStop != null) {
                     DashChip(
-                        label = "NEXT · ${nextStop.name}",
+                        label = "下一站 ${nextStop.name}",
                         size = 10,
                         background = ink.copy(alpha = 0.12f),
                         ink = ink
@@ -219,7 +217,7 @@ internal fun BusFollowDashboard(
         DashTile(padding = 18, gap = 12) {
             DashRow {
                 InstrumentLabel(
-                    text = "STOP FLOW · 全线行程流",
+                    text = "全线行程",
                     modifier = Modifier.weight(1f),
                     size = 11
                 )
@@ -418,7 +416,7 @@ internal fun BusFollowDashboard(
                             .padding(horizontal = 14.dp, vertical = 11.dp),
                         gap = 8
                     ) {
-                        InstrumentLabel(text = "FOLLOW-UP", size = 10)
+                        InstrumentLabel(text = "下一程", size = 10)
                         Text(
                             text = stringResource(LineRes.string.line_follow_next_label),
                             fontSize = 13.sp,

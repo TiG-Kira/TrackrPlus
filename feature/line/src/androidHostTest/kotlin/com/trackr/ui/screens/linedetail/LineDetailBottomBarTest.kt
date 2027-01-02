@@ -95,11 +95,11 @@ class LineDetailBottomBarTest {
                 LineDetailScreen(stateOf(reverseLine).copy(railMode = mode.value), { events += it })
             }
         }
-        composeTestRule.onNodeWithText("ROUTE TIMELINE · HORIZONTAL").assertIsDisplayed()
+        composeTestRule.onNodeWithText("线路走向（横排）").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("换向").performClick()
         composeTestRule.onNodeWithText("追踪").performClick()
         composeTestRule.runOnIdle { mode.value = RailMode.Vertical }
-        composeTestRule.onNodeWithText("ROUTE TIMELINE · VERTICAL").assertIsDisplayed()
+        composeTestRule.onNodeWithText("线路走向（竖排）").assertIsDisplayed()
         composeTestRule.onNodeWithText("第4站").performClick()
         composeTestRule.onNodeWithTag("line_meta_pill").performClick()
         assertEquals(listOf(LineDetailEvent.SwitchDirection, LineDetailEvent.ToggleTracking,
@@ -125,7 +125,7 @@ class LineDetailBottomBarTest {
         composeTestRule.onNodeWithTag("line_approaching_fleet").assertDoesNotExist()
         composeTestRule.onNodeWithText("← 左右滑动 →").assertDoesNotExist()
         val metaPill = composeTestRule.onNodeWithTag("line_meta_pill").assertIsDisplayed().getUnclippedBoundsInRoot()
-        val timeline = composeTestRule.onNodeWithText("ROUTE TIMELINE · HORIZONTAL").getUnclippedBoundsInRoot()
+        val timeline = composeTestRule.onNodeWithText("线路走向（横排）").getUnclippedBoundsInRoot()
         assertTrue(metaPill.bottom < timeline.top)
         val button = composeTestRule.onNodeWithText("结束追踪").assertIsDisplayed()
         val bounds = button.getUnclippedBoundsInRoot()
@@ -145,10 +145,10 @@ class LineDetailBottomBarTest {
             }
         }
         composeTestRule.onNodeWithText("首班 05:30").assertIsDisplayed()
-        composeTestRule.onNodeWithText("LIVE ARRIVAL").assertDoesNotExist()
+        composeTestRule.onNodeWithText("实时到站").assertDoesNotExist()
         composeTestRule.onNodeWithTag("line_live_indicator", useUnmergedTree = true).assertDoesNotExist()
         composeTestRule.onNodeWithTag("line_approaching_fleet").assertDoesNotExist()
-        composeTestRule.onNodeWithText("ALL 0 BUSES →").assertDoesNotExist()
+        composeTestRule.onNodeWithText("全部 0 辆").assertDoesNotExist()
         composeTestRule.onNodeWithText("追踪").assertIsDisplayed()
     }
 

@@ -203,7 +203,7 @@ private fun MetroLineCard(line: MetroLine, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = line.name, fontWeight = FontWeight.Bold, style = TrackrTheme.typography.bodyLarge)
                 Text(
-                    text = "${line.fromStopName} → ${line.toStopName} · 共 ${line.stations.size} 站",
+                    text = "${line.fromStopName} → ${line.toStopName}，共 ${line.stations.size} 站",
                     style = TrackrTheme.typography.bodySmall,
                     color = TrackrTheme.colorScheme.onSurfaceVariant
                 )

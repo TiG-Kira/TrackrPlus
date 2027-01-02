@@ -595,7 +595,7 @@ fun LineDetailScreen(
                                         hasFollowUpRoutes = state.followUpRoutes.isNotEmpty(),
                                         onOpenFollowUpPicker = { onEvent(LineDetailEvent.OpenFollowUpPicker) },
                                         virtualBusHint = state.trackingSession.takeIf { it.isVirtualBus }?.let {
-                                            "当前车辆 · GPS 追踪中" + (state.trackingSession.statusSummary.takeIf { s -> s.isNotBlank() }?.let { s -> " · $s" } ?: "")
+                                            "当前车辆，定位追踪中" + (state.trackingSession.statusSummary.takeIf { s -> s.isNotBlank() }?.let { s -> "，$s" } ?: "")
                                         }
                                     )
                                 }
@@ -611,7 +611,8 @@ fun LineDetailScreen(
                                             HorizontalRouteRail(
                                                 static.stops, live?.buses.orEmpty(), state.selectedStop, state.followedBusId,
                                                 stripScrollState, onSelectStop,
-                                                onFollowBus, Modifier.fillMaxWidth()
+                                                onFollowBus, Modifier.fillMaxWidth(),
+                                                alightStopOrder = state.entryAlightStopOrder
                                             )
                                         }
                                     } else {
@@ -630,7 +631,8 @@ fun LineDetailScreen(
                                                 routeRailItems(
                                                     static.stops, busesByOrder, state.selectedStop?.order, state.followedBusId,
                                                     onSelectStop,
-                                                    onFollowBus
+                                                    onFollowBus,
+                                                    alightOrder = state.entryAlightStopOrder
                                                 )
                                             }
                                         }
@@ -657,7 +659,8 @@ fun LineDetailScreen(
                                         scrollState = stripScrollState,
                                         onSelectStop = onSelectStop,
                                         onSelectBus = onFollowBus,
-                                        modifier = Modifier.fillMaxWidth()
+                                        modifier = Modifier.fillMaxWidth(),
+                                        alightStopOrder = state.entryAlightStopOrder
                                     )
                                 }
                             ) { measurables, constraints ->
@@ -697,7 +700,8 @@ fun LineDetailScreen(
                                         selectedOrder = state.selectedStop?.order,
                                         selectedBusId = state.followedBusId,
                                         onSelectStop = onSelectStop,
-                                        onSelectBus = onFollowBus
+                                        onSelectBus = onFollowBus,
+                                        alightOrder = state.entryAlightStopOrder
                                     )
                                 }
                             }
@@ -923,7 +927,7 @@ private fun LineTopBar(
     )
 }
 
-/** 「始发 → 终点」+「运营 05:30–23:30 · 票价 2元 · 共 24 站」+「时刻表 ›」。只读静态部分，轮询时不重组 */
+/** 「始发 → 终点」+「运营 05:30–23:30，票价 2元，共 24 站」+「时刻表」。只读静态部分，轮询时不重组 */
 @Composable
 private fun DirectionHeader(
     static: LineStatic,
@@ -942,7 +946,7 @@ private fun DirectionHeader(
         stringResource(LineRes.string.line_detail_hours, line.firstTime.ifEmpty { "—" }, line.lastTime.ifEmpty { "—" }),
         line.price.takeIf { it.isNotEmpty() }?.let { stringResource(LineRes.string.line_detail_fare, it) },
         stringResource(LineRes.string.line_detail_stop_count, static.stops.size)
-    ).joinToString(" · ")
+    ).joinToString("，")
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1175,7 +1179,7 @@ private fun HeroCard(
                         followUpRouteName = state.selectedFollowUpRouteName,
                         hasFollowUpRoutes = state.followUpRoutes.isNotEmpty(),
                         onOpenFollowUpPicker = { onEvent(LineDetailEvent.OpenFollowUpPicker) },
-                        virtualBusHint = state.trackingSession.takeIf { it.isVirtualBus }?.let { "当前车辆 · GPS 追踪中" }
+                        virtualBusHint = state.trackingSession.takeIf { it.isVirtualBus }?.let { "当前车辆，定位追踪中" }
                     )
                 }
             }

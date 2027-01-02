@@ -141,7 +141,7 @@ fun RouteEditScreen(
         },
         topBar = {
             TrackrTheme.kit.topBar.Render(bento = {
-                DashTop(if (state.isEditing) "编辑路线" else "新建路线", "CUSTOM MULTI-LEG ROUTE",
+                DashTop(if (state.isEditing) "编辑路线" else "新建路线", "自定义多段路线",
                     { onEvent(RouteEditEvent.Back) }) { Spacer(Modifier.width(44.dp)) }
             }, classic = {
                 TopAppBar(
@@ -161,7 +161,7 @@ fun RouteEditScreen(
         bottomBar = {
             TrackrTheme.kit.actionBar.Render(bento = {
                 DashFooter {
-                    DashButton(if (state.isSaving) "保存中…" else "SAVE ROUTE · 保存路线",
+                    DashButton(if (state.isSaving) "保存中…" else "保存路线",
                         Modifier.weight(1f).testTag("btn_save_route"), enabled = !state.isSaving) { onEvent(RouteEditEvent.Save) }
                 }
             }, classic = {
@@ -432,7 +432,7 @@ private fun DraftLegCard(
                     ) {
                         leg.candidateLines.forEach { candidate ->
                             val chipLabel = if (candidate.endStopName.isNotBlank()) {
-                                "${candidate.lineName} · 往 ${candidate.endStopName}"
+                                "${candidate.lineName}，往 ${candidate.endStopName}"
                             } else {
                                 candidate.lineName
                             }
@@ -600,7 +600,7 @@ private fun StopPickerSheet(
                                 name = stop.name,
                                 subtitle = listOf(dir, linesText)
                                     .filter { it.isNotBlank() }
-                                    .joinToString(" · ")
+                                    .joinToString("，")
                                     .ifBlank { "公交站" },
                                 icon = Res.drawable.ic_place,
                                 onClick = { onPick(stop.toDraftStop()) }
@@ -654,7 +654,7 @@ private fun StopPickerSheet(
                                 name = stop.name,
                                 subtitle = listOf(dist, dir, linesText)
                                     .filter { it.isNotBlank() }
-                                    .joinToString(" · "),
+                                    .joinToString("，"),
                                 icon = Res.drawable.ic_my_location,
                                 onClick = { onPick(stop.toDraftStop()) }
                             )
@@ -727,7 +727,7 @@ private fun LinePickerSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "${sheet.stopName} · 选线路",
+                    text = "${sheet.stopName}，选线路",
                     style = TrackrTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
@@ -861,7 +861,7 @@ private fun LinePickerSheet(
                             val subtitle = buildList {
                                 if (status.line.endStop.isNotBlank()) add("往 ${status.line.endStop}")
                                 if (rideStops != null) add("坐 $rideStops 站")
-                            }.joinToString(" · ")
+                            }.joinToString("，")
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()

@@ -104,6 +104,9 @@ interface SettingsRepository {
     /** 界面模式（重构计划 §8.2）：没存过或认不出按 [UiMode.Standard] */
     val uiMode: StateFlow<UiMode>
 
+    /** 标准模式下的高对比度开关：只增强颜色对比，不改布局 */
+    val highContrast: StateFlow<Boolean>
+
     /** 线路详情走向条样式；没存过或认不出按 [RailMode.Horizontal] */
     val railMode: StateFlow<RailMode>
 
@@ -130,6 +133,7 @@ interface SettingsRepository {
     /** 超出 1–3 时夹到范围内 */
     fun setAlertThresholdStops(stops: Int)
     fun setUiMode(mode: UiMode)
+    fun setHighContrast(enabled: Boolean)
     fun setRailMode(mode: RailMode)
     fun setFontScale(scale: FontScale)
     fun setRefreshInterval(interval: RefreshInterval)

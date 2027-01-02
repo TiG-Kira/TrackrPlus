@@ -119,11 +119,11 @@ internal fun subtitleOf(stop: NearbyStop?): String {
     stop ?: return ""
     val count = "${stop.lines.size} 条线"
     val dist = RouteProjectionMath.formatDistanceText(stop.distanceMeters)
-    return if (dist.isNotBlank()) "$dist · $count" else count
+    return if (dist.isNotBlank()) "$dist，$count" else count
 }
 
 internal fun transferTextOf(stop: NearbyStop?): String? =
-    stop?.subwayLineNames?.takeIf { it.isNotEmpty() }?.let { "可换乘：${it.joinToString(" · ")}" }
+    stop?.subwayLineNames?.takeIf { it.isNotEmpty() }?.let { "可换乘：${it.joinToString("，")}" }
 
 /** 会话是不是这个站的一起等（站点 id 或物理站台对得上） */
 internal fun isWatchingHere(session: TrackingSession?, pageStopId: String, stops: List<NearbyStop>): Boolean {
@@ -173,7 +173,7 @@ internal fun watchLineUiOf(wl: WatchedLine, stopName: String): WatchLineUi {
         arrival = ArrivalText.format(state, lineName = wl.line.lineName, stopName = stopName),
         plate = wl.plate,
         stopsAway = wl.stopsRemaining.takeIf { wl.hasData && wl.busId != null && it >= 0 },
-        detail = listOf(stopsText, wl.plate).filter { it.isNotBlank() }.joinToString(" · ")
+        detail = listOf(stopsText, wl.plate).filter { it.isNotBlank() }.joinToString("，")
     )
 }
 

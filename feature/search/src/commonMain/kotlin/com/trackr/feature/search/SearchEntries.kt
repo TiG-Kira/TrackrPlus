@@ -11,12 +11,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.trackr.core.data.repository.RoutePlanRepository
 import com.trackr.core.data.repository.SettingsRepository
 import com.trackr.core.domain.platform.TransitCodeLauncher
 import com.trackr.core.model.TransitCodeProvider
 import com.trackr.core.navigation.TrackrNavigator
 import com.trackr.feature.search.elder.ElderSearchScreen
 import com.trackr.core.navigation.ScreenKey
+import com.trackr.ui.screens.search.PlaceKind
 import com.trackr.ui.screens.search.SearchEvent
 import com.trackr.ui.components.transitcode.TransitCodeChooserSheet
 import com.trackr.ui.screens.search.SearchScreen
@@ -84,6 +86,7 @@ val searchModule = module {
             searchHistoryRepository = get(),
             userLocationStore = get(),
             homeCoordinates = get(),
+            routePlan = get(),
             savedStateHandle = get()
         )
     }
@@ -162,6 +165,48 @@ fun SearchRoute(
                         )
                     }
                 }
+                is SearchEvent.ModeChanged -> viewModel.setSearchMode(event.mode)
+                is SearchEvent.PlaceClicked -> {
+                    val place = event.place
+                    val direction = place.direction
+                    if (place.kind == PlaceKind.Line && direction != null) {
+                        rememberQuery()
+                        whenResumed {
+                            navigator.open(
+                                ScreenKey.LineDetail(
+                                    cityId = viewModel.uiState.value.currentCity.cityId,
+                                    lineId = direction.lineId,
+                                    targetOrder = 1,
+                                    stopId = "",
+                                    source = direction.source,
+                                    lineName = direction.name
+                                )
+                            )
+                        }
+                    } else {
+                        // 地点 / 公交站：按当前位置推荐直达方案（不要求高德 Key）
+                        viewModel.recommendDirect(place)
+                    }
+                }
+                is SearchEvent.DirectPlanClicked -> {
+                    rememberQuery()
+                    val option = event.option
+                    whenResumed {
+                        navigator.open(
+                            ScreenKey.LineDetail(
+                                cityId = viewModel.uiState.value.currentCity.cityId,
+                                lineId = option.lineId,
+                                targetOrder = option.boardOrder,
+                                stopId = "",
+                                source = option.source,
+                                lineName = option.rawLineName,
+                                boardStopName = option.boardStopName,
+                                alightStopName = option.alightStopName
+                            )
+                        )
+                    }
+                }
+                SearchEvent.DismissDirect -> viewModel.dismissDirect()
                 SearchEvent.Back -> whenResumed { navigator.popChildPage() }
             }
         }

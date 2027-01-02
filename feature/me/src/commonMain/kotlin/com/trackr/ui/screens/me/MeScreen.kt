@@ -68,8 +68,13 @@ import com.trackr.feature.me.resources.me_font_scale_extralarge
 import com.trackr.feature.me.resources.me_font_scale_huge
 import com.trackr.feature.me.resources.me_font_scale_large
 import com.trackr.feature.me.resources.me_font_scale_standard
+import com.trackr.feature.me.resources.me_accessibility_settings
+import com.trackr.feature.me.resources.me_accessibility_settings_desc
 import com.trackr.feature.me.resources.me_group_display
 import com.trackr.feature.me.resources.me_group_map
+import com.trackr.feature.me.resources.me_high_contrast
+import com.trackr.feature.me.resources.me_high_contrast_desc
+import com.trackr.feature.me.resources.me_system_settings
 import com.trackr.feature.me.resources.me_group_notify
 import com.trackr.feature.me.resources.me_group_travel
 import com.trackr.feature.me.resources.me_live_notify
@@ -174,6 +179,20 @@ fun MeScreen(
                         title = stringResource(MeRes.string.me_elder_mode),
                         checked = state.elderMode,
                         onCheckedChange = { onEvent(MeEvent.SetElderMode(it)) }
+                    )
+                    GroupDivider()
+                    SwitchPreference(
+                        title = stringResource(MeRes.string.me_high_contrast),
+                        summary = stringResource(MeRes.string.me_high_contrast_desc),
+                        checked = state.highContrast,
+                        onCheckedChange = { onEvent(MeEvent.SetHighContrast(it)) }
+                    )
+                    GroupDivider()
+                    ArrowPreference(
+                        title = stringResource(MeRes.string.me_accessibility_settings),
+                        summary = stringResource(MeRes.string.me_accessibility_settings_desc),
+                        endActions = { PreferenceValue(stringResource(MeRes.string.me_system_settings)) },
+                        onClick = { onEvent(MeEvent.OpenAccessibilitySettings) }
                     )
                     GroupDivider()
                     ArrowPreference(
