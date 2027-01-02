@@ -1,13 +1,13 @@
 {
-  "versionCode": 55,
-  "versionName": "1.2.19",
+  "versionCode": 56,
+  "versionName": "1.2.20",
   "minSupportedVersionCode": 1,
-  "changelog": "fix: Live Update 到达阶段词按追踪方式区分「目标站 / 目的站」（1.2.19）\n- 路线追踪（路线规划 / 路线详情「开始追踪」，TrackingTarget.Route）到达下车站时，\n  状态栏 Live Update 胶囊与小米焦点通知左侧阶段词写「目的站」\n- 站点追踪（站点详情「一起等」）与线路页追踪（「追踪这班车」「追这辆车」）仍写「目标站」；\n  小米焦点通知 SINGLE 正文「目标站 X：…」不变\n- TrackingSessionState.isRouteTracking（路线会话 state 带 groupId）区分来源\n- 补充胶囊阶段词 / smallIcon 绘制 / 小米焦点通知单测\n- 版本 1.2.19（versionCode 55）",
-  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.19",
+  "changelog": "feat: 字号 / 自动刷新间隔 / 附近线路方向设置 + 本机历史到站参考（1.2.20）",
+  "downloadUrl": "https://github.com/TiG-Kira/TrackrPlus/releases/tag/v1.2.20",
   "downloadUrls": {
-    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.19/trackrplus-1.2.19-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.19/trackrplus-1.2.19-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.20/trackrplus-1.2.20-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/TiG-Kira/TrackrPlus/releases/download/v1.2.20/trackrplus-1.2.20-armeabi-v7a.apk"
   },
-  "publishTime": "2026-12-29",
+  "publishTime": "2027-01-02",
   "forceUpdate": false
 }
